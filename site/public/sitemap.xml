@@ -69,6 +69,7 @@
   <url><loc>https://bolens.github.io/homelab/apps/firefly-iii/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/flaresolverr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/flood/</loc></url>
+  <url><loc>https://bolens.github.io/homelab/apps/freenet/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/freshrss/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/frigate/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/ghunt/</loc></url>
@@ -93,10 +94,13 @@
   <url><loc>https://bolens.github.io/homelab/apps/home-assistant/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/homebox/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/homepage/</loc></url>
+  <url><loc>https://bolens.github.io/homelab/apps/i2p/</loc></url>
+  <url><loc>https://bolens.github.io/homelab/apps/i2pd/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/immich/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/infinity/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/infisical/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/influxdb/</loc></url>
+  <url><loc>https://bolens.github.io/homelab/apps/ipfs/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/it-tools/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/jellyfin/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/jellystat/</loc></url>
@@ -255,6 +259,7 @@
   <url><loc>https://bolens.github.io/homelab/apps/whisper-asr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/wireguard/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/woodpecker-ci/</loc></url>
+  <url><loc>https://bolens.github.io/homelab/apps/yggdrasil-status/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/yourls/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/zed-attack-proxy/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/zigbee2mqtt/</loc></url>

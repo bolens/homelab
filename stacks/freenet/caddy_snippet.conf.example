@@ -1,0 +1,11 @@
+# Add owner authentication and Cloudflare Access before enabling public ingress.
+# Use scoped bridges to host loopback 7510 (dashboard) and 7509 (native APIs).
+freenet.yourdomain.com {
+    @dashboard path /
+    reverse_proxy @dashboard unix//SOCKET_PATH/freenet-dashboard.sock {
+        header_up Host localhost:7509
+    }
+    reverse_proxy unix//SOCKET_PATH/freenet.sock {
+        header_up Host localhost:7509
+    }
+}
