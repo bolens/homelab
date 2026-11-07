@@ -198,14 +198,18 @@ app_categories:
 
   - id: apps_p2p
     name: "P2P networks"
-    descriptor: "I2P, IPFS, Freenet and native overlay status"
+    descriptor: "I2P, IPFS, Freenet, Hyphanet, Radicle, Reticulum/LXMF and overlay status"
     stacks:
       - freenet
+      - hyphanet
       - i2p
       - i2pd
       - ipfs
+      - radicle
+      - reticulum
+      - veilid
       - yggdrasil-status
-    description: "private application access to I2P and IPFS, a persistent Freenet node, and read-only status for a native Yggdrasil router"
+    description: "persistent P2P nodes, public repository replication, Reticulum/LXMF messaging, and read-only status for Veilid and a native Yggdrasil router"
 
   - id: apps_privacy
     name: "Privacy & opt-out"

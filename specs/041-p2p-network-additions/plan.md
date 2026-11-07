@@ -1,0 +1,9 @@
+# Implementation plan
+
+Base: f8918586b2d1af73a9da63d536c077c421e3d29d. Worktree is isolated from unrelated dirty deployment changes. Four new stack contracts own Compose, env examples, preparation, metadata, ingress, native GUI/status code and README. Generated catalog/site/topology are regenerated from those sources.
+
+Build pinned images from verified upstream distributions: Reticulum/LXMF Python releases, Radicle CLI/httpd plus upstream explorer, Veilid stable repository packages and Hyphanet stable release artifacts with published checksum pins. Preserve persistent volumes, drop capabilities and use numerical non-root ownership. Keep peer ports separate from administrative HTTP/RPC access. Use default-deny Radicle seeding; private repositories are excluded while the upstream vulnerability remains unresolved. The tested local-only alternative does not supply the standard private web functionality. Protect all HTTP paths with the existing owner MFA/Cloudflare group. Status handlers use fixed operations and select safe fields, never raw config/key responses or a Docker socket.
+
+Before shared ingress/auth changes, record a current Caddy configuration recovery point and consistent Authentik database snapshot; restore/hash-verify both and restore the database in an isolated compatible image. New initial state is backed up and verified before cutover/publication. Escrow identities and runtime secrets without output. Check daemon connectivity, absence of private repositories, web behavior, identity persistence and unaffected existing services. Remove disposable restores and secret staging, retaining compact receipts.
+
+Constitution: complete portable examples; user authorized live setup; explicit networking and privilege contracts; no secrets in public source; focused meaningful tests, isolated preparation fixtures, then strict repository validation and secret scan. All repository publishing remains outside this operational endpoint.

@@ -79,6 +79,8 @@ Wait for an active scheduled backup before starting another backup. Keep logical
 snapshot source paths stable across retries so retention does not create a new
 path group for each attempt. Temporary staging paths and receipt names can vary.
 
+Complete restored-file byte, mode and owner comparisons before opening any SQLite database. Even a read-only SQLite connection can create or modify WAL/SHM companions in the disposable restore. Run database readability checks only after that immutable comparison pass, and never against the frozen live source. Safe tar extraction filters may add owner-write permission to read-only Git objects and strip ownership. Restore the recorded safe modes and numeric owners explicitly in the isolated tree, then verify them. Preserve strict hashes and source witnesses rather than weakening assertions to match extraction defaults.
+
 ## Apply and verify
 
 Apply only the authorized change. Preserve unrelated services, settings, profiles,

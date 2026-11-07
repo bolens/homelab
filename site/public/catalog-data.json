@@ -540,6 +540,12 @@
     "url": "apps/homepage/"
   },
   {
+    "name": "Hyphanet",
+    "category": "Infrastructure",
+    "summary": "Hyphanet 0.7.5 build 1507 with native FProxy; distinct from modern Freenet.",
+    "url": "apps/hyphanet/"
+  },
+  {
     "name": "i2p",
     "category": "Infrastructure",
     "summary": "Persistent i2p node using the upstream image, pinned to an immutable Linux amd64 manifest. Select and verify a matching platform digest before deploying on another architecture.",
@@ -1158,6 +1164,12 @@
     "url": "apps/radarr/"
   },
   {
+    "name": "Radicle",
+    "category": "Infrastructure",
+    "summary": "Public allowlisted repositories only; private imports disabled pending upstream protocol fix.",
+    "url": "apps/radicle/"
+  },
+  {
     "name": "Bookshelf (Hardcover)",
     "category": "Media",
     "summary": "Bookshelf is a Readarr revival for managing ebook or audiobook collections with Usenet and torrents. This stack uses its Hardcover-backed image for higher-quality metadata.",
@@ -1198,6 +1210,12 @@
     "category": "Backup",
     "summary": "Automated backups using restic running on a schedule, typically targeting an S3-compatible object store such as the minio stack in this repo.",
     "url": "apps/restic/"
+  },
+  {
+    "name": "Reticulum",
+    "category": "Infrastructure",
+    "summary": "Reticulum routing and LXMF propagation with a read-only status page.",
+    "url": "apps/reticulum/"
   },
   {
     "name": "RomM",
@@ -1474,6 +1492,12 @@
     "category": "Monitoring",
     "summary": "Vector is a log collection and routing agent. This stack ships host and container logs to the existing Loki stack for centralized search and dashboards in Grafana. It is an alternative to Grafana Alloy; do not enable both Docker collectors at the same time or Loki will receive duplicate container logs.",
     "url": "apps/vector/"
+  },
+  {
+    "name": "Veilid",
+    "category": "Infrastructure",
+    "summary": "Veilid headless node with a fixed read-only status page.",
+    "url": "apps/veilid/"
   },
   {
     "name": "Vikunja – tasks and lists",
