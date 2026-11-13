@@ -37,6 +37,7 @@ SUITES=SUITES+(('test_retained_pack_backup_custody.py',42),('test_retained_pack_
 SUITES=SUITES+(('test_appdata_transport.py',20),)
 SUITES=SUITES+(('test_appdata_configuration.py',23),('test_pack_configuration.py',5),('test_pack_configuration_preflight.py',6))
 SUITES=SUITES+(('test_reader_restore_projection.py',12),('test_archive_native_pause_events.py',8),('test_archive_appdata_profile.py',9))
+SUITES=SUITES+(('test_archive_appdata_observation.py',16),)
 SUITES=SUITES+(('test_retained_pack_runtime.py',26),('test_retained_native_control.py',10))
 SUITES=SUITES+(('test_helper_profiles.py',12),('test_helper_birth_callers.py',18))
 # Resource ceiling shared with the complete owning source union. This is not

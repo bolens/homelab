@@ -110,6 +110,17 @@ an app-only restore as a full-media copy or a full isolated-service recovery dri
 
 ## Owning integration and completion
 
+The archive Reader binder accepts only the genuine app-data backup and its
+genuine Reader-only restore projection from the same operation. Its exported
+current and restored database pairs retain their original paths, full identities
+and hashes. The SQL observations contain schema fingerprints and complete table
+counts and row digests. They do not contain the detailed column, index and
+foreign-key schema model. Producers must name these facts accordingly.
+The binder retains Root-only snapshot, restore and skeleton descriptors through
+its final closure. Exported JSON cannot recreate that binding. Its facts grant
+no backup, lifecycle or publication authority and prove no Native or Worker
+successor preservation. Parent and producer integration remains required.
+
 Only the original source-backed factory may publish its existing typed,
 process-local backup observation after all checks pass. Seal the app selection,
 excluded-media census, snapshot and restore witnesses with the complete original
