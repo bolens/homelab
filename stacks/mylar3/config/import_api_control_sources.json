@@ -717,7 +717,7 @@
   },
   {
     "path": "run_reader_recovery_controls.py",
-    "sha256": "18fa82f47966d239c4516e4a458a77805bc49edd382d056e917dc5d498aafd38"
+    "sha256": "9cdbfeb6a1ae4a37d48aa53ed83c2ac213290decafb0346ffbd1b250bf0e303e"
   },
   {
     "path": "run_standalone_controls.py",
@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "d9402f2bdfd118024f935a4a6c2e7943c42e9e6486cf03130015ce9d988648e2"
+    "sha256": "a651ba6872634a321e4f86c5ed0b451e8ce5bc77b181a2b697d934da7bb66558"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -1789,7 +1789,7 @@
   },
   {
     "path": "reader_recovery/CONTRACT-appdata-restic.md",
-    "sha256": "34276896bdd065d726fbcc6e8588bcb3a01160d739a514ae307672221dd3d874"
+    "sha256": "40f00899cf3a171f9b2a42bc23058ddb4da2cf86fd265133b16c1d6f167d6b3f"
   },
   {
     "path": "reader_recovery/test_appdata_transport.py",

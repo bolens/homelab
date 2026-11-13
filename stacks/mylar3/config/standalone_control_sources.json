@@ -871,7 +871,7 @@
   },
   {
     "path": "run_reader_recovery_controls.py",
-    "sha256": "18fa82f47966d239c4516e4a458a77805bc49edd382d056e917dc5d498aafd38",
+    "sha256": "9cdbfeb6a1ae4a37d48aa53ed83c2ac213290decafb0346ffbd1b250bf0e303e",
     "target": "run_reader_recovery_controls.py"
   },
   {
@@ -2216,7 +2216,7 @@
   },
   {
     "path": "reader_recovery/CONTRACT-appdata-restic.md",
-    "sha256": "34276896bdd065d726fbcc6e8588bcb3a01160d739a514ae307672221dd3d874",
+    "sha256": "40f00899cf3a171f9b2a42bc23058ddb4da2cf86fd265133b16c1d6f167d6b3f",
     "target": "reader_recovery/CONTRACT-appdata-restic.md"
   },
   {
