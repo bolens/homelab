@@ -14,6 +14,21 @@ and body retirement. Legacy copy fixtures retain their default interface and
 provide no configured live backup proof. The configured archive route still
 requires its own Root-to-proof-child integration.
 
+The archive bridge components remain prospective. The pure scope profile derives
+the three app trees and exact effective configuration references from original
+inspections and bytes. Before backup, its caller must check both configuration
+references against the held original frame and actual pinned app-data classifier.
+Lexical tree membership does not establish selection. An external Worker file
+uses the exact fourth-file scope, including its original reference checks.
+
+The Reader restore projection borrows only the genuine restored database and
+present WAL/SHM descriptors. It exposes those exact leaves through read-only
+binds over an empty, separately owned skeleton outside writable scopes. It does
+not expose Native state, Worker configuration or the repository. The Native
+event observer uses a bounded poll-based stream that supports high descriptor
+numbers. These components provide no pause commands, Parent integration or
+live acceptance. Their tests do not release the configured archive hold.
+
 ## Source coverage
 
 The owning Parent retains its complete original source census, hashes, metadata,
