@@ -4,7 +4,7 @@ services:
   homarr-docker-socket-proxy:
     labels:
       logging: "false"
-    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0
+    image: ghcr.io/tecnativa/docker-socket-proxy:3.4
     container_name: homarr-docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -40,7 +40,7 @@ services:
   homarr:
     labels:
       logging: "false"
-    image: ghcr.io/homarr-labs/homarr:latest@sha256:44c480afe9df57ce9de44cb664aec53199ea19926ebdd4e590c7b2c2c0a5ef79
+    image: ghcr.io/homarr-labs/homarr:latest@sha256:d2be161def9e13933e5a0aa85c7bf61e414ac4595645a97d6e29e9efda6b3356
     container_name: homarr
     restart: unless-stopped
     cpus: 2.0
