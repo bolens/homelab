@@ -1,6 +1,6 @@
 services:
   dawarich:
-    image: freikin/dawarich:1.21.0@sha256:aae6cabd95c1dd5e5d4e2c920692a1b11524feec143d295a9bcc914df7ffdcdf
+    image: freikin/dawarich:1.23.0@sha256:c9c6a9c04fa2ad11c438fc0b0ea3b7d95fc7e6d8c7a3cfa98bf1fc5aef2dbfd4
     container_name: dawarich
     restart: unless-stopped
     env_file:
@@ -84,7 +84,7 @@ services:
       retries: 3
       start_period: 30s
   dawarich-redis:
-    image: redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+    image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     container_name: dawarich-redis
     restart: unless-stopped
     command:

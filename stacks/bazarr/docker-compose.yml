@@ -2,7 +2,7 @@ services:
   bazarr:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/bazarr:latest@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54
+    image: lscr.io/linuxserver/bazarr:latest@sha256:b3db4247d3afa0c68bc5aa311bedd67b1caf4b3eabc3a85577682970435d5013
     container_name: bazarr
     restart: unless-stopped
     # Audio extraction for subtitle synchronization invokes ffmpeg with

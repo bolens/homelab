@@ -2,7 +2,7 @@ services:
   ombi:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/ombi:latest@sha256:492a6f0b5d710a23fc3aff0c1c0027fbdb1419dcbc66edf7c2c2fc3680af08c1
+    image: lscr.io/linuxserver/ombi:latest@sha256:d72b80ed213650db5eb6dfeb7b35449007712948292bd981a4cd87965a73ccff
     container_name: ombi
     restart: unless-stopped
     cpus: 1.5
