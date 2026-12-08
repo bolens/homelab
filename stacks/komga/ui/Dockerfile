@@ -1,12 +1,12 @@
-FROM gotson/komga:1.30.0@sha256:3ae42f88511211e0ec2637d88f3df1b709d07cfb093427e58444ae200a62608e AS upstream
-FROM python:3.14-slim@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170 AS source
+FROM gotson/komga:1.30.2@sha256:e4198a0d529d2be70bee5012484538154897c2d3071043b133bdaeacb806444e AS upstream
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS source
 ADD --checksum=sha256:3116139680f120b5c40ea5dee6f8a30069a0c041c84eed339ce35753bfdd45c6 https://codeload.github.com/gotson/komga/tar.gz/ff800c21253793d4d3fd855651b82d4924915950 /tmp/source.tar.gz
 WORKDIR /source
 RUN tar -xzf /tmp/source.tar.gz --strip-components=1
 COPY patch-source.py import-title.ts /patch/
 RUN python /patch/patch-source.py /source/next-ui
 
-FROM node:26-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS webui
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS webui
 WORKDIR /build
 COPY --from=source /source/next-ui/ ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
