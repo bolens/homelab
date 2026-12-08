@@ -38,9 +38,11 @@ services:
       - ALLOW_EMPTY_PASSWORD=yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 30s
+      start_interval: 5s
     networks:
       - infisical
     volumes:
@@ -67,9 +69,11 @@ services:
       - infisical
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-infisical} -d ${POSTGRES_DB:-infisical}"]
-      interval: 5s
+      interval: 30s
       timeout: 10s
       retries: 10
+      start_period: 30s
+      start_interval: 5s
 
 networks:
   infisical:

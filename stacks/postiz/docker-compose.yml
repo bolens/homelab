@@ -81,10 +81,11 @@ services:
       - postiz
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postiz -d postiz"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
       start_period: 15s
+      start_interval: 5s
     logging: *logging
 
   postiz-redis:
@@ -105,9 +106,11 @@ services:
       - postiz
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 30s
+      start_interval: 5s
     logging: *logging
 
   temporal-postgres:
@@ -131,10 +134,11 @@ services:
       - temporal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U temporal -d temporal"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
       start_period: 15s
+      start_interval: 5s
     logging: *logging
 
   temporal:
