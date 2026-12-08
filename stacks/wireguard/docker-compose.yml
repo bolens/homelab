@@ -8,7 +8,7 @@ services:
   wireguard:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/wireguard:latest@sha256:236f9a9a89c701bc83f6d41007157dc77361114d14e56a08e846bb4499622e97
+    image: lscr.io/linuxserver/wireguard:latest@sha256:46c207bbe7dfaec357eba677f9a636df0f0619a692323a88ba077f803328235c
     container_name: wireguard
     cap_add:
       - NET_ADMIN

@@ -26,7 +26,7 @@ services:
   umami:
     labels:
       logging: "true"
-    image: ghcr.io/umami-software/umami:latest@sha256:e69d1a7932e9dab0fc523edc7be1f3a53f3c261f57856fc2167ae74a8fc022e8
+    image: ghcr.io/umami-software/umami:latest@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
     container_name: umami
     restart: unless-stopped
     init: true
