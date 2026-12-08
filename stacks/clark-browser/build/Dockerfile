@@ -1,8 +1,8 @@
 # clark-browser container: pinned PyPI client, patched Chromium and CDP adapter.
 # Upstream: https://github.com/clark-labs-inc/clark-browser
 
-FROM node:26-bookworm-slim@sha256:bc0a2afd3b74ce12222fc8bab99271e66257f021078f5f4a5d687a77d280c1d9 AS node
-FROM python:3.14-slim@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170
+FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS node
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 # Chromium system deps + digest-pinned Node (for agent-browser integration)
 COPY --from=node /usr/local/ /usr/local/
