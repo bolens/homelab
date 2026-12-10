@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: Shared browser fetcher; NET_RAW is dropped and destination policy requires host-level enforcement.
 runtime_security:
   privileged_services: []
   host_network_services: []
