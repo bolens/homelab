@@ -2,7 +2,7 @@ services:
   postiz:
     labels:
       logging: "true"
-    image: ghcr.io/gitroomhq/postiz-app:latest@sha256:1e376ff2cb781022d528f171719cf174cf693a985a30cb40eefb13eae3ddda13
+    image: ghcr.io/gitroomhq/postiz-app:latest@sha256:9c7dfad239f36f2c0af65978c6849d1f20a9b7960d74c0f74cb347e3b8566f92
     container_name: postiz
     restart: unless-stopped
     cpus: 4.0

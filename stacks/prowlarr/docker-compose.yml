@@ -2,7 +2,7 @@ services:
   prowlarr:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/prowlarr:latest@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf
+    image: lscr.io/linuxserver/prowlarr:latest@sha256:425932f2e287921add8ce5378730de5120e4375f697006d948f1cd6abc209f67
     container_name: prowlarr
     restart: unless-stopped
     cpus: 2.0

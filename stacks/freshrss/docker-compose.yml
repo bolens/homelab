@@ -6,7 +6,7 @@ services:
     labels:
       logging: "true"
     container_name: freshrss
-    image: lscr.io/linuxserver/freshrss:latest@sha256:33bc296f96a82e40b05b174a550c6f77587029286f3343911106341a1a275f94
+    image: lscr.io/linuxserver/freshrss:latest@sha256:da82ba5f86ba4b4207b799ad265ba8924aa8e537f6aa65cbf9fedfea86c05e3b
     env_file:
       - stack.env
     environment:
