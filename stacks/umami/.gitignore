@@ -1,3 +1,0 @@
-# Public, reviewed schema-scoped cleanup source.
-!retention.sql
-!tests/retention-fixture.sql
