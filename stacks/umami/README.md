@@ -38,6 +38,13 @@ The tracker endpoint must be reachable from visitors' browsers (same hostname as
 
 - Postgres data lives in the **`umami_pg_data`** named volume. Include it in your backup strategy if analytics history matters.
 
+PostgreSQL 18 uses `/var/lib/postgresql` as the volume boundary, with a
+version-specific data directory underneath. Before changing an existing deployment
+from the older `/var/lib/postgresql/data` mount, inspect its actual `PGDATA` and all
+attached volumes, verify an application-consistent backup through an isolated
+restore, and migrate the data layout. A mount edit alone does not move database
+files. See the [official image guidance](https://hub.docker.com/_/postgres).
+
 ## Links
 
 - [Documentation](https://umami.is/docs)

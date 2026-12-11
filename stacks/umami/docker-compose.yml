@@ -14,7 +14,7 @@ services:
       - path: stack.env
         required: false
     volumes:
-      - umami_pg_data:/var/lib/postgresql/data
+      - umami_pg_data:/var/lib/postgresql
     networks:
       - default
     healthcheck:
