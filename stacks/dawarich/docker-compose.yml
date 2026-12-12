@@ -1,6 +1,6 @@
 services:
   dawarich:
-    image: freikin/dawarich:1.21.0@sha256:aae6cabd95c1dd5e5d4e2c920692a1b11524feec143d295a9bcc914df7ffdcdf
+    image: freikin/dawarich:1.24.0@sha256:5634307e9c9a50abf86112dbda896ea20fc4116c51cf90e391b9c8633b563cf1
     container_name: dawarich
     restart: unless-stopped
     env_file:
