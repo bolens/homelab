@@ -157,7 +157,7 @@ do not configure the stock Woodpecker agent.
 
 The [publisher broker contract](publisher-broker/README.md) defines a separately
 selected `docker-compose.publisher-broker.yml` override for native GitHub
-publication. It authenticates exact Woodpecker 3.20.1 extension signatures and
+publication. It authenticates exact Woodpecker 3.21.0 extension signatures and
 returns short-lived, source-bound publication leases for the four configured
 repositories. Publisher helpers redeem them immediately before use through the
 existing HTTPS ingress; queueing does not consume the GitHub token lifetime.
