@@ -167,7 +167,7 @@ secrets disabled. Preparation requires explicit opt-in and never deploys it.
 
 ## Optional CI-only no-swap ancestor
 
-The [patched-agent contract](agent-patches/README.md) adds an administrator-only
+The [patched-agent contract](patches/README.md#ci-only-cgroup-parent) adds an administrator-only
 Docker cgroup parent while preserving the existing workflow-network creation fix.
 The optional `docker-compose.cgroup-parent.yml.example` and host slice are
 inactive by default. They do not
@@ -191,9 +191,8 @@ may also run in libvirt guests, each as a `woodpecker-agent.service` unit that
 pins its image ID. The [`upgrade/`](upgrade/) tools repeat that whole update
 for a new release.
 
-`patches/0002` carries the same workflow-network and cgroup-parent changes as
-the 3.20.1 [agent-only contract](agent-patches/README.md), rebased on the newer
-release; that contract's host-slice and qualification requirements still apply.
+[`patches/README.md`](patches/README.md) describes each patch and the
+cgroup parent's host-slice and qualification requirements.
 `runner` manages guests whose agent runs as a systemd unit. A guest started
 from the [VM agent Compose example](agent-vm/README.md) is updated through that
 Compose project instead.
