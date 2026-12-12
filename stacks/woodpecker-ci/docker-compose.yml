@@ -5,7 +5,7 @@ services:
   postgres:
     labels:
       logging: "true"
-    image: postgres:18-alpine
+    image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     container_name: woodpecker-postgres
     restart: unless-stopped
     cpus: 1.5
@@ -30,7 +30,7 @@ services:
   server:
     labels:
       logging: "true"
-    image: woodpeckerci/woodpecker-server:v3
+    image: woodpeckerci/woodpecker-server:v3.21.0@sha256:54000bd06b022dcac0b8fd987072c43766ed10b7643cf25ad9ff70af51196f08
     container_name: woodpecker-server
     restart: unless-stopped
     cpus: 2.0
@@ -58,7 +58,7 @@ services:
     profiles: [legacy-host-agent]
     labels:
       logging: "true"
-    image: woodpeckerci/woodpecker-agent:v3
+    image: woodpeckerci/woodpecker-agent:v3.21.0@sha256:9cf65859a977c20b44f27d4a1d69a5d1fcb2dfae21d2f6a08711f2b3cfac4e72
     container_name: woodpecker-agent
     restart: unless-stopped
     cpus: 1.0
