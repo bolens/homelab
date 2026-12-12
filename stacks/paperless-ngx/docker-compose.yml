@@ -15,7 +15,7 @@ services:
   db:
     labels:
       logging: "true"
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:19
     container_name: paperless-ngx-db
     restart: unless-stopped
     env_file:
@@ -34,7 +34,7 @@ services:
   webserver:
     labels:
       logging: "true"
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:d704e84f88300eb6ab001ab15720a2330ff99169cf9f94d6b8fcc44b63a84c84
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:1b19c2776eac9188d3ce2dde9795ef97260c190ba8ad5abf77a3f8a74e2125d0
     container_name: paperless-ngx
     restart: unless-stopped
     depends_on:
