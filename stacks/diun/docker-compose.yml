@@ -4,7 +4,7 @@ services:
   diun-docker-socket-proxy:
     labels:
       logging: "false"
-    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0
+    image: ghcr.io/tecnativa/docker-socket-proxy:3.4
     container_name: diun-docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -36,7 +36,7 @@ services:
   diun:
     labels:
       logging: "false"
-    image: crazymax/diun:latest@sha256:8cc638b4c54e8a0c47898a51b20dae73037ad43310168b5da543a311dc668f77
+    image: crazymax/diun:latest@sha256:f350e8e7cc0e3b33d500e2fc462ac9273d8954327f32e2501b34b6bef5a0de3e
     container_name: diun
     env_file:
       - stack.env

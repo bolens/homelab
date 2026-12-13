@@ -7,7 +7,7 @@ services:
   metube-init:
     labels:
       logging: "true"
-    image: ghcr.io/alexta69/metube:latest@sha256:6654866e76eab4228530dc5ed828ccfd702d1ee810feab2d629028272b399e14
+    image: ghcr.io/alexta69/metube:latest@sha256:e8a00e0db8304c255a6f4b8e27a203658ea8fa68fd1e94cb0a5d974d8cfa9f03
     container_name: metube-init
     user: "${PUID:-1000}:${PGID:-1000}"
     network_mode: none
@@ -26,7 +26,7 @@ services:
   metube:
     labels:
       logging: "true"
-    image: ghcr.io/alexta69/metube:latest@sha256:6654866e76eab4228530dc5ed828ccfd702d1ee810feab2d629028272b399e14
+    image: ghcr.io/alexta69/metube:latest@sha256:e8a00e0db8304c255a6f4b8e27a203658ea8fa68fd1e94cb0a5d974d8cfa9f03
     container_name: metube
     restart: unless-stopped
     depends_on:
