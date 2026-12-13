@@ -51,9 +51,11 @@ services:
           "CMD-SHELL",
           "pg_isready -U ${DATABASE_USER:-terminus} -d ${DATABASE_NAME:-terminus}",
         ]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 30s
+      start_interval: 5s
     mem_limit: 2g
     cpus: 1.0
 
@@ -89,10 +91,11 @@ services:
           "CMD-SHELL",
           'redis-cli -a "$$KEYVALUE_PASSWORD" -p 6379 ping | grep -q PONG',
         ]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
       start_period: 5s
+      start_interval: 5s
     mem_limit: 512m
     cpus: 0.5
 
