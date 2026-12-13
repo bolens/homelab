@@ -47,6 +47,11 @@ services:
       # Minutes. Repository defaults do not retroactively update existing repos.
       WOODPECKER_DEFAULT_PIPELINE_TIMEOUT: "30"
       WOODPECKER_MAX_PIPELINE_TIMEOUT: "60"
+      # Plugins that run privileged (Woodpecker 3 trusts none by default).
+      # Docker Buildx needs it to build images; untagged names match any
+      # tag or digest. Steps using them can't run commands, but the build
+      # itself runs privileged on its agent: see README "Privileged plugins".
+      WOODPECKER_PLUGINS_PRIVILEGED: "woodpeckerci/plugin-docker-buildx,codeberg.org/woodpecker-plugins/docker-buildx"
     depends_on:
       postgres:
         condition: service_healthy

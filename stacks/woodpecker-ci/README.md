@@ -153,6 +153,24 @@ hierarchy path to `--cgroup-parent`. For `woodpecker-ci.slice`, that is
 `/woodpecker.slice/woodpecker-ci.slice`. These Docker and BuildKit CLI flags
 do not configure the stock Woodpecker agent.
 
+## Privileged plugins
+
+Woodpecker 3 runs no plugin privileged by default; a pipeline that uses one
+of the formerly privileged plugins without it fails to lint as a whole, even
+when that step wouldn't run. Compose sets `WOODPECKER_PLUGINS_PRIVILEGED` to
+the [Docker Buildx plugin](https://woodpecker-ci.org/plugins/docker-buildx)
+under both of its names (`woodpeckerci/plugin-docker-buildx` and
+`codeberg.org/woodpecker-plugins/docker-buildx`), so repositories can build
+and publish images. Untagged entries match any tag or digest; a tagged entry
+must match exactly. Drone's `plugins/docker`, `plugins/gcr` and `plugins/ecr`
+stay off.
+
+A plugin step can't run its own commands, but the plugin runs a privileged
+Docker daemon and the Dockerfile builds inside it. The setting is
+server-wide: every agent may receive such a step. Keep those agents in
+dedicated VMs ([agent VMs](agent-vm/README.md)) and don't run an agent that
+holds the host Docker socket alongside it.
+
 ## Optional trusted publisher broker
 
 The [publisher broker contract](publisher-broker/README.md) defines a separately
