@@ -131,6 +131,25 @@ Run repository CI with the normal `022` umask: source-ancestor controls must
 observe an actual `0755` to `0700` fixture transition. Create private logs as
 `0600` separately rather than imposing `077` on the test processes.
 
+### Host Docker versus the rootless test daemon
+
+Stacks run only on the host's rootful Docker daemon: the `default` context at
+`/var/run/docker.sock`, reached directly or through `pkexec docker`. The
+workstation also runs a separate rootless daemon (`ci` context,
+`$XDG_RUNTIME_DIR/docker.sock`, data in `~/.local/share/docker`). It exists for
+disposable tests and CI image work, such as the utils repositories' offline CI
+image admission, and is isolated from the stacks on purpose: it has its own
+images, containers, volumes and networks, and cannot reach the host socket.
+
+- Never deploy, inspect, back up or recover a stack through the `ci` context.
+  Its empty state says nothing about a stack's health.
+- Do not export `DOCKER_HOST` or switch the default context to the rootless
+  socket in a shell used for stack work; select it per command for tests only.
+- Do not move stacks to rootless mode. Their port bindings, devices, GPU access,
+  NAS mounts and host networking depend on the rootful daemon.
+- Never add a user to the `docker` group to get test access. That grants root on
+  the host; use the `ci` context instead.
+
 GitHub job metadata can lag completed runner output. If `gh run view --log`
 refuses an apparently running job, the job-logs API may already provide its
 completed log. Check the required result job and runner assignment separately;
