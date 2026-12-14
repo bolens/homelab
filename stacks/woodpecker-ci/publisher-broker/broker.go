@@ -25,7 +25,7 @@ import (
 )
 
 const signatureName = "woodpecker-ci-extensions"
-const kanikoImage = "woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432"
+const kanikoImage = "woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b"
 const maxBody = 2 << 20
 
 var shaPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
