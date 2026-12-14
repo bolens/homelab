@@ -5,19 +5,19 @@ health:
   endpoint: /
   internal_only: false
 monitoring:
-  prometheus: false
+  prometheus: true
   uptime_kuma:
     external: true
     internal: true
   blackbox_exporter: true
-  grafana_dashboard: false
+  grafana_dashboard: true
 shared_resources: []
 type: web_app
 category: networking
 exposure:
-  behind_caddy: true
+  behind_caddy: false
   public_by_default: false
-  recommended_hostname: unbound.yourdomain.com
+  recommended_hostname: null
 data_profile:
   contains_pii: false
   contains_logs_only: false
@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Optional loopback mTLS control and private-interface exporter. No web listener or public ingress.'
 runtime_security:
   privileged_services: []
   host_network_services: []

@@ -175,6 +175,11 @@
     "dockerfile": "stacks/unbound/Dockerfile"
   },
   {
+    "image": "unbound-exporter",
+    "context": "stacks/unbound/exporter",
+    "dockerfile": "stacks/unbound/exporter/Dockerfile"
+  },
+  {
     "image": "vane",
     "context": "stacks/vane",
     "dockerfile": "stacks/vane/Dockerfile"

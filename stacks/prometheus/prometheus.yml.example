@@ -123,7 +123,7 @@ scrape_configs:
           - https://grafana.example.com
           - https://keycloak.example.com
           - https://paperless.example.com
-          - https://portainer.example.com
+          - https://arcane.example.com
           - https://prometheus.example.com
           - https://vault.example.com
 
@@ -159,7 +159,9 @@ scrape_configs:
           - https://crowdsec.example.com/health
           - https://gitea.example.com/api/healthz
           - https://immich.example.com/api/server/ping
-          - https://portainer.example.com/api/status
+          - https://arcane.example.com/api/health
+          - https://nextcloud.example.com/status.php
+          - https://collabora-online.example.com/hosting/discovery
           - https://prometheus.example.com/-/healthy
           - https://vault.example.com/alive
 
@@ -178,6 +180,28 @@ scrape_configs:
       - source_labels: [__name__]
         regex: 'probe_http_duration_seconds|probe_dns_lookup_time_seconds|probe_http_content_length|probe_http_uncompressed_body_length|probe_ip_protocol|probe_ip_addr_hash'
         action: drop
+
+  # Optional Paperclip origin check. Enable after verifying the existing
+  # private Caddy listener from the exporter and replacing both example names.
+  # - job_name: blackbox_paperclip_origin
+  #   metrics_path: /probe
+  #   scrape_interval: 1m
+  #   scrape_timeout: 15s
+  #   params:
+  #     module: [paperclip_origin_health]
+  #     hostname: [paperclip.example.com]
+  #   static_configs:
+  #     - targets:
+  #         - http://caddy-origin.example.com:80/api/health
+  #       labels:
+  #         instance: paperclip.example.com
+  #         service: paperclip
+  #         probe_route: internal
+  #   relabel_configs:
+  #     - source_labels: [__address__]
+  #       target_label: __param_target
+  #     - target_label: __address__
+  #       replacement: blackbox-exporter:9115
 
   # Non-alerting inventory set (large/noisy list: auth redirects, DNS gaps, etc.).
   - job_name: blackbox_nonalert
@@ -297,7 +321,6 @@ scrape_configs:
           - https://nzbget.example.com
           - https://nzbhydra.example.com
           - https://oasis.example.com
-          - https://office.example.com
           - https://onionprobe.example.com
           - https://open-notebook.example.com
           - https://opengist.example.com
@@ -405,7 +428,6 @@ scrape_configs:
           - https://minio-console.example.com/minio/health/live
           - https://n8n.example.com/healthz
           - https://naisho.example.com/up
-          - https://office.example.com/hosting/discovery
           - https://paperless-ai.example.com/health
           - https://pwpush.example.com/up
           - https://plex.example.com/identity

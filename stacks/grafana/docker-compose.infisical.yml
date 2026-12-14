@@ -1,0 +1,7 @@
+# Opt-in file delivery. Install the unchanged key before deployment.
+services:
+  grafana:
+    environment:
+      GF_SECURITY_SECRET_KEY__FILE: /run/secrets/grafana_secret_key
+    volumes:
+      - ${GRAFANA_SECRET_KEY_FILE:?Set a verified private key file}:/run/secrets/grafana_secret_key:ro
