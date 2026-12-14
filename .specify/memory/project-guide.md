@@ -149,6 +149,12 @@ images, containers, volumes and networks, and cannot reach the host socket.
   NAS mounts and host networking depend on the rootful daemon.
 - Never add a user to the `docker` group to get test access. That grants root on
   the host; use the `ci` context instead.
+- Clean up each task's artifacts on the `ci` daemon once its work is confirmed
+  (merged, published and verified, or abandoned with its evidence retained),
+  without waiting to be asked. Remove that task's containers, images, build
+  cache and volumes by exact name or digest. Do not run a daemon-wide prune
+  while other test work may be using it, and never prune the host daemon. Keep
+  only general tooling images and anything a registry does not already hold.
 
 GitHub job metadata can lag completed runner output. If `gh run view --log`
 refuses an apparently running job, the job-logs API may already provide its
