@@ -20,6 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
+import writer_turn
 from pdf_conversion import Pending as PDFPending
 
 SUFFIXES = ('.cbt.tar.zst', '.cbt.tar.gz', '.cbt.tar.bz2', '.cbt.tar.xz',
@@ -92,6 +93,8 @@ def api_path(value):
 
 
 def request(base, route, data=None, key=None, form=None, text=False, limit=None):
+    turn=writer_turn.current()
+    if turn:turn.check()
     headers = {}
     if key:
         headers['X-API-Key'] = key
@@ -190,6 +193,11 @@ class Reader:
 class Normalizer:
     def __init__(self, config, reader=None):
         self.config = config
+        if type(config.get('deterministic_discovery',False)) is not bool:
+            raise ValueError('deterministic_discovery must be boolean')
+        if config.get('deterministic_discovery',False) and not (
+                isinstance(config.get('writer_state'),str) and config['writer_state']):
+            raise ValueError('Deterministic discovery requires existing writer coordination')
         tagging = (config.get('mylar') or {}).get('tag_converted', False)
         refresh = (config.get('mylar') or {}).get('refresh_reader_after_tagging', False)
         if type(tagging) is not bool or type(refresh) is not bool or ((tagging or refresh) and

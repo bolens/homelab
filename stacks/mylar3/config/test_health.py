@@ -41,7 +41,7 @@ class HealthTest(unittest.TestCase):
             workflow=SimpleNamespace(state_health=lambda:{'valid':True}))
         with patch.dict(sys.modules,{'mylar':app,'mylar.queues':SimpleNamespace(queue_info=lambda:[])}):
             self.assertEqual(worker_health.snapshot()['downloaded'],3)
-        app.queue_control.diagnostics.assert_called_once_with([], persist=False)
+        app.queue_control.diagnostics.assert_not_called()
 
     def test_probe_uses_configured_url_root(self):
         import health, json, tempfile
@@ -53,6 +53,9 @@ class HealthTest(unittest.TestCase):
             with patch.dict(health.os.environ,MYLAR_CONFIG_DIR=directory), patch.object(health.urllib.request,'urlopen',return_value=reply) as request:
                 self.assertEqual(health.main(),0)
             self.assertEqual(request.call_args.args[0].full_url,'http://127.0.0.1:8090/comics/api')
+            from urllib.parse import parse_qs
+            self.assertEqual(parse_qs(request.call_args.args[0].data.decode())['writer_wait'], ['10'])
+            self.assertEqual(request.call_args.kwargs['timeout'], 15)
 
     def test_real_health_keeps_progress_in_memory_without_replacing_durable_telemetry(self):
         import tempfile, queue_control, queue_progress, worker_health

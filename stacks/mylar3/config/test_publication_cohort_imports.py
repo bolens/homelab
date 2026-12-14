@@ -18,7 +18,7 @@ class Controls(unittest.TestCase):
   with tempfile.TemporaryDirectory()as folder:
    root=Path(folder);base=self.sdk_fixture(root)
    self.assertEqual(verify_required_sdk(root,base),2)
-   base['base_installed_sources']['pack_intake.py']='8e544c6ad5936f09d9cb895a511198d1c5eb283bebadd68e3907cd7bfebacb89'
+   base['base_installed_sources']['pack_intake.py']='6d03eb6585b487de4eb29911f41ae5185c1a403307cc06978babcf32b9bdcd47'
    with self.assertRaises(AssertionError):verify_required_sdk(root,base)
  def test_required_sdk_refuses_symlink_even_when_bytes_match(self):
   with tempfile.TemporaryDirectory()as folder:

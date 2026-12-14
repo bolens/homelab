@@ -196,6 +196,37 @@ progress, and a manual scan fails health after 15 minutes in the same invocation
 Repeated scans do not count as import progress. Missing or invalid telemetry keeps
 the conservative backlog classification.
 
+Background Wanted searches enter native admission before checking workflow
+reservations and dispatching downloads. Provider requests and rate-limit waits
+run outside Writer; their observation updates take separate admitted windows.
+DDL selection, intake admission and priority
+consumption share the same Writer window. Refused work stays queued; no recovery
+marker is cleared to force progress. Archive transfers run outside that selection
+window. Retry, cooldown and completion state use separate admitted windows.
+Completion waits for admission without repeating the download; a mutation or
+exit failure is never replayed. Streaming progress samples skip busy Writer
+windows and pending worker turns, while actual completion still requires full
+native admission.
+Search maintenance observes sixteen existing library entries per tick in rotating
+order, so status polling does not rescan the entire NFS library under Writer.
+These rolling observations grant no import acknowledgement or publication rights;
+full presence checks remain available to their existing callers.
+Scheduled Wanted scans wait for an active individual search and then enqueue
+eligible issues under admission, rather than losing the scheduled pass until
+the next interval. They preserve the active search lock and provider pacing.
+NZB monitoring records queue ownership and completion under admission while
+downloader polling runs outside Writer, so waiting for a download cannot block
+other native work.
+
+Matching workers may opt into a bounded deterministic turn through the existing
+`media-writer` mount; see [worker scheduling](../komga/README.md#restricted-recurring-pack-recovery).
+Native background operations yield at their next safe admission boundary while
+the original request is valid. Already admitted work finishes. Primary-key APIs
+retain scheduling access and perform all existing publication checks. Admitted
+health advertises `workflow.worker_turn: 1`. The request is scheduling state,
+grants no publication rights, expires within five minutes on the same boot, and
+is not a recovery marker. Unknown or expired requests grant no priority.
+
 After admitted startup, a transient publication `held` / `writer-busy` sample can
 report current worker liveness without opening the catalog, workflow Store or
 cache policy. Health allows at most 15 continuous minutes of contention when all
@@ -347,7 +378,10 @@ and DDL identity. The serial worker retries it after other queued work. Invalid
 writer state and failures after processing starts still require review. Ordinary
 HTTP and API requests also wait for a transient Writer-busy probe, then recheck
 publication authority under the acquired Writer. A busy probe alone does not require
-startup review or restart. Durable holds and incomplete startup still refuse entry;
+startup review or restart. The health probe requests up to ten seconds of Writer
+wait within its existing twenty-second container deadline, so recurring passes do
+not keep every full observation at the same busy boundary. Recovery fences refuse
+immediately rather than consuming the contention retry window. Durable holds and incomplete startup still refuse entry;
 self-admitted recovery APIs retain their separate admission rules. Existing
 downloads stranded by an older image need a verified resubmission of the retained
 archive. Pack downloads are not marked imported based on one member issue. Explicit
@@ -731,6 +765,17 @@ When publication review holds a web request, Mylar shows a responsive status pag
 with recovery steps, a link to this guide, and a retry link for the current page.
 It does not load the catalog or offer controls to clear the hold or restart the
 service. Review and restart remain separate operator actions.
+
+A valid publication census with `startup-restart-required` can coexist with a
+catalog startup refusal. Check the native log and `mylar.db` companions as well
+as `workflow.sqlite`; a retained catalog rollback journal blocks initialization
+before queues start. Do not delete the journal or disable the startup check.
+Quiesce Mylar and the coordinated worker under their native Writer, preserve the
+database and journal together in Restic, and verify an isolated restore. Review
+SQLite recovery on independent copies using the deployed engine before applying
+it to the original. Compare logical records and integrity, preserve the original
+database inode and publication controls, release the external guard, then start
+Mylar and verify admitted health before resuming the worker.
 
 Mylar startup checks publication authority before database maintenance and leaves
 pending media recovery held for explicit authenticated review. It does not replay
@@ -1712,6 +1757,10 @@ and their resources remain preserved; no automatic retry or network cleanup runs
 The image also installs the canonical negative-retirement reader cohort through
 `patch_publication_reader_cohort.py`. Build checks verify exact module bytes and
 shared SDK identities, while mechanical tests use separate temporary fixtures.
+The canonical workflow owns its queue admission and rolling observations, so
+installed workflow bytes remain exact. `scripts/sync-publication-reader.py`
+refreshes the current finite cohort and configured-base pins together; its
+`--check` mode rejects stale joins. Historical source fixtures remain frozen.
 The cohort adds no settings, mounts, ports or privileges. Owning reader admission
 remains held until the reviewed lifecycle parent and current producer pins are
 installed and connected runtime, NFS and live terminal verification pass.

@@ -136,7 +136,7 @@ def ordinary_pipeline_controls(source, directory):
     for path in sorted(source.glob('*.py')):
         assert path.is_file() and not path.is_symlink(), 'ordinary pipeline expected regular source'
         expected[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert len(expected) == 180, 'ordinary pipeline expected complete native source'
+    assert len(expected) == 182, 'ordinary pipeline expected complete native source'
     target = Path(directory) / 'ordinary-pipeline-expected.json'
     raw = (json.dumps(expected, sort_keys=True, indent=2) + '\n').encode()
     with target.open('xb') as handle:
@@ -285,6 +285,9 @@ with tempfile.TemporaryDirectory() as directory:
         if test in OWNING_SUITES:
             continue
         subprocess.run([sys.executable, str(FIXES / test)], check=True,env=dict(os.environ,MYLAR_WORKFLOW_SOURCE=str(source)))
+    subprocess.run([sys.executable, str(FIXES / 'test_queue_admission.py')], check=True,
+                   env=dict(os.environ, MYLAR_SEARCH_QUEUE_SOURCE=str(source/'queues/search.py')))
+    subprocess.run([sys.executable, str(FIXES / 'test_writer_turn.py')], check=True)
     environment = dict(os.environ, MYLAR_WORKFLOW_SOURCE=str(source), PYTHONDONTWRITEBYTECODE='1')
     with ThreadPoolExecutor(max_workers=OWNING_WORKERS) as executor:
         futures = [(test, executor.submit(owning_suite, test, environment)) for test in selected_owning_suites(PHASE)]

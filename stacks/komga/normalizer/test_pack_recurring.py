@@ -58,6 +58,80 @@ class Discovery(AuthorityFixture, unittest.TestCase):
         m.prepare.assert_called_once_with(packs_only=True)
         self.assertFalse(self.writer.fenced())
 
+    def test_known_readonly_native_contention_is_a_wait_without_processing(self):
+        from publication_guard import RemoteWriterBusy
+        module, worker, m, init = self.fixture([])
+        m.prepare.side_effect = RemoteWriterBusy('private native detail')
+        with (patch('publication_guard.Authority.__init__', init),
+              patch.object(module, 'Maintenance', return_value=m),
+              patch.object(module, 'Packs') as packs,
+              self.assertRaises(Busy) as error):
+            module.discover(worker)
+        self.assertIsInstance(error.exception, RemoteWriterBusy)
+        self.assertNotIn('private', str(error.exception))
+        m.prepare.assert_called_once_with(packs_only=True)
+        packs.assert_not_called()
+        self.assertFalse(self.writer.fenced())
+
+    def test_recovery_appearing_during_preparation_is_not_a_transient_wait(self):
+        from publication_guard import RemoteWriterBusy
+        module, worker, m, init = self.fixture([])
+        marker = self.writer.root/'archive-repair-v1.pending'
+        def blocked(**kwargs):
+            marker.write_bytes(b'original recovery evidence')
+            raise RemoteWriterBusy('private detail')
+        m.prepare.side_effect = blocked
+        with (patch('publication_guard.Authority.__init__', init),
+              patch.object(module, 'Maintenance', return_value=m),
+              self.assertRaises(RemoteWriterBusy) as error):
+            module.discover(worker)
+        self.assertNotIsInstance(error.exception, Busy)
+        self.assertEqual(marker.read_bytes(), b'original recovery evidence')
+
+
+
+    def test_deterministic_pass_requires_matching_native_and_cleans_owned_request(self):
+        import writer_turn
+        module,worker,m,init=self.fixture([])
+        worker.config['deterministic_discovery']=True
+        m.prepare.return_value=NativeBatch(worker,{'getHealth':{'workflow':{'worker_turn':1}},
+                                                 'packWork':{'enabled':True,'packs':[]}})
+        with patch('publication_guard.Authority.__init__',init),patch.object(module,'Maintenance',return_value=m):
+            result=module.tick(worker)
+        self.assertEqual(result['captures'],0)
+        m.prepare.assert_called_once_with(packs_only=True)
+        self.assertFalse((self.writer.root/writer_turn.NAME).exists())
+        self.assertFalse(self.writer.fenced())
+
+    def test_deterministic_pass_refuses_missing_native_support(self):
+        import writer_turn
+        module,worker,m,init=self.fixture([])
+        worker.config['deterministic_discovery']=True
+        m.prepare.return_value=NativeBatch(worker,{'getHealth':{'workflow':{}},
+                                                 'packWork':{'enabled':True,'packs':[]}})
+        with patch('publication_guard.Authority.__init__',init),patch.object(module,'Maintenance',return_value=m),self.assertRaises(Unavailable):
+            module.tick(worker)
+        self.assertFalse((self.writer.root/writer_turn.NAME).exists())
+        self.assertFalse(self.writer.fenced())
+
+    def test_requested_turn_visits_one_capture_before_yielding(self):
+        module,worker,m,init=self.fixture([])
+        worker.config['deterministic_discovery']=True
+        with patch.object(module,'discover',return_value=[('a'*64,'1'),('b'*64,'2')]),patch.object(module,'run',return_value={'import_requests':0,'maintenance_requests':0}) as selected:
+            result=module.tick(worker)
+        self.assertEqual(result['captures'],1)
+        selected.assert_called_once_with(worker,'a'*64,'1')
+        self.assertFalse(self.writer.fenced())
+
+    def test_owned_turn_does_not_replay_uncertain_selected_operation(self):
+        import writer_turn
+        module,worker,m,init=self.fixture([])
+        worker.config['deterministic_discovery']=True
+        with patch.object(module,'discover',return_value=[('a'*64,'1'),('b'*64,'2')]),patch.object(module,'run',side_effect=Unavailable('uncertain')) as selected,self.assertRaises(Unavailable):
+            module.tick(worker)
+        selected.assert_called_once_with(worker,'a'*64,'1')
+        self.assertFalse((self.writer.root/writer_turn.NAME).exists())
+
     def test_unknown_duplicate_or_oversized_work_never_selects(self):
         row = {"id": "a" * 64, "ddl_id": "1", "phase": "discovered"}
         variants = [
@@ -263,6 +337,72 @@ class Scheduler(unittest.TestCase):
 
 
 class Loop(unittest.TestCase):
+    def observed_admission_wait(self, first_error=False):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from media_writer import Writer
+        from publication_guard import RemoteWriterBusy
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            writer = Writer(root/'writer', create=True)
+            worker = SimpleNamespace(state=root, config={'writer_state':str(writer.root),
+                'poll_seconds':30, 'maintenance':{'pack_import':True,'auto_import':True}})
+            calls = []
+            def selected(worker, stopping):
+                calls.append(True)
+                if len(calls) == 1:
+                    if first_error:
+                        raise Unavailable('private uncertainty')
+                    return dict(captures=0, import_requests=0, maintenance_requests=0, complete=False)
+                os.kill(os.getpid(), signal.SIGTERM)
+                pack_only._admission_refusal(writer, RemoteWriterBusy('private detail'))
+            output = StringIO()
+            with (patch.object(pack_only, 'tick', side_effect=selected),
+                  patch.object(pack_only, '_interval', return_value=0), redirect_stdout(output)):
+                pack_only.serve(worker)
+            self.assertEqual(len(calls), 2)
+            observed = [json.loads(line) for line in output.getvalue().splitlines()]
+            self.assertEqual(len(observed), 2)
+            self.assertEqual(observed[1]['state'], 'waiting')
+            self.assertEqual(observed[1]['checked_at'], observed[0]['checked_at'])
+            return observed
+
+    def test_readonly_admission_wait_does_not_refresh_completed_check(self):
+        observed = self.observed_admission_wait()
+        self.assertEqual(observed[0]['state'], 'checked')
+        self.assertEqual(observed[1]['errors'], [])
+
+    def test_readonly_wait_cannot_clear_prior_uncertainty(self):
+        observed = self.observed_admission_wait(first_error=True)
+        self.assertEqual(observed[1]['errors'], ['Guarded pack pass requires review'])
+
+    def test_every_durable_recovery_marker_keeps_busy_status_held(self):
+        from media_writer import Writer
+        for name in pack_only._RECOVERY_MARKERS:
+            with self.subTest(marker=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                writer = Writer(root/'writer', create=True)
+                marker = writer.root/name
+                marker.write_bytes(b'mylar-media-writer-v1\n')
+                worker = SimpleNamespace(state=root, config={'writer_state':str(writer.root),
+                    'poll_seconds':30, 'maintenance':{'pack_import':True,'auto_import':True}})
+                with patch.object(pack_only, 'tick', side_effect=Busy('blocked')), self.assertRaises(Unavailable):
+                    pack_only.serve(worker, once=True)
+                status = json.loads((root/'status.json').read_text())
+                self.assertEqual(status['errors'], ['Pack recovery pending'])
+                self.assertEqual(marker.read_bytes(), b'mylar-media-writer-v1\n')
+
+    def test_body_remote_contention_is_still_held_without_replay(self):
+        from publication_guard import RemoteWriterBusy
+        with tempfile.TemporaryDirectory() as directory:
+            worker = SimpleNamespace(state=Path(directory), config={'poll_seconds':30,
+                'maintenance':{'pack_import':True,'auto_import':True}})
+            with patch.object(pack_only, 'tick', side_effect=RemoteWriterBusy('private dispatch detail')) as tick, self.assertRaises(Unavailable):
+                pack_only.serve(worker, once=True)
+            self.assertEqual(tick.call_count, 1)
+            self.assertEqual(json.loads((worker.state/'status.json').read_text())['errors'],
+                             ['Guarded pack pass requires review'])
+
     def test_real_process_shutdown_finishes_pass_without_second_tick(self):
         with tempfile.TemporaryDirectory() as directory:
             program = """
@@ -343,6 +483,17 @@ pack_only.serve(worker)
             (root / "status.json").write_text(json.dumps(good))
             with self.assertRaises(Unavailable):
                 pack_only.check_health({"poll_seconds": 30}, root)
+
+    def test_deterministic_health_bounds_last_success_by_turn_and_poll(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'heartbeat').touch()
+            status=dict(mode='packs-only',state='checked',checked_at=time.time()-250,errors=[])
+            (root/'status.json').write_text(json.dumps(status))
+            pack_only.check_health({'poll_seconds':30,'deterministic_discovery':True},root)
+            with self.assertRaises(Unavailable):pack_only.check_health({'poll_seconds':30},root)
+            status['checked_at']=time.time()-331
+            (root/'status.json').write_text(json.dumps(status))
+            with self.assertRaises(Unavailable):pack_only.check_health({'poll_seconds':30,'deterministic_discovery':True},root)
 
     def test_repeated_wait_does_not_refresh_last_completed_check(self):
         import contextlib

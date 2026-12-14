@@ -108,7 +108,7 @@ class ProcessingTest(unittest.TestCase):
         self.assertNotIn("for isid in issinfo['issues']:",search((SOURCE/'search.py').read_text()))
         source=scheduler((SOURCE/'queues/ddl.py').read_text())
         self.assertEqual(scheduler(source),source)
-        self.assertIn('queue_schedule.take(queue)',source)
+        self.assertIn('queue_admission.ddl_take(queue, queue_schedule, queue_control.begin)',source)
 
     @unittest.skipUnless(SOURCE and (SOURCE/'__init__.py').exists(), 'native image source required')
     def test_startup_preserves_incomplete_series_with_issue_or_annual(self):

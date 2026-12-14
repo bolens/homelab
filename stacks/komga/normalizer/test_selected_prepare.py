@@ -53,15 +53,27 @@ class SelectedContention(unittest.TestCase):
    with self.subTest(command=failed),self.assertRaises(RemoteWriterBusy):self.m.prepare('a'*64,'274610')
    self.worker.reader.books.assert_not_called()
    self.assertEqual(self.calls,[('getHealth',{})]if failed=='getHealth'else[('getHealth',{}),('packWork',{'pack_id':'a'*64,'ddl_id':'274610'})])
- def test_unfiltered_and_recurring_prepare_do_not_gain_retry_authority(self):
+ def test_unfiltered_prepare_keeps_original_unavailable_batch_policy(self):
   from publication_guard import RemoteWriterBusy
-  for kwargs in ({},{'packs_only':True}):
+  for kwargs in ({},):
    self.calls.clear()
    def api(command,**kw):
     self.calls.append((command,kw));raise RemoteWriterBusy('remote admission')
    self.m.mylar=api;batch=self.m.prepare(**kwargs)
    self.assertTrue(self.calls)
    with self.assertRaises(Unavailable):batch.read(self.worker,'packWork')
+ def test_recurring_remote_contention_stops_before_reader_collection(self):
+  from publication_guard import RemoteWriterBusy
+  for failed in ('getHealth','packWork'):
+   self.calls.clear();self.worker.reader.books.reset_mock()
+   def api(command,**kw):
+    self.calls.append((command,kw))
+    if command==failed:raise RemoteWriterBusy('private remote detail')
+    return {'command':command}
+   self.m.mylar=api
+   with self.subTest(command=failed),self.assertRaises(RemoteWriterBusy):self.m.prepare(packs_only=True)
+   self.worker.reader.books.assert_not_called()
+   self.assertEqual(self.calls,[('getHealth',{})]if failed=='getHealth'else[('getHealth',{}),('packWork',{})])
  def test_real_remote_probe_in_selected_api_is_not_swallowed(self):
   import fcntl,os
   from publication_guard import remote_unlocked,RemoteWriterBusy
