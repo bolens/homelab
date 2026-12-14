@@ -115,3 +115,43 @@ Do not add Librarr's mixed Torznab feed as a Z-Library indexer: the inspected
 Librarr v1.4.1 feed does not translate authenticated direct ebook downloads into
 Bookshelf's torrent/Usenet download-client workflow. File visibility does not
 establish an automatic successful import or fulfillment.
+
+## Infisical secret delivery
+
+An optional Infisical project can own the Bookshelf API key, configured client/indexer
+credentials, Hardcover token and metadata PostgreSQL passwords. Keep production values
+in `prod:/`; keep committed examples as placeholders.
+
+Native settings and databases remain required consumers of these credentials.
+Migrating a value to Infisical does not remove it from the application or rotate
+it. Coordinate rotations across the server, clients and Infisical, then verify
+authentication. Refreshing an environment cache alone does not change a native
+API key or database password.
+
+For environment-based credentials, use an owner-only delivery cache and an
+explicit deployment wrapper. Verify that the resolved settings match the running
+service before removing migrated assignments from `stack.env` and `.env`. Keep
+non-secret configuration and the cache needed for offline restarts. Restrict
+cache and native configuration permissions, and avoid printing rendered Compose
+models. Rehearse recovery using the same credential bindings.
+
+Before an image or catalog update, follow the
+[app-data-only Restic workflow](../../documents/BACKUP-AND-RECOVERY.md). Back up
+complete configuration, SQLite/cache state, required credentials and dependent
+metadata database dumps in the existing Restic repository. Quiesce affected
+writers or use consistent database snapshots. Record the actual snapshot and
+verify an isolated app-data restore, including SQLite integrity with required
+WAL/SHM companions. Do not copy the book library or completed downloads into
+backup trees. Verify their IDs, paths, associations and hashes in place, and
+prevent unreviewed imports from overwriting originals.
+
+Test a candidate without external network access and with media mounted read-only.
+Compare stable library records and integrations before restoring normal writer
+access. Retain the prior image and verified Restic recovery point until acceptance.
+Restore matching app data with the prior image if rollback is needed. After
+verified completion, remove disposable restore/staging and review artifacts while
+preserving normal Restic retention and unresolved original payloads.
+
+Back up each metadata PostgreSQL database with an application-consistent dump
+and verify a disposable restore before changing its image or data. Preserve
+custom metadata flags and both Hardcover/Goodreads credential bindings.

@@ -205,3 +205,10 @@ sidecar.
 
 From this directory: `docker compose up -d`.
 In Portainer: Stacks → Add stack → paste the compose, deploy.
+
+## Companion image maintenance
+
+The Lacus build pins 1.28.1 and its matching Playwright dependencies. Keep the
+Valkey source on the 8.0 release line, currently 8.0.12. Rebuild and verify the
+capture manager, queue recovery and Tor/onion captures before deployment. The
+Tor companion uses Alpine 3.24.4. These custom images require manual rebuilds.

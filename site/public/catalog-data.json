@@ -595,7 +595,7 @@
   },
   {
     "name": "Keycloak – identity provider / SSO",
-    "category": "Monitoring",
+    "category": "Security",
     "summary": "Keycloak is an open-source identity and access management solution. It provides SSO, identity brokering, and user management, and can act as an OpenID Connect / OAuth 2.0 / SAML IdP for your other stacks (e.g. Outline, Grafana, Immich, Linkwarden).",
     "url": "apps/keycloak/"
   },

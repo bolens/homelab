@@ -2,13 +2,13 @@ services:
   postgres:
     labels:
       logging: "true"
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:1018733457011bf88d81db98cf43aac6d5150afc18787dbe204771fedf80ff95
     container_name: keycloak-postgres
     restart: unless-stopped
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-keycloak}
       - POSTGRES_USER=${POSTGRES_USER:-keycloak}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Supply POSTGRES_PASSWORD through stack.env or managed delivery}
       - PGDATA=/var/lib/postgresql/data
     volumes:
       - keycloak_pg18_data:/var/lib/postgresql/data
@@ -35,11 +35,11 @@ services:
       - stack.env
     environment:
       - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN:-admin}
-      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD:?Supply KEYCLOAK_ADMIN_PASSWORD through stack.env or managed delivery}
       - KC_DB=postgres
       - KC_DB_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB:-keycloak}
       - KC_DB_USERNAME=${POSTGRES_USER:-keycloak}
-      - KC_DB_PASSWORD=${POSTGRES_PASSWORD}
+      - KC_DB_PASSWORD=${POSTGRES_PASSWORD:?Supply POSTGRES_PASSWORD through stack.env or managed delivery}
       - KC_PROXY_HEADERS=xforwarded
       - KC_HTTP_ENABLED=true
       - KC_HOSTNAME=${KC_HOSTNAME}

@@ -57,3 +57,11 @@ Tailscale clients at least 1.80.0. Upstream recommends 1.104.4 or newer for the
 separate Tailscale SSH security fixes. Updating this server image does not update
 node clients. Preserve existing configuration, database and keys when rehearsing
 the update, and verify registration, OIDC and configured metrics access.
+
+## Infisical secret delivery
+
+Use a dedicated Infisical project with production values in `prod:/` for the persistent Noise private key and any configured OIDC client secret. Preserve native user, node, route and enrollment records with the same server identity.
+
+Follow [secret delivery and recovery](../../documents/INFISICAL-DELIVERY.md) when adopting the
+running deployment. Keep committed examples as placeholders. Preparation keeps
+existing runtime configuration and does not fetch secrets or start containers.

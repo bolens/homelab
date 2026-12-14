@@ -3,7 +3,7 @@ default_port: null
 databases:
 - mysql
 health:
-  endpoint: /
+  endpoint: /api/heartbeat
   internal_only: false
 monitoring:
   prometheus: false
@@ -48,7 +48,7 @@ volumes:
   role: app_data
   critical: true
 - name: romm_library
-  role: app_data
+  role: media
   critical: true
 - name: romm_assets
   role: app_data

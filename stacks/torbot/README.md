@@ -73,3 +73,10 @@ If the `torbot` binary is not found: `docker compose exec torbot python -m torbo
 ## Portainer
 
 Stacks → Add stack → **Repository** → Compose path `stacks/torbot/docker-compose.yml`. The GHCR images require no overrides. Set `TORBOT_IMAGE` and `TORBOT_TOR_IMAGE` only when using another registry.
+
+## Source and base updates
+
+The image pins TorBot 4.3.1 and runs its upstream tests during the build, including
+malicious-title export containment tests. Keep `requirements.lock` and its hashed
+`requirements.txt` synchronized. The Tor companion uses Alpine 3.24.4. These
+custom images require a reviewed rebuild and stay outside automatic installation.
