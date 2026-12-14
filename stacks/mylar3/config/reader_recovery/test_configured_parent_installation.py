@@ -124,7 +124,7 @@ class Installation(unittest.TestCase):
         self.assertNotEqual(new,old)
         self.assertEqual(base['base_installed_sources'][name],new)
         historical=self.historical_map()
-        self.assertEqual(m.sha(historical),'c1c807169c6294bfa139b12e03a53222d54c1456853446a4ede4db13fd5ee424')
+        self.assertEqual(m.sha(historical),'b6d0c3571128ac80c57961bd9396bd719b302b30578afb9763238bc531e7df1c')
         before=json.loads(historical)
         self.assertEqual([n for n in base['required_sdk_names'] if n!='worker_health.py'],before['required_sdk_names'])
         self.assertEqual(set(base['base_installed_sources']),set(before['base_installed_sources']))
@@ -135,7 +135,7 @@ class Installation(unittest.TestCase):
         raw,sdk=self.base_map();files,receipt=m.build(self.sources,self.path)
         new=sdk['publication_archive_adoption.py'];old='29a7580ecfcb2f9ead388dd0b3ad4f2954ee6fdc0d431508af87b34798e900e9'
         stale=self.historical_map()
-        self.assertEqual(m.sha(stale),'c1c807169c6294bfa139b12e03a53222d54c1456853446a4ede4db13fd5ee424')
+        self.assertEqual(m.sha(stale),'b6d0c3571128ac80c57961bd9396bd719b302b30578afb9763238bc531e7df1c')
         with self.assertRaisesRegex(m.Held,'configured-base-source-manifest'):m.configured_maps(sdk,stale,files,receipt)
         old_sdk=dict(sdk);old_sdk['publication_archive_adoption.py']=old
         with self.assertRaisesRegex(m.Held,'configured-base-sdk-pins'):m.configured_maps(old_sdk,raw,files,receipt)
@@ -236,10 +236,10 @@ class CurrentBase(unittest.TestCase):
          hashlib.sha256(Path(__file__).parent.parent.joinpath('pack_catalog.py').read_bytes()).hexdigest()),
         ('pack_intake.py',
          hashlib.sha256(Path(__file__).parent.parent.joinpath('pack_intake.py').read_bytes()).hexdigest()))
-    OLD_PINS=(('getcomics.py','200db5062daec20e226de5d59b20624e5c7e73ae43a555327156c9167718b744'),('comic_retained_standalone_action.py','6c2e263ae168b902e7cf2b085ee7e025c5b0f621699285b358d6da6193c7f978'),('publication_guard.py','a07fae80712894ca67433db570b89b0382fc7f328d4c98b4c54fa2fcfa1752b1'),('api.py',
+    OLD_PINS=(('getcomics.py','200db5062daec20e226de5d59b20624e5c7e73ae43a555327156c9167718b744'),('comic_retained_standalone_action.py','3da7fb0fc4c72ac20b321e405a5567db8d173bf6e27ab25994b89aaf1df6b680'),('publication_guard.py','a07fae80712894ca67433db570b89b0382fc7f328d4c98b4c54fa2fcfa1752b1'),('api.py',
                   '23b8e01c547f70a8dd74004560f206fb29e553128aca819d6b4f81d8e250997d'),('native_writers.py','cb36fc620262ea810d7328c228f9722cd4af34a6b818e10d94257aa1165e5202'),('pack_catalog.py','908fcb7df3ab25916290bb1139761e3e1286cfaa460c8c089a6f002495cfee20'))
-    OLD_PINS=OLD_PINS+(('publication_guard.py','01043572a3c8ce1fc899e6264b71d65a12dfd1ca90f8838a69af48185114b20d'),('native_writers.py','41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8'))
-    OLD_PINS=OLD_PINS+(('pack_intake.py','6d03eb6585b487de4eb29911f41ae5185c1a403307cc06978babcf32b9bdcd47'),)
+    OLD_PINS=OLD_PINS+(('publication_guard.py','dac064334086345760b572debdcbc0dade39d17fb7a7e60d2b2bbb38f026f582'),('native_writers.py','98c09f8620aa900e133bc00eed6f475d3245311ba9d5252edd4a2aa61649ee74'))
+    OLD_PINS=OLD_PINS+(('pack_intake.py','8e544c6ad5936f09d9cb895a511198d1c5eb283bebadd68e3907cd7bfebacb89'),)
     def setup_current(self):
         refs=json.loads(Path(__file__).with_name('INSTALLER-SOURCE-LOCATORS.json').read_text())
         sources={name:(Path(__file__).parent/path).read_bytes() for name,path in refs.items()}
@@ -280,7 +280,7 @@ class CurrentBase(unittest.TestCase):
         # The image verifier independently checks its actual installed bytes.
         self.assertEqual(upstream,['__init__.py'])
         historical=Path(__file__).with_name('test_configured_parent_historical_sources.json').read_bytes()
-        self.assertEqual(m.sha(historical),'c1c807169c6294bfa139b12e03a53222d54c1456853446a4ede4db13fd5ee424')
+        self.assertEqual(m.sha(historical),'b6d0c3571128ac80c57961bd9396bd719b302b30578afb9763238bc531e7df1c')
         sdk['__init__.py']=json.loads(historical)['base_installed_sources']['__init__.py']
         effective,cohort=m.configured_maps(sdk,raw,artifacts,receipt)
         self.assertEqual(len(effective),len(base['required_sdk_names']))

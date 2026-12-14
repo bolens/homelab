@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "0596b423520bee1ce496911a5c6f8519809e291fa34ba913866cd2707a8b8a94"
+    "sha256": "077335d14274e468b0400d9b9b80d19fa60c4ad5fc32feeeee6d33da89cc9107"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -1369,7 +1369,7 @@
   },
   {
     "path": "test_publication_cohort_imports.py",
-    "sha256": "f54445101b8c26976613a5aa3652e7af2937bdcfdf4ce54703c78d8afffe8cfc"
+    "sha256": "6196330ba1cb1dff79151d47101c38390f6798538ed36ea1597c5844d2c3de55"
   },
   {
     "path": "test_publication_conversion.py",
@@ -1689,7 +1689,7 @@
   },
   {
     "path": "test_tagging_stage.py",
-    "sha256": "a40b6ab968870a3487765dc00792d9cbcc0370c5bea31f60a17953be6a734cd6"
+    "sha256": "395b539384fad809f62e1c86423ba81282dc75fca6ca0189ead6dcd5f29e950e"
   },
   {
     "path": "test_tagging_stage_inputs.py",
@@ -1741,7 +1741,7 @@
   },
   {
     "path": "verify_tagging_stage.py",
-    "sha256": "4566a17ba0369e1f06f9ab5e3851185707886c907df257cf4f3c3717b704defa"
+    "sha256": "3107bf0b864d09e3e6440fe6d5528520144bd168e2cbabfc0c09d821f8a943df"
   },
   {
     "path": "worker_handoff.py",

@@ -45,7 +45,7 @@ class DeliveryTests(unittest.TestCase):
             for value in ['', 'two\nlines', 'nul\x00value']:
                 with self.assertRaises(ValueError):
                     stage.write_secret(root / 'token', value)
-            os.chmod(root, 0o750)
+            os.chmod(root, 0o710)
             with self.assertRaises(ValueError):
                 stage.write_secret(root / 'token', 'value')
             self.assertFalse((root / 'token').exists())

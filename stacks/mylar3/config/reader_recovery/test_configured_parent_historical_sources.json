@@ -126,7 +126,7 @@
     "combined_cleanup.py": "9d6a91a25dbf6a84d4c937c5536874be976e0383001d6a97eca9a3c0a9f537df",
     "combined_publication.py": "13cf0f3d7572db2f8fe748f36c6ffec0adb90410aa5350aeb258d0a6343646af",
     "comic_format_preference.py": "134a033489a3bd8909cad5fdcc29864e296fd1e752ff596f7882fdb86a5ccedf",
-    "comic_retained_standalone_action.py": "6c2e263ae168b902e7cf2b085ee7e025c5b0f621699285b358d6da6193c7f978",
+    "comic_retained_standalone_action.py": "3da7fb0fc4c72ac20b321e405a5567db8d173bf6e27ab25994b89aaf1df6b680",
     "comicbookdb.py": "17ffa052c7988c30f6ea785edc577bd0253f82110ee14d4a92727bb9165a7823",
     "config.py": "2cb652ef535220bf71624c66089643c9f0396a13e76e4375e4d23a104e98876c",
     "converted_catalog.py": "3e33eb0424ca2c908c0153ad8b7a0a12267eb31ba3b4df8459c0bdb907a5d4b3",
@@ -160,10 +160,10 @@
     "maintenance.py": "9e7378ea9a47e761f4133932ddea4efdb1a8f965a9a3cf2d38838b6138085c91",
     "maintenance_webstart.py": "a9011282d98992739c077a184945a244be829ce2e1a7f4886bb06311439aefca",
     "mb.py": "5b7cd90b639bcb95583211a1955330a35130d2e91257c53907dc7766e1c87054",
-    "media_writer.py": "2fc72bbcdaba09cee44011a097f2ab29a76cc46881643ce927a40f06d361b715",
+    "media_writer.py": "a68691fccb85d1bd136353e3340e66ea84f0b7affab92699084ac8c6b4c9ab60",
     "metadata_repair.py": "567d9c08378f2f6884da4119bbd9933403c915b983326c3e8d1b3466c5621964",
     "moveit.py": "1a21d9e35bfb5f43e515fb292e7ae7e114d7e1bdcd7c767a8dda3394443c4452",
-    "native_writers.py": "41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8",
+    "native_writers.py": "98c09f8620aa900e133bc00eed6f475d3245311ba9d5252edd4a2aa61649ee74",
     "newpull.py": "4c9a0fb988f010ed62c1cd7723a34517b9e528105d35d5f97bbab11d3fa5a7be",
     "notifiers.py": "bd166e4802f320b6346b78e706d7db707471702085a2987c6067dcb7189c14f5",
     "nzbget.py": "2f2f366795baf7efcb0428a222270df5a2754a3b4058de6b01dcda82534c51a9",
@@ -173,7 +173,7 @@
     "ordinary_import_observation.py": "c2e8da946e2677b1ebf940342077ea6bbf64b0210bbbddca77e92f9dce55bea3",
     "pack_bindings.py": "1bb49d868ab3ce3dd2e4789aa4fb32833780cc63ba7a0ec29bf2109ce7369ed1",
     "pack_catalog.py": "00d63d4d2958a650681eaf927dcf2b36c17f2f85647e3a85a8397f93efba8f9f",
-    "pack_intake.py": "6d03eb6585b487de4eb29911f41ae5185c1a403307cc06978babcf32b9bdcd47",
+    "pack_intake.py": "8e544c6ad5936f09d9cb895a511198d1c5eb283bebadd68e3907cd7bfebacb89",
     "parseit.py": "ef0682002829fb601041280c47e737c9e3907732bc01132a8fea70d4f97f0918",
     "pp_monitor.py": "b5ef9cc52feb93b4cea8b4a1025b6e9bc467455fd3e0eee5f871da86f8152ae8",
     "process.py": "68fc9811b7f12eed5ddf5910c40bcdd2300a18d01901759ade560516f955b57d",
@@ -189,7 +189,7 @@
     "publication_archive_layout.py": "c46add9ed2b57c1f44ec4fe23db73189b77925bea01a247df9333b526bd95168",
     "publication_archive_owned.py": "dbd40b36800ea8eeeae90d6043e3113655bae7e798a52efc175c070a4e2c54a1",
     "publication_archive_preparation_existing.py": "59c118351011a01cbce48cff679862fd3a5f499acbb97811d542968d7512fae4",
-    "publication_archive_prepare_routes.py": "0e2956899e6fe25070c97208adce3f918303f1f07029f9a643d5bf1866dd4bc6",
+    "publication_archive_prepare_routes.py": "3c2921c8ae8987d676004c55dea1a5aac9d2681725ca36ec9e5e8101b0f17c02",
     "publication_archive_reader.py": "6ecb8ef27a0031045200995761d9c7fb8181c9b4b9906dffd091a2e3e53044ad",
     "publication_archive_repair.py": "128c0b65113dbfe10f51a02bcda432a4a5951608b892f5e5c1f3b0763e71cdee",
     "publication_archive_rollback.py": "675081c87096fc97021c3e72bcb8f7ce975836313849efdb6293af9ffbc99d04",
@@ -198,7 +198,7 @@
     "publication_derivative.py": "f9133246f5049b2746eda4512ebf1d654e8c486601ecb791ada331b893017f0b",
     "publication_filesystem_binding.py": "337c1bdb82200bbf36eb4f91a76977b3e5853fb765fe170b89e78c05c3587262",
     "publication_fresh.py": "6e8100f7114e96ae3e3b0371870e9bcbec82df0367b86e98f725d21bdc8ca46f",
-    "publication_guard.py": "01043572a3c8ce1fc899e6264b71d65a12dfd1ca90f8838a69af48185114b20d",
+    "publication_guard.py": "dac064334086345760b572debdcbc0dade39d17fb7a7e60d2b2bbb38f026f582",
     "publication_identity_adoption.py": "3d40fc737bdc6efd2ce91a8b4d563a98a8985fd52fe6906720dff30483fbf285",
     "publication_identity_maintenance.py": "59a17ecd85f516ac865d734ec8b364ece10d428b3f6acdcb9516dd3a272d4485",
     "publication_identity_readers.py": "d58c1efc3230bed3632405ceb8c7c96517feb7780c9bec616dabad8d1548f6fe",
@@ -206,7 +206,7 @@
     "publication_mutation.py": "02ed8396be80c6f49d69ba4c122ea022a10c7035e85e4194ff6c80c46ac30bd4",
     "publication_native.py": "6a07fe296270a4021db67eb384221683af847a981d13c5ea5a1eaa8b3e7fa69e",
     "publication_native_configured_scope.py": "43dfd29de92f2dd963b876b261add29f1d251b11d612f18f56e43b72ed9516ed",
-    "publication_native_scope_birth.py": "2ebd1a707f482c0db2df2b0c880b42dbae22432e715e712c999cb10b1001335e",
+    "publication_native_scope_birth.py": "28dfcb92ec2f0267ecf97ac05f12136ee9ff2fbe242ea20d155c399567e610ef",
     "publication_negative.py": "85615fc4403982153adae10d2b72248f877e712f16329c16fdb2a2e6742d3d41",
     "publication_negative_aggregate.py": "503395cac0331f04530447584104ab92204a25d75901785422c50ca0341558db",
     "publication_negative_batch.py": "2d7d8f7507500f5a18c178dde660b29042350a62931233e3c9154ac26d397795",
@@ -233,13 +233,13 @@
     "publication_rename.py": "4e1e16228f8a246472839e43abcc183c13b9fbff7a70e827c6b809486697e9af",
     "publication_rescan.py": "c12f336ec3c271b588c46d07cea36db9cf7981c9d97bfa5aad02a601e422f539",
     "publication_retained_api.py":
-      "5c350920db0defe4ed2cb7a65b65b76ded7fa03255ee714061b9e887f450776d",
-    "publication_retained_delivery.py": "e0fcfa3790700d97674fc2ee0351159eed2df4c209335db6e960a26196603804",
-    "publication_retained_finalize.py": "19cfd06dd7a3678d01126fd2a448c95584d9defa28ac32f0d3332853148c5632",
+      "41df9fc5214d7bb328261582711cfc3dbe673e40ac5568010cde48c660170c08",
+    "publication_retained_delivery.py": "bfbf227b8deff0e37550360ee47a0832019ef1f5cea68e3618d4e0ef0295380b",
+    "publication_retained_finalize.py": "1ecc57c8797796c109548b56261427746be54e06ad545e99ea8cfa632369acd3",
     "publication_retained_standalone.py": "bbd4a2bf9705a287ae2ecda7c6ee5dc4909ab2a7d42e2c40e74e027958985d60",
     "publication_tagging_recovery.py": "db4e832f5fbf1bb8c55486515b08127ef6d63f396128e712de6dae6c96183c09",
     "publication_transaction.py": "683bec2256d565af2f39af7c750ecfb5bd5bf1c021a8ee51c3d87934c2dcfb5d",
-    "queue_control.py": "66ff506dae830ab1406f1bf2178ddf453e9f98d02c54bef0f696b1d5d448eadc",
+    "queue_control.py": "f0c2c789ccf2009fb8d3291e247e216041ce0553d31fb1d8754c469279fbd188",
     "queue_progress.py": "e99994c68582957f44b74bc42d20676c175ceb617ea2f44a62436908c83a0cb9",
     "readinglist.py": "f738c1e40fe0221733ce1c4656d35bdf0e77d4ca28e0a173b2b614878ffaaae5",
     "release_calendar.py": "1cc07ff361771efdf49b3336b838df9568545b6cb81c1b14148946547583ab56",
@@ -276,7 +276,7 @@
     "test.py": "748c26840492e9b0879eafdaf088194034a0d9624ab6327823bbfa9b75d3743d",
     "updater.py": "f8909e77ea609100163d2c2bc13333644aa91a3865d2506d07a40d6cd006c9d9",
     "utorrent.py": "3f83f706be30b053f5cd3d1de7dfd908d97408e2854776d222cc189bde47b454",
-    "verified_transfer.py": "0cffa45afd314ec5b0baed7f49d9878fbfce043753eca663eabb75910c47d3c6",
+    "verified_transfer.py": "a7a7a54d15df903c0198279e6515706472e9f6085369ff159bda95d77ca9b040",
     "versioncheck.py": "3f9ceda8a665e3688b334034ffa6b9f69abbdae29820b3dfb632c01680c70f0c",
     "versioncheckit.py": "4385e6b718521f92c63951bd56fa857bb8f25974444cb58b517e62e8ee819e24",
     "webserve.py": "71be2ecfa63b684b9c632a24abc52699e92416a94afe37324e199393d3a72796",
@@ -285,7 +285,7 @@
     "weeklypull.py": "a56b60cfa315df899852883388924d187f02f8fccf3dc46bb9a8497e25dfce65",
     "weeklypullit.py": "f65ad6997a6bf040f7dbb543fce9035855c08adf84c2e06a892d594da79f3948",
     "worker_handoff.py": "41045f1f071620f585a308776c4a182bec6317852ca849208ce82fa0aceeac57",
-    "worker_health.py": "02cdbbbb38a92793c5fa6db8294c1f940db8cc10f9a5e30fa54f5f6aacd1cf57",
+    "worker_health.py": "f84cf0019db0e584569c129ecb268c68d42f41287b02433c3fd5135f1394e453",
     "workflow.py": "93c9a8d1071ace1b75501b22d0787cd7f4fe6b5af4225fe2b4f17b5438d4c365",
     "workflow_nzb.py": "79f76b1a0e32c6524f962b6c4fa67b3088d70ba4859e852e55159e5a1bbed581",
     "workflow_store.py": "fa2e61abfb5f8174160ef9da6d41610e51e9984c097760963beb4cfb35fbd2a5",
@@ -329,7 +329,7 @@
         "owning_adapters": [
           "patch_publication_retained_standalone.py"
         ],
-        "tracked_source_sha256": "6c2e263ae168b902e7cf2b085ee7e025c5b0f621699285b358d6da6193c7f978"
+        "tracked_source_sha256": "3da7fb0fc4c72ac20b321e405a5567db8d173bf6e27ab25994b89aaf1df6b680"
       },
       "converted_catalog": {
         "owning_adapters": [
@@ -372,7 +372,7 @@
         "owning_adapters": [
           "patch_media_writers.py"
         ],
-        "tracked_source_sha256": "2fc72bbcdaba09cee44011a097f2ab29a76cc46881643ce927a40f06d361b715"
+        "tracked_source_sha256": "a68691fccb85d1bd136353e3340e66ea84f0b7affab92699084ac8c6b4c9ab60"
       },
       "metadata_repair": {
         "owning_adapters": [
@@ -384,7 +384,7 @@
         "owning_adapters": [
           "patch_media_writers.py"
         ],
-        "tracked_source_sha256": "41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8"
+        "tracked_source_sha256": "98c09f8620aa900e133bc00eed6f475d3245311ba9d5252edd4a2aa61649ee74"
       },
       "ordinary_import_continuity": {
         "owning_adapters": [
@@ -420,7 +420,7 @@
         "owning_adapters": [
           "patch_pack_intake.py"
         ],
-        "tracked_source_sha256": "6d03eb6585b487de4eb29911f41ae5185c1a403307cc06978babcf32b9bdcd47"
+        "tracked_source_sha256": "8e544c6ad5936f09d9cb895a511198d1c5eb283bebadd68e3907cd7bfebacb89"
       },
       "pp_monitor": {
         "owning_adapters": [
@@ -486,7 +486,7 @@
         "owning_adapters": [
           "patch_publication_guard.py"
         ],
-        "tracked_source_sha256": "0e2956899e6fe25070c97208adce3f918303f1f07029f9a643d5bf1866dd4bc6"
+        "tracked_source_sha256": "3c2921c8ae8987d676004c55dea1a5aac9d2681725ca36ec9e5e8101b0f17c02"
       },
       "publication_archive_reader": {
         "owning_adapters": [
@@ -540,7 +540,7 @@
         "owning_adapters": [
           "patch_publication_guard.py"
         ],
-        "tracked_source_sha256": "01043572a3c8ce1fc899e6264b71d65a12dfd1ca90f8838a69af48185114b20d"
+        "tracked_source_sha256": "dac064334086345760b572debdcbc0dade39d17fb7a7e60d2b2bbb38f026f582"
       },
       "publication_identity_adoption": {
         "owning_adapters": [
@@ -601,19 +601,19 @@
         "owning_adapters": [
           "patch_retained_delivery_api.py"
         ],
-        "tracked_source_sha256": "5c350920db0defe4ed2cb7a65b65b76ded7fa03255ee714061b9e887f450776d"
+        "tracked_source_sha256": "41df9fc5214d7bb328261582711cfc3dbe673e40ac5568010cde48c660170c08"
       },
       "publication_retained_delivery": {
         "owning_adapters": [
           "patch_publication_guard.py"
         ],
-        "tracked_source_sha256": "e0fcfa3790700d97674fc2ee0351159eed2df4c209335db6e960a26196603804"
+        "tracked_source_sha256": "bfbf227b8deff0e37550360ee47a0832019ef1f5cea68e3618d4e0ef0295380b"
       },
       "publication_retained_finalize": {
         "owning_adapters": [
           "patch_publication_guard.py"
         ],
-        "tracked_source_sha256": "19cfd06dd7a3678d01126fd2a448c95584d9defa28ac32f0d3332853148c5632"
+        "tracked_source_sha256": "1ecc57c8797796c109548b56261427746be54e06ad545e99ea8cfa632369acd3"
       },
       "publication_retained_standalone": {
         "owning_adapters": [
@@ -637,7 +637,7 @@
         "owning_adapters": [
           "patch_queue_control.py"
         ],
-        "tracked_source_sha256": "66ff506dae830ab1406f1bf2178ddf453e9f98d02c54bef0f696b1d5d448eadc"
+        "tracked_source_sha256": "f0c2c789ccf2009fb8d3291e247e216041ce0553d31fb1d8754c469279fbd188"
       },
       "queue_progress": {
         "owning_adapters": [
@@ -793,7 +793,7 @@
       "publication_native_scope_birth": {
         "already_installed": false,
         "filename": "publication_native_scope_birth.py",
-        "sha256": "2ebd1a707f482c0db2df2b0c880b42dbae22432e715e712c999cb10b1001335e"
+        "sha256": "28dfcb92ec2f0267ecf97ac05f12136ee9ff2fbe242ea20d155c399567e610ef"
       },
       "publication_negative": {
         "already_installed": false,
@@ -853,7 +853,7 @@
       "publication_reader_admission": {
         "already_installed": false,
         "filename": "publication_reader_admission.py",
-        "owned_predecessor_sha256": "dd8484b560955d65b319a945d7ff1dc1d649750c7a634be1e432a7ab7e293dc5",
+        "owned_predecessor_sha256": "43260df4e950f56758a0f965c6cb006bf29ffce9f8275e5d08d0a215a6f91071",
         "sha256": "123868982120d6b2071d88defd1635fd3205d0777bfb925728e8672b881a8475"
       },
       "publication_reader_disk": {

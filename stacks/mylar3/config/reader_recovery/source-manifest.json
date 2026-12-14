@@ -271,7 +271,7 @@
       "sha256": "ede41d9758cb09696e1fdd6faa600363d4b24a53e36e8f0a5999ff5672bd4862"
     },
     "_configured_parent_fixtures/active_parent_predecessor.py": {
-      "sha256": "bfe47d107f59fd4fb562d557dc5de42169bd69cd4c6723d9645f6234660b75e3"
+      "sha256": "4da3acfd5f05ee0c051fb98277f0a1b67d79b48dc6d018897c8494908097b6d0"
     },
     "_configured_parent_fixtures/nfs_factual_predecessor.py": {
       "sha256": "3d1681dbac2bc5c1ac1364dfc9fbf310d371032f81261d4ce3ff34f950cdc330"
@@ -286,7 +286,7 @@
       "sha256": "89c49c912812615196b8371d393826a63cf711b462f5628e5008dc217354eca8"
     },
     "_negative_reader_fixtures/fixture_comic_komga_stopped_reader_admission_v3.py": {
-      "sha256": "a823985b95722ceafce69a1b8fb027e0a010f7f6aa0f65b3de58f445c25dd6ee"
+      "sha256": "fac1192f457f8433aa2a6e41970fd543ab35b8969a70379acdf5fdbaa50dfc8f"
     },
     "_negative_reader_fixtures/fixture_comic_komga_stopped_reader_disk_v3.py": {
       "sha256": "aa68a7301331155a4b26e6529d4910c53595ac1c50906d7c704b6d69f3d1e768"
@@ -301,7 +301,7 @@
       "sha256": "b3ee99a5a4ca389c5ad7c0c176c8b5914f5908b57cf0857dc83dc800e6faa449"
     },
     "_negative_reader_fixtures/fixture_publication_reader_admission_v11.py": {
-      "sha256": "89957a55b84bbbd3026801b31105b6f793e849250a490b0706a9518d2cd65567"
+      "sha256": "9b24bf7ad4cbcafda37bbf1a19cf7e2d231b4c78b889d2faee1df2a8c6616c6c"
     },
     "_negative_reader_fixtures/fixture_publication_reader_phase_v1.py": {
       "sha256": "b0a640d66278794e0a5800b8bd6686e647c3ffc506c1dd31e4cc09366ab1fb18"
@@ -367,7 +367,7 @@
       "sha256": "0cf011296fa36697982cd0dd1f64f229e3b0ed8301a4b213e17610ee0ee861b7"
     },
     "_reader_parent_fixtures/fixture_provider.py": {
-      "sha256": "087483aad8066baa254402b961194cde11116f8dec7a0feac6ccc00e480ad6c5"
+      "sha256": "77abbb5f5337ec8e21a3a1c523a763ecda8cb326fbdca3dedc32415e95454a98"
     },
     "_reader_parent_fixtures/fixture_reader_lifecycle.py": {
       "sha256": "ef4521bd9ef78c5b78130cb7706afe5557c570870325e3ec055ca7c51c931d74"
@@ -379,7 +379,7 @@
       "sha256": "6bd821f36f6eec4fa389e8200e69b0822b7af957ecfc06cda0fa3919e6353b51"
     },
     "_terminal_reconstruction_fixtures/installed_terminal_cli.py": {
-      "sha256": "e60933a076ed7006004d6394b5f5eef15ba4c240dadc8411aa0a332df3713609"
+      "sha256": "3f4dd6a418345a832ca48638c3cc32d0ca13c89091c0252e3bbe9b7b81f0610b"
     },
     "_terminal_reconstruction_fixtures/publication_reader_lifecycle.py": {
       "sha256": "bb09292a00850948d3944c2bca492774c4ee30e046a6ead6646f5889b73996e3"
@@ -505,7 +505,7 @@
       "sha256": "9e016fa2dacd07b4e17eb4cb3bb020946369cecd0a07c1d57d2655c9cd84a793"
     },
     "configured_reader_parent_base_sources.json": {
-      "sha256": "40541add68d9fd8b8cf13a197fdbab286fdf415c634aaaa90b9172184a18fabd"
+      "sha256": "c131545bc0bdafa0e0d4865ead347762896724bad01fff59a9718757b4eda563"
     },
     "genuine_active_inputs.py": {
       "sha256": "070b3224444100c353cda6b4219f692916a1c0df986136edff356fce02e8bc30"
@@ -553,7 +553,7 @@
       "sha256": "4f8e118f3ccf4c7ed28a3fcce759008e8c660105d14919db1b55cac19e906e76"
     },
     "install_configured_reader_parent.py": {
-      "sha256": "7b5520c4829c7b3700bdfc004d81ea5e6fa2fd45eee6eeb84e65f2917fe748b5"
+      "sha256": "3adc9a4720d7cb356d3e838556c97cf9ea9969018ed79fa1ff52513623b0a7c1"
     },
     "lease_interface_child_fixture.py": {
       "sha256": "a91a89d47a2f32ec79b5d7809092200371bf0d79b2d88e32c31a2994b0bad369"
@@ -640,10 +640,10 @@
       "sha256": "bcd3c7bad69b6cdfc409102fdd7c38caef2a86eb91bd210d93649bce017cb3d2"
     },
     "test_configured_parent_historical_sources.json": {
-      "sha256": "c1c807169c6294bfa139b12e03a53222d54c1456853446a4ede4db13fd5ee424"
+      "sha256": "b6d0c3571128ac80c57961bd9396bd719b302b30578afb9763238bc531e7df1c"
     },
     "test_configured_parent_installation.py": {
-      "sha256": "ff7fc87ce72cc727173a8450badd2a6679bbe43b69a8e9cfe3767382400d6ffa"
+      "sha256": "a6037d542274a447c16c2d82fab173cf5087c0431f8440ad823b7ed89a61610e"
     },
     "test_configured_plan13_producer.py": {
       "sha256": "fd51f0fed2c3e27a81d3657d8708a84c21370f56028d36dc84d3e685e1e70463"
