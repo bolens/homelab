@@ -113,9 +113,11 @@ class Broker:
         selected = {origin(x.strip())[0] for x in goal.rsplit(MARKER, 1)[1].splitlines() if x.strip()}
         if not selected or not selected <= self.allowed:
             raise ValueError("Parent scope exceeds the configured owned origins")
-        target = origin(payload.get("origin", ""))[0]
-        if target not in selected:
+        requested = origin(payload.get("origin", ""))[0]
+        if requested not in selected:
             raise ValueError("Origin is outside the exact parent scope")
+        # Use the operator-configured origin itself, never the request's copy of it.
+        target = next(x for x in sorted(self.allowed) if x == requested)
         return parent_id, parent, target, selected
 
     def invoke(self, key, payload):

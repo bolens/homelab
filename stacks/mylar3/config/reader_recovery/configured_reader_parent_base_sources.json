@@ -1,7 +1,7 @@
 {
   "kind": "configured-reader-expected-base-source-only",
   "image": null,
-  "base_cohort_sha256": "42f169eb4278388b5fdf9c5b4545d7ba21088d578011f4876400589eecd52565",
+  "base_cohort_sha256": "bab8bb34c37d17f592c25596a14f3a5cec7104f1cac8514cfd363fd328ddfdc1",
   "required_sdk_names": [
     "__init__.py",
     "archive_monitor.py",
@@ -854,7 +854,7 @@
       "publication_reader_admission": {
         "already_installed": false,
         "filename": "publication_reader_admission.py",
-        "owned_predecessor_sha256": "dd8484b560955d65b319a945d7ff1dc1d649750c7a634be1e432a7ab7e293dc5",
+        "owned_predecessor_sha256": "43260df4e950f56758a0f965c6cb006bf29ffce9f8275e5d08d0a215a6f91071",
         "sha256": "8affc2931fe8dc624bad587b282b3000b64d2bf670e9927d0392344366713816"
       },
       "publication_reader_disk": {

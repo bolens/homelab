@@ -505,7 +505,7 @@
       "sha256": "9e016fa2dacd07b4e17eb4cb3bb020946369cecd0a07c1d57d2655c9cd84a793"
     },
     "configured_reader_parent_base_sources.json": {
-      "sha256": "c131545bc0bdafa0e0d4865ead347762896724bad01fff59a9718757b4eda563"
+      "sha256": "416df080cda2c0b2c1fe2707229ac13f45955c06505c3df23bfeee976684e568"
     },
     "genuine_active_inputs.py": {
       "sha256": "070b3224444100c353cda6b4219f692916a1c0df986136edff356fce02e8bc30"
@@ -553,7 +553,7 @@
       "sha256": "4f8e118f3ccf4c7ed28a3fcce759008e8c660105d14919db1b55cac19e906e76"
     },
     "install_configured_reader_parent.py": {
-      "sha256": "3adc9a4720d7cb356d3e838556c97cf9ea9969018ed79fa1ff52513623b0a7c1"
+      "sha256": "73a3d5af22e211189d56ab0b9f8fe7e015ab399a74c6595e3f8a02490f849fc8"
     },
     "lease_interface_child_fixture.py": {
       "sha256": "a91a89d47a2f32ec79b5d7809092200371bf0d79b2d88e32c31a2994b0bad369"

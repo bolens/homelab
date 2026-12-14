@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import os
+import stat
 from pathlib import Path
 import tempfile
 import unittest
@@ -45,7 +46,8 @@ class DeliveryTests(unittest.TestCase):
             for value in ['', 'two\nlines', 'nul\x00value']:
                 with self.assertRaises(ValueError):
                     stage.write_secret(root / 'token', value)
-            os.chmod(root, 0o710)
+            # Add only group search to the owner-only directory.
+            os.chmod(root, root.stat().st_mode | stat.S_IXGRP)
             with self.assertRaises(ValueError):
                 stage.write_secret(root / 'token', 'value')
             self.assertFalse((root / 'token').exists())
