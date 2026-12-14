@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "077335d14274e468b0400d9b9b80d19fa60c4ad5fc32feeeee6d33da89cc9107"
+    "sha256": "0edcbcd0112a9db33b53a96a41fe8f21de034f91a2bf30e3663ee1ff692cda8e"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -845,7 +845,7 @@
   },
   {
     "path": "tagging_stage_sources.json",
-    "sha256": "0bded62903dc4cd756784fcbb86e065c77af263147ab63a8783eb63477ad1bc8"
+    "sha256": "a517813984bcae4044ffd265622bf196e7e3090dd38f054d239c623cd89f23a5"
   },
   {
     "path": "test_archive_monitor.py",
@@ -1229,7 +1229,7 @@
   },
   {
     "path": "test_modern_tagger.py",
-    "sha256": "17e0a4438df4aa39af0fc58b03ac0748da3aeaaaa13580b46f4d6bfed287c269"
+    "sha256": "f62cc002af660603efd9c06abad71732568960d11114491cb545519c0602ec71"
   },
   {
     "path": "test_native_terminal_dispatch.py",

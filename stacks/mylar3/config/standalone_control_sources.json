@@ -1426,7 +1426,7 @@
   },
   {
     "path": "test_modern_tagger.py",
-    "sha256": "17e0a4438df4aa39af0fc58b03ac0748da3aeaaaa13580b46f4d6bfed287c269",
+    "sha256": "f62cc002af660603efd9c06abad71732568960d11114491cb545519c0602ec71",
     "target": "test_modern_tagger.py"
   },
   {
@@ -2166,7 +2166,7 @@
   },
   {
     "path": "tagging_stage_sources.json",
-    "sha256": "0bded62903dc4cd756784fcbb86e065c77af263147ab63a8783eb63477ad1bc8",
+    "sha256": "a517813984bcae4044ffd265622bf196e7e3090dd38f054d239c623cd89f23a5",
     "target": "tagging_stage_sources.json"
   },
   {

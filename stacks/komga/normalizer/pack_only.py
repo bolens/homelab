@@ -237,7 +237,6 @@ def check_health(config, state):
 def serve(worker, *, once=False):
     """Idle between guarded passes; finish the current pass on shutdown."""
     import json
-    import os
     import signal
     import threading
     import time

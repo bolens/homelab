@@ -1,5 +1,4 @@
 """Address-independent solver filtering with narrow shared-bridge exceptions."""
-import copy
 import importlib.util
 from pathlib import Path
 import unittest

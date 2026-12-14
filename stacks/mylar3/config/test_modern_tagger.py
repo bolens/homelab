@@ -7,13 +7,11 @@ from importlib import metadata, util, import_module
 import json
 import os
 import platform
-import re
 from pathlib import Path
 import shutil
 import struct
 import sys
 import tempfile
-import tarfile
 from contextlib import contextmanager
 from types import ModuleType
 import unittest
