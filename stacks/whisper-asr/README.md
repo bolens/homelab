@@ -1,6 +1,6 @@
 # Whisper ASR webservice
 
-**OpenAI-compatible** transcription HTTP API (audio → text) using Whisper, **faster-whisper**, or WhisperX.
+Transcription HTTP API (audio → text) using Whisper, **faster-whisper**, or WhisperX. The native endpoint is `/asr`.
 
 **GitHub:** https://github.com/ahmetoner/whisper-asr-webservice  
 **Image:** `onerahmet/openai-whisper-asr-webservice:latest` (CPU) or `...:latest-gpu` with NVIDIA
@@ -16,9 +16,10 @@
 
 | Client | Hint |
 |--------|------|
-| **Open WebUI** | Admin → Audio: set a compatible OpenAI-style transcription base URL to your public Whisper URL (or internal `http://whisper-asr:9000` if the UI can reach Docker DNS). |
-| **AnythingLLM** | Configure custom STT in the app UI to the same URL. |
-| **n8n / scripts** | POST audio per [upstream API / Swagger](https://ahmetoner.github.io/whisper-asr-webservice) at `/` on port **9000**. |
+| **OpenAI-compatible clients** | Use LiteLLM's `POST /v1/audio/transcriptions` with a virtual key and a model alias for your configured Whisper checkpoint. |
+| **Native clients** | POST audio to `/asr` on port **9000** using the multipart `audio_file` field. [Upstream API](https://ahmetoner.github.io/whisper-asr-webservice) |
+
+For LiteLLM, start the adapter with `docker compose --env-file stack.env up -d --no-deps whisper-openai` after Whisper is running. Register a model such as `whisper-base-faster-whisper` with provider model `openai/whisper-base`, base URL `http://whisper-openai:9001/v1`, dummy upstream key `unused`, mode `audio_transcription`, and zero local pricing. The adapter uses the checkpoint already configured by `ASR_MODEL`. It accepts audio up to 25 MiB and supports `json`, `verbose_json`, `text`, `srt`, and `vtt` output. The adapter has Docker-only access and uses the existing `ai-backend` network.
 
 ## GPU
 

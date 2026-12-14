@@ -1,0 +1,18 @@
+# Use a Cloudflare Access policy on this hostname and validate its JWT in cloudflared.
+# Replace 192.0.2.10 with the connector's address on its shared Caddy network.
+http://mobsf.example.com {
+	@connector remote_ip 192.0.2.10
+	handle @connector {
+		reverse_proxy mobsf:8000 {
+			header_up Host {host}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {host}
+			transport http {
+				versions 1.1
+			}
+		}
+	}
+	handle {
+		respond 403
+	}
+}

@@ -20,6 +20,7 @@ Open **https://kokoro-tts.home/web** (or your internal hostname) to try voices. 
 |--------|------|
 | **Open WebUI** | Admin → Audio: OpenAI-compatible TTS base URL → **`http://kokoro-tts:8880/v1`** on `ai-backend` (preferred), or a public `https://…/v1` only if you add that in Caddy yourself. See the upstream [Open WebUI integration wiki](https://github.com/remsky/Kokoro-FastAPI/wiki/Integrations-OpenWebUi). |
 | **Scripts / n8n** | `GET /v1/audio/voices`, `POST /v1/audio/speech` with `model: kokoro`, `voice` (e.g. `af_bella`), `input`, `response_format` (`mp3`, `wav`, …). |
+| **LiteLLM** | Use the provider model `openai/kokoro`, base URL `http://kokoro-tts:8880/v1`, dummy upstream key `unused`, mode `audio_speech`, and zero local pricing. Clients send requests to LiteLLM's `POST /v1/audio/speech` with a LiteLLM key. |
 
 ## GPU
 

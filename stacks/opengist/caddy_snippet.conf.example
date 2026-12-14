@@ -1,4 +1,4 @@
-# OpenGist — split-horizon + public TLS: opengist.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
+# OpenGist — split-horizon + public TLS: gist.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
 
 opengist.home, opengist.local {
 	tls internal
@@ -10,7 +10,7 @@ opengist.home, opengist.local {
 	}
 }
 
-http://opengist.example.com {
+http://gist.example.com {
 	reverse_proxy opengist:6157 {
 		header_up Host {host}
 		header_up X-Forwarded-Proto https
@@ -21,7 +21,7 @@ http://opengist.example.com {
 	}
 }
 
-opengist.example.com {
+gist.example.com {
 	tls {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 	}
@@ -33,4 +33,16 @@ opengist.example.com {
 			versions 1.1
 		}
 	}
+}
+
+# Redirect the previous public hostname while preserving path and query.
+http://opengist.example.com {
+	redir https://gist.example.com{uri} 308
+}
+
+opengist.example.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+	redir https://gist.example.com{uri} 308
 }

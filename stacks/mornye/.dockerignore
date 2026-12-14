@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!verify-fingerprint.py
+!patch-share-labels.py
+!verify-share-labels.py

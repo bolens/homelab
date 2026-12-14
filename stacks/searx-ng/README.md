@@ -35,7 +35,7 @@ Config is loaded from a host file path (`SEARXNG_SETTINGS_PATH`, default: `~/.co
 |------|---------|
 | **Port** | 8080 (proxied via Caddy) |
 | **Network** | `ingress-public` for Caddy; private default network for Valkey |
-| **Image** | `searxng/searxng:latest` |
+| **Image** | SearXNG version and digest pinned in `docker-compose.yml` |
 | **Config** | Bind mount `${SEARXNG_SETTINGS_PATH}` -> `/etc/searxng/settings.yml`; override secret/base URL/redis via env vars |
 
 ## Start
@@ -91,15 +91,16 @@ retain the built local image if you need byte-for-byte rollback.
    git -C ~/src/4get checkout 8328d93b17de34c255673c2b98be7eb0f828f6c5
    ```
 
-2. Set both source paths and revisions in `stack.env`, generate
-   `FOURGET_SIDECAR_SECRET` with `openssl rand -hex 32`, export that file's
-   values without printing them, then run the mandatory clean-checkout guard:
+2. Set both source paths and revisions in `stack.env` and generate
+   `FOURGET_SIDECAR_SECRET` with `openssl rand -hex 32`. Run the mandatory
+   clean-checkout guard with the four non-secret source settings:
 
    ```bash
-   set -a
-   source stack.env
-   set +a
-   ./verify-4get-sources.sh
+   FOURGET_HIJACKED_SOURCE_PATH="$HOME/src/4get-hijacked" \
+     FOURGET_HIJACKED_REVISION=c7a3cd7789db9fd406053db6f3a022189560a534 \
+     FOURGET_SOURCE_PATH="$HOME/src/4get" \
+     FOURGET_REVISION=8328d93b17de34c255673c2b98be7eb0f828f6c5 \
+     ./verify-4get-sources.sh
    ```
 
 3. Merge the entries from `settings-4get-additions.yml.example` into the
@@ -131,6 +132,13 @@ reachable on the private Compose network.
 The curl-impersonate v0.6.1 archive is pinned to SHA-256
 `cf68ce8d4fd5a848cb62fd782c6eb6c8a17d473adba658198e2528ce48923c12`.
 Review and update that checksum deliberately when changing the archive.
+
+For an Infisical-backed deployment, store the signing key and the shared
+sidecar credential in the SearXNG production project. Stage them in a required
+owner-only cache before the ordinary settings file in the accepted Compose
+launcher. Keep the same sidecar value for both services. Verify the rendered
+model and authenticated sidecar behavior before retiring the old assignments.
+See the [Infisical delivery workflow](../../documents/INFISICAL-DELIVERY.md).
 
 ## Troubleshooting
 

@@ -6,6 +6,7 @@
 *.md text eol=lf
 stacks/lidarr/patches/*.patch text eol=lf whitespace=-blank-at-eol
 stacks/readarr/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
+stacks/ladder/patches/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
 *.py text eol=lf
 # Preserve whitespace in the imported Mylar migration fixture.
 stacks/mylar3/config/test_fixtures/ordinary_import/PostProcessor.py whitespace=-blank-at-eol

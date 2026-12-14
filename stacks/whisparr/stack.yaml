@@ -1,6 +1,7 @@
 name: whisparr
 default_port: 6969
-databases: []
+databases:
+- sqlite
 health:
   endpoint: /
   internal_only: false
@@ -13,7 +14,7 @@ monitoring:
   grafana_dashboard: false
 shared_resources: []
 type: web_app
-category: networking
+category: media
 exposure:
   behind_caddy: true
   public_by_default: false
@@ -21,7 +22,7 @@ exposure:
 data_profile:
   contains_pii: false
   contains_logs_only: false
-  recommended_backup: false
+  recommended_backup: true
 host_requirements:
   needs_gpu: false
   needs_privileged: false
@@ -31,9 +32,12 @@ links:
   docs: https://wiki.servarr.com/whisparr
   repo: https://github.com/Whisparr/Whisparr
 backup:
-  priority: low
-  schedule_hint: manual
-volumes: []
+  priority: medium
+  schedule_hint: weekly
+volumes:
+- name: whisparr_config
+  role: app_data
+  critical: true
 auth:
   mode: app_local
   sso_provider: null
@@ -45,7 +49,7 @@ resources:
   gpu_profile: none
 placement:
   preferred_node: null
-  colocation_group: null
+  colocation_group: media
 lifecycle:
   status: stable
   replacement_for: null

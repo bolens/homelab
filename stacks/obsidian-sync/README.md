@@ -1,0 +1,67 @@
+# Obsidian vault sync
+
+Obsidian vault files stay in an existing host directory and sync with clients through authenticated WebDAV. Apache serves the files. Caddy forwards WebDAV traffic from a private tunnel network.
+
+[Apache mod_dav documentation](https://httpd.apache.org/docs/2.4/mod/mod_dav.html) · [Remotely Save for Obsidian](https://community.obsidian.md/plugins/remotely-save)
+
+## Prepare and deploy
+
+1. Run `./prepare-stack.sh`. It creates the local environment and Caddy examples if absent.
+2. Set `VAULT_ROOT` to the existing parent directory of the vaults. Verify the filesystem and set `VAULT_UID` and `VAULT_GID` to an account that can modify vault contents. Compose refuses to create a missing host path.
+3. Store the WebDAV username and a randomly generated password in Infisical under the stack project at `prod:/`. Stage a bcrypt htpasswd file using `htpasswd -niB` with the password on standard input. Give the hash file mode `0600` and make it readable by `VAULT_UID`. Set `WEBDAV_AUTH_FILE` to its absolute host path.
+4. Set `DAV_HOSTNAME` and `DAV_INGRESS_NETWORK`. The network must exist and be shared with the Cloudflare Tunnel connector.
+5. Run `docker compose --env-file stack.env config --quiet` and `docker compose --env-file stack.env up -d`. Map the HTTPS hostname in Cloudflare Tunnel to `http://obsidian-sync-caddy:8080`, preserving the original Host header. Apache stays on the internal Compose network.
+
+Apache requires WebDAV Basic authentication. Clients use HTTPS through the tunnel. Caddy sets `Cache-Control: private, no-store` on DAV responses. The proxy rejects direct access to dotfiles and writes to top-level vault roots. Apache also denies direct dotfile access. Authenticated DAV directory listings can include dotfile names. Keep each client's configuration local.
+
+## Connect a vault
+
+Give each device its own local vault directory. Use the exact server folder name as the local vault name or explicitly set the remote base folder in the client. In Remotely Save, select WebDAV with Basic authentication, enter the HTTPS origin and the Infisical credentials, and use depth `1`. Keep configuration-directory synchronization disabled. Start with a download-only first sync for a new device, confirm the notes and attachments, and then enable bidirectional sync. A client already editing the server's files through a network share should switch to a separate local directory before enabling file sync.
+
+For an unattended desktop client, rclone bisync can synchronize a separate
+local working copy. Use the WebDAV backend with the `rclone` vendor setting
+to enable modification-time comparison. Exclude dotfiles and first initialize
+against a clean working directory. Keep the client config owner-only.
+
+Cloudflare imposes a per-request upload limit according to the zone's plan. An attachment above that limit needs a supported chunked upload or a private route to the origin with equivalent authentication.
+
+## Optional remote access for large uploads
+
+Run the private ingress on a host enrolled in NetBird and Tailscale. Use a
+separate DNS name from the public tunnel. Set `DAV_TAILNET_HOSTNAME`,
+`DAV_NETBIRD_IP`, `DAV_NETBIRD_CIDR`, and `DAV_TAILSCALE_IP` in `stack.env`.
+
+Configure `tailnet_caddy_snippet.conf.example` for a trusted certificate via
+DNS-01. Supply `CLOUDFLARE_API_TOKEN` from Infisical through an owner-only
+environment cache outside the stack source. Keep `tailnet_caddy_data` for
+certificate renewal. The TLS proxy publishes only on loopback.
+
+The optional `docker-compose.vpn-listeners.yml` uses host networking and the
+bind-service capability to accept TCP 443 on the two specified VPN addresses.
+Each service checks its peer subnet and forwards TLS to the loopback proxy.
+The separate listener processes allow either VPN to come up independently.
+Keep WebDAV authentication enabled and restrict TCP 443 to trusted VPN peers.
+
+```bash
+docker compose --env-file stack.env --env-file /secure/path/dns.env \
+  -f docker-compose.yml -f docker-compose.tailnet.yml \
+  -f docker-compose.vpn-listeners.yml \
+  up -d --no-deps obsidian-sync-tailnet obsidian-sync-netbird obsidian-sync-tailscale
+```
+
+Use a NetBird custom DNS zone for the private name with the NetBird address.
+Distribute it to the approved application peers and allow them to reach TCP
+443 on the origin peer. Add a DNS-only fallback record for the same name with
+the Tailscale address. Devices can keep one WebDAV URL and their existing vault
+and credentials. NetBird supplies the primary route when connected. Switch to
+Tailscale when NetBird is unavailable.
+
+Verify a file larger than the public upload cap on both VPNs. Check that the
+private listeners reject connections from the LAN and that the public tunnel
+still serves authenticated WebDAV.
+
+## Verify and recover
+
+Check that unauthenticated HTTPS returns `401`. Authenticated `PROPFIND` with `Depth: 1` against an existing vault should return `207`. Verify a new disposable file can be written, read back, and removed. Check that Apache is healthy and both containers have zero unexpected restarts.
+
+Vault contents are application data. Include them in the site's application-data backup policy and check recovery in isolation before relying on sync for everyday edits. Keep the deployment files and Infisical recovery access. For upgrades, keep the accepted image and verify the WebDAV checks against a fixture before updating production.

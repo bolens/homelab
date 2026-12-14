@@ -1,0 +1,45 @@
+(wallabag_authenticated) {
+    route {
+        # Drop client-supplied identity headers before the outpost authenticates.
+        request_header -X-Authentik-*
+        reverse_proxy /outpost.goauthentik.io/* authentik-server:9000 {
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-Host {host}
+            transport http {
+                versions 1.1
+            }
+        }
+        forward_auth authentik-server:9000 {
+            uri /outpost.goauthentik.io/auth/caddy
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-Host {host}
+            copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+            transport http {
+                versions 1.1
+            }
+        }
+        reverse_proxy wallabag:80 {
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-Host {host}
+            transport http {
+                versions 1.1
+            }
+        }
+    }
+}
+
+# Whole-site authentication includes the reader, fetching endpoints and admin UI.
+# Register the exact HTTPS origin in Authentik. No unauthenticated LAN alias.
+http://wallabag.example.com {
+    import wallabag_authenticated
+}
+
+wallabag.example.com {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+    import wallabag_authenticated
+}

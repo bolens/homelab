@@ -1,0 +1,6 @@
+# Private ingress only; native clients authenticate using SyncClipboard credentials.
+# Do not add interactive SSO in front of the API.
+syncclipboard.home.arpa {
+    tls internal
+    reverse_proxy syncclipboard:5033
+}

@@ -1,0 +1,4 @@
+# Operator-owned publisher rules, copied from the public example.
+/ruleset.yaml
+
+/reader-egress.local/

@@ -93,3 +93,22 @@ not proof that an application memory leak or oversized allocation is fixed.
 After upgrading, repeat the failing movie-list request and check for new
 exceptions. If it still fails, retain a sanitized stack trace and measure memory
 during the request before increasing limits again.
+
+## Infisical secret delivery
+
+An optional Infisical project can own the Radarr API key and configured download-client,
+indexer and notification credentials. Keep production values in `prod:/`; keep committed
+examples as placeholders.
+
+Native settings and databases remain required consumers of these credentials.
+Migrating a value to Infisical does not remove it from the application or rotate
+it. Coordinate rotations across the server, clients and Infisical, then verify
+authentication. Refreshing an environment cache alone does not change a native
+API key or database password.
+
+For environment-based credentials, use an owner-only delivery cache and an
+explicit deployment wrapper. Verify that the resolved settings match the running
+service before removing migrated assignments from `stack.env` and `.env`. Keep
+non-secret configuration and the cache needed for offline restarts. Restrict
+cache and native configuration permissions, and avoid printing rendered Compose
+models. Rehearse recovery using the same credential bindings.

@@ -33,6 +33,19 @@ Access is part of **Cloudflare Zero Trust**. The free tier includes a limited nu
 
 Traffic to that hostname will now be checked by Access before it is sent through the tunnel to Caddy and your app.
 
+For an Access application covering several hostnames, check **Eager redirect cookie
+setting**. When enabled, Access visits each hostname after login to preload its
+authorization cookie. This can appear to send users to a different application.
+Cloudflare warns that chains exceeding ten domains can behave unreliably. Disable
+this setting for a large group of independent applications so cookies are issued
+as each hostname is visited. Preserve the hostname list and access policies, and
+verify the original destination after a fresh login. See [authorization
+cookies](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/).
+
+A direct NetBird route to private ingress bypasses this Cloudflare Access check.
+Before distributing private DNS for the same hostname, verify authentication on
+the private path using the [NetBird split DNS rollout guide](NETBIRD-SPLIT-DNS-ROLLOUT.md).
+
 ---
 
 ## 2. Add a policy (who can log in)

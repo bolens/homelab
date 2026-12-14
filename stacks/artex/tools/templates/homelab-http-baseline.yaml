@@ -1,0 +1,20 @@
+id: homelab-http-baseline
+info:
+  name: Homelab HTTP response baseline
+  author: homelab
+  severity: info
+  description: Records a single root response without following redirects.
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    redirects: false
+    max-size: 16384
+    matchers:
+      - type: dsl
+        dsl:
+          - "status_code >= 100 && status_code <= 599"
+    extractors:
+      - type: kval
+        kval:
+          - server

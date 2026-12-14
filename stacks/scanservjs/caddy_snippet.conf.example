@@ -1,0 +1,20 @@
+# Use the exact edge-services address of each active tunnel connector.
+# The documentation address below keeps requests denied until deployment is configured.
+# Require the scanner's Access audience in cloudflared before enabling this proxy.
+http://scanservjs.example.com {
+    @authorized {
+        remote_ip 192.0.2.1
+        header Cf-Access-Jwt-Assertion *
+    }
+    route {
+        reverse_proxy @authorized scanservjs:8080 {
+            header_up -Cf-Access-Jwt-Assertion
+            header_up -Authorization
+            header_up X-Forwarded-Proto https
+            transport http {
+                versions 1.1
+            }
+        }
+        respond 403
+    }
+}

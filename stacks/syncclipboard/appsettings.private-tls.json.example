@@ -1,0 +1,28 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "Kestrel": {
+    "Endpoints": {
+      "https": {
+        "Url": "https://0.0.0.0:5033"
+      }
+    },
+    "Certificates": {
+      "Default": {
+        "Path": "/tls/server.pem",
+        "KeyPath": "/tls/server-key.pem"
+      }
+    }
+  },
+  "AppSettings": {
+    "MaxSavedHistoryCount": 1,
+    "HistoryRetentionMinutes": 10,
+    "ProtectTaggedRecords": false,
+    "ProtectTitledRecords": false
+  }
+}

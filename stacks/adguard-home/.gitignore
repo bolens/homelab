@@ -1,0 +1,5 @@
+# Operator-managed authentication caches and staged refresh candidates.
+secrets/
+auth-cache.json
+auth-cache.json.*
+manage

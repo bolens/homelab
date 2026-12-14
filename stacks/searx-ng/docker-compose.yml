@@ -31,7 +31,7 @@ services:
       start_interval: 5s
 
   searxng:
-    image: docker.io/searxng/searxng:latest@sha256:3547509b419cd6a67333d6d68bd1ffad8d46d3669d82e7a7bd538f7b45827432
+    image: docker.io/searxng/searxng:2026.11.21-c6ee3e9fd@sha256:fc1d81d7e9d04d3c8b3e23c7162feddf5c3d6aecd32e67a56eaabcb8d8747f79
     container_name: searxng
     restart: unless-stopped
     depends_on:

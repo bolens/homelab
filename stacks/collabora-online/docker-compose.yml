@@ -1,0 +1,15 @@
+services:
+  collabora-online:
+    image: collabora/code:latest@sha256:a2f5d4e88addd46033d8440f7a13b82f7e6fe444bf8c6b5a3eadc789f0b5342b
+    container_name: collabora-online
+    restart: unless-stopped
+    environment:
+      aliasgroup1: ${COLLABORA_WOPI_ORIGIN:?Set the allowed Nextcloud origin}
+      server_name: ${COLLABORA_HOSTNAME:?Set the external Office hostname}
+      extra_params: --o:ssl.enable=false --o:ssl.termination=true --o:admin_console.enable=false
+    labels:
+      logging: "true"
+    networks: [ingress-sensitive]
+networks:
+  ingress-sensitive:
+    external: true

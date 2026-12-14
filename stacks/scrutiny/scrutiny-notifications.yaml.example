@@ -1,0 +1,7 @@
+# Merge explicitly into private /opt/scrutiny/config/scrutiny.yaml.
+# Copy gotify-notify.sh and a private gotify-curl.conf into the same directory.
+# Native Shoutrrr notifications log their complete URL, including credentials.
+version: 1
+notify:
+  urls:
+    - "script:///opt/scrutiny/config/gotify-notify.sh"

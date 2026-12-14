@@ -22,7 +22,17 @@ services:
       - ingress-sensitive
       - mail-clients
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/login"]
+      test:
+        - CMD-SHELL
+        - |
+          case "$$APP_URL" in http://*|https://*) ;; *) exit 1 ;; esac
+          scheme=$${APP_URL%%://*}
+          authority=$${APP_URL#*://}
+          authority=$${authority%%/*}
+          status=$$(curl --silent --show-error --max-time 8 --output /dev/null \
+            --write-out '%{http_code}' --header "Host: $$authority" \
+            --header "X-Forwarded-Proto: $$scheme" http://127.0.0.1:80/login) &&
+            test "$$status" = 200
       interval: 60s
       timeout: 10s
       retries: 3

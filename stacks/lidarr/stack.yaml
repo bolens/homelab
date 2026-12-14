@@ -1,6 +1,7 @@
 name: lidarr
 default_port: 8686
-databases: []
+databases:
+- sqlite
 health:
   endpoint: /
   internal_only: false

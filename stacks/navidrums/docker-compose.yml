@@ -1,0 +1,52 @@
+name: navidrums
+services:
+  navidrums:
+    image: ghcr.io/cesargomez89/navidrums:latest@sha256:c9dca4a0c6cafbb756a94d0d7824303d3a05681649299eda50caa279e8f8168e
+    container_name: navidrums
+    restart: unless-stopped
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 3g
+    pids_limit: 512
+    cpu_shares: 512
+    labels:
+      logging: 'true'
+    env_file:
+    - stack.env
+    environment:
+      TZ: ${TZ:-UTC}
+      DB_PATH: /data/navidrums.db
+      DOWNLOADS_DIR: /downloads
+      QUALITY: LOSSLESS
+      PLAY_QUALITY: HIGH
+      SKIP_AUTH: 'true'
+      LOG_FORMAT: json
+    volumes:
+    - navidrums_config:/data
+    - type: bind
+      source: ${NAVIDRUMS_DOWNLOADS_PATH:?Set NAVIDRUMS_DOWNLOADS_PATH to an existing
+        directory}
+      target: /downloads
+      bind:
+        create_host_path: false
+    networks:
+    - ingress-public
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    user: ${PUID:-1000}:${PGID:-1000}
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+volumes:
+  navidrums_config: {}

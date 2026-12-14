@@ -1,0 +1,10 @@
+{
+  "artex_base_url": "http://artex:8787",
+  "artex_username": "ARTEX",
+  "artex_password": "replace-with-Infisical-owned-password",
+  "gotify_url": "http://notify.example.com/message",
+  "gotify_host": "notify.example.com",
+  "gotify_token": "replace-with-dedicated-Gotify-application-token",
+  "public_base_url": "https://artex.example.com",
+  "interval_seconds": 60
+}
