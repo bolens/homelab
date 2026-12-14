@@ -183,6 +183,30 @@ No App key enters a build, no host port/socket is added, and the default stack
 continues without the broker. Keep netrc transfer and local fallback publisher
 secrets disabled. Preparation requires explicit opt-in and never deploys it.
 
+### Publisher broker files
+
+The publisher broker reads three credential files from its private state
+directory (`~/.local/state/woodpecker-publisher-broker/private`): `ghcr-token`,
+`github-app.pem` and `woodpecker-public.pem`. Their source of truth is the
+`prod:/publisher-broker` folder of the `woodpecker-ci` Infisical project, as
+`GHCR_TOKEN`, `GITHUB_APP_PRIVATE_KEY` and `WOODPECKER_PUBLIC_KEY`. The folder
+also holds `GHCR_USERNAME` and `GITHUB_APP_ID`, which stay in the broker's
+`config.json` and are only cross-checked. The folder keeps these keys out of the
+stack's `prod:/` root keys. Publication leases are minted per run by the broker
+and have no stored value.
+
+```sh
+python3 stage-broker-files.py --domain https://secrets.example.com \
+  --project-id PROJECT_ID --profile OPERATOR_PROFILE --output secrets/broker.new \
+  --compare ~/.local/state/woodpecker-publisher-broker/private
+```
+
+The helper creates a new owner-only directory with mode-0600 files, refuses
+`REPLACE_ME` placeholders, unknown keys and overwrites, and reports only whether
+each file and setting is `same`, `differs` or `missing`. To rotate a credential,
+update Infisical, stage, then replace the differing files in the private
+directory and recreate only `publisher-broker` under an authorized deployment.
+
 ## Optional CI-only no-swap ancestor
 
 The [patched-agent contract](agent-patches/README.md) adds an administrator-only

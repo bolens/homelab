@@ -24,6 +24,11 @@ portable example; local stack documentation overrides nearby conventions.
   reports `pkexec must be setuid root`, retry the scoped command through the
   normal sandbox escalation mechanism. Keep the same operational authorization
   limits; privileged access does not expand the task's scope.
+- Stacks always run on the host's rootful Docker daemon (`default` context,
+  `/var/run/docker.sock`). The workstation's rootless daemon (`ci` context,
+  `$XDG_RUNTIME_DIR/docker.sock`) is only for disposable tests and CI image work.
+  Never deploy, inspect, or recover a stack through it, and never point
+  `DOCKER_HOST` at it while doing stack work.
 - Do not create bind-mount directories when a missing remote mount could be the
   cause. Treat ports, privileges, host networking, Docker socket, devices, GPU,
   and public ingress as security-relevant contract changes.
