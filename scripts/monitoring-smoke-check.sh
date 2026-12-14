@@ -78,10 +78,11 @@ llm_threshold = int(os.environ.get("LOKI_LLM_UPSTREAM_THRESHOLD", "5"))
 
 def query_loki(expr: str) -> dict:
     encoded = quote(expr, safe="")
-    url = f"http://localhost:3100/loki/api/v1/query?query={encoded}"
+    url = f"http://{LOKI_CONTAINER}:3100/loki/api/v1/query?query={encoded}"
     raw = subprocess.check_output(
-        ["docker", "exec", LOKI_CONTAINER, "wget", "-qO-", url],
+        ["docker", "exec", "prometheus", "wget", "-T", "10", "-qO-", url],
         text=True,
+        timeout=15,
     )
     payload = json.loads(raw)
     if payload.get("status") != "success":

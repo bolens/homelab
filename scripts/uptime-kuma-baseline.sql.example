@@ -1,6 +1,11 @@
 -- Uptime Kuma homelab monitoring baseline.
 BEGIN IMMEDIATE;
 
+-- Preserve historical monitors while retiring the former Docker manager.
+UPDATE monitor SET active = 0
+WHERE lower(name) IN ('portainer', 'grove-host: portainer-agent')
+   OR lower(docker_container) IN ('portainer', 'portainer-agent');
+
 UPDATE setting
 SET value = '90'
 WHERE key = 'keepDataPeriodDays';
@@ -57,6 +62,7 @@ SELECT
   1
 FROM (
   VALUES
+    ('Arcane', 'https://arcane.example.com/api/health', 890),
     ('AdGuard Home', 'https://adguard.example.com/', 900),
     ('Jellystat', 'https://jellystat.example.com/', 910),
     ('Tautulli', 'https://tautulli.example.com/', 920),
@@ -110,6 +116,7 @@ UPDATE monitor SET url = 'https://harbor.example.com/api/v2.0/health' WHERE name
 UPDATE monitor SET url = 'https://jellyfin.example.com/health' WHERE name = 'Jellyfin';
 UPDATE monitor SET url = 'https://music.example.com/ping' WHERE name = 'Navidrome';
 UPDATE monitor SET url = 'https://nextcloud.example.com/status.php' WHERE name = 'Nextcloud';
+UPDATE monitor SET url = 'https://collabora-online.example.com/hosting/discovery' WHERE name = 'Collabora Online';
 UPDATE monitor SET url = 'https://seafile.example.com/api2/ping/' WHERE name = 'Seafile';
 UPDATE monitor SET url = 'https://minio-console.example.com/minio/health/live' WHERE name = 'MinIO';
 
@@ -161,7 +168,12 @@ FROM (
     ('Container: Paperless Database', 'paperless-ngx-db', 2160),
     ('Container: AdGuard Home', 'adguard-home', 2170),
     ('Container: Pi-hole', 'pihole', 2180),
-    ('Container: Mylar3 Workers', 'mylar3', 2190)
+    ('Container: Mylar3 Workers', 'mylar3', 2190),
+    ('Container: Ladder', 'ladder', 2200),
+    ('Container: Marreta', 'marreta', 2210),
+    ('Container: Marreta Browser', 'marreta-marreta-browser-1', 2220),
+    ('Container: Readeck', 'readeck', 2230),
+    ('Container: Wallabag', 'wallabag', 2240)
 )
 WHERE NOT EXISTS (
   SELECT 1 FROM monitor WHERE monitor.name = column1
