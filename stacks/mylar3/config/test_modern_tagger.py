@@ -6,7 +6,6 @@ import subprocess
 from importlib import metadata, util, import_module
 import json
 import os
-import platform
 from pathlib import Path
 import shutil
 import struct

@@ -326,7 +326,7 @@
     },
     {
       "path": "test_modern_tagger.py",
-      "sha256": "f62cc002af660603efd9c06abad71732568960d11114491cb545519c0602ec71"
+      "sha256": "e32e3b405a6f3402f78a309687fdb0a4de8374c3d13e3e993cf0137b99585c62"
     },
     {
       "path": "test_publication_api.py",
