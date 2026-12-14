@@ -59,3 +59,26 @@ Installation validation alone does not establish feature completion.
   [plan](036-homelab-native-validation/plan.md),
   [tasks](036-homelab-native-validation/tasks.md). Native image and cutover proof
   remain separate from source implementation.
+
+
+
+- [Independent Kavita provider services](028-kavita-independent-services/spec.md): [plan](028-kavita-independent-services/plan.md), [tasks](028-kavita-independent-services/tasks.md), [validation](028-kavita-independent-services/validation.md), [hardening review](028-kavita-independent-services/hardening-review.md), [recovery review](028-kavita-independent-services/recovery-review.md).
+
+
+- [Article readers](032-article-readers/spec.md): [plan](032-article-readers/plan.md), [tasks](032-article-readers/tasks.md), [evidence](032-article-readers/evidence.md).
+
+- [Reader improvements](033-reader-improvements/spec.md): guarded reader patches, Readeck/Wallabag, feed extraction and operational verification.
+
+- [NetBird deployment](037-netbird-deployment/spec.md): [plan](037-netbird-deployment/plan.md), [contracts](037-netbird-deployment/contracts/ingress.md), [tasks and evidence](037-netbird-deployment/tasks.md).
+
+- [NetBird security operations](039-netbird-security-operations/spec.md): prospective [plan](039-netbird-security-operations/plan.md), [tasks](039-netbird-security-operations/tasks.md), [validation](039-netbird-security-operations/validation.md).
+
+- [Staged NetBird application rollout](040-netbird-staged-rollout/spec.md): prospective [plan](040-netbird-staged-rollout/plan.md), [tasks](040-netbird-staged-rollout/tasks.md), [validation](040-netbird-staged-rollout/validation.md).
+
+- [Deemix deployment](041-deemix-deployment/spec.md): [plan](041-deemix-deployment/plan.md), [tasks](041-deemix-deployment/tasks.md), [validation](041-deemix-deployment/validation.md).
+
+- [Arcane management](043-arcane-management/spec.md): [plan](043-arcane-management/plan.md), [tasks](043-arcane-management/tasks.md), [validation](043-arcane-management/validation.md).
+
+- [Navidrome migration](044-navidrome-migration/spec.md): [plan](044-navidrome-migration/plan.md), [tasks](044-navidrome-migration/tasks.md), [evidence](044-navidrome-migration/evidence.md).
+
+- [MobSF migration](045-mobsf-migration/spec.md) with its [plan](045-mobsf-migration/plan.md) and [tasks](045-mobsf-migration/tasks.md).
