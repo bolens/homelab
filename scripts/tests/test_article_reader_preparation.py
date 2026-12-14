@@ -70,9 +70,9 @@ class ArticleReaderPreparationTests(unittest.TestCase):
                     self.assertNotEqual(missing.returncode, 0)
                     self.assertIn(b'stack.env.secrets', missing.stderr)
                     key = 'base64:' + base64.b64encode(bytes(range(32))).decode()
-                    secret = 'synthetic-$value#with"quotes'
+                    synthetic_value = 'synthetic-$value#with"quotes'
                     (target / 'stack.env.secrets').write_text(
-                        'APP_KEY=' + key + '\nADMIN_PASSWORD=' + secret + '\n')
+                        'APP_KEY=' + key + '\nADMIN_PASSWORD=' + synthetic_value + '\n')
                 else:
                     shutil.copy2(target / 'ruleset.yaml.example', target / 'ruleset.yaml')
                 result = subprocess.run(args, env=env, capture_output=True, check=True)
@@ -82,7 +82,7 @@ class ArticleReaderPreparationTests(unittest.TestCase):
                 if name == 'marreta':
                     # Compose serializes literal dollars as $$ for a reusable rendered model.
                     self.assertEqual(model['services']['marreta']['environment']['ADMIN_PASSWORD'],
-                                     secret.replace('$', '$$'))
+                                     synthetic_value.replace('$', '$$'))
                     self.assertEqual(model['services']['marreta']['environment']['APP_KEY'], key)
                     self.assertEqual(set(model['services']['marreta-browser']['networks']), {'browser'})
                 else:

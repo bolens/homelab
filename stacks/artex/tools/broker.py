@@ -202,7 +202,8 @@ class Broker:
         os.replace(name, path)
 
     def scan_command(self, payload, target, addresses):
-        _, host, port = origin(target)
+        # Scanners receive only the re-serialized, validated origin, never raw input.
+        target, host, port = origin(target)
         engine = payload.get("engine", "")
         if engine == "nmap":
             flags = ["-6"] if ":" in addresses[0] else []
@@ -233,6 +234,7 @@ class Broker:
     def inspect(target, address):
         _, host, port = origin(target)
         context = ssl.create_default_context()
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         with socket.create_connection((address, port), timeout=5) as raw:
             with context.wrap_socket(raw, server_hostname=host) as conn:
                 cert = conn.getpeercert()

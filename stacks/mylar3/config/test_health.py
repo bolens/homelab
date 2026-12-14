@@ -266,7 +266,7 @@ class BusyHealthTest(unittest.TestCase):
             original=self.f.native.owner
             writer=original();hold=writer.hold
             def waiting_hold(**kwargs):
-                self.assertIn(kwargs['timeout'],(2,180))
+                self.assertIn(kwargs['timeout'],(0,2))
                 release.set()
                 return hold(**kwargs)
             def status():

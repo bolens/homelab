@@ -133,6 +133,7 @@ class LocalNetworkFixtures(unittest.TestCase):
                 self.wfile.write(body)
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cls.root/"cert.pem", cls.root/"key.pem")
         cls.server.socket = context.wrap_socket(cls.server.socket, server_side=True)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)

@@ -1376,7 +1376,7 @@
   },
   {
     "path": "test_health.py",
-    "sha256": "39c27b117849b50f731f1efeae5cfff73b50ea785e123e303524f3e36f40d1f7",
+    "sha256": "ce3e50591a922352e358a1da30ae63a6f86f3a19d05aed53cdb0835dcc5f9d02",
     "target": "test_health.py"
   },
   {
@@ -1956,7 +1956,7 @@
   },
   {
     "path": "test_tagger_python_runtime.py",
-    "sha256": "2c45f657fd1603ce1835683d391a07fd1d4db7c1badeda060af965a35b78a235",
+    "sha256": "24b8a5d50209ac41831129b81c21ed8c30e0076d861d000871557f5e3241dcbc",
     "target": "test_tagger_python_runtime.py"
   },
   {
