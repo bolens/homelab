@@ -17,7 +17,7 @@ services:
     labels:
       logging: "true"
     container_name: firecrawl-playwright
-    image: ghcr.io/firecrawl/playwright-service:latest@sha256:c9c1c9c48aa99b35a9714017b1d99e98fc4475ad5639a19a49667785b3406800
+    image: ghcr.io/firecrawl/playwright-service:latest@sha256:45987cf51b4eeee7340f9cf137436a6cf2dabca2c1bdc0a8cecb208692f58fdf
     environment:
       - PORT=3000
       - PROXY_SERVER=${PROXY_SERVER:-}

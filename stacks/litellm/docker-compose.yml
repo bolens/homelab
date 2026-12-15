@@ -37,7 +37,7 @@ services:
         max-file: "3"
 
   litellm:
-    image: ghcr.io/berriai/litellm:v1.108.0@sha256:c560d317136880ea92d62334d4367ab10955b1af189dd3ea24f6551290b1d6c1
+    image: ghcr.io/berriai/litellm:1.113.5@sha256:929120feb76d45552a9514f1b22a30a18d1ba1fbd0518a70dae63be5dc956759
     container_name: litellm
     restart: unless-stopped
     depends_on:
