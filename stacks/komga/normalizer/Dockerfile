@@ -1,4 +1,4 @@
-FROM ghcr.io/bolens/archiving-utils@sha256:204ce37e88a75c09b009fc6142da259857900b223c4af86a06ef7162a3899501 AS runtime
+FROM ghcr.io/bolens/archiving-utils@sha256:14cc3aa73e2bdf33897a2b7ab909e7c5b4cc0aa42e9b0dee15a3626e59c05660 AS runtime
 USER root
 # hadolint ignore=DL3008
 RUN apt-get update \

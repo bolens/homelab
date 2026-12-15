@@ -6,7 +6,7 @@ from pathlib import Path
 target = Path('/app/mornye/core/network_paths.py')
 original = target.read_bytes()
 assert hashlib.sha256(original).hexdigest() == (
-    '3cad9fe7def4814f41a38af589706fdf5691547078b88e0957347f0efc7816e5'
+    '3326a2473bf693d379073ebb9949175ab8ff934a9aaa7793618fe874fbea3a76'
 ), 'Upstream network_paths.py changed: review the label patch before rebuilding'
 text = original.decode()
 function = next(
