@@ -15,7 +15,7 @@ services:
   db:
     labels:
       logging: "true"
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:19
     container_name: paperless-ngx-db
     restart: unless-stopped
     env_file:
