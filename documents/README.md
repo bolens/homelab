@@ -26,6 +26,10 @@ dependencies before operating it. Preparation preserves existing configuration a
 containers. [RELEASING.md](../RELEASING.md) owns repository delivery. A merged example does not
 prove a live stack is healthy.
 
+For app-data-only Restic backups, restore checks and completed-operation cleanup,
+follow [Backup and recovery](BACKUP-AND-RECOVERY.md). Media is verified in place,
+not copied into operation backup trees.
+
 ## Database and state
 
 Databases and volumes belong to individual stacks. There is no shared fleet schema or universal
@@ -73,6 +77,7 @@ deployment and operation.
 | [Shared resources](SHARED-RESOURCES.md) | Networks, storage, MinIO, Postfix, Ollama, DNS, and host-wide settings |
 | [Environment variables](ENV-VARS.md) | Shared variable conventions, secret generation, and the per-stack variable index |
 | [Cloudflare Access SSO](ACCESS-SSO.md) | Protecting tunnel hostnames with an identity provider or one-time PIN |
+| [NetBird split DNS rollout](NETBIRD-SPLIT-DNS-ROLLOUT.md) | Staging private app access alongside Cloudflare Tunnel, with pilot gates and agent handoffs |
 | [CrowdSec Cloudflare Worker](CROWDSEC-CLOUDFLARE-WORKER.md) | Enforcing CrowdSec decisions at Cloudflare's edge |
 | [Monitoring and observability](MONITORING.md) | Choosing and connecting metrics, logs, probes, dashboards, and alerts |
 | [Logging hardening](LOGGING-HARDENING.md) | Docker log rotation, Alloy access, and Loki migration |
@@ -81,8 +86,11 @@ deployment and operation.
 
 | Guide | Use it for |
 |---|---|
+| [Backup and recovery](BACKUP-AND-RECOVERY.md) | Restic app-data backups, restore verification and completed-operation cleanup |
+| [Infisical secret delivery](INFISICAL-DELIVERY.md) | Canonical values, native consumers, offline caches and coordinated rotation |
 | [Troubleshooting](TROUBLESHOOTING.md) | Health checks, exited containers, restart behavior, and common failures |
-| [Portainer](../portainer/README.md) | Deploying and proxying the Portainer management UI |
+| [Arcane](../stacks/arcane/README.md) | Managing Docker hosts and connecting outbound agents |
+| [Portainer recovery](../portainer/README.md) | Retained former manager definition and rollback |
 | [Scripts reference](../scripts/README.md) | Validation, preparation, maintenance, and monitoring helpers |
 
 For an application-specific failure, start with its stack README before using the cross-stack

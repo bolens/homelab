@@ -19,9 +19,9 @@ exposure:
   public_by_default: false
   recommended_hostname: mailpit.yourdomain.com
 data_profile:
-  contains_pii: false
+  contains_pii: true
   contains_logs_only: false
-  recommended_backup: false
+  recommended_backup: true
 host_requirements:
   needs_gpu: false
   needs_privileged: false
@@ -33,7 +33,10 @@ links:
 backup:
   priority: high
   schedule_hint: weekly
-volumes: []
+volumes:
+- name: mailpit_data
+  role: app_data
+  critical: true
 auth:
   mode: app_local
   sso_provider: null

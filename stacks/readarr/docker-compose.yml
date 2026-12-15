@@ -81,10 +81,11 @@ services:
       - media-automation
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rreading-glasses -d rreading-glasses"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
       start_period: 20s
+      start_interval: 5s
 
 networks:
   media-automation:

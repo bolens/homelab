@@ -1,6 +1,7 @@
 name: readarr
 default_port: 8787
 databases:
+- sqlite
 - postgres
 health:
   endpoint: /

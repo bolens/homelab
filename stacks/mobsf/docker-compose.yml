@@ -1,0 +1,32 @@
+services:
+  mobsf:
+    # MobSF 4.6.6, matching the upstream container used by the operator.
+    image: docker.io/opensecurity/mobile-security-framework-mobsf@sha256:1108d19cf0e1dd1350f049d94f39c64fa9c029f4b5f17ef1dc33b489a149371e
+    restart: unless-stopped
+    environment:
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:?Set the MobSF username in stack.env}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:?Set the MobSF password in stack.env}
+      MOBSF_API_KEY: ${MOBSF_API_KEY:?Set the MobSF API key in stack.env}
+      MOBSF_DISABLE_AUTHENTICATION: "0"
+    volumes:
+      - type: volume
+        source: mobsf_data
+        target: /home/mobsf/.MobSF
+        volume:
+          nocopy: true
+    networks:
+      - ingress-sensitive
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8000/login/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+networks:
+  ingress-sensitive:
+    name: ingress-sensitive
+    external: true
+
+volumes:
+  mobsf_data:

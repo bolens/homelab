@@ -143,3 +143,5 @@ details.
 
 For container failures and restart behavior, continue with
 [Troubleshooting](TROUBLESHOOTING.md).
+
+Reader monitoring should pair container checks with internal HTTP checks for Ladder, Marreta, Readeck and Wallabag. Keep Authentik and edge authentication checks separate, since an authentication redirect does not prove reader health. Add scoped monitors using the existing Docker host and notification bindings. Back up and verify the Kuma database before live edits, preserve history, and avoid reapplying the full baseline to add a few readers. The browser sidecar needs CDP discovery plus periodic real navigation validation.

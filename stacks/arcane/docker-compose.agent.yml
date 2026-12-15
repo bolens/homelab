@@ -1,0 +1,34 @@
+# Standalone remote-host definition. Do not combine with the manager file.
+services:
+  arcane-agent:
+    image: ghcr.io/getarcaneapp/agent:v3.0.0@sha256:c6e804848544372e5ec783df0bfd1023ca5160c0dc527cb84ef6bbccfdcb5f9b
+    container_name: arcane-agent
+    restart: unless-stopped
+    stop_grace_period: 30s
+    cpus: 1.0
+    mem_limit: 1g
+    memswap_limit: 2g
+    pids_limit: 256
+    cpu_shares: 256
+    cgroup: host
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      logging: "true"
+    environment:
+      ARCANE_AGENT: "true"
+      ARCANE_AGENT_TRANSPORT: websocket
+      ARCANE_MANAGER_API_URL: ${ARCANE_MANAGER_API_URL:?Set the reachable HTTPS manager URL}
+      ARCANE_AGENT_TOKEN: ${ARCANE_AGENT_TOKEN:?Stage the Infisical agent cache}
+      ARCANE_ENCRYPTION_KEY: ${ARCANE_ENCRYPTION_KEY:?Stage the Infisical agent cache}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane_agent_data:/app/data
+    # v3 outbound agents do not run an HTTP listener. Monitor connectivity
+    # and authenticated Docker inventory through the manager's agent API.
+    healthcheck:
+      disable: true
+
+volumes:
+  arcane_agent_data: {}

@@ -1,7 +1,7 @@
 {
   "kind": "configured-reader-expected-base-source-only",
   "image": null,
-  "base_cohort_sha256": "2a8fcc72cc46273966a8a4d82c7d09c9210c464e3eb366c1e2a7bc9a94b3714c",
+  "base_cohort_sha256": "bab8bb34c37d17f592c25596a14f3a5cec7104f1cac8514cfd363fd328ddfdc1",
   "required_sdk_names": [
     "__init__.py",
     "archive_monitor.py",
@@ -154,7 +154,7 @@
     "importer.py": "09a21b57214330c1a75cbd513144ae64612239093076dffb96ab8b72e54e84d6",
     "latest.py": "4951e560b31d12d6ec21db64650039e85dcd3982c10ff9d24cdf7140dcedcdbb",
     "library_metadata.py": "aa1421972534b0c1f979fa4c3650d6485737c48fe88e16bc0a54824d3508a30c",
-    "library_status.py": "c0458b5941c3fd401f0b69bc533cba341ca5f63bf96e13f054017550991e90cd",
+    "library_status.py": "79ff5a8aca556be47fe154e9cd7600a04f595de99c7de1ef2277e9dcf953e701",
     "librarysync.py": "b1d7cfcb169881ffd1cc2af4cc657f022b52c0b3b079192d31dacfbf63e61819",
     "locg.py": "ff2851b904109ebe22031cb6cae2ed095a5d5e946b529a6122339d6db6a1d0ff",
     "logger.py": "df7725f172391051e4dc83b5b3d5f29b026cfea9adfdb371d308267a2938ff2b",
@@ -164,7 +164,7 @@
     "media_writer.py": "2fc72bbcdaba09cee44011a097f2ab29a76cc46881643ce927a40f06d361b715",
     "metadata_repair.py": "567d9c08378f2f6884da4119bbd9933403c915b983326c3e8d1b3466c5621964",
     "moveit.py": "1a21d9e35bfb5f43e515fb292e7ae7e114d7e1bdcd7c767a8dda3394443c4452",
-    "native_writers.py": "ca683bd94d3284770c912fcb73fb10cf450a4844b4b4f25f41de8257a9310954",
+    "native_writers.py": "41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8",
     "newpull.py": "4c9a0fb988f010ed62c1cd7723a34517b9e528105d35d5f97bbab11d3fa5a7be",
     "notifiers.py": "bd166e4802f320b6346b78e706d7db707471702085a2987c6067dcb7189c14f5",
     "nzbget.py": "2f2f366795baf7efcb0428a222270df5a2754a3b4058de6b01dcda82534c51a9",
@@ -240,7 +240,7 @@
     "publication_retained_standalone.py": "bbd4a2bf9705a287ae2ecda7c6ee5dc4909ab2a7d42e2c40e74e027958985d60",
     "publication_tagging_recovery.py": "db4e832f5fbf1bb8c55486515b08127ef6d63f396128e712de6dae6c96183c09",
     "publication_transaction.py": "683bec2256d565af2f39af7c750ecfb5bd5bf1c021a8ee51c3d87934c2dcfb5d",
-    "queue_control.py": "f0c2c789ccf2009fb8d3291e247e216041ce0553d31fb1d8754c469279fbd188",
+    "queue_control.py": "66ff506dae830ab1406f1bf2178ddf453e9f98d02c54bef0f696b1d5d448eadc",
     "queue_progress.py": "e99994c68582957f44b74bc42d20676c175ceb617ea2f44a62436908c83a0cb9",
     "readinglist.py": "f738c1e40fe0221733ce1c4656d35bdf0e77d4ca28e0a173b2b614878ffaaae5",
     "release_calendar.py": "1cc07ff361771efdf49b3336b838df9568545b6cb81c1b14148946547583ab56",
@@ -277,7 +277,7 @@
     "test.py": "748c26840492e9b0879eafdaf088194034a0d9624ab6327823bbfa9b75d3743d",
     "updater.py": "f8909e77ea609100163d2c2bc13333644aa91a3865d2506d07a40d6cd006c9d9",
     "utorrent.py": "3f83f706be30b053f5cd3d1de7dfd908d97408e2854776d222cc189bde47b454",
-    "verified_transfer.py": "a7a7a54d15df903c0198279e6515706472e9f6085369ff159bda95d77ca9b040",
+    "verified_transfer.py": "0cffa45afd314ec5b0baed7f49d9878fbfce043753eca663eabb75910c47d3c6",
     "versioncheck.py": "3f9ceda8a665e3688b334034ffa6b9f69abbdae29820b3dfb632c01680c70f0c",
     "versioncheckit.py": "4385e6b718521f92c63951bd56fa857bb8f25974444cb58b517e62e8ee819e24",
     "webserve.py": "71be2ecfa63b684b9c632a24abc52699e92416a94afe37324e199393d3a72796",
@@ -286,9 +286,9 @@
     "weeklypull.py": "a56b60cfa315df899852883388924d187f02f8fccf3dc46bb9a8497e25dfce65",
     "weeklypullit.py": "f65ad6997a6bf040f7dbb543fce9035855c08adf84c2e06a892d594da79f3948",
     "worker_handoff.py": "41045f1f071620f585a308776c4a182bec6317852ca849208ce82fa0aceeac57",
-    "worker_health.py": "2c420dd8106d8f7b14d99ff3cfe872017f07178a8304107697e32dccfd312df3",
-    "workflow.py": "61c6954db6c71718c20d376653e80711ce1b0ffd68d5a6e6fe75c8e6acae7ef3",
-    "workflow_nzb.py": "79f76b1a0e32c6524f962b6c4fa67b3088d70ba4859e852e55159e5a1bbed581",
+    "worker_health.py": "02cdbbbb38a92793c5fa6db8294c1f940db8cc10f9a5e30fa54f5f6aacd1cf57",
+    "workflow.py": "b9b8d36dc520ec348de5f4fdeb1c8e6ca8a06866de9a2db37134c52192244d42",
+    "workflow_nzb.py": "e9ba25bb07c5ed34d3ff17c0a65816f8836897550619b9a9fa8a6f7a1feea4c1",
     "workflow_store.py": "fa2e61abfb5f8174160ef9da6d41610e51e9984c097760963beb4cfb35fbd2a5",
     "workflow_web.py": "f5eaad1acfad03a201e29eb62a1f1f3d0c26cbab589f18c92f85bf09eb12615b",
     "wwt.py": "b533a9c82d6932d4af19d305182ba8016bb54f941b5df161977627e5fe4c9d87",
@@ -367,7 +367,7 @@
         "owning_adapters": [
           "patch_workflow.py"
         ],
-        "tracked_source_sha256": "c0458b5941c3fd401f0b69bc533cba341ca5f63bf96e13f054017550991e90cd"
+        "tracked_source_sha256": "79ff5a8aca556be47fe154e9cd7600a04f595de99c7de1ef2277e9dcf953e701"
       },
       "media_writer": {
         "owning_adapters": [
@@ -385,7 +385,7 @@
         "owning_adapters": [
           "patch_media_writers.py"
         ],
-        "tracked_source_sha256": "ca683bd94d3284770c912fcb73fb10cf450a4844b4b4f25f41de8257a9310954"
+        "tracked_source_sha256": "41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8"
       },
       "ordinary_import_continuity": {
         "owning_adapters": [
@@ -638,7 +638,7 @@
         "owning_adapters": [
           "patch_queue_control.py"
         ],
-        "tracked_source_sha256": "f0c2c789ccf2009fb8d3291e247e216041ce0553d31fb1d8754c469279fbd188"
+        "tracked_source_sha256": "66ff506dae830ab1406f1bf2178ddf453e9f98d02c54bef0f696b1d5d448eadc"
       },
       "queue_progress": {
         "owning_adapters": [
@@ -764,13 +764,13 @@
         "owning_adapters": [
           "patch_workflow.py"
         ],
-        "tracked_source_sha256": "61c6954db6c71718c20d376653e80711ce1b0ffd68d5a6e6fe75c8e6acae7ef3"
+        "tracked_source_sha256": "b9b8d36dc520ec348de5f4fdeb1c8e6ca8a06866de9a2db37134c52192244d42"
       },
       "workflow_nzb": {
         "owning_adapters": [
           "patch_workflow.py"
         ],
-        "tracked_source_sha256": "79f76b1a0e32c6524f962b6c4fa67b3088d70ba4859e852e55159e5a1bbed581"
+        "tracked_source_sha256": "e9ba25bb07c5ed34d3ff17c0a65816f8836897550619b9a9fa8a6f7a1feea4c1"
       },
       "workflow_store": {
         "owning_adapters": [

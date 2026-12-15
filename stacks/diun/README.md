@@ -45,6 +45,27 @@ ping, and version endpoints; mutating API requests are disabled.
   - Remove old ntfy notifier variables only after testing Gotify delivery. Keep other notifier settings.
 - **Webhook / Slack / Gotify / etc.:** See [Diun config](https://crazymax.dev/diun/config/) and [notifiers](https://crazymax.dev/diun/config/notif/).
 
+### Secret delivery and upgrades
+
+A secrets manager can own the dedicated notifier token. Import the existing value
+without rotating it, deliver an explicit allowlist to a mode-0600 cache outside
+Git, and keep its directory mode 0700. Supply it through the recorded Compose
+wrapper. After verifying the complete effective model, remove migrated assignments
+from `stack.env` and any separate `.env` mirror. Startup reads the verified cache
+without contacting the secrets manager. Preserve the notifier identity, watch
+schedule, endpoints, and Docker API restrictions.
+
+Before updating, quiesce Diun and back up its configuration and complete data
+volume. Restore copies in isolation, verify file integrity and metadata, and use
+native `image list --raw` and `image inspect --raw` to prove the original image
+manifests remain readable with both images. Isolated rehearsals must disable
+startup scans and block outbound notification delivery. Compare all original
+manifests after rollout while allowing normal newly discovered images. Check the
+socket proxy independently. After a Docker daemon socket replacement, a running
+proxy can retain an obsolete bind mount and return HTTP 503. Verify the socket
+binding, refresh only that proxy if needed, and confirm ping succeeds while POST
+requests remain denied.
+
 ### Watch only selected containers
 
 By default Diun watches all containers. To watch only stacks you care about:

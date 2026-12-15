@@ -4,7 +4,7 @@ import threading
 import time
 import uuid
 
-from mylar import workflow
+from mylar import workflow, queue_admission
 from mylar.workflow_store import LOCK, identifier
 
 _RUN = uuid.uuid4().hex
@@ -30,6 +30,10 @@ def busy(issueid):
 
 
 def take(queue):
+    return queue_admission.nzb_take(queue, _take)
+
+
+def _take(queue):
     """Lock queue removal and durable ownership together; callers already check size."""
     with LOCK:
         item = queue.get_nowait()
@@ -65,6 +69,7 @@ def review(issueid):
 
 def complete(function):
     @wraps(function)
+    @queue_admission.admitted
     def wrapped(queue, item, nzstat, *args, **kwargs):
         iid = identifier(item.get('issueid')) if isinstance(item, dict) else ''
         try:

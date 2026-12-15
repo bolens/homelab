@@ -1,10 +1,12 @@
-# Whisper ASR — OpenAI-style HTTP transcription (Whisper / faster-whisper / WhisperX).
+# Whisper ASR native HTTP transcription with an optional OpenAI API adapter.
 # Docs: https://github.com/ahmetoner/whisper-asr-webservice
 # No host ports; Caddy uses `ingress-admin`, while AI clients use `ai-backend`.
 # Compose reads `.env` (copy of stack.env from `./prepare-stack.sh`) for `${VAR}` substitution.
+x-whisper-image: &whisper-image onerahmet/openai-whisper-asr-webservice:latest@sha256:0616c3d5fc6924e9d59aa8a7a3a944fbe8f3a5d701e5fc1fa2ce5b933dfecb73
+
 services:
   whisper-asr:
-    image: onerahmet/openai-whisper-asr-webservice:latest@sha256:0616c3d5fc6924e9d59aa8a7a3a944fbe8f3a5d701e5fc1fa2ce5b933dfecb73
+    image: *whisper-image
     container_name: whisper-asr
     restart: unless-stopped
     labels:
@@ -40,6 +42,41 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  whisper-openai:
+    image: *whisper-image
+    profiles: [litellm]
+    restart: unless-stopped
+    entrypoint: [/app/.venv/bin/python, -m, uvicorn]
+    command:
+      - openai_adapter:app
+      - --app-dir
+      - /opt/whisper-gateway
+      - --host
+      - 0.0.0.0
+      - --port
+      - "9001"
+      - --limit-concurrency
+      - "3"
+      - --no-access-log
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./openai_adapter.py:/opt/whisper-gateway/openai_adapter.py:ro
+    networks: [ai-backend]
+    user: "65534:65534"
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: "0.50"
+    pids_limit: 32
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+        max-file: "2"
 
 networks:
   ai-backend:

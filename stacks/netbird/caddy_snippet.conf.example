@@ -7,7 +7,7 @@ netbird.home, netbird.local {
 	@grpc header Content-Type application/grpc*
 	reverse_proxy @grpc h2c://netbird-server:80 {
 		transport http {
-			versions 1.1
+			versions h2c
 			read_timeout 24h
 			write_timeout 24h
 		}

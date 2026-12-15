@@ -1,0 +1,4 @@
+# Operator-managed secret cache and refresh candidates.
+secrets/
+seerr-secrets.json
+seerr-secrets.json.*

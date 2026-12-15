@@ -1,6 +1,8 @@
 name: harbor
 default_port: 8080
-databases: []
+databases:
+- postgres
+- redis
 health:
   endpoint: /
   internal_only: true
@@ -19,7 +21,7 @@ exposure:
   public_by_default: false
   recommended_hostname: harbor.yourdomain.com
 data_profile:
-  contains_pii: false
+  contains_pii: true
   contains_logs_only: false
   recommended_backup: true
 host_requirements:
@@ -27,12 +29,12 @@ host_requirements:
   needs_privileged: false
   uses_host_network: false
 links:
-  homepage: null
-  docs: null
-  repo: null
+  homepage: https://goharbor.io/
+  docs: https://goharbor.io/docs/
+  repo: https://github.com/goharbor/harbor
 backup:
   priority: high
-  schedule_hint: manual
+  schedule_hint: daily
 volumes: []
 auth:
   mode: app_local

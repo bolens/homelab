@@ -80,3 +80,33 @@ and [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example).
 ## Start
 
 `./prepare-stack.sh` then `docker compose up -d` from this directory.
+
+
+## Updating and credential checks
+
+The stack pins Dozzle 11.4.1 and the socket proxy 0.5.0 by digest. Keep the hub
+and remote agents on compatible releases. Verify the running image content
+before recreating containers. If it already matches the selected immutable
+image, check health and access without an unnecessary restart.
+
+Back up `/data` before changing images or authentication. It holds user settings,
+file-based authentication and generated session material, rather than Docker's
+log history. Restore and compare file hashes and metadata. Parse recovered YAML
+and validate custom TLS certificate/key pairs before using a recovery copy. Keep
+all private recovery copies outside Git and remove operation-created copies
+after verification.
+
+Check `stack.env`, its interpolation mirror, referenced env files and private
+Compose overrides for credentials. The example requires no environment secret.
+`DOZZLE_CERT` and `DOZZLE_KEY`, when configured for custom agents, identify file
+paths. The private key belongs in its protected file. Do not mistake a path or a
+Docker proxy access switch for an inline credential. If local configuration adds
+an environment credential, manage its canonical value in Infisical and install
+verified local delivery before deployment. Preserve file-based passwords,
+custom agent TLS identity and session material without rotating them as part of
+an image update.
+
+Verify both Docker inventory and a known non-sensitive canary log through the
+read-only proxy, plus custom agent TLS and native agent health. Keep anonymous
+log APIs denied when simple authentication is configured. Testing the backend
+without signing in does not prove the authenticated browser log-stream flow.

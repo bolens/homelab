@@ -8,6 +8,7 @@ from publication_guard import scope, Unavailable, RemoteWriterBusy
 from writer_cycle import bind_state
 from maintenance import Maintenance
 from pack_recovery import Packs
+import writer_turn
 
 
 _ADMISSION_ATTEMPTS = 241
@@ -15,6 +16,10 @@ _RECOVERY_MARKERS = ('normalizer-v1.pending', 'tagger-v2.pending', 'release-v1.p
                      'normalizer-state-adoption-v1.pending', 'negative-retirement-v1.pending',
                      'negative-retirement-v1.terminal-pending', 'archive-repair-v1.pending',
                      'archive-repair-v1.terminal-pending')
+
+
+class AdmissionBusy(RemoteWriterBusy, Busy):
+    """Only a read-only preparation probe, never processing or dispatch."""
 
 
 def _recovery_pending(writer):
@@ -28,15 +33,23 @@ def _recovery_pending(writer):
     return False
 
 
+def _admission_refusal(writer, error):
+    # This classifier is called only before processing/dispatch. A durable hold
+    # remains review; a read-side lock probe may wait without claiming a check.
+    if isinstance(error, RemoteWriterBusy) and not _recovery_pending(writer):
+        raise AdmissionBusy('Native work preparation waits for shared Writer') from None
+    raise error
+
+
 def _wait_admission(writer, error, wait, deadline, attempt):
     # Only lock entry or read-only remote preparation probes reach here.
     # Never retry an acquired scope, processing body or dispatch.
     remaining = deadline - time.monotonic()
     if not wait or attempt >= _ADMISSION_ATTEMPTS or remaining <= 0 or _recovery_pending(writer):
-        raise error
+        _admission_refusal(writer, error)
     time.sleep(min(0.5, remaining))
     if time.monotonic() >= deadline:
-        raise error
+        _admission_refusal(writer, error)
 
 
 def run(worker, pack_id, ddl_id, *, admission_wait=0):
@@ -63,7 +76,7 @@ def run(worker, pack_id, ddl_id, *, admission_wait=0):
             raise Busy('Existing writer recovery requires its owning cycle')
         with ExitStack() as probe:
             try:
-                probe.enter_context(writer.hold(timeout=0))
+                probe.enter_context(writer_turn.worker_hold(writer, timeout=0))
             except Busy as error:
                 _wait_admission(writer, error, admission_wait, deadline, attempt)
                 continue
@@ -82,9 +95,15 @@ def run(worker, pack_id, ddl_id, *, admission_wait=0):
                 or work['packs'][0].get('id') != pack_id
                 or work['packs'][0].get('ddl_id') != ddl_id):
             raise Unavailable('Exact enabled selected pack work required')
+        record = work['packs'][0]
+        capability = getattr(Packs, 'CLEANED_REPORT_ONLY', 0)
+        readonly = (worker.config.get('deterministic_discovery') is True
+                    and type(capability) is int and capability == 1
+                    and record.get('phase') == 'confirmed'
+                    and record.get('cleanup_complete') is True)
         with ExitStack() as admitted:
             try:
-                admitted.enter_context(writer.hold(allow_pending=True, timeout=0))
+                admitted.enter_context(writer_turn.worker_hold(writer, allow_pending=True, timeout=0))
             except Busy as error:
                 _wait_admission(writer, error, admission_wait, deadline, attempt)
                 continue
@@ -94,12 +113,12 @@ def run(worker, pack_id, ddl_id, *, admission_wait=0):
                 bind_state(writer, worker)
                 if not m.idle():
                     raise Unavailable('Native post-processing is active')
-                writer.mark_pending()
+                if not readonly:writer.mark_pending()
                 Packs(m).cycle(pack_id, ddl_id, scan=False)
                 imports = tuple(sorted(m._pack_only_imports))
                 reports = tuple(sorted(m._pack_only_native))
                 bind_state(writer, worker)
-            writer.clear_pending()
+            if not readonly:writer.clear_pending()
         break
     from import_recovery import dispatch_prepared
     from native_handoff import dispatch
@@ -121,10 +140,22 @@ def discover(worker):
     maintenance = Maintenance(worker)
     writer = Writer(worker.config['writer_state'], create=False)
     # Refuse original recovery before remote work. No outer lock survives APIs.
-    with writer.hold(timeout=0), scope(worker, writer):
+    if _recovery_pending(writer):
+        raise Busy('Existing writer recovery requires its owning cycle')
+    with writer_turn.worker_hold(writer, timeout=0), scope(worker, writer):
         bind_state(writer, worker)
-    batch = maintenance.prepare(packs_only=True)
-    with writer.hold(timeout=0), scope(worker, writer, native_batch=batch):
+    try:
+        batch = maintenance.prepare(packs_only=True)
+    except RemoteWriterBusy as error:
+        _admission_refusal(writer, error)
+    if writer_turn.current():
+        health=batch.read(worker,'getHealth')
+        version=health.get('workflow',{}).get('worker_turn') if type(health)is dict else None
+        if type(version)is not int or version!=1:
+            raise Unavailable('Matching native worker-turn support required')
+    if _recovery_pending(writer):
+        raise Busy('Existing writer recovery requires its owning cycle')
+    with writer_turn.worker_hold(writer, timeout=0), scope(worker, writer, native_batch=batch):
         bind_state(writer, worker)
         if not maintenance.idle():
             return None
@@ -149,6 +180,17 @@ def discover(worker):
 
 
 def tick(worker, stopping=lambda: False):
+    enabled=getattr(worker,'config',{}).get('deterministic_discovery',False)
+    if type(enabled) is not bool:
+        raise ValueError('deterministic_discovery must be boolean')
+    if not enabled:
+        return _tick(worker,stopping)
+    writer=Writer(worker.config['writer_state'],create=False)
+    with writer_turn.Turn(writer):
+        return _tick(worker,stopping)
+
+
+def _tick(worker, stopping=lambda: False):
     """Visit at most the native fifty-record page; never a general cycle."""
     selected = discover(worker)
     if selected is None:
@@ -157,12 +199,15 @@ def tick(worker, stopping=lambda: False):
     for pack_id, ddl_id in selected:
         if stopping():
             break
+        turn=writer_turn.current()
+        if turn:turn.check()
         result = run(worker, pack_id, ddl_id)
         captures += 1
         imports += result['import_requests']
         reports += result['maintenance_requests']
         # Let ordinary native post-processing settle before another submission.
-        if result['import_requests']:
+        if result['import_requests'] or turn is not None:
+            # One selected capture per requested turn preserves native fairness.
             break
     return dict(captures=captures, import_requests=imports,
                 maintenance_requests=reports, complete=False)
@@ -180,17 +225,18 @@ def check_health(config, state):
     import time
     interval = _interval(config)
     status = json.loads((state / 'status.json').read_text())
+    freshness = max(180, interval * 3,
+                    writer_turn.MAX_SECONDS + interval if config.get('deterministic_discovery') is True else 0)
     if (not 0 <= time.time() - (state / 'heartbeat').stat().st_mtime <= 90
             or status.get('mode') != 'packs-only' or status.get('errors')
             or status.get('state') not in ('starting', 'waiting', 'checked')
-            or not 0 <= time.time() - status['checked_at'] <= max(180, interval * 3)):
+            or not 0 <= time.time() - status['checked_at'] <= freshness):
         raise Unavailable('Recurring pack worker health unavailable')
 
 
 def serve(worker, *, once=False):
     """Idle between guarded passes; finish the current pass on shutdown."""
     import json
-    import os
     import signal
     import threading
     import time
@@ -227,8 +273,7 @@ def serve(worker, *, once=False):
                               **({} if result is None else result))
             except Busy:
                 writer = Writer(worker.config['writer_state'], create=False)
-                pending = (writer.fenced() or writer.fenced(tagger=True) or writer.fenced(release=True)
-                           or os.path.lexists(writer.root / 'normalizer-state-adoption-v1.pending'))
+                pending = _recovery_pending(writer)
                 status = dict(mode='packs-only', state='held' if pending else 'waiting',
                               checked_at=status['checked_at'], observed_at=time.time(),
                               errors=['Pack recovery pending'] if pending else old_errors)

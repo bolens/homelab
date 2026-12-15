@@ -10,4 +10,6 @@ prepare_stack_ensure_docker_network "ingress-admin"
 prepare_stack_ensure_docker_network "mail-clients" "true"
 prepare_stack_ensure_docker_network "monitoring-push" "true"
 prepare_stack_ensure_docker_network "telemetry" "true"
+prepare_stack_ensure_docker_network "ingress-public"
+prepare_stack_ensure_docker_network "ingress-sensitive"
 prepare_stack_end

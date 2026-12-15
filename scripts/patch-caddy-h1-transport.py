@@ -9,7 +9,8 @@ behind Cloudflare Tunnel → Caddy :80), yielding empty 200 responses. Adding:
         versions 1.1
     }
 
-fixes that. Skips reverse_proxy https://... and transport http { ... tls ... } blocks.
+fixes that for unspecified plain-HTTP backends. Preserve HTTPS/h2c upstreams
+and every explicit versions directive, including HTTP/2 transports.
 
 Also patches stacks/caddy/Caddyfile.example and stacks/stoat/caddy/Caddyfile when present.
 """
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def is_tls_upstream_block(block: str) -> bool:
-    if "reverse_proxy https://" in block.split("\n", 1)[0]:
+    if re.search(r"(?:^|\s)(?:https|h2c)://", block.split("\n", 1)[0]):
         return True
     if "tls_insecure_skip_verify" in block:
         return True
@@ -36,7 +37,7 @@ def is_tls_upstream_block(block: str) -> bool:
 
 
 def already_has_versions(block: str) -> bool:
-    return bool(re.search(r"^\s*versions\s+1\.1\s*$", block, re.MULTILINE))
+    return bool(re.search(r"^\s*versions\s+\S+[^\n]*$", block, re.MULTILINE))
 
 
 def extract_reverse_proxy_block(lines: list[str], start: int) -> tuple[str, int]:
@@ -82,9 +83,7 @@ def patch_braced_block(block: str) -> tuple[str, bool]:
 
 def braceless_reverse_proxy_line(line: str) -> str | None:
     stripped = line.lstrip()
-    if not stripped.startswith("reverse_proxy ") or stripped.startswith(
-        "reverse_proxy https://"
-    ):
+    if not stripped.startswith("reverse_proxy ") or re.search(r"(?:^|\s)(?:https|h2c)://", stripped):
         return None
     if "{" in stripped:
         return None

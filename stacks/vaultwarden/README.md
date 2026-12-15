@@ -38,3 +38,9 @@ Point your Caddy vhost at `http://vaultwarden:80` and enable WebSocket support i
 ## Clients
 
 Use official Bitwarden apps and extensions; set the server URL to your Vaultwarden instance (e.g. `https://vault.yourdomain.com`).
+
+## Updates
+
+Compose pins Vaultwarden 1.37.5 by version and digest. This release validates configuration more strictly, so review invalid numeric values before deployment. Preserve existing credentials and registration policy.
+
+Quiesce Vaultwarden and back up the complete data volume, private configuration, SQLite database, attachments, and key files. Restore copies in isolation and verify database integrity and existing account and cipher records before updating. Afterward, check the web vault, existing clients, attachments, and database records. Rollback requires the verified data backup and its original compatible image.

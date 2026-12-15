@@ -2,9 +2,9 @@ FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805db
 # Modern alone uses CPython 3.13, compiled against this same Jammy ABI/ICU.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        build-essential=12.9ubuntu3 libicu-dev=70.1-2 pkg-config=0.29.2-1ubuntu3 \
-        libssl-dev=3.0.2-0ubuntu1.30 libffi-dev=3.4.2-4 \
-        libsqlite3-dev=3.37.2-2ubuntu0.8 zlib1g-dev=1:1.2.11.dfsg-2ubuntu9.2 \
+        build-essential=12.9ubuntu3 libicu-dev=70.1-2ubuntu1.2 pkg-config=0.29.2-1ubuntu3 \
+        libssl-dev=3.0.2-0ubuntu1.31 libffi-dev=3.4.2-4 \
+        libsqlite3-dev=3.37.2-2ubuntu0.10 zlib1g-dev=1:1.2.11.dfsg-2ubuntu9.2 \
         libbz2-dev=1.0.8-5ubuntu0.1 liblzma-dev=5.2.5-2ubuntu1.2 \
     && rm -rf /var/lib/apt/lists/*
 COPY tagger-sources.json /tmp/tagger-sources.json
@@ -83,7 +83,7 @@ FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805db
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends poppler-utils libarchive13=3.6.0-1ubuntu1.9 \
-        libssl3=3.0.2-0ubuntu1.30 libffi8=3.4.2-4 libsqlite3-0=3.37.2-2ubuntu0.8 \
+        libssl3=3.0.2-0ubuntu1.31 libffi8=3.4.2-4 libsqlite3-0=3.37.2-2ubuntu0.10 \
         zlib1g=1:1.2.11.dfsg-2ubuntu9.2 libbz2-1.0=1.0.8-5ubuntu0.1 \
         liblzma5=5.2.5-2ubuntu1.2 libzstd1=1.4.8+dfsg-3build1 \
         liblz4-1=1.9.3-2build2 libacl1=2.3.1-1 \
@@ -165,6 +165,7 @@ COPY config/archive_monitor.py \
     config/publication_retained_finalize.py \
     config/publication_tagging_recovery.py \
     config/publication_transaction.py \
+    config/queue_admission.py \
     config/queue_control.py \
     config/queue_progress.py \
     config/release_naming.py \
@@ -196,6 +197,7 @@ COPY config/archive_monitor.py \
     config/workflow.py \
     config/workflow_nzb.py \
     config/workflow_store.py \
+    config/writer_turn.py \
     /opt/mylar-tagging-inputs/
 # END TAGGING STAGE INPUTS
 RUN --mount=type=tmpfs,target=/tmp,size=268435456 --mount=type=tmpfs,target=/run/tagging-fixtures,size=67108864 --network=none \

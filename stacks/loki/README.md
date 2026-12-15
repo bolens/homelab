@@ -44,7 +44,7 @@
 
 ## Retention errors after the schema transition
 
-Loki 3.7.7 can report `failed to apply retention` with
+Loki 3.7.x, including 3.7.9, can report `failed to apply retention` with
 `could not find entry of chunk ... to remove it` while compacting older
 `boltdb-shipper` tables. Its deletion code still contains the strict cross-table
 entry check described in [upstream issue #23358](https://github.com/grafana/loki/issues/23358).
@@ -54,3 +54,20 @@ health. Keep both schema periods so historical logs remain queryable. Do not
 delete indexes or chunks, disable retention, or downgrade across the schema
 transition merely to clear this error. A patched image needs backup/restore proof
 and verification of queries and retention before deployment.
+
+## Image maintenance and credentials
+
+The Compose image is pinned to the upstream Loki 3.7.9 release and registry
+digest. Keep the existing schema periods and retention settings when updating.
+This filesystem-storage example has no object-store credentials or application
+password to import into Infisical. Keep access on the intended private telemetry
+network and preserve the existing ingress policy. Authenticated storage backends
+need their actual credentials inventoried separately, without displaying them.
+
+Before changing the image, quiesce the producing collectors, stop Loki and back
+up its full data volume and configuration, including chunks, indexes and WAL.
+Restore to isolated copies and compare file hashes and metadata. Prove historical
+queries with the compatible old image and the candidate before live deployment.
+Preserve the prior image with its matching data/configuration until historical
+queries, fresh collector log delivery and retention behavior are checked. Never
+remove chunks or change schema/retention to simplify an image update.

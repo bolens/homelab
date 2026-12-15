@@ -16,9 +16,11 @@ services:
       - default
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-firefly} -d ${DB_DATABASE:-firefly}"]
-      interval: 5s
+      interval: 30s
       timeout: 10s
       retries: 10
+      start_period: 30s
+      start_interval: 5s
 
   firefly:
     labels:

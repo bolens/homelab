@@ -17,7 +17,7 @@ category: dev
 exposure:
   behind_caddy: true
   public_by_default: false
-  recommended_hostname: opengist.yourdomain.com
+  recommended_hostname: gist.yourdomain.com
 data_profile:
   contains_pii: false
   contains_logs_only: false

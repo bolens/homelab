@@ -21,10 +21,11 @@ services:
       - mattermost_db_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mmuser} -d ${POSTGRES_DB:-mattermost}"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
       start_period: 20s
+      start_interval: 5s
 
   mattermost:
     image: mattermost/mattermost-team-edition:latest@sha256:8ca1050cb8a2ec1ec0be5aff90ee40aa03e134f48443f7526b7b2b18872cf31b

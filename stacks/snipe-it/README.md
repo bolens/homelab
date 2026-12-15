@@ -28,6 +28,8 @@ IT asset management (hardware, software licenses, accessories, consumables). Thi
    ```
 
 4. Expose Snipe-IT via Caddy (e.g. `https://snipe-it.yourdomain.com`) using the example site block in the Caddyfile; internally it listens on port `80`.
+
+The health check requests `/login` over loopback and expects HTTP 200. It uses the scheme and host from `APP_URL` to match the headers Snipe-IT receives through the proxy.
 5. Complete the web-based installer and create the first admin user.
 
 ## Configuration

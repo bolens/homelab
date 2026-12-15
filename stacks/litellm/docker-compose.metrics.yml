@@ -1,0 +1,10 @@
+# Optional authenticated scrape network shared only with Prometheus.
+services:
+  litellm:
+    networks:
+      - litellm-metrics
+
+networks:
+  litellm-metrics:
+    name: litellm-metrics
+    external: true

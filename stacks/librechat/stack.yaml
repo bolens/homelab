@@ -64,7 +64,8 @@ lifecycle:
     kernel check only on operator-verified fixed kernels until the image includes
     SERVER-125742. The base deployment keeps the safety check enabled. Optional personal
     OAuth route uses a separate restricted LiteLLM service key; preserve existing
-    providers and conversations.
+    providers and conversations. Stable CREDS_KEY and CREDS_IV must survive container
+    recreation with the matching stored credentials.
 runtime_security:
   privileged_services: []
   host_network_services: []

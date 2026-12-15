@@ -1,0 +1,22 @@
+# Copy explicitly into the private /etc/crowdsec/notifications volume.
+# Add gotify_local once to existing remediation profiles' notifications list.
+# Preserve the existing filters, decisions, duration, and on_success fields.
+type: http
+name: gotify_local
+log_level: error
+group_wait: 30s
+group_threshold: 10
+max_retry: 3
+timeout: 10s
+format: |
+  {{- $scenarios := list -}}
+  {{- range . -}}
+    {{- if .Scenario -}}{{- $scenarios = append $scenarios .Scenario -}}{{- end -}}
+  {{- end -}}
+  {{- $message := printf "%d local remediation alert(s). Scenarios: %s" (len .) ($scenarios | uniq | toJson) -}}
+  {{- dict "title" "CrowdSec local security decisions" "message" $message "priority" 5 | toJson -}}
+url: http://gotify:80/message
+method: POST
+headers:
+  Content-Type: application/json
+  X-Gotify-Key: REPLACE_WITH_DEDICATED_APPLICATION_TOKEN

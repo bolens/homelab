@@ -1,0 +1,8 @@
+# Optional offline cache delivery. See README before enabling.
+services:
+  calcom:
+    env_file:
+      - ./secrets/infisical.env
+  calcom-db:
+    env_file:
+      - ./secrets/infisical.env

@@ -42,3 +42,15 @@ If the service is reachable from the internet, treat it as sensitive (no built-i
 ## Environment variables
 
 See `stack.env.example` and the [upstream environment table](https://github.com/FlareSolverr/FlareSolverr#environment-variables). Notable options: `LOG_LEVEL`, `PROXY_URL`, `PROMETHEUS_ENABLED`, `PROMETHEUS_PORT` (default 8192; scrape `http://flaresolverr:8192/metrics` when enabled).
+
+## Destination restrictions
+
+The service drops `NET_RAW` and needs ordinary HTTP/DNS browser networking. When reused by article readers, apply the [reader egress policy](../../documents/READER-EGRESS.md) to every solver network endpoint as well as the calling readers. A protected caller cannot constrain the solver's own network by itself. Preserve shared consumers and test their public retrieval after changes. Private static endpoint overrides must remain in the owning deployment command and backup scope.
+
+Keep the solver's per-network MAC addresses fixed when applying the reader
+egress policy. Let Docker allocate IPv4 addresses on shared networks: a stopped
+container's fixed address can otherwise be reused by another service. The policy
+can restrict IPv4 by MAC and allow the reader's API connection by destination MAC
+on their shared bridge. Follow [solver address allocation](../../documents/READER-EGRESS.md#solver-address-allocation),
+and keep the actual deployment manager's Compose source consistent with the
+private override. No periodic address-repair job is required.

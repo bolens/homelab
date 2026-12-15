@@ -113,3 +113,34 @@ Promtail reached end of life on March 2, 2026. Before replacing an existing coll
 Keep Promtail stopped while testing. Verify imported file offsets, a persisted journal cursor, healthy components, one new file marker and one journal marker in Loki, and continued Docker canary delivery. Historical Promtail streams remain queryable. Retire its required scrape/checks only after this acceptance. On failure stop the successor, restore the verified original Alloy state/configuration/image and restart the retained Promtail. Preserve old volumes and remove only this operation's temporary copies after verified success or rollback.
 
 Prometheus watches `AlloyHostFileTargetsMissing` and `AlloyHostJournalMissing` as well as the existing Docker pipeline checks. Zero journal activity alone is not a failure on a quiet host.
+
+## Image maintenance and credential inventory
+
+The example pins Alloy 1.21.3, the socket proxy 0.5.0 and BusyBox 1.38 by registry
+digest. The local unauthenticated Loki connection and read-only Docker API do not
+require an application secret. The proxy's `SECRETS` setting controls access to a
+Docker API endpoint and is not a credential. Do not create placeholder Infisical
+secrets for these switches. A deployment using authenticated remote endpoints
+must inventory its actual credential sources privately and retain verified local
+file delivery for restart independence.
+
+Stop each collector for a consistent backup of its full storage directory and
+configuration before an image change. Restore and compare file hashes, metadata
+and readable cursor files. Validate the unchanged configuration with the new
+native Alloy binary. Test recovered state and a fixture log against an isolated
+Loki before rollout. Preserve component names, labels, filters, source paths and
+final positions. After updating, verify new Docker canary, configured host-file
+and journal entries in Loki, and unchanged historical queries. Keep the matching
+old image/configuration/state available until acceptance succeeds.
+
+Large deployments may need at least 1 GiB per collector. If `memory.current`
+equals `memory.max`, rising `memory.events` max counts and executable-page stalls
+can indicate reclaim pressure even without an OOM kill. Record the old limit and
+apply an explicit per-host override rather than resetting cursor state.
+
+A Docker daemon restart can leave a running proxy bound to an obsolete socket
+inode. Compare the host socket and proxy-mounted socket when `/_ping` returns
+503. Recreate only the proxy through its complete owning Compose file set after
+configuration backup. Preserve its read-only API allowlist, internal network,
+capability restrictions and lack of host publishing. Confirm ping/discovery work
+and write requests remain denied before resuming ordinary collection.

@@ -1,0 +1,61 @@
+name: mornye
+services:
+  mornye:
+    image: ${MORNYE_IMAGE:-mornye-local:2.0.6-chromaprint}
+    container_name: mornye
+    restart: unless-stopped
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 3g
+    pids_limit: 512
+    cpu_shares: 512
+    labels:
+      logging: 'true'
+    env_file:
+    - stack.env
+    environment:
+      TZ: ${TZ:-UTC}
+      MORNYE_DOWNLOAD_DIR: /downloads
+      MORNYE_DATA_DIR: /home/mornye/.mornye
+      MORNYE_REGISTRIES: ${MORNYE_REGISTRIES:-}
+      MORNYE_QUALITY: LOSSLESS
+      MORNYE_PROGRESS_BARS: '0'
+      MORNYE_MAX_CONCURRENT_DOWNLOADS: '2'
+      MORNYE_ANIMATED_ARTWORKS_ENABLED: '0'
+    volumes:
+    - mornye_config:/home/mornye/.mornye
+    - type: bind
+      source: ${MORNYE_DOWNLOADS_PATH:?Set MORNYE_DOWNLOADS_PATH to an existing directory}
+      target: /downloads
+      bind:
+        create_host_path: false
+    networks:
+    - ingress-public
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',
+        timeout=3)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    user: ${PUID:-1000}:${PGID:-1000}
+    command:
+    - --web
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    shm_size: 1g
+    build:
+      context: .
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+volumes:
+  mornye_config:
+    name: ${MORNYE_CONFIG_VOLUME:-mornye_mornye_config}

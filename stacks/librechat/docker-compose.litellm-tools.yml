@@ -1,0 +1,7 @@
+# Optional local Web Search and reranking MCP tools.
+services:
+  librechat:
+    env_file:
+      - path: .secrets/infisical-litellm-tools.env
+    volumes:
+      - ./config/litellm-tools.cjs:/app/config/litellm-tools.cjs:ro

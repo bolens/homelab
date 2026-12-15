@@ -2,7 +2,7 @@ services:
   infisical:
     labels:
       logging: "true"
-    image: infisical/infisical:latest@sha256:2722b57e9d35341ba825eacb8147e675b86e2c25b362511339d76a4c57747157
+    image: infisical/infisical:latest@sha256:373b80fd9fc34e813b569c5150968e0f30af691d8106855a33805cfbf321698b
     container_name: infisical
     restart: unless-stopped
     cpus: 2.0
@@ -38,9 +38,11 @@ services:
       - ALLOW_EMPTY_PASSWORD=yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 30s
+      start_interval: 5s
     networks:
       - infisical
     volumes:
@@ -67,9 +69,11 @@ services:
       - infisical
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-infisical} -d ${POSTGRES_DB:-infisical}"]
-      interval: 5s
+      interval: 30s
       timeout: 10s
       retries: 10
+      start_period: 30s
+      start_interval: 5s
 
 networks:
   infisical:

@@ -11,7 +11,7 @@ from unittest.mock import MagicMock
 from patch_ddl_mirror_retries import patched_source
 
 SOURCE = Path(sys.argv.pop(1))
-from test_status_retention import DB
+from test_status_retention import DB, function as status_function
 
 
 class DdlMirrorRetriesTest(unittest.TestCase):
@@ -75,7 +75,7 @@ class DdlMirrorRetriesTest(unittest.TestCase):
             compile(ast.Module(body=[n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name.startswith("_ddl_status_")]+[node], type_ignores=[]), "<ddl>", "exec"),
             namespace,
         )
-        namespace["ddl_downloader"](queue)
+        status_function(source, 'ddl_downloader', namespace)(queue)
         self.assertEqual(gc.parse_downloadresults.call_count, 4)
         row=database.selectone("SELECT * FROM ddl_info WHERE id=?",["1"]).fetchone()
         self.assertEqual(row["status"],"Failed")

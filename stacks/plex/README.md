@@ -21,7 +21,7 @@ Self-hosted media server for movies, TV shows, and music. Plex serves your media
 2. **Deploy**
    - From this directory:
      ```bash
-     docker compose up -d
+     docker compose --env-file stack.env up -d
      ```
 3. **First run**
    - Browse to `http://<docker-host>:32400/web` and complete the Plex setup.
@@ -48,6 +48,27 @@ writable by the configured `PUID`/`PGID`.
 Plex can expose `/data/audiobooks` as a separate music library. Audiobookshelf
 remains the preferred audiobook client because it understands narrators,
 chapters, and listening progress.
+
+### Optional Photos library
+
+Set `PLEX_PHOTOS_PATH` to an existing, verified photo library directory and include
+`docker-compose.photos.yml` with the base file for every deployment. The override
+mounts it read-only at `/data/photos` and refuses a missing source. Preparation
+does not create or enable the directory. In Portainer or another deployment
+manager, merge the bind into the active project instead of deploying a second
+copy of Plex.
+
+```bash
+docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.photos.yml up -d
+```
+
+Point the Photos library at `/data/photos`. Select only the originals intended for
+Plex's photo audience; Plex library access is separate from Immich permissions.
+Keep managed originals read-only and exclude upload staging, thumbnails and
+encoded-video caches. The override can be combined with the DVR override in
+either order. Media stays outside app-data backups.
+A readable mount does not add image-format support. Check scanner coverage and
+decoded previews, and preserve unsupported originals in their owning library.
 
 ## Direct connections and Remote Access
 
@@ -96,6 +117,87 @@ stream/transcode when the media requires it), not **Indirect**. Set **Internet
 upload speed** to the measured upstream rate; Plex reserves part of that value
 for non-streaming traffic. Keep transcoder quality at **Automatic** and enable
 hardware acceleration only when the host has a supported GPU and Plex Pass.
+
+## NVIDIA runtime and VM handoff
+
+This stack requires the NVIDIA Container Runtime registered with Docker as
+`nvidia`. It selects the GPU with `NVIDIA_VISIBLE_DEVICES=all` and
+`runtime: nvidia`, rather than a Docker GPU device reservation. On NVIDIA Container Toolkit
+1.20.2 with runtime mode `auto`, this uses JIT-CDI to resolve driver libraries at
+each container start. This avoids retaining paths to a removed driver version in
+Docker's native CDI container configuration after an NVIDIA update. Verify the
+runtime mode and toolkit behavior on the deployment host; see
+[NVIDIA's JIT-CDI documentation](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html#jit-cdi-mode).
+
+When lending the GPU to a VM, the host's handoff manager must record which
+containers were running, stop GPU users, and restore only that recorded set after
+the VM releases the GPU. Driver binding alone is insufficient: check `nvidia-smi`
+and refresh CDI before resuming services. Retain failed restoration entries and
+retry after the VM is off; keep that recovery state across host reboots. A
+container start does not prove playback, so verify media access and an actual
+hardware transcode after a host-specific handoff change. Preparation does not
+configure Docker, libvirt, or host recovery services.
+
+## NAS media and stale handles
+
+For NFS media on Unraid, prefer a host-restricted export of the underlying pool
+filesystem when the complete library resides on that pool. A FUSE user-share
+export can expire inode mappings and leave a container's bind root stale even
+while a freshly resolved host path is readable. Exporting the stable backing
+filesystem avoids that expiry layer. Confirm that no library files reside on
+other array disks or pools before selecting a direct pool path. See
+[Unraid's NFS settings](https://docs.unraid.net/unraid-os/getting-started/set-up-unraid/customize-unraid-settings/#nfs-network-file-system).
+
+Use an unused, persistent NFS filesystem ID, restrict the export to the intended
+client, and refuse export while the backing pool is unmounted. Mount that export
+at a dedicated host path, then set the `PLEX_*_PATH` values to its existing
+subdirectories. Preserve the container's `/data/...` paths so library records and
+watch history stay bound to the same files. Order Docker startup after the host
+mount; preparation does not create a mount or change host startup configuration.
+Keep the previous shared mount available to unrelated consumers.
+
+The bind definitions refuse to create missing source directories. Docker health
+checks require both `/identity` and readable media-directory metadata, including
+`/data/dvr` and `/data/photos` when their optional binds are present. Mount presence
+is checked independently of directory readability so a stale bind cannot be
+silently skipped. An external `/identity` probe alone tests only
+the API. Health does not prove every file can play, so verify authenticated media
+reads and compare in-place inventories and representative hashes after a cutover.
+
+## NVIDIA library discovery
+
+The Compose definition sets
+`LD_LIBRARY_PATH=/usr/lib` so Plex can find NVIDIA
+libraries injected into `/usr/lib` by the NVIDIA Container Toolkit in CDI mode,
+while its own runtime retains the bundled library search path. Keeping the
+container-wide override limited to `/usr/lib` also preserves system tools such as
+`curl`. A working `nvidia-smi` alone does
+not prove Plex can load CUDA. If logs report `Cannot load libcuda.so.1` despite
+that file existing, check the effective container environment and apply this
+setting through the deployment owner, then recreate only Plex. A restart alone
+does not apply a Compose environment change. Preparation and ingress need no
+changes for this setting.
+
+Verify a playback session that requires video conversion: Plex should report a
+hardware decoder/encoder and `nvidia-smi` should show the Plex Transcoder process.
+See the [upstream library-discovery issue](https://github.com/linuxserver/docker-plex/issues/432).
+
+## Browser playback with audio but no picture
+
+Inspect the affected session's video decision and codec. HEVC Main 10 video can
+remain unchanged when Plex copies the video and converts only audio. On Plex
+Media Server 1.43.5, `TranscoderHEVCEncodingMode=never` prevents HEVC encoding; it
+does not prevent copying existing HEVC video. GPU visibility and a successful
+H.264 test therefore do not establish that the affected browser can display its
+current stream.
+
+For a browser that advertises HEVC support but produces audio without a picture,
+turn off **Direct Play** and **Direct Stream** under **Plex Web → Debug**, save,
+and reopen the item. These client settings force video conversion and persist
+with that browser's Plex Web settings. Verify the renewed session reports H.264
+video conversion, then confirm a visible picture on the client. Both switches
+matter: disabling Direct Play alone can still permit HEVC video copying. Restore
+these options only after verifying the browser's original-codec playback works.
 
 ## Caddy reverse proxy
 

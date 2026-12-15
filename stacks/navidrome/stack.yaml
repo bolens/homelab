@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Prefer local music storage and SSD application data. Optional Infisical cache and private cross-host transport overrides preserve existing ingress ownership.'
 runtime_security:
   privileged_services: []
   host_network_services: []

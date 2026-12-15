@@ -96,8 +96,7 @@ class DdlRequeueTest(unittest.TestCase):
                                     cache_admission=cache_admission,
                                     DDL_QUEUED=[], DDL_QUEUE=MagicMock(), DDL_LOCK=False,
                                     db=SimpleNamespace(DBConnection=lambda: database),
-                                    queue_control=SimpleNamespace(reset=MagicMock(), _LOCK=queue_control._LOCK,
-                                                                  store=lambda: state))
+                                    queue_control=queue_control)
             namespace = dict(workflow=SimpleNamespace(guard_requeue=lambda fn: fn),
                              mylar=mylar, db=mylar.db, logger=MagicMock(), json=json, os=os,
                              re=re, urllib=urllib, verified_transfer=verified_transfer,
@@ -113,7 +112,7 @@ class DdlRequeueTest(unittest.TestCase):
             downloader.session.get.return_value = response
             downloader.zip_zip.side_effect = verified_transfer.unpack
             # Capacity alone is projected: disposable tmpfs is below the production reserve.
-            with patch.dict(sys.modules, {'mylar': mylar,
+            with patch.object(queue_control, '_STORE', state), patch.dict(sys.modules, {'mylar': mylar,
                                          'mylar.queues.ddl': SimpleNamespace(**native_status)}), \
                     patch.object(cache_admission.os, 'fstatvfs', return_value=SimpleNamespace(
                         f_bavail=100 * cache_admission.GIB, f_frsize=1)):

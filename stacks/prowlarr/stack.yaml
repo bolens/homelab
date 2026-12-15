@@ -1,6 +1,7 @@
 name: prowlarr
 default_port: 9696
-databases: []
+databases:
+- sqlite
 health:
   endpoint: /
   internal_only: false

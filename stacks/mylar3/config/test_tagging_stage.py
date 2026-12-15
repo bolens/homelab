@@ -21,7 +21,7 @@ class StageTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.sources = self.root / 'sources'; self.sources.mkdir()
-        for i in range(89):
+        for i in range(91):
             (self.sources / ('source_%02d.py' % i)).write_text('VALUE = %d\n' % i)
         (self.sources / stage.SUITE).write_text('# explicit source fixture, no genuine runtime claim\n')
         self.rows = [dict(path=p.name, sha256=hashlib.sha256(p.read_bytes()).hexdigest())
@@ -36,7 +36,7 @@ class StageTests(unittest.TestCase):
         return json.loads(self.output.read_bytes())
 
     def full_config(self):
-        # Full configuration contains the selected90 and unrelated leaves.
+        # Full configuration contains the selected92 and unrelated leaves.
         (self.sources / self.map.name).write_bytes(self.map.read_bytes())
         (self.sources / 'unrelated.json').write_text('{}')
         return self.sources
@@ -48,9 +48,9 @@ class StageTests(unittest.TestCase):
             stage.run_child(private, 'test_fixture.py', expected)
         return private
 
-    def test_exact_selected90_hashes_and_original_closure(self):
+    def test_exact_selected92_hashes_and_original_closure(self):
         witness, _, rows, payload, names = stage.inputs(self.sources, self.map, exact=True)
-        self.assertEqual(len(rows), 90); self.assertEqual(set(payload), set(names))
+        self.assertEqual(len(rows), 92); self.assertEqual(set(payload), set(names))
         witness.close()
 
     def test_missing_extra_symlink_and_hash_drift_refuse(self):
@@ -97,7 +97,7 @@ class StageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'child-failed'):
             self.run_fixture("raise SystemExit(8)\n")
 
-    def test_current_receipt_accepts_selected90_in_full_config_only(self):
+    def test_current_receipt_accepts_selected92_in_full_config_only(self):
         self.make_receipt(); full = self.full_config()
         result = stage.verify_receipt(full, self.output)
         self.assertEqual(result['tests'], 117)

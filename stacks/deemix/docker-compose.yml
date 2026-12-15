@@ -1,0 +1,47 @@
+name: deemix
+services:
+  deemix:
+    image: ghcr.io/bambanah/deemix:v4.7.0@sha256:9450515dcf049ce764e4d08fed74b6a429ade83e1fe5424cd18482aa6f1683a2
+    container_name: deemix
+    restart: unless-stopped
+    cpus: 2.0
+    mem_limit: 1g
+    memswap_limit: 1536m
+    pids_limit: 256
+    cpu_shares: 512
+    labels:
+      logging: "true"
+    env_file:
+      - stack.env
+    environment:
+      TZ: ${TZ:-UTC}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK_SET: ${UMASK_SET:-022}
+      DEEMIX_HOST: 0.0.0.0
+      DEEMIX_SERVER_PORT: "6595"
+      DEEMIX_SINGLE_USER: "true"
+      DEEMIX_DATA_DIR: /config
+      DEEMIX_MUSIC_DIR: /downloads
+      DISABLE_OWNERSHIP_CHECK_MUSIC: "true"
+    volumes:
+      - deemix_config:/config
+      - type: bind
+        source: ${DEEMIX_DOWNLOADS_PATH:?Set DEEMIX_DOWNLOADS_PATH to an existing directory}
+        target: /downloads
+        bind:
+          create_host_path: false
+    networks:
+      - ingress-public
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6595/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+volumes:
+  deemix_config: {}

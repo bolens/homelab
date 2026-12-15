@@ -125,6 +125,10 @@ class ArcTest(unittest.TestCase):
             if isinstance(n, ast.FunctionDef)
             and n.name in ("searchforissue", "searchforissue_checker")
         ]
+        # This extracted provider body tests arc identity; the owning queue suite
+        # and genuine pipeline separately exercise its native admission decorator.
+        for node in nodes:
+            node.decorator_list = []
         row = dict(
             IssueID=None,
             IssueArcID="arc_1",

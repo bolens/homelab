@@ -1,0 +1,3 @@
+# Plan
+
+Use upstream v3.3.4 pinned by digest. Add Compose, environment examples, app settings, guarded entrypoint, preparation wrapper, Infisical staging helper, metadata, ingress example and README. Use ingress-sensitive in the portable base. Deploy this host using opt-in direct private TLS; preserve existing Caddy configuration. Keep operator TLS and credentials ignored. Cap container resources and privileges, retain only minimal server history. Validate examples in isolation, regenerate affected catalog outputs without discarding pre-existing edits, run focused audits and make validate. Verify authentication, TLS and client operations. Roll back by stopping only the new service and restoring prior clipboard services; preserve the new data volume pending inspection.

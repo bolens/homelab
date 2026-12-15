@@ -1,0 +1,36 @@
+services:
+  artex:
+    extra_hosts:
+      - "${GOTIFY_HOSTNAME:?Set the local Caddy Gotify hostname}:host-gateway"
+  task-observer:
+    image: ${ARTEX_IMAGE:?Set the reviewed source-built image}
+    restart: unless-stopped
+    entrypoint: [python3]
+    command: [/opt/task-observer.py]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    extra_hosts:
+      - "${GOTIFY_HOSTNAME:?Set the local Caddy Gotify hostname}:host-gateway"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: "0.10"
+    mem_limit: 128m
+    pids_limit: 64
+    depends_on:
+      artex:
+        condition: service_healthy
+    volumes:
+      - ./notifications/task-observer.py:/opt/task-observer.py:ro
+      - ${ARTEX_OBSERVER_CONFIG:?Set an owner-only observer configuration file}:/run/secrets/task-observer.json:ro
+      - ${ARTEX_OBSERVER_STATE:?Set a private observer state directory}:/state
+    networks:
+      - backend
+      - ingress-sensitive
+    healthcheck:
+      test: [CMD, python3, -c, "import pathlib,time; p=pathlib.Path('/state/heartbeat'); assert p.exists() and time.time()-p.stat().st_mtime<180"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 90s

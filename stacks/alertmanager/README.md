@@ -47,3 +47,49 @@ Other options (edit your copy at `~/.config/alertmanager/alertmanager.yml`):
 - **Other webhooks**: Chatbots, PagerDuty, Opsgenie, etc.
 
 For advanced routing (inhibition, grouping by environment, etc.) see the official Alertmanager documentation.
+
+
+### Private credential delivery
+
+The pinned image is Alertmanager 0.34.2. This release disables cross-origin API
+access by default. Keep that default for the same-origin UI and server-side
+clients; do not add a wildcard CORS flag to work around a client error. See the
+[upstream release notes](https://github.com/prometheus/alertmanager/releases/tag/v0.34.2).
+
+When Gotify's `GOTIFY_BRIDGE_TOKEN` is managed in Infisical, keep its producer
+project as the canonical source. Stage that single unchanged key with:
+
+```sh
+install -d -m 700 secrets
+python3 stage-infisical-token.py --domain https://secrets.example.com \
+  --project-id GOTIFY_PROJECT_ID --profile YOUR_PROFILE \
+  --output secrets/gotify-webhook-token
+```
+
+The helper reads only the producer key from `prod` at `/`, disables expansion and
+imports, never prints values and refuses an existing destination. It does not
+rotate the token or modify Infisical. Keep `secrets/` private and give the file
+mode `0600` with ownership readable by the image's `nobody` user (UID 65534 in this
+image). Docker resolves the host bind mount; do not loosen the directory to make
+it traversable by the container user. The dedicated read-only mount is
+`/etc/alertmanager/gotify-webhook-token`. Do not keep credentials in the templates
+directory or put values in `stack.env`.
+
+After independently verifying the file matches the producer, record a private
+SHA-256 fingerprint and require an offline check before `up`, `create`, `start`
+or `restart` in your local maintenance wrapper:
+
+```sh
+python3 stage-infisical-token.py --check-file secrets/gotify-webhook-token \
+  --fingerprint-file secrets/gotify-webhook-token.sha256
+```
+
+Run that check as the file owner or an authorized root operator. Normal restarts
+use the verified local file and do not depend on Infisical availability. A changed
+or missing file must stop deployment for review. Keep the wrapper and fingerprint
+private. When migrating a legacy template-directory token, replace only its
+receiver credential-file references, verify every receiver with `amtool
+check-config` and offline `amtool config routes test`, then remove the obsolete
+copy after successful live verification. Preserve silences and notification-log
+storage through a verified quiesced backup; do not post synthetic alerts to live
+receivers as a routing test.

@@ -29,7 +29,7 @@ services:
     cpus: 0.5
 
   netbird-server:
-    image: netbirdio/netbird-server:latest@sha256:d1da0c0179c9e6f2ab7b48be54d06341b11037855a9426b9f2536aa79f13360b
+    image: netbirdio/netbird-server:0.83.1@sha256:f6acc1a6dcb48d10b867ec7e6916c62ef5c8dc2bb198aec9cc637b2dd26c06c9
     container_name: netbird-server
     restart: unless-stopped
     labels:
@@ -48,7 +48,12 @@ services:
       - "${NETBIRD_STUN_HOST_PORT:-3478}:3478/udp"
     volumes:
       - netbird_data:/var/lib/netbird
-      - ${NETBIRD_CONFIG_PATH:-./config.yaml}:/etc/netbird/config.yaml:ro
+      - type: bind
+        source: ${NETBIRD_CONFIG_PATH:-./config.yaml}
+        target: /etc/netbird/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
     command: ["--config", "/etc/netbird/config.yaml"]
     networks:
       - ingress-admin

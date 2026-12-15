@@ -1,0 +1,24 @@
+services:
+  scanservjs:
+    image: ghcr.io/sbs20/scanservjs:latest@sha256:7a0c0dfd546f483c2fe8c5ccdcd8fc96301a41fb0d4309747fc8268108defb6a
+    container_name: scanservjs
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      AIRSCAN_DEVICES: ${AIRSCAN_DEVICES:-}
+    labels:
+      logging: "true"
+    volumes:
+      - scanservjs_output:/var/lib/scanservjs/output
+    networks: [ingress-sensitive]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+networks:
+  ingress-sensitive:
+    external: true
+volumes:
+  scanservjs_output: {}

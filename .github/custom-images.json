@@ -85,14 +85,29 @@
     "dockerfile": "stacks/komga/ui/Dockerfile"
   },
   {
+    "image": "ladder",
+    "context": "stacks/ladder",
+    "dockerfile": "stacks/ladder/Dockerfile"
+  },
+  {
     "image": "lidarr",
     "context": "stacks/lidarr",
     "dockerfile": "stacks/lidarr/Dockerfile"
   },
   {
+    "image": "marreta",
+    "context": "stacks/marreta",
+    "dockerfile": "stacks/marreta/Dockerfile"
+  },
+  {
     "image": "metagoofil",
     "context": "stacks/metagoofil",
     "dockerfile": "stacks/metagoofil/Dockerfile"
+  },
+  {
+    "image": "mornye",
+    "context": "stacks/mornye",
+    "dockerfile": "stacks/mornye/Dockerfile"
   },
   {
     "image": "mylar3",
@@ -158,6 +173,11 @@
     "image": "unbound",
     "context": "stacks/unbound",
     "dockerfile": "stacks/unbound/Dockerfile"
+  },
+  {
+    "image": "unbound-exporter",
+    "context": "stacks/unbound/exporter",
+    "dockerfile": "stacks/unbound/exporter/Dockerfile"
   },
   {
     "image": "vane",

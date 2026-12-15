@@ -1,0 +1,17 @@
+# Copy privately and set the hostname before enabling the tunnel route.
+http://collabora-online.example.com {
+    @admin path /browser/*/admin/* /browser/*/admin.html /cool/adminws /lool/adminws
+    @office path /browser/* /hosting/discovery /hosting/capabilities /cool/* /lool/*
+    route {
+        respond @admin 404
+        reverse_proxy @office collabora-online:9980 {
+            health_uri /hosting/discovery
+            health_timeout 5s
+            header_up X-Forwarded-Proto https
+            transport http {
+                versions 1.1
+            }
+        }
+        respond 404
+    }
+}

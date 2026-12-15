@@ -82,7 +82,7 @@ changing `stack.env`.
 | Helper | Purpose |
 |---|---|
 | `validate-monitoring-config.sh` | Validates Prometheus, Alertmanager, Loki, Promtail, Alloy, Blackbox Exporter, and related configuration. |
-| `monitoring-smoke-check.sh` | Checks Prometheus jobs/rules, Alertmanager readiness, and important Loki queries. |
+| `monitoring-smoke-check.sh` | Checks Prometheus jobs and rules, Alertmanager readiness, and Loki queries from Prometheus on the telemetry network. Set `LOKI_CONTAINER` if Loki has a different DNS name on that network. |
 | `sync-blackbox-targets-from-monitoring.py` | Rebuilds non-alerting Blackbox target groups from the monitoring target inventory. |
 
 Use `make help` for the supported validation and monitoring workflows. For the

@@ -1,6 +1,7 @@
 name: headscale
 default_port: 8080
-databases: []
+databases:
+- sqlite
 health:
   endpoint: /
   internal_only: false
@@ -19,7 +20,7 @@ exposure:
   public_by_default: false
   recommended_hostname: headscale.yourdomain.com
 data_profile:
-  contains_pii: false
+  contains_pii: true
   contains_logs_only: false
   recommended_backup: true
 host_requirements:

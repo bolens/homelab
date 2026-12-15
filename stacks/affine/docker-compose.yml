@@ -88,10 +88,11 @@ services:
       - backend
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:?set DB_USERNAME} -d ${DB_DATABASE:-affine}"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
       start_period: 10s
+      start_interval: 5s
 
   redis:
     labels:
@@ -106,9 +107,11 @@ services:
       - backend
     healthcheck:
       test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 30s
+      start_interval: 5s
 
 networks:
   backend:

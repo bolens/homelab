@@ -20,6 +20,25 @@ Four named volumes keep `/youtube`, `/cache`, Redis `/data`, and Elasticsearch `
 
 Sign in with the private initial account and verify `/api/user/me/`, the library and pending downloads. Confirm anonymous API reads fail and local HTTPS login works without CSRF/host errors. The health endpoint alone does not prove login or storage recovery. Optional notifications and upstream cookies belong in private application state, never in exported examples.
 
+## Optional Gotify task notifications
+
+Create a dedicated `video-archive-jobs` Gotify application. In task notification
+settings, add `gotifys://notify.example.com/APPLICATION_TOKEN` once for
+`download_pending` and once for `run_backup`. Keep this URL private. Preserve
+existing destinations and task schedules. Do not add a second destination for
+subscription rescans or queue extraction, which would overlap download summaries.
+
+These native notifications report nonempty task results after completion,
+including failures. They are not failure-only filters. Empty runs stay silent.
+Index backups are TubeArchivist application backups, separate from the host's
+Restic job monitoring. Do not enable a new schedule merely to test notifications.
+
+Before changing existing notification settings, follow the backup and isolated
+restore procedure below. Use the native notification test for each selected task
+without running the task. Confirm exactly one Gotify receipt per test and exactly
+one matching URL per task. Compare library records, pending downloads and task
+schedules with the baseline after setup.
+
 ## Backup, updates and recovery
 
 Before changing an existing deployment, record its exact images, credentials, configuration, library IDs/counts and mount locations. Quiesce the app and workers and back up all four volumes, including SQLite/auth state in `/cache`, plus private environment files. An application-consistent Elasticsearch snapshot is an alternative when properly configured. Keep media with matching metadata. Restore into isolated matching images, check SQLite integrity and Elasticsearch readability, compare representative library records/files and verify authentication before updating.

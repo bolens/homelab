@@ -22,14 +22,16 @@ services:
       - default
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
+      interval: 30s
       timeout: 10s
       retries: 10
+      start_period: 30s
+      start_interval: 5s
 
   redis:
     labels:
       logging: "true"
-    image: redis:alpine
+    image: redis:8.10.3-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
     container_name: outline-redis
     restart: unless-stopped
     cpus: 0.5
@@ -41,15 +43,16 @@ services:
       - default
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 5
       start_period: 10s
+      start_interval: 5s
 
   outline:
     labels:
       logging: "true"
-    image: outlinewiki/outline:latest@sha256:25d6a2ced2f1f0cf03c09abd776d87ba31941ed96d3a99992aa84b3bd0afc074
+    image: outlinewiki/outline:1.12.0@sha256:25d6a2ced2f1f0cf03c09abd776d87ba31941ed96d3a99992aa84b3bd0afc074
     container_name: outline
     restart: unless-stopped
     cpus: 2.0

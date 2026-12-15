@@ -58,3 +58,20 @@ successful update timestamp so Prometheus can detect a stopped job rather than
 silently retaining old values. Do not put credentials, personal identifiers,
 program titles or stream URLs in metric labels. The optional Dispatcharr
 maintenance helper supplies one such metrics file and alert rules.
+
+
+## Updating
+
+The image is pinned to Node Exporter 1.12.1 by digest. If the running image already
+has that digest, verify host metrics without restarting it. Preserve local
+collector flags, textfile input paths and listen-address overrides when updating.
+Check CPU, memory, filesystem, network and collector-success metrics after the
+change. The [release notes](https://github.com/prometheus/node_exporter/releases/tag/v1.12.1)
+describe the upstream fixes.
+
+This example requires no application credentials. If local web authentication
+is configured, keep its credential files private and manage their canonical
+values in your secret manager. Node Exporter stores no application state. Host
+files and generated textfile metrics remain read-only inputs and Prometheus owns
+the durable history. Back up owning deployment configuration rather than copying
+host roots as exporter data.

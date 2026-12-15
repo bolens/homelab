@@ -4,6 +4,7 @@ from functools import wraps
 from pathlib import Path
 import threading
 from .media_writer import Writer
+from . import writer_turn
 
 _LOCAL = threading.local()
 # Activated only by the focused startup adapter, never by a cached probe.
@@ -11,6 +12,7 @@ _PUBLICATION = False
 _MODE_LOCK = threading.Lock()
 _OPERATIONS = 0
 _STARTUP_COMPLETE = False
+COOPERATIVE_TURN = 1
 SELF_ADMITTED_API = ('retainedDeliveryFinalize','retainedDeliveryStatus','retainedDeliverySession')
 
 
@@ -63,7 +65,7 @@ def operation(*, reconcile=False, startup=False, ordinary=False, retained_sessio
                 ('allow_pending', 'allow_tagger_pending', 'allow_release_pending')):
             from .publication_guard import Unavailable
             raise Unavailable('Inherited recovery purpose cannot enter ordinary native operation')
-        with writer.hold(allow_pending=False if ordinary else publication,
+        with writer_turn.native_hold(writer, priority=startup or reconcile or writer_turn.is_priority(), allow_pending=False if ordinary else publication,
                          allow_tagger_pending=not ordinary, allow_release_pending=not ordinary, timeout=180):
             outer = not getattr(_LOCAL, 'depth', 0)
             if publication:
@@ -353,17 +355,25 @@ def publication_http(function):
 def publication_api_call(function):
     @wraps(function)
     def wrapped(self,*args,**kwargs):
-        if _PUBLICATION and self.data == 'OK' and self.cmd in SELF_ADMITTED_API:
-            if not self_admitted_api(self):
-                self.data=self._failureResponse('Exact retained owning API hook required')
-                return self.data
+        import mylar
+        config=getattr(mylar,'CONFIG',None)
+        key=getattr(config,'API_KEY',None)
+        primary=bool(_PUBLICATION and self.data == 'OK'
+                     and getattr(config,'API_ENABLED',False) and isinstance(key,str)
+                     and key and getattr(self,'apikey',None)==key)
+        # Read-side preparation also enters native admission internally.
+        with writer_turn.priority(primary):
+            if _PUBLICATION and self.data == 'OK' and self.cmd in SELF_ADMITTED_API:
+                if not self_admitted_api(self):
+                    self.data=self._failureResponse('Exact retained owning API hook required')
+                    return self.data
+                return function(self,*args,**kwargs)
+            if _PUBLICATION and self.data == 'OK' and self.cmd not in PASSIVE_API:
+                from .publication_native import Review
+                try:
+                    with operation():return function(self,*args,**kwargs)
+                except Review:
+                    self.data=self._failureResponse('Publication identity requires review; source and catalog retained')
+                    return self.data
             return function(self,*args,**kwargs)
-        if _PUBLICATION and self.data == 'OK' and self.cmd not in PASSIVE_API:
-            from .publication_native import Review
-            try:
-                with operation():return function(self,*args,**kwargs)
-            except Review:
-                self.data=self._failureResponse('Publication identity requires review; source and catalog retained')
-                return self.data
-        return function(self,*args,**kwargs)
     return wrapped

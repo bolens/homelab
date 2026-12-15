@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: Internal app and identity probes deliberately join public and sensitive ingress bridges.
 runtime_security:
   privileged_services: []
   host_network_services: []

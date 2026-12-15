@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Gotify bearer credential uses a dedicated private read-only file; preserve notification state during updates.'
 runtime_security:
   privileged_services: []
   host_network_services: []

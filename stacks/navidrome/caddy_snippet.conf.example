@@ -1,4 +1,7 @@
 # Navidrome — split-horizon + public TLS: music.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
+# For a remote application host, preserve navidrome:4533 with an internal TCP
+# relay or replace each upstream with its private transport address and port.
+# Retain the existing Host headers, authentication and TLS policy on both paths.
 
 navidrome.home, navidrome.local {
 	tls internal

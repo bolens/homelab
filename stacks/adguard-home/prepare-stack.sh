@@ -8,4 +8,5 @@ prepare_stack_copy_env
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "dns-services"
 prepare_stack_ensure_docker_network "ingress-admin"
+prepare_stack_msg "Optional Infisical authentication staging is manual and preserves native users YAML; see README."
 prepare_stack_end

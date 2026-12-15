@@ -24,7 +24,7 @@ def present(folder, location, status):
         return False
 
 
-def confirmed(database):
+def catalog_rows(database):
     rows = database.select('''
         SELECT i.IssueID,i.ComicID,i.ComicName,i.Status,i.Location,c.ComicLocation
         FROM issues i JOIN comics c ON c.ComicID=i.ComicID
@@ -36,7 +36,11 @@ def confirmed(database):
         WHERE i.Status IN ('Downloaded','Archived') AND COALESCE(i.Location,'')!=''
               AND COALESCE(i.Deleted,0)=0
     ''')
-    return [r for r in rows if present(r['ComicLocation'], r['Location'], r['Status'])]
+    return rows
+
+
+def confirmed(database):
+    return [r for r in catalog_rows(database) if present(r['ComicLocation'], r['Location'], r['Status'])]
 
 
 def recent_imports(database):

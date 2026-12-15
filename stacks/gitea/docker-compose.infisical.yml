@@ -1,0 +1,12 @@
+# Optional cache-backed interpolation. Select the private cache with --env-file
+# before stack.env, and remove migrated assignments from stack.env and .env.
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${GITEA_DB_PASSWORD:?Stage the Infisical cache first}
+  gitea:
+    environment:
+      GITEA_DB_PASSWORD: ${GITEA_DB_PASSWORD:?Stage the Infisical cache first}
+      GITEA_METRICS_TOKEN: ${GITEA_METRICS_TOKEN:?Stage the Infisical cache first}
+      GITEA__database__PASSWD: ${GITEA_DB_PASSWORD:?Stage the Infisical cache first}
+      GITEA__metrics__TOKEN: ${GITEA_METRICS_TOKEN:?Stage the Infisical cache first}

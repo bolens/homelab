@@ -45,7 +45,7 @@ openssl rand -base64 24
 |------|---------|
 | **Access** | Via Caddy only (no host port; reverse-proxy to `romm:8080`) |
 | **Network** | `romm` internal DB; `ingress-public` for Caddy; `mail-clients` for SMTP |
-| **Images** | `rommapp/romm:latest`, `mariadb:13` |
+| **Images** | `rommapp/romm:5.4.1`, `mariadb:13.0.2`, both digest-pinned |
 | **Env (required)** | `ROMM_AUTH_SECRET_KEY`, `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`, `ROMM_BASE_URL` |
 | **Env (optional)** | `TZ`; metadata API keys (IGDB, Screenscraper, etc.) – see [RomM env docs](https://docs.romm.app/latest/Getting-Started/Environment-Variables/) |
 | **Storage** | Named volumes: `romm_mysql12_data`, `romm_resources`, `romm_data`, `romm_config`, `romm_library`, `romm_assets`; optionally bind-mount library/config/assets |
@@ -64,7 +64,7 @@ Use the same hostname in `ROMM_BASE_URL`.
 
 ## Health and monitoring
 
-RomM does not expose a dedicated health endpoint. Use a generic HTTP check to the app URL (e.g. `https://romm.yourdomain.com`) in Uptime Kuma.
+RomM exposes `/api/heartbeat` internally. Use an HTTP check to the app URL (e.g. `https://romm.yourdomain.com`) in Uptime Kuma.
 
 ## Email / SMTP (optional)
 
@@ -82,6 +82,48 @@ For richer metadata and artwork, sign up for API keys and add them to `stack.env
 
 ## Database upgrades
 
-The Compose database image is `mariadb:13`. Existing MariaDB 12 installations must follow the [major upgrade and rollback procedure](../../documents/MARIADB-UPGRADES.md) before deployment. Keep the existing volume keys, including their `12` suffix.
+The Compose database image is digest-pinned MariaDB 13.0.2. Existing MariaDB 12 installations must follow the [major upgrade and rollback procedure](../../documents/MARIADB-UPGRADES.md) before deployment. Keep the existing volume keys, including their `12` suffix.
 
-The backup and restore scope includes `romm_mysql12_data`, `romm_resources`, `romm_data`, `romm_config`, `romm_library`, `romm_assets`, any replacement binds and private `stack.env`. Check login, platform/ROM counts, metadata, artwork, assets and a known game without triggering a bulk library scan.
+Use the existing Restic repository for app-data backups of `romm_mysql12_data`, `romm_resources`, `romm_data`, `romm_config`, `romm_assets`, replacement app-data binds, and private configuration. Verify the actual snapshot and an isolated native database restore before updating. Keep the `romm_library` media original in place and verify its inventory and hashes without creating backup copies. See [backup and recovery](../../documents/BACKUP-AND-RECOVERY.md). Check login, platform/ROM counts, metadata, artwork, assets and a known game without triggering a bulk library scan.
+
+## Optional Infisical delivery
+
+The default Compose file still supports ordinary local configuration. For Infisical,
+use a dedicated project with unchanged credentials in `prod` at `/`. The helper's
+`REQUIRED` and `ALLOWED` sets define the accepted keys. Import existing values
+privately and verify exact read-back before changing delivery. Keep database URLs,
+passwords, signing keys and encryption keys unchanged. This migration does not
+move application-managed credentials out of the application's database.
+
+Stage an owner-only local cache using an authenticated Infisical CLI:
+
+```sh
+install -d -m 700 secrets
+python3 stage-infisical-secrets.py --domain https://secrets.example.com \
+  --project-id YOUR_PROJECT_ID --output secrets/infisical.env
+```
+
+The helper refuses to overwrite a cache. Stage a replacement at another private
+path when refreshing. After verifying the staged values against the original
+credentials, record `sha256sum secrets/infisical.env` in a private
+`secrets/infisical.sha256` file containing only the digest, mode `0600`. Remove
+those credential assignments from `stack.env` and `.env`, including blank entries.
+Leave nonsecret settings in `stack.env`. Never commit either cache or fingerprint.
+
+Before each lifecycle action, check the local cache offline and use both env
+inputs and the opt-in override in this order:
+
+```sh
+python3 stage-infisical-secrets.py --check-file secrets/infisical.env \
+  --fingerprint-file secrets/infisical.sha256 --nonsecret-env stack.env --nonsecret-env .env
+# Continue only if the check succeeds. Preserve any other owning overrides.
+docker compose --env-file secrets/infisical.env --env-file stack.env \
+  -f docker-compose.yml -f docker-compose.infisical.yml up -d
+```
+
+The cache uses Compose's quoted dotenv syntax. Do not switch it to `format: raw`
+or source it in a shell. Block startup when it is missing, changed or shadowed.
+Restarts use this local cache and do not require Infisical availability or deliver
+an Infisical operator token to the application. Keep cache recovery in the private
+Restic app-data scope. Remove disposable restore and dump staging after verified
+completion while preserving normal snapshot retention.

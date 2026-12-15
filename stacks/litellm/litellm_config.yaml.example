@@ -3,17 +3,28 @@
 # Shared Ollama on Docker network `ai-backend`: use http://ollama:11434
 # Cloud keys: set in stack.env and reference with api_key: os.environ/OPENAI_API_KEY
 #
-# Optional: set input_cost_per_token / output_cost_per_token under litellm_params so
-# spend is not always 0.0. That avoids the Admin UI Usage page SVG errors (NaN on rect)
-# when charts scale on all-zero spend (common with Ollama-only setups).
+# Set both token prices to zero for self-hosted routes so LiteLLM treats them
+# as free when enforcing budgets.
 
 model_list:
-  - model_name: gemma4
+  - model_name: gemma4:12b-it-qat
     litellm_params:
-      model: ollama/gemma4:latest
+      model: ollama_chat/gemma4:12b-it-qat
       api_base: http://ollama:11434
-      input_cost_per_token: 0.00000001
-      output_cost_per_token: 0.00000001
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+    model_info:
+      mode: chat
+      litellm_provider: ollama_chat
+      supports_vision: true
+      supports_function_calling: true
+      supports_reasoning: true
+
+router_settings:
+  model_group_alias:
+    gemma4:
+      model: gemma4:12b-it-qat
+      hidden: true
 
 # After creating and verifying a regular proxy_admin account, enable:
 # general_settings:

@@ -29,3 +29,15 @@ Typically proxied through Caddy and used to administer Postgres containers on in
 - TZ and locale come from shared.env.
 - Server connections are added inside the pgAdmin UI; credentials are stored in its internal database.
 - pgAdmin data (saved servers, preferences) persists in a named volume, back it up before upgrades.
+
+## Infisical secret delivery
+
+Use a dedicated Infisical project with production values in `prod:/` for bootstrap web-account credentials and generated application signing and password-salt keys. Existing account password verifiers, master-password handling and encrypted saved-server passwords remain in the native SQLite database.
+
+Follow [secret delivery and recovery](../../documents/INFISICAL-DELIVERY.md) when adopting the
+running deployment. Keep committed examples as placeholders. Preparation keeps
+existing runtime configuration and does not fetch secrets or start containers.
+
+Initialization and bootstrap settings apply to first setup. They do not prove
+the current account password or token works. Verify native authentication before
+marking a credential active. Preserve current accounts during migration.

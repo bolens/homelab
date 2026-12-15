@@ -1,0 +1,7 @@
+stack.env
+.env
+secrets.env
+appsettings.json
+appsettings.private-tls.json
+tls/
+infisical.json

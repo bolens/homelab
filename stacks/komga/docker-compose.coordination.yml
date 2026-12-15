@@ -4,6 +4,7 @@
 # Matching publication-aware workers require initialized native authority and explicit
 # publication_roots mappings in normalizer.json. Keep prototype workers held until
 # full mutation/handoff acceptance; configuration and library mounts remain unchanged.
+# Optional deterministic_discovery uses this same writer mount with matching native support.
 services:
   comic-normalizer:
     volumes:

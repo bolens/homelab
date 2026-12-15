@@ -1,0 +1,31 @@
+services:
+  kosync:
+    image: koreader/kosync:v2.1.1@sha256:bb3f13615365703315a43b9059f65e71e876440f867e23a42bf27f2fa18264e1
+    container_name: kosync
+    restart: unless-stopped
+    labels:
+      logging: "true"
+    env_file:
+      - stack.env
+    environment:
+      ENABLE_USER_REGISTRATION: "false"
+    volumes:
+      - kosync_redis_data:/var/lib/redis
+    networks:
+      - ingress-public
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+volumes:
+  kosync_redis_data:

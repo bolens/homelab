@@ -182,9 +182,10 @@ class Maintenance:
                 try:values[command] = (self.mylar(command, pack_id=pack_id, ddl_id=ddl_id)
                     if command == 'packWork' and pack_id is not None else self.mylar(command))
                 except RemoteWriterBusy:
-                    # Only selected getHealth/filtered packWork are read-only
-                    # admission. Unfiltered discovery keeps its original policy.
-                    if selected:raise
+                    # Restricted preparation is read-only. Do not collect a
+                    # reader snapshot after native admission is already busy.
+                    # The full cycle retains its unavailable-batch policy.
+                    if selected or packs_only:raise
                     values[command] = None
                 except Exception:values[command] = None
             if self.worker.config.get('writer_state') is not None:
