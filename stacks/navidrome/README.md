@@ -33,7 +33,7 @@ This stack uses a **named volume** (`navidrome_data`) for app data and a **bind 
 |------------|-------------------------------------------------------------------------|
 | **Access** | Via Caddy only (no host port; reverse-proxy to `navidrome:4533`)       |
 | **Network**| `ingress-public` for Caddy; private `media-services` for internal clients |
-| **Image**  | Digest-pinned `deluan/navidrome:0.64.2`                                |
+| **Image**  | Digest-pinned `deluan/navidrome:0.65.0`                                |
 | **Env**    | `TZ` optional; `ND_BASEURL`, `ND_LOGLEVEL`, `ND_SCANSCHEDULE`, etc.    |
 | **Storage**| Named volume `navidrome_data` (`/data`); music bind-mounted from `${NAVIDROME_MUSIC_PATH:-/mnt/unraid/media/music}` to `/music` |
 
@@ -156,6 +156,10 @@ You can monitor Navidrome in Uptime Kuma in two ways:
 ## Last.fm scrobbling
 
 To enable Last.fm scrobbling in Navidrome:
+
+Since 0.65.0, Last.fm is no longer a default metadata agent (`ND_AGENTS`
+defaults to `deezer,listenbrainz`). Add `lastfm` to `ND_AGENTS` if you also want
+Last.fm artist and album metadata.
 
 1. In `stack.env`, set:
    - `ND_LASTFM_ENABLED=true`

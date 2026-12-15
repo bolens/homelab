@@ -2,7 +2,7 @@ services:
   resilio:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/resilio-sync:latest@sha256:d08969dc90b2f9cae9c0d618f60213387ac55105b8d872ef65170e993f2b07be
+    image: lscr.io/linuxserver/resilio-sync:latest@sha256:61b4760f1848718bab96d2d07d9e94a9248b9c723c1d658150464639bac6e5bf
     container_name: resilio
     restart: unless-stopped
     cpus: 2.0

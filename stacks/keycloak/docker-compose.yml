@@ -25,7 +25,7 @@ services:
   keycloak:
     labels:
       logging: "true"
-    image: quay.io/keycloak/keycloak:latest@sha256:c68e286cacd87b942ac1939a0a1481461109d6acd3a57dc496969a319a76bbf0
+    image: quay.io/keycloak/keycloak:latest@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
     container_name: keycloak
     restart: unless-stopped
     depends_on:

@@ -53,7 +53,7 @@ Healthcheck polls `http://127.0.0.1:3000` every 30 s with a 60 s start period (C
 
 ## Updates and recovery
 
-The dependency images are digest-pinned PostgreSQL 18.6-alpine and Redis 8.10.3-alpine. Keep the external volume identities, including the `pg18` suffix. Major database upgrades require a separate verified migration. Preserve the custom `homelab-entrypoint.sh` hostname rewrite and existing SMTP settings. Set the public URL variables to the hostname in the Caddy example.
+The dependency images are digest-pinned PostgreSQL 18.6-alpine and Redis 8.12.1-alpine. Keep the external volume identities, including the `pg18` suffix. Major database upgrades require a separate verified migration. Preserve the custom `homelab-entrypoint.sh` hostname rewrite and existing SMTP settings. Set the public URL variables to the hostname in the Caddy example.
 
 Use the existing Restic repository for configuration, the encryption key, database credentials, PostgreSQL dumps/data and Redis state. Verify the actual snapshot and an isolated native restore before updating. Compare users, event types, bookings and integration records before and after. Restore with the prior compatible image and preserved encryption key if verification fails. See [backup and recovery](../../documents/BACKUP-AND-RECOVERY.md).
 

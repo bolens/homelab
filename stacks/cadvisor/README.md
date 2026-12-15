@@ -43,7 +43,7 @@ each exported label is repeated across many time series.
 
 ## Updating
 
-The stack pins cAdvisor 0.60.6 from `ghcr.io/google/cadvisor` by digest. Upstream
+The stack pins cAdvisor 0.61.1 from `ghcr.io/google/cadvisor` by digest. Upstream
 moved images to GHCR starting with 0.53.0. Keep the existing mount, privilege,
 network and Docker label allowlist settings when updating. Verify actual
 container CPU and memory series after discovery completes, rather than relying
@@ -55,7 +55,8 @@ Since 0.57.0, `container_start_time_seconds` reports runtime start time and the
 previous creation-time value is exported as `container_creation_time_seconds`.
 Review queries that depended on the old meaning. Newer releases also add cgroup
 v2 memory metrics. See the [0.57.0 release notes](https://github.com/google/cadvisor/releases/tag/v0.57.0)
-and [0.60.6 release notes](https://github.com/google/cadvisor/releases/tag/v0.60.6).
+and [0.61.1 release notes](https://github.com/google/cadvisor/releases/tag/v0.61.1).
+Upstream image tags are `v`-prefixed from 0.61.
 
 cAdvisor keeps its recent samples in memory. Prometheus owns the durable metric
 history. The host root, runtime and sysfs mounts are observation inputs, not

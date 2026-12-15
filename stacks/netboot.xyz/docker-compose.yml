@@ -2,7 +2,7 @@ services:
   netbootxyz:
     labels:
       logging: "true"
-    image: ghcr.io/netbootxyz/netbootxyz:latest@sha256:109e60b2d0090a6b34a5ac67e7ccc623991f7291ab25c37040fd2e554a14d7fe
+    image: ghcr.io/netbootxyz/netbootxyz:latest@sha256:ecfaeaf347ef75b5e7bc6103a51050e18f6f764c4bb53b15aeff4bf810d8b9d5
     container_name: netbootxyz
     restart: unless-stopped
     cpus: 2.0

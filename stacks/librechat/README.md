@@ -230,7 +230,7 @@ For more information, visit: https://www.librechat.ai/docs
 
 Compose pins v0.8.8 from the upstream `ghcr.io/librechat-ai/librechat` registry. The former personal namespace no longer receives new releases.
 
-MongoDB 8.3.13 and Redis 8.10.3 are pinned by digest. The application requires stable `CREDS_KEY` and `CREDS_IV` values for stored provider credentials. Generate them only for a new deployment or after proving the prior deployment had no encryption values and no stored encrypted credentials. Preparation preserves existing configuration and does not generate replacement keys.
+MongoDB 8.3.17 and Redis 8.12.1 are pinned by digest. The application requires stable `CREDS_KEY` and `CREDS_IV` values for stored provider credentials. Generate them only for a new deployment or after proving the prior deployment had no encryption values and no stored encrypted credentials. Preparation preserves existing configuration and does not generate replacement keys.
 
 Before upgrading from v0.8.7, verify an isolated MongoDB restore and complete application-file backup, including persisted encryption credentials. Keep existing JWT values, `CREDS_KEY`, `CREDS_IV`, and generated credential files. With the application stopped, run the new image's `migrate:tenant-indexes:dry-run` script, review its result, then apply `migrate:tenant-indexes` before startup. Preserve providers, users, conversations, messages, and files. Follow the [upstream upgrade guidance](https://www.librechat.ai/docs/configuration/upgrade) and retain a compatible database backup for rollback.
 

@@ -51,10 +51,13 @@ For advanced routing (inhibition, grouping by environment, etc.) see the officia
 
 ### Private credential delivery
 
-The pinned image is Alertmanager 0.34.2. This release disables cross-origin API
-access by default. Keep that default for the same-origin UI and server-side
+The pinned image is Alertmanager 0.35.1. Since 0.34.2, cross-origin API access is
+disabled by default. Keep that default for the same-origin UI and server-side
 clients; do not add a wildcard CORS flag to work around a client error. See the
 [upstream release notes](https://github.com/prometheus/alertmanager/releases/tag/v0.34.2).
+[0.35.0](https://github.com/prometheus/alertmanager/releases/tag/v0.35.0) replaces
+`--enable-feature=auto-gomemlimit` with `--auto-gomemlimit` and requires named
+event-recorder outputs; this service sets neither.
 
 When Gotify's `GOTIFY_BRIDGE_TOKEN` is managed in Infisical, keep its producer
 project as the canonical source. Stage that single unchanged key with:

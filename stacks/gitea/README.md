@@ -57,7 +57,7 @@ Generate a password with `openssl rand -base64 24`. Use `--random-password` to h
 | ----------- | ------------------------------------------------------------------------ |
 | **Access**  | Via Caddy (reverse-proxy to `gitea:3000`)                                |
 | **Network** | `ingress-admin` for Caddy + `mail-clients` for SMTP + default internal network for Postgres |
-| **Images**  | `gitea/gitea:28.3.0`, `postgres:18.6-alpine`                               |
+| **Images**  | `gitea/gitea:28.4.0`, `postgres:18.6-alpine`                               |
 | **Storage** | `gitea_pg18_data` (Postgres), `gitea_data` (`/data` – repos, configs, etc.) |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `gitea.yourdomain.com` → `gitea:3000` |
 

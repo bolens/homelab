@@ -28,7 +28,7 @@ services:
       start_interval: 5s
 
   mattermost:
-    image: mattermost/mattermost-team-edition:latest@sha256:8ca1050cb8a2ec1ec0be5aff90ee40aa03e134f48443f7526b7b2b18872cf31b
+    image: mattermost/mattermost-team-edition:latest@sha256:f27a03a3a2ef808fb9c82b95ee22a4b9fc6466b423812202f6831307e6336434
     container_name: mattermost
     restart: unless-stopped
     labels:
