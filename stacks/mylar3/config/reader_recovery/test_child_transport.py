@@ -43,6 +43,9 @@ class Transport(unittest.TestCase):
                     descriptors.append(os.open(path,os.O_RDWR|os.O_NONBLOCK))
                 read,write=descriptors
                 channel=m.Channel(read,write,'a'*64,5)
+                # A real FIFO write can share the creation tick on tmpfs.
+                # Start from an older mtime so the write is observable.
+                os.utime(write, ns=(1_000_000_000, 1_000_000_000))
                 before=m.nine(os.fstat(write))
                 sequence=channel.send('nfs-role-namespace',{})
                 self.assertNotEqual(m.nine(os.fstat(write)),before)

@@ -634,7 +634,7 @@
       "sha256": "b656edf6048986cf1132de089daa09efcf4c2d11bda71b9e51821b74f717e730"
     },
     "test_child_transport.py": {
-      "sha256": "1b7a9cd81ff9fafcbf3479f30a240cc8e7227957f224dc2ef417db881adea076"
+      "sha256": "42610f2faf717d695eecb35eed24e4575a04ed3d798eb9568a6053746eb9b236"
     },
     "test_configured_archive_geometry.py": {
       "sha256": "bcd3c7bad69b6cdfc409102fdd7c38caef2a86eb91bd210d93649bce017cb3d2"
