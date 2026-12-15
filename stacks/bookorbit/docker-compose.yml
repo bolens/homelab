@@ -2,7 +2,7 @@ name: bookorbit
 
 services:
   bookorbit:
-    image: ghcr.io/bookorbit/bookorbit:3.8.0@sha256:d318f7732f6f6330312e2c5f854f7899f858b54cc4b18a13cde1f43b5bea0515
+    image: ghcr.io/bookorbit/bookorbit:3.12.0@sha256:c0f918854cfe3c19f2e7f0480e38ddadb0a577d182c902ecc7f0dffc0e634a92
     restart: unless-stopped
     init: true
     depends_on:
@@ -68,7 +68,7 @@ services:
       - ingress-admin
 
   postgres:
-    image: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+    image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
     restart: unless-stopped
     environment:
       POSTGRES_USER: bookorbit

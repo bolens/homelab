@@ -58,7 +58,7 @@ services:
       retries: 5
       start_period: 60s
   postgres:
-    image: postgres:16.11-alpine
+    image: postgres:16.15-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: artex

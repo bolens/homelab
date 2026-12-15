@@ -34,7 +34,7 @@ services:
   qbittorrent:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/qbittorrent:latest@sha256:3d4c4545d51a690a0df15a2ff99038823a88a9822df8e794526447b9afbd7384
+    image: lscr.io/linuxserver/qbittorrent:latest@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
     network_mode: service:gluetun
     env_file:
       - stack.env
