@@ -153,10 +153,10 @@ Kuma joins `ingress-public` and `ingress-sensitive` for internal reader and iden
 
 ## Updating within v2
 
-The stack pins Uptime Kuma 2.5.9 and its Docker socket proxy by digest. This
+The stack pins Uptime Kuma 2.5.13 and its Docker socket proxy by digest. This
 release includes security fixes and corrections for push retries, monitor
 timeouts and status-page caching. See the
-[upstream release notes](https://github.com/louislam/uptime-kuma/releases/tag/2.5.9).
+[upstream release notes](https://github.com/louislam/uptime-kuma/releases/tag/2.5.13).
 Versions since 2.5.8 remove TLS support from the generic TCP Port monitor. Use a
 protocol-aware monitor when a TLS handshake is required, rather than treating a
 successful TCP connection as a TLS check.

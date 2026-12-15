@@ -126,10 +126,13 @@ Existing `stack.env` files without `STOAT_SECRETS_FILE` use the tracked empty `l
 
 Before recreation, provide `stoat.json` under `STOAT_CONFIG_DIR` with the existing public API URL, for example `{"api":"https://stoat.yourdomain.com/api"}`. This public discovery file can be added without regenerating private configuration. The bind refuses to create a missing source as a directory. Keep the existing Caddy routing and public hostname choices when reviewing an upstream template.
 
-The selected 0.16.4 backend retains `/Revolt.toml` and `REVOLT__...` environment overrides; its added settings have embedded defaults. The default Shield host is empty. If a custom Shield service is configured, review the [0.16 protocol change](https://github.com/stoatchat/stoatchat/pull/1018): the client now uses `/v1/validate`, bearer authentication and a changed JSON response. This requires checking that configured service, not replacing all self-hosted configuration.
+The selected 0.16.6 backend retains `/Revolt.toml` and `REVOLT__...` environment overrides; its added settings have embedded defaults. The default Shield host is empty. If a custom Shield service is configured, review the [0.16 protocol change](https://github.com/stoatchat/stoatchat/pull/1018): the client now uses `/v1/validate`, bearer authentication and a changed JSON response. This requires checking that configured service, not replacing all self-hosted configuration.
 
-Upgrade the eight backend services together. Verify login, sending/receiving messages and events, old and new media, the existing client, push configuration, voice and API discovery before acceptance. The official self-hosted example currently selects 0.16.2; source/configuration compatibility alone does not establish these runtime checks for 0.16.4. If acceptance fails, stop the updated backend and restore the verified state and effective keys with all prior matching images; reverting one service tag is insufficient.
+Upgrade the eight backend services together. Verify login, sending/receiving messages and events, old and new media, the existing client, push configuration, voice and API discovery before acceptance. The official self-hosted example currently selects 0.16.2; source/configuration compatibility alone does not establish these runtime checks for 0.16.6. If acceptance fails, stop the updated backend and restore the verified state and effective keys with all prior matching images; reverting one service tag is insufficient.
 
 The [0.16.4 hotfix](https://github.com/stoatchat/stoatchat/releases/tag/v0.16.4)
 reverts a permission-ordering regression. Verify existing role permissions as well
 as message and media access when rehearsing this coupled eight-service update.
+[0.16.5](https://github.com/stoatchat/stoatchat/releases/tag/v0.16.5) and
+[0.16.6](https://github.com/stoatchat/stoatchat/releases/tag/v0.16.6) backport
+security advisories and tighten message deletion and external emoji handling.

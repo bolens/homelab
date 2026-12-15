@@ -43,7 +43,7 @@ The stack uses **named volumes** (`lw_pg18data`, `lw_data`, `lw_meili_151_data`)
 |------|---------|
 | **Port** | 3000 through Caddy; no host HTTP port |
 | **Network** | `ingress-public` for Caddy; `mail-clients` for SMTP; private `internal` for Postgres/Meilisearch |
-| **Images** | Linkwarden 2.16.3, PostgreSQL 18.6 Alpine, Meilisearch 1.56.1; all digest-pinned |
+| **Images** | Linkwarden 2.16.3, PostgreSQL 18.6 Alpine, Meilisearch 1.60.0; all digest-pinned |
 | **Env** | `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, `MEILI_MASTER_KEY` required; `NEXTAUTH_URL`, `TZ` optional |
 | **Storage** | Named volumes: `lw_data` (screenshots, PDFs, profile photos), `lw_pg18data`, `lw_meili_151_data` |
 
