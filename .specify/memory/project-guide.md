@@ -1270,6 +1270,29 @@ when reading a private project that will be written back, so a temporarily
 stopped service is not silently dropped. Keep manual recovery services disabled
 during application deployment.
 
+### Single-service changes on grove
+
+Relay containers on the workstation, named `grove-*-relay`, forward to services
+that run on grove. Read a relay's target before acting, and do not treat matching
+named volumes on the workstation as live data; they can be leftovers from before
+a move.
+
+Grove has no Docker Compose CLI. Its services are defined in Arcane's rendered
+project `compose.yaml` and can also appear in deployment JSON mirrors. A
+container's Compose labels can name a mirror rather than Arcane's file. Before
+changing one service outside Arcane, back up every file that defines it.
+Recreate the container from its exact `docker inspect` output through the Docker
+API, changing only the intended fields. Keep the old container renamed until
+the new one is accepted. Then apply the same change to every defining file,
+using `$$` for a literal `$`. Containers recreated this way keep their
+networks but can lose explicit aliases; check name resolution for clients.
+
+Back up grove app data with grove's own Restic runtime, `grove-restic`, and its
+repository on grove's backup disk. Take the repository and password paths from
+the grove backup configuration; do not copy them into Git. Run several remote
+checks in one SSH session. Many rapid `docker --host ssh://grove` connections
+can be reset during key exchange.
+
 ## Remote host access
 
 For private application DNS alongside Cloudflare Tunnel, read the
