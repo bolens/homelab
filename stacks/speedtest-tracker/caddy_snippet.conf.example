@@ -1,0 +1,9 @@
+# Copy privately and set the hostname before enabling the tunnel route.
+http://speedtest-tracker.example.com {
+    reverse_proxy speedtest-tracker:80 {
+        header_up X-Forwarded-Proto https
+        transport http {
+            versions 1.1
+        }
+    }
+}

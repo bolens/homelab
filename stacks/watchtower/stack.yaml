@@ -27,9 +27,9 @@ host_requirements:
   needs_privileged: false
   uses_host_network: false
 links:
-  homepage: https://watchtower.nickfedor.com
-  docs: https://watchtower.nickfedor.com
-  repo: https://github.com/nickfedor/watchtower
+  homepage: https://gowatchtower.org
+  docs: https://gowatchtower.org
+  repo: https://github.com/nicholas-fedor/watchtower
 backup:
   priority: low
   schedule_hint: manual

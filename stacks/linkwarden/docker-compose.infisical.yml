@@ -1,0 +1,15 @@
+# Supply --env-file infisical.env before --env-file stack.env, and remove the
+# migrated assignments from stack.env and any mirrors. The cache is interpolation
+# input, not a container env_file. Preserve the original complete DATABASE_URL.
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Stage the Infisical cache first}
+  meilisearch:
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?Stage the Infisical cache first}
+  linkwarden:
+    environment:
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Stage the Infisical cache first}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?Stage the Infisical cache first}
+      DATABASE_URL: ${DATABASE_URL:?Preserve the exact database URL in the cache}

@@ -1,0 +1,13 @@
+{
+	auto_https disable_redirects
+}
+
+https://{$DAV_TAILNET_HOSTNAME:obsidian-private.example.com} {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+
+	reverse_proxy obsidian-sync-caddy:8080 {
+		header_up Host {$DAV_HOSTNAME:obsidian-sync.example.com}
+	}
+}

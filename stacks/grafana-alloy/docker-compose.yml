@@ -1,6 +1,6 @@
 services:
   alloy-docker-socket-proxy:
-    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0
+    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
     container_name: alloy-docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -40,7 +40,7 @@ services:
         max-file: "3"
 
   alloy:
-    image: grafana/alloy:latest@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4
+    image: grafana/alloy:v1.21.3@sha256:8ab871206bd2d8f89277f53abffee5f452a293980788d52f85fa183a87a505a4
     container_name: grafana-alloy
     restart: unless-stopped
     command:
@@ -86,7 +86,7 @@ services:
       start_period: 20s
 
   alloy-log-canary:
-    image: busybox:1.38
+    image: busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
     container_name: alloy-log-canary
     restart: unless-stopped
     command:

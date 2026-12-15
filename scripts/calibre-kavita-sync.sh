@@ -67,8 +67,8 @@ trap cleanup EXIT
   exit 1
 }
 
-docker inspect --format '{{.State.Running}}' "$calibre_container" | grep -qx true
-docker inspect --format '{{.State.Running}}' "$kavita_container" | grep -qx true
+docker inspect --format '{{.State.Running}}' "$calibre_container" | grep -x true >/dev/null
+docker inspect --format '{{.State.Running}}' "$kavita_container" | grep -x true >/dev/null
 source_path=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/books"}}{{.Source}}{{end}}{{end}}' "$calibre_container")
 [[ -d "$source_path" && -f "$source_path/metadata.db" ]] || {
   printf 'The Calibre source library is missing\n' >&2

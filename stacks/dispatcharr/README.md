@@ -561,6 +561,80 @@ when adding it to an existing Plex DVR. Plex channel-map updates require the
 complete existing mapping set; preserve it when adding channels and verify the
 resulting enabled set.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   `0600`, and set the actual paths and expected mount filesystem types. For
+   local storage, use the filesystem UUID shown by
+   `findmnt -T /path/to/mount -n -o UUID` so device renumbering does not affect
+   the check. Use `source` for mounts without a UUID, such as NFS exports.
+   An explicitly configured `uuid` takes precedence over `source`.
+   Keep the state directory under an existing application-data filesystem included
+
+
+five unplayed episodes and removal seven days after watching. Existing rules
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [Clapparr](https://github.com/v8eta/clapparr) writes NFO sidecars, posters and
 thumbnails for Dispatcharr DVR recordings. Configure the existing recording
 root, automatic processing after remux completion, air-date title fallback and

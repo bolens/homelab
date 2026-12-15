@@ -93,9 +93,9 @@ The `authentik-server` continues serving authenticated requests while the worker
 
 ## unless-stopped containers that won't self-recover
 
-Containers with `restart: unless-stopped` do **not** restart after a manual stop or after a Docker daemon crash that kills them with SIGKILL (exit 137). After a host reboot, OOM event, or `docker stop`, they stay in the Exited state until manually started.
+Docker starts existing containers configured with `restart: unless-stopped` when the daemon starts. A container explicitly stopped with `docker stop` or `docker compose stop` stays down until started again. Use the Compose restart policy for these containers and leave startup to Docker. [Docker restart policies](https://docs.docker.com/engine/containers/start-containers-automatically/)
 
-Check for these with:
+If a container is still exited after a reboot, check its policy, state, and the Docker daemon journal for startup errors. Inspect only the intended stack before starting it.
 
 ```bash
 docker ps -a --filter status=exited --format '{{.Names}}' | \

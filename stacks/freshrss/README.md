@@ -53,3 +53,11 @@ Ensure the RSS stack is on `ingress-public` so Caddy can reach `freshrss:80`.
 
 From this directory: `docker compose up -d`.
 In Portainer: Stacks → Add stack → paste the compose and optionally set `PUID`, `PGID`, `TZ` in **Environment**.
+
+## Full article extraction
+
+FreshRSS can [retrieve truncated articles](https://freshrss.github.io/FreshRSS/en/users/04_Subscriptions.html#retrieve-a-truncated-feed-from-within-freshrss) without another RSS service. In each feed's advanced settings, set **Article CSS selector on original website** to a tested selector for that publisher. Add removal selectors only when needed. The fetcher reads static HTML and does not execute JavaScript. Do not apply a blanket selector to every feed.
+
+Compare one representative feed entry with its original page, test the selector, preserve the current settings, then enable extraction only for that feed. Existing full-content feeds need no change. A bounded **Reload articles** can refresh existing entries after saving, while normal updates apply the selector to new or changed entries. Check article content and read/star state. Keep publisher credentials in Infisical and stage them only through the supported per-feed settings when needed.
+
+Before changing live subscription settings, back up the configuration and SQLite state consistently and verify an isolated restore. Preserve all existing subscriptions, entries and read state.

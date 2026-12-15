@@ -21,11 +21,12 @@ services:
     networks:
       - default
     healthcheck:
-      test: ["CMD-SHELL", "mariadb-admin ping --silent -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\""]
-      interval: 10s
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mariadb --protocol=tcp -h127.0.0.1 -u\"$${MYSQL_USER}\" --database=\"$${MYSQL_DATABASE}\" --batch --skip-column-names -e \"SELECT 1\""]
+      interval: 30s
       timeout: 5s
       retries: 5
       start_period: 30s
+      start_interval: 5s
 
   bookstack:
     labels:

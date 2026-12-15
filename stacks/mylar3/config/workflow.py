@@ -1,5 +1,6 @@
 """Native workflow observations, durable handoffs and intake admission."""
 from functools import wraps
+from mylar import queue_admission
 import hashlib
 import inspect
 import json
@@ -364,27 +365,33 @@ def restore_ddl(row,no_result=False):
 def queue_item(item,queue):
     """Called by the sole native search worker before local-file checks."""
     import mylar
-    if intake()['paused']:
-        queue.put(item);time.sleep(5);return True
-    token=item.get('workflow_handoff')
-    if not token:return bool(reservation(item.get('issueid')) or import_owner(item.get('issueid')) or dispatch_owner(item.get('issueid')))
     from mylar import queue_control
-    with queue_control._LOCK,LOCK:
-        row=reservation(item.get('issueid'))
-        if not row or row['id']!=token or row['phase']!='queued':return True
-        try:eligible(row['ddl_id'],True)
-        except ValueError:
-            set_handoff(row,'review','Issue changed before search; review required');return True
-        row=set_handoff(row,'searching','Searching enabled NZB indexers')
+    with queue_admission.operation():
+        paused=intake()['paused']
+        if paused:
+            queue.put(item)
+        else:
+            token=item.get('workflow_handoff')
+            if not token:return bool(reservation(item.get('issueid')) or import_owner(item.get('issueid')) or dispatch_owner(item.get('issueid')))
+            with queue_control._LOCK,LOCK:
+                row=reservation(item.get('issueid'))
+                if not row or row['id']!=token or row['phase']!='queued':return True
+                try:eligible(row['ddl_id'],True)
+                except ValueError:
+                    set_handoff(row,'review','Issue changed before search; review required');return True
+                row=set_handoff(row,'searching','Searching enabled NZB indexers')
+    if paused:
+        time.sleep(5);return True
     _CONTEXT.handoff=row
     try:
         mylar.search.searchforissue(row['issueid'],manual=False)
     except Exception:
-        current=reservation(row['issueid'])
-        if current and current['phase']=='searching':set_handoff(current,'review','Search interrupted; review required')
+        with queue_admission.operation():
+            current=reservation(row['issueid'])
+            if current and current['phase']=='searching':set_handoff(current,'review','Search interrupted; review required')
     finally:
         _CONTEXT.handoff=None
-    with queue_control._LOCK,LOCK:
+    with queue_admission.operation(),queue_control._LOCK,LOCK:
         current=reservation(row['issueid'])
         if current and current['phase']=='searching':
             if store().get('deferred',row['issueid']):
@@ -440,10 +447,18 @@ def sender(function,issueid):
 def dispatch(function):
     signature=inspect.signature(function)
     @wraps(function)
+    @queue_admission.admitted
     def wrapped(*args,**kwargs):
         values=signature.bind(*args,**kwargs).arguments;iid=values.get('IssueID')
         from mylar import queue_control
         with issue_lock(iid):
+            bound=getattr(_CONTEXT,'search_owner',None)
+            if bound is not None:
+                from mylar import db
+                current=library_status.issue(db.DBConnection(),iid)
+                if bound['issueid']!=str(iid) or bound['row'] is None or current!=bound['row']:
+                    emit('search','Issue changed during provider lookup; release retained without dispatch',issueid=iid)
+                    return 'downloadchk-fail'
             with queue_control._LOCK,LOCK:
                 if not send_allowed(iid,values.get('comicinfo')):
                     emit('intake','Download deferred by intake limit or issue reservation',issueid=iid)
@@ -461,21 +476,33 @@ def observe_search(function):
     def wrapped(*args,**kwargs):
         values=signature.bind(*args,**kwargs).arguments
         info={'issueid':values.get('IssueID'),'comicid':values.get('ComicID'),'name':values.get('ComicName')}
-        if intake()['paused']:
-            defer_search(info['issueid'],info['comicid'])
-            emit('search','Search deferred by intake limits',**info)
-            return ([] if values.get('manual') else {'status':False},'None')
-        store().delete('deferred',identifier(info['issueid']))
-        _CONTEXT.issue=info
-        emit('search','Search started',**info)
+        previous_owner=getattr(_CONTEXT,'search_owner',None)
+        with queue_admission.operation():
+            if intake()['paused']:
+                defer_search(info['issueid'],info['comicid'])
+                emit('search','Search deferred by intake limits',**info)
+                return ([] if values.get('manual') else {'status':False},'None')
+            store().delete('deferred',identifier(info['issueid']))
+            _CONTEXT.issue=info
+            if identifier(info['issueid']) and not values.get('manual'):
+                from mylar import db
+                _CONTEXT.search_owner={'issueid':str(info['issueid']),
+                    'row':library_status.issue(db.DBConnection(),info['issueid'])}
+            else:_CONTEXT.search_owner=None
+            emit('search','Search started',**info)
         try:
             result=function(*args,**kwargs)
             found=isinstance(result,tuple) and isinstance(result[0],dict) and result[0].get('status') is True
-            emit('search','Matching release found' if found else 'Search finished without an accepted release',**info)
+            with queue_admission.operation():
+                emit('search','Matching release found' if found else 'Search finished without an accepted release',**info)
             return result
         except Exception:
-            emit('search','Search failed; check application logs',**info);raise
-        finally:_CONTEXT.issue=None
+            with queue_admission.operation():
+                emit('search','Search failed; check application logs',**info)
+            raise
+        finally:
+            _CONTEXT.issue=None
+            _CONTEXT.search_owner=previous_owner
     return wrapped
 
 
@@ -485,13 +512,17 @@ def observe_provider(function):
         context=getattr(_CONTEXT,'issue',None) or {}
         provider=info.get('current_prov','')
         if isinstance(provider,dict):provider=next(iter(provider),'Provider')
-        emit('provider','Provider search started',provider=provider,**context)
+        with queue_admission.operation():
+            emit('provider','Provider search started',provider=provider,**context)
         try:
             result=function(info,*args,**kwargs)
-            emit('provider','Provider returned a match' if result.get('status') else 'No accepted match from provider',provider=provider,**context)
+            with queue_admission.operation():
+                emit('provider','Provider returned a match' if result.get('status') else 'No accepted match from provider',provider=provider,**context)
             return result
         except Exception:
-            emit('provider','Provider request failed; check logs',provider=provider,**context);raise
+            with queue_admission.operation():
+                emit('provider','Provider request failed; check logs',provider=provider,**context)
+            raise
     return wrapped
 
 
@@ -538,9 +569,7 @@ def _tick(queue):
                         row=set_handoff(row,'queued','Resuming reserved NZB search')
                         queue.put({'issueid':row['issueid'],'comicid':row['comicid'],'workflow_handoff':row['id']})
             _STARTED=True
-        rows=library_status.confirmed(db.DBConnection())
-        seen=store().get('meta','library_seen')
-        current={str(r['IssueID']) for r in rows}
+        rows,current,seen=queue_admission.library_observations(db.DBConnection(),store())
         if seen is not None:
             for r in rows:
                 if str(r['IssueID']) not in seen:
@@ -811,6 +840,10 @@ def state_health():
     try:
         store().get('policy','current')
         result = {'valid':True,'observer_errors':_OBSERVER_ERRORS,'observer_diagnostics':observer_diagnostics(),'intake':intake(persist=False),'ddl_paused':policy()['ddl_paused'],'publication_handoff':1,'maintenance_handoff':1,'guided_handoff':1,'maintenance_reports':1}
+        from mylar import native_writers
+        if (getattr(native_writers,'COOPERATIVE_TURN',0)==1
+                and getattr(native_writers,'publication_mode',lambda:False)()):
+            result['worker_turn']=1
         try:
             from mylar import ordinary_import_observation, api
         except ImportError:

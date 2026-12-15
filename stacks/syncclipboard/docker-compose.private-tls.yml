@@ -1,0 +1,9 @@
+# Explicit opt-in for a private local interface; never bind all interfaces.
+services:
+  syncclipboard:
+    ports:
+      - "${SYNCCLIPBOARD_BIND_IP:-127.0.0.1}:${SYNCCLIPBOARD_PORT:-5033}:5033"
+    volumes:
+      - ./appsettings.private-tls.json:/app/data/appsettings.json:ro
+      - ./tls/server.pem:/tls/server.pem:ro
+      - ./tls/server-key.pem:/tls/server-key.pem:ro

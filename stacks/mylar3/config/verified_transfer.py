@@ -294,6 +294,7 @@ def receive(response, final, resume, record_id, original_generation=None):
         if not stat.S_ISREG(birth.st_mode) or birth.st_nlink != 1:
             os.close(output_fd)
             raise ValueError('Transfer partial is not an original regular file')
+        next_observation = time.monotonic()
         with os.fdopen(output_fd, 'ab' if offset else 'wb') as output:
             for chunk in response.iter_content(chunk_size=65536):
                 if chunk:
@@ -306,12 +307,9 @@ def receive(response, final, resume, record_id, original_generation=None):
                     offset += len(chunk)
                     if expected is not None and offset > expected:
                         raise ValueError('Download exceeds declared size')
-                    with queue_control._LOCK:
-                        state = queue_control.store()
-                        previous = state.data['items'].get(str(record_id), {}).get('sample_time', 0)
-                        state.observe(record_id, offset)
-                        if state.clock() - previous >= 2:
-                            state.save()
+                    if time.monotonic() >= next_observation:
+                        queue_control.observe_download(record_id, offset)
+                        next_observation = time.monotonic() + 2
             output.flush()
             os.fsync(output.fileno())
             written = cache_guard().identity(os.fstat(output.fileno()))

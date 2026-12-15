@@ -1,0 +1,34 @@
+# Cloudflare Access is mandatory for this tunnel-only interface.
+# Attach an owner-only Access policy and enable cloudflared JWT validation for
+# this exact hostname/audience BEFORE reloading this snippet.
+# Replace the documentation-only connector IP below in the private copy.
+# Recheck the connector address after recreation; address changes fail closed.
+http://deemix.example.com {
+    header Cache-Control "private, no-store"
+    @tunnel remote_ip 192.0.2.10/32
+    handle @tunnel {
+        reverse_proxy deemix:6595 {
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-Host {host}
+            transport http {
+                versions 1.1
+            }
+        }
+    }
+    handle {
+        respond "Use the Cloudflare Access protected hostname" 403
+    }
+}
+
+# Prevent direct origin TLS and local aliases from bypassing edge authentication.
+deemix.example.com {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+    respond "Use the Cloudflare Access protected hostname" 403
+}
+deemix.home.arpa, deemix.local {
+    tls internal
+    respond "Use the Cloudflare Access protected hostname" 403
+}

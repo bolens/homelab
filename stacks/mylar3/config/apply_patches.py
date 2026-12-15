@@ -59,6 +59,8 @@ PATCHES = (
     "patch_ddl_status_retention",
     "patch_cache_admission",
     "patch_publication_reader_cohort",
+    "patch_queue_admission",
+    "patch_writer_turn",
 )
 
 

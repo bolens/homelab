@@ -31,7 +31,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        TORBOT_COMMIT: ${TORBOT_COMMIT:-9a829a593cd2a5b8e01487962e29cb47d26e001b}
+        TORBOT_COMMIT: ${TORBOT_COMMIT:-a7000496a02adeb4d66ea4453c1ea52bcdaddc2d}
     image: ${TORBOT_IMAGE:-ghcr.io/bolens/homelab-torbot:latest}
     container_name: torbot
     restart: unless-stopped

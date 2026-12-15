@@ -1,0 +1,37 @@
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable@sha256:d1a3e0008557bb3f3314d442ecd4ba68e9b16ab7872d64612649f7a6e5156635
+    container_name: frigate
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "256mb"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      FRIGATE_JWT_SECRET: ${FRIGATE_JWT_SECRET:?Stage the Infisical JWT secret}
+      FRIGATE_RTSP_USER: ${FRIGATE_RTSP_USER:-}
+      FRIGATE_RTSP_PASSWORD: ${FRIGATE_RTSP_PASSWORD:-}
+      FRIGATE_MQTT_USER: ${FRIGATE_MQTT_USER:-}
+      FRIGATE_MQTT_PASSWORD: ${FRIGATE_MQTT_PASSWORD:-}
+    labels:
+      logging: "true"
+    volumes:
+      - type: bind
+        source: ./config
+        target: /config
+        bind:
+          create_host_path: false
+      - frigate_media:/media/frigate
+    tmpfs:
+      - /tmp/cache:size=1073741824
+    networks: [ingress-sensitive]
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:5000/api/version]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+networks:
+  ingress-sensitive:
+    external: true
+volumes:
+  frigate_media: {}

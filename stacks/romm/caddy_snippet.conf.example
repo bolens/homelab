@@ -1,3 +1,4 @@
+# Infisical delivery changes no ingress or authentication policy.
 # RomM — split-horizon + public TLS: romm.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
 # Set ROMM_BASE_URL in stack.env to your public URL.
 

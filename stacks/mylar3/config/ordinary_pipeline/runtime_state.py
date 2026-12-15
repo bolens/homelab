@@ -37,7 +37,7 @@ def installed(expected_path, expected_sha):
     raw = Path(expected_path).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == expected_sha
     expected = json.loads(raw)
-    assert type(expected) is dict and len(expected) == 180
+    assert type(expected) is dict and len(expected) == 182
     assert {p.name for p in NATIVE.glob('*.py')} == set(expected)
     frames = {}
     for name, checksum in expected.items():

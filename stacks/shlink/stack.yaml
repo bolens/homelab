@@ -1,6 +1,7 @@
 name: shlink
 default_port: 8080
 databases:
+- sqlite
 - mysql
 health:
   endpoint: /rest/v3/health
@@ -35,6 +36,9 @@ backup:
   priority: high
   schedule_hint: weekly
 volumes:
+- name: shlink_sqlite
+  role: app_data
+  critical: true
 - name: shlink_data
   role: app_data
   critical: true

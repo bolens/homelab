@@ -78,6 +78,8 @@ when both services join `ai-backend`. Web UIs separately use their assigned `ing
 
 **LiteLLM** ([stacks/litellm](../stacks/litellm/README.md)) is an optional **OpenAI-compatible proxy** in front of Ollama and cloud APIs. Point clients at `http://litellm:4000/v1` with `LITELLM_MASTER_KEY` (or virtual keys) instead of calling Ollama directly when you want unified keys and routing.
 
+**Infinity** ([stacks/infinity](../stacks/infinity/README.md)) provides CPU reranking at `http://infinity:7997` on `ai-backend`. Clients can use the BGE reranker through LiteLLM's authenticated reranking API.
+
 **Whisper ASR** ([stacks/whisper-asr](../stacks/whisper-asr/README.md)) is an optional **speech-to-text** HTTP service (`whisper-asr:9000`) for Open WebUI, AnythingLLM, or workflows, protect it with Caddy / Access like any other AI endpoint.
 
 **Kokoro TTS** ([stacks/kokoro-tts](../stacks/kokoro-tts/README.md)) is an optional **text-to-speech** service (`kokoro-tts:8880`): browser UI at `/web`, OpenAI-compatible API at `/v1`, useful with Open WebUI or scripts; protect the hostname the same way as other AI endpoints.
@@ -136,11 +138,14 @@ active torrents are hardlinked so they can continue seeding.
 >
 > Before changing the share's primary/secondary storage or mover policy:
 >
-> 1. Stop Docker on the consuming host.
-> 2. Change the NFS export and `/etc/fstab` mount source to the share's new
->    backing path, or deliberately switch back to `/mnt/user/<share>`.
-> 3. Remount `/mnt/unraid/media` and verify the expected files are visible.
-> 4. Start Docker only after the mount is verified.
+> 1. Inventory and quiesce every consumer in a coordinated maintenance window,
+>    including writers and dependent databases. Record which services were running.
+> 2. Verify backups and both media views, then change the persistent export and
+>    host mount owner to the share's verified backing path.
+> 3. Remount the shared path and refresh affected container namespaces only after
+>    the expected filesystem and files are verified.
+> 4. Restore only previously running services and verify application behavior,
+>    records and media preservation. Keep intentionally stopped services stopped.
 >
 > Never run mover or change the pool assignment first; doing so can make media
 > appear missing to Lidarr, Navidrome, Soulseek, and the other media stacks.
@@ -151,11 +156,23 @@ backing path (`/mnt/<pool>/<share>`) instead of its
 can leave `.fuse_hidden*` files and apparently non-empty directories when
 applications move or unlink open media files.
 
-Restrict a direct export to the consuming host and use root squashing. Keep
-the local mount point `/mnt/unraid/media` unchanged so stack bind mounts do
-not need to change.
+Restrict a direct export to the consuming host, assign a unique persistent
+filesystem ID, and guard against exporting an unmounted pool. Prefer root
+squashing for new exports; preserve required application UID/GID behavior and
+record any existing ownership exception before changing permissions.
+
+Keep the shared local mount point unchanged when all consumers can be safely
+quiesced, so application paths, hardlinks, and atomic imports stay consistent.
+For a scoped repair that cannot stop unrelated consumers, use a separate verified
+mount and update only the selected deployment owner. Coordinate active Writer
+operations rather than interrupting them. See the project guide's
+[NAS migration acceptance and recovery rules](../.specify/memory/project-guide.md#nas-media-identity-and-shared-mount-repairs).
 
 ### Local DNS and automatically reconciled mDNS
+
+For group-scoped private application names over NetBird alongside existing public
+Cloudflare Tunnel names, use the [split DNS rollout guide](NETBIRD-SPLIT-DNS-ROLLOUT.md).
+It preserves resolver ownership and defines staged enrollment for new stacks.
 
 Use local DNS as the normal path. Configure one wildcard rewrite in AdGuard
 Home, Pi-hole, or the network resolver:

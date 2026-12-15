@@ -1,6 +1,7 @@
 name: sonarr
 default_port: 8989
-databases: []
+databases:
+- sqlite
 health:
   endpoint: /
   internal_only: false

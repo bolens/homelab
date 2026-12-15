@@ -40,7 +40,8 @@ class TransferTest(unittest.TestCase):
                                            site='DDL(GetComics)', series='Fixture #2', link_type='GC-Main'), {'id':'1'})
         self.database.upsert('ddl_info', dict(self.database.selectone('SELECT * FROM ddl_info WHERE ID=?',['1']).fetchone(), ID='2'), {'id':'2'})
         native_status = {}; exec(status_patch.HELPERS, native_status)
-        mylar = SimpleNamespace(DATA_DIR=str(self.root), CONFIG=SimpleNamespace(CACHE_DIR=str(self.root), DDL_LOCATION=str(self.root)), cache_admission=cache_admission, queue_control=SimpleNamespace(_LOCK=queue_control._LOCK,store=lambda:self.state),
+        context = patch.object(queue_control, '_STORE', self.state); context.start(); self.addCleanup(context.stop)
+        mylar = SimpleNamespace(DATA_DIR=str(self.root), CONFIG=SimpleNamespace(CACHE_DIR=str(self.root), DDL_LOCATION=str(self.root)), cache_admission=cache_admission, queue_control=queue_control,
                                 db=SimpleNamespace(DBConnection=lambda:self.database))
         context = patch.dict(sys.modules, {'mylar':mylar, 'mylar.queues.ddl':SimpleNamespace(**native_status)});context.start();self.addCleanup(context.stop)
         # Disposable tmpfs is smaller than the production reserve; capacity alone is projected.

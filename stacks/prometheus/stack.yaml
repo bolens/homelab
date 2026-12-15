@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Scrape credentials remain producer-owned in Infisical with private file delivery and offline restart checks.'
 runtime_security:
   privileged_services: []
   host_network_services: []

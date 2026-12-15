@@ -1,0 +1,52 @@
+# Optional read-only music sources and main library for local scanning.
+services:
+  mornye:
+    volumes:
+    - type: bind
+      source: ${MORNYE_DOWNLOADS_PATH:?Set MORNYE_DOWNLOADS_PATH to an existing music
+        directory}
+      target: /home/mornye/music-downloads/mornye
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${MORNYE_SOULSEEK_PATH:?Set MORNYE_SOULSEEK_PATH to an existing music
+        directory}
+      target: /home/mornye/music-downloads/soulseek
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${MORNYE_DEEMIX_PATH:?Set MORNYE_DEEMIX_PATH to an existing music directory}
+      target: /home/mornye/music-downloads/deemix
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${MORNYE_NAVIDRUMS_PATH:?Set MORNYE_NAVIDRUMS_PATH to an existing music
+        directory}
+      target: /home/mornye/music-downloads/navidrums
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${MORNYE_USENET_MUSIC_PATH:?Set MORNYE_USENET_MUSIC_PATH to an existing
+        music directory}
+      target: /home/mornye/music-downloads/usenet-music
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${MORNYE_MUSIC_RECOVERY_PATH:?Set MORNYE_MUSIC_RECOVERY_PATH to an existing
+        music directory}
+      target: /home/mornye/music-downloads/music-recovery
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${MORNYE_LIBRARY_PATH:?Set MORNYE_LIBRARY_PATH to an existing music
+        library}
+      target: /home/mornye/music-downloads/main-library
+      read_only: true
+      bind:
+        create_host_path: false

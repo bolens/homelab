@@ -27,7 +27,7 @@ metadata lookup fails or takes more than 1.5 seconds, the toast uses a cleaned
 filename. Its Open action still targets the imported book. Failure notifications
 also omit the source directory; detailed import history remains unchanged.
 
-The image builds the UI from the checksum-verified Komga 1.30.0 source and locked
+The image builds the UI from the checksum-verified Komga 1.30.1 source and locked
 npm dependencies. Its patch fails if the expected upstream notification changes.
 The patch preserves all other entries in the pinned server JAR, including the
 legacy UI. Its exact server-version gate must advance with the source archive.
@@ -877,6 +877,11 @@ The source includes a disabled ordinary-import continuity observer for owned ren
 
 The worker also packages disabled retained-pack receipt and archive terminal observation helpers. The pack path exposes explicit initialization, selection, execution and one read-only status check for a lost response. Initialization preserves the existing journal before admission callbacks; execution and status consumption require the same live session, action and writer custody. Its local view reports retained observations and uncertain review, with zero imported members. Scheduling, authenticated installed transport, restart recovery and post-CAS uncertainty remain held. The archive observer uses bounded inherited pipes and read-only facts, with publication, import, indexing, cleanup, replay and resume rights all false. Original producer custody, complete mapping and matching installed images must be accepted before either path is enabled. Their public test fixtures stay in the checked build stage.
 
+The source-sync check refreshes the retained worker's fixed native handler pins
+and its byte-exact composed fixture from current native sources. This updates
+build expectations only; existing authenticated cohort review and installation
+acceptance are still required. Historical cohort manifests are preserved.
+
 The disabled retained-pack control keeps the selected worker, existing lock and
 original pipes alive while the separate host parent verifies consistent native,
 worker and reader state backup and isolated restore. It selects one member only
@@ -935,6 +940,44 @@ fresh submitted receipt waits without replay. This status observation grants no
 admission or acknowledgement. Pending recovery, malformed
 work and unavailable policy retain originals and report a hold. A Writer-busy or
 native-processing wait does not refresh the last completed-check timestamp.
+Restricted preparation stops before reader collection when a native read-side
+probe is busy. Only that pre-processing probe is reported as a wait; processing
+and dispatch uncertainty remain held. Every durable recovery marker keeps a busy
+pass held, and a wait cannot clear earlier uncertainty or refresh completion.
+For matching images, `"deterministic_discovery": true` in `normalizer.json`
+reserves the next safe worker turn. It defaults to false. Deploy Mylar support
+first, verify its admitted health reports `workflow.worker_turn: 1`, then deploy
+the matching worker before enabling it. The request uses the existing local
+writer mount; no additional port, privilege, or mount is needed.
+
+Health still requires a completed check and a fresh heartbeat; deterministic
+mode allows the fixed five-minute turn plus one poll interval between checks.
+In deterministic mode, the reviewed confirmed-and-fully-cleaned report branch
+keeps Writer exclusion without creating a recovery fence: it reads archives and
+prepares a typed report, with no media mutation. Existing recovery markers still
+refuse entry. Unknown worker implementations and every mutating pack pass keep
+the original fence. The installed adapter verifies the exact reviewed methods
+before advertising this read-only capability.
+
+Each requested turn visits at most one selected capture, then yields to native
+work before the next poll. An already admitted operation finishes normally. Later native background writers
+recheck the request under Writer and yield before doing work. Primary-key API
+requests retain access and still pass normal publication admission, allowing the
+worker to collect inputs and dispatch through the owning native APIs. The request
+itself grants no mutation, import acknowledgement, or cleanup authority. Durable
+recovery fences refuse native admission immediately; only raw lock contention is
+retried.
+
+One original request lasts at most five minutes on the same boot and is never
+renewed. Worker lock entry and remote admission check its original identity and
+deadline. New work refuses expiry or replacement. The owner removes only its
+unchanged request when the pass ends; a later process may reclaim a supported
+expired request under the existing exclusive worker lock. Unknown requests remain
+for review. Expired or malformed requests grant no native scheduling priority.
+Never delete a request or recovery marker to force a pass. Existing recovery
+fences remain independent, and no API collection, processing, or uncertain
+dispatch is retried by this handoff. Disable the opt-in before rolling back the
+native image; let an active pass finish first.
 Health requires a fresh heartbeat and completed check, with no held error. It proves
 worker liveness, not completed import or publication acceptance. SIGTERM/SIGINT stop
 between passes and let the current guarded pass finish. `--packs-only --once` runs
@@ -990,8 +1033,9 @@ read-only diagnostic or a preparation step to retry for the selected command.
 A pass reports request counts, not completed import or library acceptance. Repeat
 with the same selectors to reconcile durable receipts; uncertain requests and
 retained accepted members remain held for their owning recovery route. A failed
-pass retains the normalizer recovery fence and originals for review. Never clear
-that fence or replace a capture/member merely to retry.
+mutating pass retains the normalizer recovery fence and originals for review. The
+reviewed cleaned-report-only path above creates no mutation fence. Never clear
+a recovery fence or replace a capture/member merely to retry.
 
 The selected command runs without a loop. Future captures wait while no worker
 is running. After its selected-canary, backup, matching-image and configured

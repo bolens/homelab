@@ -54,6 +54,12 @@
     "url": "apps/appflowy/"
   },
   {
+    "name": "Arcane",
+    "category": "Monitoring",
+    "summary": "Docker management through a local Manager and optional outbound agents. Initial installation replaces Portainer without moving application volumes. Optional updater adoption recreates selected workloads with their current image contents and verified data preserved.",
+    "url": "apps/arcane/"
+  },
+  {
     "name": "ArchiSteamFarm (ASF)",
     "category": "Knowledge",
     "summary": "Steam card idling and automation. ASF runs in the background, optionally exposing a web IPC (API + ASF-ui) for management. Access via Caddy at https://asf.yourdomain.com (or your configured hostname).",
@@ -64,6 +70,12 @@
     "category": "Archiving",
     "summary": "Self-hosted web archive: save full copies of web pages (HTML, screenshots, PDFs, and WARCs) from URLs, bookmarks, and feeds.",
     "url": "apps/archivebox/"
+  },
+  {
+    "name": "ARTEX",
+    "category": "Utilities",
+    "summary": "ARTEX provides autonomous security testing for authorized targets. This stack builds on its Go application and PostgreSQL deployment.",
+    "url": "apps/artex/"
   },
   {
     "name": "Asking",
@@ -138,6 +150,12 @@
     "url": "apps/blackbox-exporter/"
   },
   {
+    "name": "BookOrbit",
+    "category": "Media",
+    "summary": "BookOrbit indexes ebooks, PDFs, audiobooks, comics, and manga and serves them through its browser readers and player. See the upstream project for supported formats and clients.",
+    "url": "apps/bookorbit/"
+  },
+  {
     "name": "BookStack – wiki and documentation",
     "category": "Knowledge",
     "summary": "BookStack is a simple, self-hosted wiki for storing documentation in books, chapters, and pages. This stack runs BookStack with MariaDB behind Caddy. No host ports; access via Caddy.",
@@ -198,6 +216,12 @@
     "url": "apps/code-server/"
   },
   {
+    "name": "Collabora Online",
+    "category": "Productivity",
+    "summary": "Collabora CODE serves browser-based office editing for Nextcloud over WOPI. The Compose service exposes only HTTP port 9980 on ingress-sensitive. Caddy and Cloudflare Tunnel terminate HTTPS and proxy the editor's WebSockets.",
+    "url": "apps/collabora-online/"
+  },
+  {
     "name": "ConvertX",
     "category": "Utilities",
     "summary": "Self-hosted online file converter supporting 1000+ formats: documents (LibreOffice, Pandoc), images (ImageMagick, Vips, HEIF, JPEG XL), video (FFmpeg), e-books (Calibre), 3D (Assimp), and more. Written with TypeScript, Bun and Elysia.",
@@ -250,6 +274,12 @@
     "category": "Networking",
     "summary": "Lightweight DDNS client that keeps A and AAAA records updated across many DNS providers. Includes a small web UI on port 8000, optional Shoutrrr notifications, and a built-in Docker healthcheck (DNS verification of your records).",
     "url": "apps/ddns-updater/"
+  },
+  {
+    "name": "Deemix",
+    "category": "Downloads",
+    "summary": "Self-hosted Deezer downloader with a web interface, download queue, tags and artwork.",
+    "url": "apps/deemix/"
   },
   {
     "name": "OWASP Dependency-Track",
@@ -312,6 +342,12 @@
     "url": "apps/enclosed/"
   },
   {
+    "name": "EquiCloud",
+    "category": "Productivity",
+    "summary": "Private Equicord settings synchronization using the current Rust backend and a dedicated ScyllaDB database. Equicord Cloud, upstream source and setup, API image.",
+    "url": "apps/equicloud/"
+  },
+  {
     "name": "ErsatzTV",
     "category": "Media",
     "summary": "ErsatzTV Legacy creates scheduled television channels from an existing media library. It exports M3U playlists and XMLTV schedules for Dispatcharr, Plex, Jellyfin and other IPTV clients.",
@@ -352,6 +388,12 @@
     "category": "Utilities",
     "summary": "Self-hosted RSS feed aggregator: subscribe to feeds, categories, star articles, and use extensions. Feedly-like experience with no account limits.",
     "url": "apps/freshrss/"
+  },
+  {
+    "name": "Frigate",
+    "category": "Home-automation",
+    "summary": "Frigate is a local network video recorder with camera detection and Home Assistant integration. The starter configuration has a disabled example camera and MQTT disabled. No host ports, hardware devices or privileged mode are required by the example.",
+    "url": "apps/frigate/"
   },
   {
     "name": "GHunt",
@@ -412,6 +454,12 @@
     "category": "Monitoring",
     "summary": "Grafana Alloy collects Docker container logs, host files and journald and ships them to Loki, and exposes self-observability metrics for Prometheus to scrape.",
     "url": "apps/grafana-alloy/"
+  },
+  {
+    "name": "Gramps Web",
+    "category": "Productivity",
+    "summary": "A collaborative family tree with a Gramps Web UI, Celery worker, and private Valkey queue. Caddy proxies HTTP port 5000. The worker and queue have no published ports.",
+    "url": "apps/gramps-web/"
   },
   {
     "name": "Apache Guacamole",
@@ -486,6 +534,12 @@
     "url": "apps/immich/"
   },
   {
+    "name": "Infinity",
+    "category": "AI",
+    "summary": "Infinity serves the BGE reranker on CPU. It scores candidate passages against a query so a search or RAG client can choose which passages to use.",
+    "url": "apps/infinity/"
+  },
+  {
     "name": "Infisical",
     "category": "Developer tools",
     "summary": "Self-hosted secrets manager for API keys, environment variables, and config. Sync secrets to apps, CI/CD, and CLI. Open-source alternative to Doppler, Vault (simpler), and env vaults.",
@@ -541,7 +595,7 @@
   },
   {
     "name": "Keycloak – identity provider / SSO",
-    "category": "Monitoring",
+    "category": "Security",
     "summary": "Keycloak is an open-source identity and access management solution. It provides SSO, identity brokering, and user management, and can act as an OpenID Connect / OAuth 2.0 / SAML IdP for your other stacks (e.g. Outline, Grafana, Immich, Linkwarden).",
     "url": "apps/keycloak/"
   },
@@ -568,6 +622,18 @@
     "category": "Developer tools",
     "summary": "Controlled Docker and Compose management, with automatic updates disabled during initial onboarding.",
     "url": "apps/komodo/"
+  },
+  {
+    "name": "KOReader Sync",
+    "category": "Knowledge",
+    "summary": "Private reading-position synchronization for KOReader devices using the official koreader-sync-server. It stores account authentication keys and document hashes/positions, rather than books, highlights or annotations. Redis persistence is included in the image.",
+    "url": "apps/kosync/"
+  },
+  {
+    "name": "Ladder",
+    "category": "Documents",
+    "summary": "Article-fetching web proxy with a URL form and publisher-specific rules. This stack reuses the shared FlareSolverr service and protects every browser and API path with Authentik through Caddy. Publisher coverage varies, and content withheld by a hard paywall may remain unavailable.",
+    "url": "apps/ladder/"
   },
   {
     "name": "Lanraragi",
@@ -654,6 +720,12 @@
     "url": "apps/maloja/"
   },
   {
+    "name": "Marreta",
+    "category": "Documents",
+    "summary": "Article reader with publisher rules, caching and an administration panel. This stack provides a private Lightpanda browser and protects the entire reader with Authentik through Caddy. Results depend on the publisher and do not guarantee access to hard-paywalled articles.",
+    "url": "apps/marreta/"
+  },
+  {
     "name": "Matomo",
     "category": "Analytics",
     "summary": "Matomo is a self-hosted, privacy-respecting web analytics platform that gives you full ownership of your data.",
@@ -696,6 +768,18 @@
     "url": "apps/minio/"
   },
   {
+    "name": "MobSF",
+    "category": "Utilities",
+    "summary": "Mobile Security Framework provides static analysis and reporting for mobile applications. This stack runs the official MobSF 4.6.6 image with local authentication and no published host port.",
+    "url": "apps/mobsf/"
+  },
+  {
+    "name": "Mornye",
+    "category": "Downloads",
+    "summary": "Web interface for Mornye, the SpotiFLAC successor. Resolves Spotify metadata and requests matching audio from configured providers.",
+    "url": "apps/mornye/"
+  },
+  {
     "name": "Mosquitto (MQTT broker)",
     "category": "Home automation",
     "summary": "Lightweight MQTT broker for Home Assistant, Zigbee2MQTT, Node-RED, and other IoT/automation clients.",
@@ -730,6 +814,12 @@
     "category": "Media",
     "summary": "Self-hosted music server that indexes a local library and streams through its web interface or Subsonic-compatible mobile and desktop clients.",
     "url": "apps/navidrome/"
+  },
+  {
+    "name": "Navidrums",
+    "category": "Downloads",
+    "summary": "Browse configured HiFi and Qobuz providers and download music to a dedicated folder. Audio providers must be configured separately.",
+    "url": "apps/navidrums/"
   },
   {
     "name": "NetBird",
@@ -814,6 +904,12 @@
     "category": "Utilities",
     "summary": "Self-hosted file server with user authentication, upload/download, search, previews (text, images, audio, video, PDF), media playlists, and shareable external links. Stack: Svelte frontend, Rust (Rocket) backend.",
     "url": "apps/oasis/"
+  },
+  {
+    "name": "Obsidian vault sync",
+    "category": "Productivity",
+    "summary": "Obsidian vault files stay in an existing host directory and sync with clients through authenticated WebDAV. Apache serves the files. Caddy forwards WebDAV traffic from a private tunnel network.",
+    "url": "apps/obsidian-sync/"
   },
   {
     "name": "Ollama Stack",
@@ -1038,10 +1134,22 @@
     "url": "apps/readarr/"
   },
   {
+    "name": "Readeck",
+    "category": "Documents",
+    "summary": "Private article library using the pinned Readeck 0.23.5 image. Saves article text, images, labels and reading progress. This stack uses native Authentik OIDC and expects whole-site owner-restricted edge access.",
+    "url": "apps/readeck/"
+  },
+  {
     "name": "ReconFTW",
     "category": "Osint",
     "summary": "Automated recon framework that orchestrates many tools (subdomain enumeration, port scanning, screenshots, Nuclei, directory fuzzing, OSINT, etc.) into a single workflow. Designed for offensive recon and bug bounty style asset discovery.",
     "url": "apps/reconftw/"
+  },
+  {
+    "name": "Recyclarr",
+    "category": "Media",
+    "summary": "Recyclarr syncs selected Sonarr and Radarr quality settings. It runs as a one-shot job on media-automation and has no browser endpoint, published port or tunnel route.",
+    "url": "apps/recyclarr/"
   },
   {
     "name": "Resilio Sync",
@@ -1096,6 +1204,12 @@
     "category": "Downloads",
     "summary": "LinuxServer.io ruTorrent deployment with persistent configuration and the shared torrentsmanual download volume.",
     "url": "apps/rutorrent/"
+  },
+  {
+    "name": "scanservjs",
+    "category": "Productivity",
+    "summary": "Browser-based scanning through SANE. The user interface and scan output are private. Cloudflare Access authenticates users before the tunnel forwards requests to Caddy.",
+    "url": "apps/scanservjs/"
   },
   {
     "name": "Scrutiny – disk health / SMART monitoring",
@@ -1176,6 +1290,12 @@
     "url": "apps/soulseek/"
   },
   {
+    "name": "Speedtest Tracker",
+    "category": "Networking",
+    "summary": "Records internet throughput and latency from the Docker host using Ookla. This stack uses SQLite under /config and proxies port 80 through Caddy.",
+    "url": "apps/speedtest-tracker/"
+  },
+  {
     "name": "SpiderFoot",
     "category": "Networking",
     "summary": "Automated OSINT tool with 180+ modules for domains, IPs, emails, BTC addresses, homelab-users and more. Aggregates data from many sources (DNS, breaches, Shodan, GreyNoise, cloud buckets, social media, etc.) into a single web UI.",
@@ -1204,6 +1324,12 @@
     "category": "Knowledge",
     "summary": "Self-hosted productivity app (tasks, timeboxing, focus, and planning UI) served as a web app behind Caddy.",
     "url": "apps/super-productivity/"
+  },
+  {
+    "name": "SyncClipboard",
+    "category": "Productivity",
+    "summary": "Private clipboard synchronization for Windows, macOS and Linux. The stack pins upstream v3.3.4 by immutable image digest. Clients exchange text, images and files through an authenticated server. Linux Wayland clients should install wl-clipboard and select its reader/writer.",
+    "url": "apps/syncclipboard/"
   },
   {
     "name": "Syncthing – continuous file sync",
@@ -1326,6 +1452,12 @@
     "url": "apps/vikunja/"
   },
   {
+    "name": "Wallabag",
+    "category": "Documents",
+    "summary": "Private read-it-later library using Wallabag 2.6.14 with SQLite. Saves articles and supports per-user credentials for selected subscription sites. Credentials do not imply support for every publisher.",
+    "url": "apps/wallabag/"
+  },
+  {
     "name": "Wallos",
     "category": "Productivity",
     "summary": "Track subscriptions, recurring expenses, and renewal notifications.",
@@ -1345,14 +1477,14 @@
   },
   {
     "name": "Whisparr",
-    "category": "Networking",
+    "category": "Media",
     "summary": "Adult movie collection manager for Usenet and torrents (Servarr family). Monitors indexers, sends grabs to download clients, and organizes files, same workflow as Radarr, separate library and metadata.",
     "url": "apps/whisparr/"
   },
   {
     "name": "Whisper ASR webservice",
     "category": "Utilities",
-    "summary": "For faster inference, switch the image to onerahmet/openai-whisper-asr-webservice:latest-gpu, set ASRDEVICE=cuda, install the NVIDIA Container Toolkit, and add the same deploy.resources.reservations.devices NVIDIA block used in stacks/ollama/docker-compose.yml.",
+    "summary": "Transcription HTTP API (audio → text) using Whisper, faster-whisper, or WhisperX. The native endpoint is /asr.",
     "url": "apps/whisper-asr/"
   },
   {

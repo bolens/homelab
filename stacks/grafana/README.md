@@ -60,3 +60,67 @@ If you deploy **stacks/loki**, the provisioned `datasources.yml` already include
 ## Start
 
 `docker compose up -d` from this directory.
+
+### LiteLLM gateway
+
+Provision `litellm-gateway.json` through the existing dashboard directory
+and Prometheus data source. It shows gateway request volume, errors,
+latency, and rate limits from the
+[authenticated LiteLLM scrape](../prometheus/README.md#optional-litellm-metrics).
+
+### Unbound resolvers
+
+The supplied `unbound.json` dashboard compares primary and secondary health,
+query rate, cache hit ratio, DNSSEC answers, recursion time, memory and uptime.
+Choose the existing Prometheus data source and resolver filter. Deploy the
+optional exporter in `../unbound/docker-compose.monitoring.yml` and use its
+`prometheus-scrape.yml.example` job with distinct `resolver` labels. Provision
+the JSON through the existing dashboard directory. Keep metrics and control
+private. Grafana does not need resolver certificates or configuration access.
+
+## Optional Infisical encryption-key delivery
+
+Keep the existing effective `security.secret_key` when migrating an established
+instance. It protects encrypted database values. Changing it without Grafana's
+supported key-migration procedure can make stored credentials unreadable. Capture
+its actual source privately, including configuration and environment overrides.
+Do not replace it with a random value during an image update.
+
+Store that unchanged value as `GF_SECURITY_SECRET_KEY` in a dedicated Infisical
+project's `prod:/`. With an authenticated CLI, stage into a new private file:
+
+```bash
+install -d -m 700 /private/grafana-secrets
+python3 stage-infisical-secret.py --domain https://secrets.example.com \
+  --project-id PROJECT_ID --output /private/grafana-secrets/key.candidate
+```
+
+The helper preserves literal characters, refuses existing files and never deploys
+or rotates a key. Compare the result with the current effective key privately.
+Install it mode 0600, readable by Grafana's container account, normally UID 472.
+Set `GRAFANA_SECRET_KEY_FILE` as a Compose interpolation input and use
+`docker-compose.infisical.yml` with the base file. The override uses Grafana's
+native `GF_SECURITY_SECRET_KEY__FILE` support and a read-only file mount. Remove
+conflicting explicit key environment assignments only after verifying equivalence.
+Keep the local file for restarts without Infisical.
+
+Before an upgrade, stop Grafana, back up its complete data volume, plugin files,
+provisioning and effective configuration, and verify an isolated restore. Rehearse
+the new image against a disposable copy without production network access. Check
+SQLite integrity, user credentials, data sources, encrypted records and dashboard
+specifications. Modern Grafana stores dashboards in unified `resource` storage,
+so an empty legacy `dashboard` table does not prove dashboards are missing.
+Preserve the prior compatible image, key and database together for rollback.
+
+Startup guards should verify the staged key against an owner-only expected
+fingerprint and check file permissions without fetching Infisical. Record its
+SHA-256 privately when the staged value is verified, then use:
+
+```bash
+python3 stage-infisical-secret.py --check-file /private/grafana-secrets/secret_key \
+  --fingerprint-file /private/grafana-secrets/fingerprint
+```
+
+The fingerprint file contains only the verified 64-character lowercase digest.
+Coordinate intentional key rotation separately. No ingress change is required for
+delivery.

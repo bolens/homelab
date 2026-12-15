@@ -58,3 +58,32 @@ prowlarr.home, prowlarr.local {
 API key privately in Librarr. Enable the relevant book/audiobook/manga categories.
 Keep the connection one-way: adding Librarr back as a Prowlarr indexer creates a
 search loop. Direct ebook downloads remain in Librarr.
+
+## Infisical secret delivery
+
+An optional Infisical project can own the Prowlarr API key and configured indexer,
+application and proxy credentials. Keep production values in `prod:/`; keep committed
+examples as placeholders.
+
+Native settings and databases remain required consumers of these credentials.
+Migrating a value to Infisical does not remove it from the application or rotate
+it. Coordinate rotations across the server, clients and Infisical, then verify
+authentication. Refreshing an environment cache alone does not change a native
+API key or database password.
+
+For environment-based credentials, use an owner-only delivery cache and an
+explicit deployment wrapper. Verify that the resolved settings match the running
+service before removing migrated assignments from `stack.env` and `.env`. Keep
+non-secret configuration and the cache needed for offline restarts. Restrict
+cache and native configuration permissions, and avoid printing rendered Compose
+models. Rehearse recovery using the same credential bindings.
+
+Before an image update, quiesce the app and back up its complete configuration
+and persistent state. When using Restic, use its native backup and restore
+commands. Restore into private isolated storage, compare file bytes and metadata, and check SQLite integrity on a
+separate working copy with its WAL/SHM companions. Test the candidate without
+external network access and with media mounted read-only. Compare stable library
+records and configured integrations before restoring normal writer access.
+Retain the prior image and verified recovery point until acceptance. Restore
+matching data with the prior image if rollback is needed. Remove only temporary
+copies created for the operation; preserve normal encrypted backup retention.

@@ -1,0 +1,38 @@
+services:
+  ladder:
+    build: .
+    image: ${LADDER_IMAGE:-homelab/ladder:v0.0.23-rendered-page}
+    container_name: ladder
+    restart: unless-stopped
+    env_file:
+      - stack.env
+    volumes:
+      - type: bind
+        source: ./ruleset.yaml
+        target: /app/ruleset.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - ingress-sensitive
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 256m
+    pids_limit: 128
+    labels:
+      logging: "true"
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Distroless upstream has no shell/curl; probe / from Caddy or monitoring.
+
+networks:
+  ingress-sensitive:
+    name: ingress-sensitive
+    external: true

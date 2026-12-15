@@ -165,6 +165,7 @@ COPY config/archive_monitor.py \
     config/publication_retained_finalize.py \
     config/publication_tagging_recovery.py \
     config/publication_transaction.py \
+    config/queue_admission.py \
     config/queue_control.py \
     config/queue_progress.py \
     config/release_naming.py \
@@ -196,6 +197,7 @@ COPY config/archive_monitor.py \
     config/workflow.py \
     config/workflow_nzb.py \
     config/workflow_store.py \
+    config/writer_turn.py \
     /opt/mylar-tagging-inputs/
 # END TAGGING STAGE INPUTS
 RUN --mount=type=tmpfs,target=/tmp,size=268435456 --mount=type=tmpfs,target=/run/tagging-fixtures,size=67108864 --network=none \

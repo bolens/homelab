@@ -16,4 +16,5 @@ prepare_stack_ensure_dir_from_env "SEERR_CONFIG_PATH" "${HOME}/.config/seerr"
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "ingress-public"
 prepare_stack_ensure_docker_network "mail-clients" "true"
+prepare_stack_ensure_docker_network "media-automation" "true"
 prepare_stack_end

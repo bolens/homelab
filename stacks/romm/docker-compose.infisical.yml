@@ -1,0 +1,8 @@
+# Optional offline cache delivery. See README before enabling.
+services:
+  romm:
+    env_file:
+      - ./secrets/infisical.env
+  romm-db:
+    env_file:
+      - ./secrets/infisical.env

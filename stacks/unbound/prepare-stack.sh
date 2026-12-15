@@ -16,4 +16,5 @@ prepare_stack_msg "stack-specific steps..."
 
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "dns-services"
+prepare_stack_msg "Optional control certificates and private metrics require explicit manual setup; see README."
 prepare_stack_end

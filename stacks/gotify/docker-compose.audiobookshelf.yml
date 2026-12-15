@@ -1,0 +1,9 @@
+# Combine with events and forge overrides to reuse an existing private VPN callback.
+# No additional ports, networks or public ingress are created.
+services:
+  gotify-events:
+    environment:
+      GOTIFY_AUDIOBOOKSHELF_SECRET: ${GOTIFY_AUDIOBOOKSHELF_SECRET:?set a random capability of at least 32 characters}
+      GOTIFY_TOKEN_AUDIOBOOKSHELF: ${GOTIFY_TOKEN_AUDIOBOOKSHELF:?set the Audiobookshelf application token}
+    volumes:
+      - ./audiobookshelf_events.py:/app/audiobookshelf_events.py:ro

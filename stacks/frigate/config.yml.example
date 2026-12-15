@@ -1,0 +1,14 @@
+mqtt:
+  enabled: false
+auth:
+  enabled: true
+  cookie_secure: true
+tls:
+  enabled: false
+cameras:
+  example:
+    enabled: false
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:554/example
+          roles: [detect]

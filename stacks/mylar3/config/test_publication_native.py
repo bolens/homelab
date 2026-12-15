@@ -16,6 +16,7 @@ from contextlib import contextmanager,closing
 import zipfile
 
 import publication_native as native
+import queue_admission
 import publication_guard as guard
 import publication_api as api
 import test_publication_api as fixtures
@@ -157,6 +158,7 @@ class AdmissionTests(unittest.TestCase):
         self.runtime=types.SimpleNamespace(publication_mode=lambda:True,active=lambda:True,
                                           owner=lambda:self.writer,admission=admission)
         self.mylar.native_writers=self.runtime
+        self.mylar.queue_admission=queue_admission
         context=patch.dict(sys.modules,{'mylar':self.mylar,'mylar.publication_api':api})
         context.start();self.addCleanup(context.stop)
         original_inventory=guard.inventory;original_controller=api.Controller

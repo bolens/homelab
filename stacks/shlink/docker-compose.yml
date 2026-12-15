@@ -18,6 +18,7 @@ services:
       - stack.env
     volumes:
       - shlink_data:/data
+      - shlink_sqlite:/etc/shlink/data
     networks:
       - ingress-public
     healthcheck:
@@ -55,4 +56,5 @@ networks:
 
 volumes:
   shlink_data:
+  shlink_sqlite:
   # shlink_db_data:

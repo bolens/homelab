@@ -153,6 +153,24 @@ hierarchy path to `--cgroup-parent`. For `woodpecker-ci.slice`, that is
 `/woodpecker.slice/woodpecker-ci.slice`. These Docker and BuildKit CLI flags
 do not configure the stock Woodpecker agent.
 
+## Privileged plugins
+
+Woodpecker 3 runs no plugin privileged by default; a pipeline that uses one
+of the formerly privileged plugins without it fails to lint as a whole, even
+when that step wouldn't run. Compose sets `WOODPECKER_PLUGINS_PRIVILEGED` to
+the [Docker Buildx plugin](https://woodpecker-ci.org/plugins/docker-buildx)
+under both of its names (`woodpeckerci/plugin-docker-buildx` and
+`codeberg.org/woodpecker-plugins/docker-buildx`), so repositories can build
+and publish images. Untagged entries match any tag or digest; a tagged entry
+must match exactly. Drone's `plugins/docker`, `plugins/gcr` and `plugins/ecr`
+stay off.
+
+A plugin step can't run its own commands, but the plugin runs a privileged
+Docker daemon and the Dockerfile builds inside it. The setting is
+server-wide: every agent may receive such a step. Keep those agents in
+dedicated VMs ([agent VMs](agent-vm/README.md)) and don't run an agent that
+holds the host Docker socket alongside it.
+
 ## Optional trusted publisher broker
 
 The [publisher broker contract](publisher-broker/README.md) defines a separately
@@ -164,6 +182,30 @@ existing HTTPS ingress; queueing does not consume the GitHub token lifetime.
 No App key enters a build, no host port/socket is added, and the default stack
 continues without the broker. Keep netrc transfer and local fallback publisher
 secrets disabled. Preparation requires explicit opt-in and never deploys it.
+
+### Publisher broker files
+
+The publisher broker reads three credential files from its private state
+directory (`~/.local/state/woodpecker-publisher-broker/private`): `ghcr-token`,
+`github-app.pem` and `woodpecker-public.pem`. Their source of truth is the
+`prod:/publisher-broker` folder of the `woodpecker-ci` Infisical project, as
+`GHCR_TOKEN`, `GITHUB_APP_PRIVATE_KEY` and `WOODPECKER_PUBLIC_KEY`. The folder
+also holds `GHCR_USERNAME` and `GITHUB_APP_ID`, which stay in the broker's
+`config.json` and are only cross-checked. The folder keeps these keys out of the
+stack's `prod:/` root keys. Publication leases are minted per run by the broker
+and have no stored value.
+
+```sh
+python3 stage-broker-files.py --domain https://secrets.example.com \
+  --project-id PROJECT_ID --profile OPERATOR_PROFILE --output secrets/broker.new \
+  --compare ~/.local/state/woodpecker-publisher-broker/private
+```
+
+The helper creates a new owner-only directory with mode-0600 files, refuses
+`REPLACE_ME` placeholders, unknown keys and overwrites, and reports only whether
+each file and setting is `same`, `differs` or `missing`. To rotate a credential,
+update Infisical, stage, then replace the differing files in the private
+directory and recreate only `publisher-broker` under an authorized deployment.
 
 ## Optional CI-only no-swap ancestor
 

@@ -89,7 +89,7 @@ fi
 
 sleep "${TAILSCALE_EXPORTER_VERIFY_DELAY:-20}"
 if docker logs --since 2m "$_exporter_container" 2>&1 \
-  | grep -qiE 'Unauthenticated|invalid token|collector failed|level=ERROR'; then
+  | grep -iE 'Unauthenticated|invalid token|collector failed|level=ERROR' >/dev/null; then
   mv -f -- "$_old_file" "$_env_file"
   docker compose --project-directory "$_stack_dir" --env-file "$_env_file" \
     -f "${_stack_dir}/docker-compose.yml" up -d --no-deps --force-recreate \

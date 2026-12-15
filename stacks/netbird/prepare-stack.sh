@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepare local files before first deploy. Safe to re-run: existing files are not overwritten.
 set -euo pipefail
+umask 077
 
 _PREPDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091

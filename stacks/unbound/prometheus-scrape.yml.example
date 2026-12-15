@@ -1,0 +1,10 @@
+# Merge this job into the existing scrape_configs list. Private targets only.
+job_name: unbound
+scrape_interval: 30s
+static_configs:
+  - targets: ['192.0.2.10:9167']
+    labels:
+      resolver: primary
+  - targets: ['192.0.2.11:9167']
+    labels:
+      resolver: secondary

@@ -1,0 +1,113 @@
+x-infinity-image: &infinity-image docker.io/michaelf34/infinity:0.0.80-cpu@sha256:b9cb35a93a793a2808d5c1bd78ecafacc8c0dafb2e233f961b96e405b8bc4a30
+
+services:
+  infinity:
+    image: *infinity-image
+    container_name: infinity
+    restart: unless-stopped
+    env_file:
+      - path: .secrets/infisical.env
+        required: false
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$${#INFINITY_API_KEY}" -lt 32 ]; then
+          echo "Stage INFINITY_API_KEY from Infisical before starting Infinity" >&2
+          exit 1
+        fi
+        exec infinity_emb "$$@"
+      - --
+    command:
+      - v2
+      - --model-id
+      - BAAI/bge-reranker-v2-m3
+      - --revision
+      - 953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+      - --device
+      - cpu
+      - --engine
+      - torch
+      - --dtype
+      - float32
+      - --no-trust-remote-code
+      - --batch-size
+      - "4"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "7997"
+    environment:
+      DO_NOT_TRACK: "1"
+      HF_HOME: /app/.cache
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      INFINITY_HOME: /tmp
+      OMP_NUM_THREADS: "${INFINITY_CPU_THREADS:-2}"
+      MKL_NUM_THREADS: "${INFINITY_CPU_THREADS:-2}"
+    volumes:
+      - model_cache:/app/.cache:ro
+    networks:
+      - ai-backend
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: "2.00"
+    mem_limit: 4g
+    pids_limit: 256
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  download-model:
+    image: *infinity-image
+    profiles:
+      - setup
+    entrypoint: ["python", "-c"]
+    command:
+      - |
+        from hashlib import sha256
+        from pathlib import Path
+        from huggingface_hub import snapshot_download
+
+        snapshot = Path(snapshot_download(
+            repo_id="BAAI/bge-reranker-v2-m3",
+            revision="953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            allow_patterns=[
+                "config.json", "model.safetensors", "sentencepiece.bpe.model",
+                "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json",
+            ],
+            max_workers=2,
+            token=False,
+        ))
+        digest = sha256()
+        with (snapshot / "model.safetensors").open("rb") as weights:
+            for chunk in iter(lambda: weights.read(8 * 1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != "d9e3e081faff1eefb84019509b2f5558fd74c1a05a2c7db22f74174fcedb5286":
+            raise SystemExit("Model weights did not match the pinned SHA-256")
+        print("Verified BAAI/bge-reranker-v2-m3 weights in the model cache")
+    environment:
+      HF_HOME: /app/.cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_XET: "1"
+    volumes:
+      - model_cache:/app/.cache
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: "2.00"
+    mem_limit: 2g
+    pids_limit: 128
+
+networks:
+  ai-backend:
+    name: ai-backend
+    external: true
+
+volumes:
+  model_cache: {}

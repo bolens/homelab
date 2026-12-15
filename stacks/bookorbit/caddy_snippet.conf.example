@@ -1,0 +1,11 @@
+# Cloudflare Tunnel terminates HTTPS and forwards to http://caddy:80.
+http://bookorbit.example.com {
+	reverse_proxy bookorbit:3000 {
+		header_up Host {host}
+		header_up X-Forwarded-Host {host}
+		header_up X-Forwarded-Proto https
+		transport http {
+			versions 1.1
+		}
+	}
+}

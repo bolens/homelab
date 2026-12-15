@@ -1,0 +1,5 @@
+# Optional connector response limit. Enable the matching callback in the proxy config.
+services:
+  litellm:
+    volumes:
+      - ./searxng_result_limit.py:/app/searxng_result_limit.py:ro

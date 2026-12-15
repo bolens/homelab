@@ -79,3 +79,9 @@ The Vane image builds from a pinned upstream image and guards repeated empty
 streamed tool-call arguments. Its native streaming regression runs during the
 build, and its allowlisted context excludes runtime settings. The Compose example
 builds locally; select a published commit tag explicitly for registry-only deployments.
+
+The Marreta image extends pinned upstream 3.0.5, removes a redundant cURL HEAD option rejected by bundled Guzzle, and makes failed publisher strategies fall back through untried available strategies. Its build reproduces the original failure and tests the patched application method against a local HTTP fixture. The allowlisted build context excludes runtime secrets. Compose builds locally until an operator selects a published commit tag with `MARRETA_IMAGE`.
+
+The Ladder image builds checksum-verified v0.0.23 sources with a guarded rendered-page backport. Its build tests successful solver responses without target refetch, direct static assets and invalid/missing solver responses. Compose builds locally by default; `LADDER_IMAGE` can select a published immutable commit tag.
+
+The Mornye image adds Debian's pinned Chromaprint CLI to the pinned upstream image and gives the configured Usenet and main-library sources explicit display labels. Its build verifies fingerprint creation and duplicate grouping with generated audio. The allowlisted context excludes runtime configuration and media. Compose builds locally by default. `MORNYE_IMAGE` may select a published immutable image.

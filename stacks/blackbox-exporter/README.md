@@ -61,3 +61,19 @@ scrape_configs:
       - target_label: __address__
         replacement: blackbox-exporter:9115
 ```
+
+
+## Updating
+
+The stack pins Blackbox Exporter 0.29.1 by digest. Its
+[release notes](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.29.1)
+include CA trust and HTTP/TLS security fixes. Preserve TLS verification when
+checking probe changes. Validate the entire existing configuration with
+`--config.check` before replacing the service, then compare `probe_success` for
+representative modules and targets. An exporter scrape returning HTTP 200 does
+not prove its probes succeeded.
+
+Keep `NET_RAW` for ICMP, the egress bridge for external DNS/HTTP probes, and the
+error-only service and prober logging flags. This example has no application
+secret. If local modules use authentication or private TLS keys, manage those
+values separately and keep runtime configuration out of Git.

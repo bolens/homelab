@@ -19,7 +19,7 @@ exposure:
   public_by_default: false
   recommended_hostname: netbird.yourdomain.com
 data_profile:
-  contains_pii: false
+  contains_pii: true
   contains_logs_only: false
   recommended_backup: true
 host_requirements:
@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Native clients require public gRPC ingress; HTTP tunnels alone are insufficient.'
 runtime_security:
   privileged_services: []
   host_network_services: []

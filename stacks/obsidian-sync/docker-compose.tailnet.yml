@@ -1,0 +1,30 @@
+services:
+  obsidian-sync-tailnet:
+    image: ghcr.io/bolens/homelab-caddy:latest@sha256:93445cbd39a9a86294c0762940f383cdcf9c345fa385e7516349a9728498f6ad
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    tmpfs: [/config]
+    environment:
+      DAV_HOSTNAME: ${DAV_HOSTNAME:-obsidian-sync.example.com}
+      DAV_TAILNET_HOSTNAME: ${DAV_TAILNET_HOSTNAME:-obsidian-private.example.com}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+    ports:
+      - "127.0.0.1:${DAV_TAILNET_LOOPBACK_PORT:-18084}:443/tcp"
+    volumes:
+      - tailnet_caddy_data:/data
+      - type: bind
+        source: ./tailnet_caddy_snippet.conf
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [tunnel-origin]
+
+volumes:
+  tailnet_caddy_data:

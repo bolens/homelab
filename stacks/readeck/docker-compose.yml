@@ -1,0 +1,42 @@
+services:
+  readeck:
+    image: codeberg.org/readeck/readeck:0.23.5@sha256:17dea468f4f713930338062f58a3a5e0d04e37d2961ddb827792e223f3db91b4
+    container_name: readeck
+    user: "1000:1000"
+    restart: unless-stopped
+    env_file:
+      - stack.env
+      - path: stack.env.secrets
+        format: raw
+    volumes:
+      - type: volume
+        source: readeck_data
+        target: /readeck
+        volume:
+          nocopy: true
+    networks:
+      - ingress-public
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: [CMD, /bin/readeck, healthcheck, -config, config.toml]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      logging: "true"
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+volumes:
+  readeck_data:

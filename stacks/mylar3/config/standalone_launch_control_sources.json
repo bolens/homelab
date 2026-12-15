@@ -56,7 +56,7 @@
   },
   {
     "path": "library_status.py",
-    "sha256": "c0458b5941c3fd401f0b69bc533cba341ca5f63bf96e13f054017550991e90cd",
+    "sha256": "79ff5a8aca556be47fe154e9cd7600a04f595de99c7de1ef2277e9dcf953e701",
     "target": "fixtures/child/source/library_status.py"
   },
   {
@@ -71,7 +71,7 @@
   },
   {
     "path": "native_writers.py",
-    "sha256": "ca683bd94d3284770c912fcb73fb10cf450a4844b4b4f25f41de8257a9310954",
+    "sha256": "41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8",
     "target": "fixtures/child/source/native_writers.py"
   },
   {
@@ -300,8 +300,13 @@
     "target": "fixtures/child/source/publication_transaction.py"
   },
   {
+    "path": "queue_admission.py",
+    "target": "fixtures/child/source/queue_admission.py",
+    "sha256": "1f570d26a0d386431de4c2e8133436489282f9c200b5ca8326fb85b7523ea621"
+  },
+  {
     "path": "queue_control.py",
-    "sha256": "f0c2c789ccf2009fb8d3291e247e216041ce0553d31fb1d8754c469279fbd188",
+    "sha256": "66ff506dae830ab1406f1bf2178ddf453e9f98d02c54bef0f696b1d5d448eadc",
     "target": "fixtures/child/source/queue_control.py"
   },
   {
@@ -576,17 +581,22 @@
   },
   {
     "path": "workflow.py",
-    "sha256": "61c6954db6c71718c20d376653e80711ce1b0ffd68d5a6e6fe75c8e6acae7ef3",
+    "sha256": "b9b8d36dc520ec348de5f4fdeb1c8e6ca8a06866de9a2db37134c52192244d42",
     "target": "fixtures/child/source/workflow.py"
   },
   {
     "path": "workflow_nzb.py",
-    "sha256": "79f76b1a0e32c6524f962b6c4fa67b3088d70ba4859e852e55159e5a1bbed581",
+    "sha256": "e9ba25bb07c5ed34d3ff17c0a65816f8836897550619b9a9fa8a6f7a1feea4c1",
     "target": "fixtures/child/source/workflow_nzb.py"
   },
   {
     "path": "workflow_store.py",
     "sha256": "fa2e61abfb5f8174160ef9da6d41610e51e9984c097760963beb4cfb35fbd2a5",
     "target": "fixtures/child/source/workflow_store.py"
+  },
+  {
+    "path": "writer_turn.py",
+    "target": "fixtures/child/source/writer_turn.py",
+    "sha256": "1e28b68df34f3012d90d9c2647ad3a7d77661cc1614ccee4b3819b0542aed1c2"
   }
 ]

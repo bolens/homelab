@@ -5,9 +5,10 @@
 # without granting Portainer access to the broader monitoring network.
 services:
   portainer:
-    image: portainer/portainer-ce:latest
+    image: portainer/portainer-ce:2.45.3@sha256:3609c307943bca8e5c492f69ddd6965df177208b50678a4cff28391c8dd4e96e
     container_name: portainer
-    restart: unless-stopped
+    profiles: [legacy-portainer]
+    restart: "no"
     cpus: 2.0
     mem_limit: 2g
     memswap_limit: 3g

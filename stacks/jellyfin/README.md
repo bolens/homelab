@@ -34,15 +34,15 @@ by the configured `PUID`/`PGID`.
 
 ## Upgrading from Jellyfin 10.11
 
-The pinned image runs Jellyfin 12.1 and migrates the database. Before
-upgrading, remove external plugins and correct usernames that differ only
+The pinned image retains Jellyfin 10.11.11. A 12.x upgrade migrates the database.
+Before upgrading, remove external plugins and correct usernames that differ only
 by capitalization. Stop Jellyfin, back up the complete `jellyfin_config`
 and `jellyfin_cache` volumes plus Compose/environment configuration, and
 verify an isolated restore. Keep the previous image reference with the backup.
 
-Let the first startup finish migration without interruption. Run a full
-library scan afterward to restore automatically detected alternative
-versions. Check users, libraries, playback, and integrations before
+Let the first startup finish migration without interruption. A full library
+scan is required afterward to restore automatically detected alternative
+versions. Keep the compatible existing image when postponing that scan. Check users, libraries, playback, and integrations before
 reinstalling compatible plugins. Clients using `/emby/*`, `/mediabrowser/*`,
 or legacy authorization need updates.
 
@@ -84,3 +84,35 @@ For public access via Cloudflare Tunnel, add e.g. `jellyfin.yourdomain.com` in t
 Verify the configured media directories exist on the intended filesystem before
 running preparation. The helper refuses to create missing media paths. Directory
 existence alone does not verify the remote mount; check its source and access.
+
+## Secrets, recovery, and inactive verification
+
+Store configured reusable integration credentials in Infisical and export only
+the required keys to a private local cache. Keep cache directories mode `0700`
+and files mode `0600`, outside Git. API-client credentials belong in the client
+configuration. Adding an arbitrary API-key environment variable to the media
+server does not configure native authentication. An API-only client export can be
+removed after verification when the server does not consume it.
+
+Preserve the server's native authorization records, account password verifiers,
+and sessions. Removing an API key's server-side record revokes the credential.
+An existing user session is not a service API key. Migrate client-side copies
+without changing the account or issuing an unnecessary password reset.
+
+For an update, back up complete application configuration and cache volumes plus
+deployment inputs. Use a consistent stopped-state Restic snapshot and verify a
+complete isolated restore. Run the previous and candidate images against separate
+restored copies, without external network access. Keep media binds read-only
+during verification so startup scans cannot change the source library.
+
+Compare accounts, configured libraries, the complete item catalog, item counts,
+and SQLite integrity. Verify authenticated administration, denial of anonymous
+administrative access, and bounded delivery of an existing media file. Check GPU
+access separately from actual transcoding. Restore both verified data and the
+previous compatible image if preservation fails.
+
+Return an intentionally inactive stack to its stopped state after acceptance.
+Preserve all named volumes and the pinned deployment wrapper. Remove obsolete
+stopped container objects without `-v` before discarding unshared, currently
+redownloadable images. A later start must pull the recorded image before
+recreation.

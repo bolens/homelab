@@ -19,9 +19,11 @@ services:
       - internal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U paperclip -d paperclip"]
-      interval: 5s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_period: 30s
+      start_interval: 5s
 
   paperclip:
     image: ghcr.io/paperclipai/paperclip:2026.1106.0@sha256:d6584f05cf57a4b26c117eb083725f18c1fe69ddafa7d16c9f8cce83f6fa17da

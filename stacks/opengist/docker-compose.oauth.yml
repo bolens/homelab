@@ -1,0 +1,8 @@
+# Opt in after staging the provider client secrets. Keep client IDs, provider
+# URLs and OG_EXTERNAL_URL in stack.env. Requires Compose 2.30+ for literal values.
+services:
+  opengist:
+    env_file:
+      - path: ./secrets/oauth.env
+        format: raw
+        required: true
