@@ -53,6 +53,8 @@ portable example; local stack documentation overrides nearby conventions.
 Use the configured SSH host aliases for routine administration, following the
 [remote-access guidance](.specify/memory/project-guide.md#remote-host-access).
 Keep an independent recovery transport for operations that stop the preferred VPN.
+For grove services, follow the
+[single-service change guidance](.specify/memory/project-guide.md#single-service-changes-on-grove).
 
 A request to update or repair a live service authorizes the necessary scoped
 configuration access and lifecycle actions. Do not request a separate exception

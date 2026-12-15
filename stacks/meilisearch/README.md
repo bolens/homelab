@@ -53,8 +53,17 @@ and inspect the selected release notes before updating.
    the original image before touching the live volume. Test the selected version
    against another isolated copy using `--upgrade-db` (available since v1.51), or
    import a dump into an empty database. Retain the original volume and image.
+   Run isolated copies without a network. Without the master key they cannot
+   list API keys, so compare keys on the live instance after the migration.
+   Confirm that the `upgradeDatabase` task succeeded. Newer versions can add
+   default settings, such as `wordPosition` in v1.60, so compare the existing
+   settings rather than requiring identical output.
 3. Apply only the tested migration to the live search service. Use a temporary
    service command override for `--upgrade-db`; remove it after the migration.
+   Where the deployment tool cannot add an override, stop the service and run
+   a one-off container of the new image with `--upgrade-db`, no network and the
+   same data mount. Wait for its `upgradeDatabase` task, stop it, and then
+   recreate the service with only its image changed.
    Never put the migration flag in the default command or delete the old database.
 4. Check health, every index's settings/document count, representative searches
    and API-key access. If verification fails, stop the new image and restore the
