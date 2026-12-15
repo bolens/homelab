@@ -1,0 +1,11 @@
+# Optional: pin Caddy's ingress-admin address for services that trust Caddy's
+# source IP, such as the Woodpecker publisher broker's trusted_proxy_cidrs.
+# Copy to docker-compose.override.yml (gitignored) and replace the placeholder
+# with an unused address near the top of the ingress-admin subnet. Docker hands
+# out the lowest free address, so a high address stays clear of dynamic
+# allocation. See README.md "Fixed ingress-admin address".
+services:
+  caddy:
+    networks:
+      ingress-admin:
+        ipv4_address: REPLACE_WITH_FIXED_INGRESS_ADMIN_IPV4

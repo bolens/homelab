@@ -100,6 +100,31 @@ tunnel traffic may retain `ingress-admin`.
 - **URL shortener (YOURLS):** The shortener is reverse-proxied at the same hostnames (e.g. urls.yourdomain.com, short.yourdomain.com). Set `YOURLS_SITE` in the stack to match. Login is handled by YOURLS itself (see `stacks/yourls`).
 - **Optional HTTP forward proxy:** For CLI tools (e.g. Blackbird) that need to route traffic through Caddy, see the commented block in `Caddyfile.example`. Requires Caddy built with `github.com/caddyserver/forwardproxy`; the maintained image includes it, but the listener remains opt-in. When enabled, add `3128:3128` to the Caddy stack's `ports`.
 
+### Fixed ingress-admin address
+
+Docker gives Caddy whichever `ingress-admin` address is free when the container
+starts, so the address can change after a restart. Services that authorize
+Caddy by source address break when that happens. The Woodpecker
+[publisher broker](../woodpecker-ci/publisher-broker/README.md) is one: its
+`trusted_proxy_cidrs` must name Caddy's exact address, and a stale entry makes
+every credential redemption fail.
+
+To pin the address:
+
+1. Choose an unused address near the top of the `ingress-admin` subnet. Docker
+   allocates the lowest free address, so high addresses stay clear of dynamic
+   allocation. List the addresses in use with
+   `docker network inspect ingress-admin --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{"\n"}}{{end}}'`.
+2. Copy `docker-compose.override.yml.example` to `docker-compose.override.yml`
+   (gitignored) and set that address. A deployment that passes explicit `-f`
+   files or private override paths must include this setting there instead.
+3. Recreate Caddy, then confirm the running address with
+   `docker inspect caddy --format '{{(index .NetworkSettings.Networks "ingress-admin").IPAddress}}'`.
+4. Set each dependent service's trusted address to the same `/32`, for example
+   the broker's `trusted_proxy_cidrs`, and recreate that service.
+
+Never move another running container to free an address.
+
 ## Building Caddy with plugins
 
 The maintained Dockerfile compiles Caddy 2.11.9 with Go 1.26.10 and includes Cloudflare DNS, layer 4, forward proxy and rate-limit modules at explicit source commits. Build it with `docker compose build caddy`. To use a separate registry or local image, set `CADDY_IMAGE` to that reviewed image before deployment. Building does not deploy the service.
