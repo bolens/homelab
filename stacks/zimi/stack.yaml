@@ -29,7 +29,7 @@ host_requirements:
   uses_host_network: false
 links:
   homepage: https://github.com/epheterson/Zimi
-  docs: https://github.com/epheterson/Zimi/blob/v1.15.2/docs/features/operations.md
+  docs: https://github.com/epheterson/Zimi/blob/v1.16.1/docs/features/operations.md
   repo: https://github.com/epheterson/Zimi
 backup:
   priority: high

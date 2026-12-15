@@ -33,7 +33,7 @@ Images are pinned by version and digest in Compose. Configure timezone through `
 
 Generate POSTGRES_PASSWORD and a stable SECRET_KEY_BASE before first deployment. Set APPLICATION_HOSTS to the exact allowed public/local names. Complete onboarding and replace any upstream bootstrap credentials before public access. Pair a location source such as OwnTracks, the Dawarich mobile app, or a supported export. Immich integration requires its own restricted API key and an application-reachable URL. Location collection and photo access are explicit operator choices.
 
-The stack follows upstream 1.21.0 with embedded Sidekiq in the app process, PostGIS 17, and Redis 8. The database is private to this project and is not mounted into the web container. Back up Postgres with a consistent dump plus public, watched, storage, and Redis volumes and the stable application secret. Restore to an isolated matching PostGIS instance and verify record counts and imports before replacing live data.
+The stack follows upstream 1.24.0 with embedded Sidekiq in the app process, PostGIS 17, and Redis 8. The database is private to this project and is not mounted into the web container. Back up Postgres with a consistent dump plus public, watched, storage, and Redis volumes and the stable application secret. Restore to an isolated matching PostGIS instance and verify record counts and imports before replacing live data. Upgrades to 1.24.0 enqueue point backfill jobs that read the points table and can be slow on a large history; set `SKIP_POINT_DIMENSION_BACKFILL=1` to defer them.
 
 ## Verification, upgrades, and recovery
 
