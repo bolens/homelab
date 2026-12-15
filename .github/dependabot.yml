@@ -154,7 +154,8 @@ updates:
       # volume contract. Keep current-major security and digest updates eligible.
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "docker.io/library/postgres"
+      # Dependabot names images without the registry host.
+      - dependency-name: "library/postgres"
         update-types: ["version-update:semver-major"]
       - dependency-name: "postgis/postgis"
         update-types: ["version-update:semver-major"]
@@ -164,7 +165,7 @@ updates:
         versions: ["0.15.6", "0.15.7"]
       # Releases are v-prefixed (v0.5.0); unprefixed numeric tags such as
       # 3.4 are upstream nightly builds. Revisit if a real v1 release ships.
-      - dependency-name: "ghcr.io/tecnativa/docker-socket-proxy"
+      - dependency-name: "tecnativa/docker-socket-proxy"
         versions: [">= 1.0"]
     directories:
       - "/stacks/*"
