@@ -365,8 +365,26 @@ class MandatoryCoverageTests(unittest.TestCase):
                 guard = workflow['jobs'][job]['if']
                 self.assertIn("vars.WOODPECKER_LINUX_CI != 'true'", guard)
                 self.assertNotIn('WOODPECKER_PUBLISHING', guard)
-        for name in ['custom-images.yml', 'pages.yml']:
-            self.assertNotIn('WOODPECKER_LINUX_CI', (ROOT / '.github/workflows' / name).read_text())
+        self.assertNotIn('WOODPECKER_LINUX_CI', (ROOT / '.github/workflows/pages.yml').read_text())
+
+    def test_native_validation_owns_portable_triggers(self):
+        folder = ROOT / '.github/workflows'
+        for name in ['source-lint', 'workflow-security', 'dockerfile-lint', 'weekly-maintenance', 'spec-kit']:
+            triggers = yaml.load((folder / f'{name}.yml').read_text(), Loader=yaml.BaseLoader)['on']
+            expected = {'workflow_dispatch'}
+            if name == 'spec-kit':
+                expected.add('schedule')
+            self.assertEqual(set(triggers), expected)
+        jobs = yaml.safe_load((folder / 'custom-images.yml').read_text())['jobs']
+        for name in ['build', 'result']:
+            self.assertNotIn('WOODPECKER_LINUX_CI', str(jobs[name]))
+        selector = next(step for step in jobs['changes']['steps']
+                        if 'test_ci_custom_images.py' in step.get('run', ''))
+        self.assertEqual(selector['if'], "github.event_name != 'pull_request' || vars.WOODPECKER_LINUX_CI != 'true'")
+        native = (ROOT / 'scripts/ci/check-native.sh').read_text()
+        self.assertIn('python3 scripts/ci-custom-images.py filters', native)
+        self.assertIn('make validate-strict', native)
+        self.assertIn('test_ci_custom_images.py', (ROOT / 'scripts/validate-repo.sh').read_text())
 
     def test_manifest_preserves_chrome_channel_and_locked_test_packages(self):
         tools = json.loads(TOOLS.MANIFEST.read_text())['tools']

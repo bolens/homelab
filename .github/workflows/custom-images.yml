@@ -32,10 +32,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check selection and generate filters
-        run: |
-          python3 -m unittest discover -s scripts/tests -p test_ci_custom_images.py
-          python3 scripts/ci-custom-images.py filters > "$RUNNER_TEMP/custom-image-filters.json"
+      - name: Check selection before publishing
+        if: github.event_name != 'pull_request' || vars.WOODPECKER_LINUX_CI != 'true'
+        run: python3 -m unittest discover -s scripts/tests -p test_ci_custom_images.py
+      - name: Generate filters
+        run: python3 scripts/ci-custom-images.py filters > "$RUNNER_TEMP/custom-image-filters.json"
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
         id: paths
         if: github.event_name != 'workflow_dispatch'

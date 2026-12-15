@@ -29,6 +29,10 @@ portable example; local stack documentation overrides nearby conventions.
   `$XDG_RUNTIME_DIR/docker.sock`) is only for disposable tests and CI image work.
   Never deploy, inspect, or recover a stack through it, and never point
   `DOCKER_HOST` at it while doing stack work.
+- Default to [local Harbor HTTPS](stacks/harbor/README.md#maintenance-endpoint)
+  for registry maintenance, including image publication, inspection and cleanup.
+  Use `harbor.local` with certificate verification. Preserve public pull references
+  for isolated runners and check access from the consuming network.
 - For NAS or shared-mount repairs, follow the project guide's
   [storage identity and fleet rollout guidance](.specify/memory/project-guide.md#nas-media-identity-and-shared-mount-repairs).
   Distinguish a missing mount from missing files and stale container handles;

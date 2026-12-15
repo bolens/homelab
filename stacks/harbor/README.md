@@ -141,12 +141,31 @@ making its generated configuration world-readable. It preserves existing
 into `harbor/`; review and copy/merge the override into the actual installer
 directory yourself. It does not migrate `harbor.yml` or start Harbor.
 
-### Verify
+### Maintenance endpoint
+
+Use **https://harbor.local** by default for maintenance from Bamboo or the LAN,
+including API checks, logins, pushes, tag management and cleanup. Keep TLS
+verification enabled. Use the CI Docker context for disposable image work.
 
 ```bash
-docker login harbor.yourdomain.com
-docker push harbor.yourdomain.com/homelab/myimage:latest
+curl --fail --silent --show-error https://harbor.local/api/v2.0/ping
+docker --context ci login harbor.local
+docker --context ci push harbor.local/homelab/myimage:version
 ```
+
+If mDNS fails on the Caddy host, use a request-scoped address override.
+This preserves the TLS hostname and avoids changing system DNS.
+
+```bash
+curl --resolve harbor.local:443:127.0.0.1 --fail https://harbor.local/api/v2.0/ping
+```
+
+The Docker daemon resolves names independently. Check its resolver before
+pushing. For registry API clients on Bamboo, the same local mapping and
+80 MiB chunked uploads worked for large layers. Use the public endpoint only
+when local access is unavailable or testing external access. Keep isolated
+runner pull references on `harbor.bolens.dev` pinned by digest and verify
+them with `docker manifest inspect` from each runner network.
 
 ---
 
