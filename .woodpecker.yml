@@ -45,7 +45,7 @@ steps:
       - bash scripts/ci/check-native.sh komga
 
   - name: kavita-dotnet-controls
-    image: mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:90e7fd8e883c907d946b623372587fbca8c4f89e10823881f38409610c907fde
+    image: mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:8e275ae10c1e25bad09a33afd15ae38a96fb8c7b7183b3a158a35d58e4dd46da
     commands:
       - apt-get update && apt-get install -y --no-install-recommends git python3 python3-venv python3-pip ca-certificates libatomic1
       - git config --global --add safe.directory "$CI_WORKSPACE"
