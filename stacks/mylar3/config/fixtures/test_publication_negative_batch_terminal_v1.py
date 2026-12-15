@@ -113,8 +113,9 @@ class Tests(unittest.TestCase):
     def test_marker_samebytes_replacement_holds(self):
         t = self.make()
         raw = t.marker.read_bytes()
-        t.marker.unlink()
-        t.marker.write_bytes(raw)
+        with t.marker.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            t.marker.unlink()
+            t.marker.write_bytes(raw)
         t.marker.chmod(384)
         with self.assertRaises(m.Held):
             t.clear()

@@ -136,7 +136,12 @@ class ProbeTests(unittest.TestCase):
         self.config.chmod(0o600)
         with self.assertRaises(p.Held):self.run_probe(transport)
     def test_last_health_replaces_config_same_bytes_refused(self):
-        def transport(*args):value=self.transport(*args);raw=self.config.read_bytes();self.config.unlink();self.config.write_bytes(raw);return value
+        def transport(*args):
+            value=self.transport(*args);raw=self.config.read_bytes()
+            with self.config.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                self.config.unlink()
+                self.config.write_bytes(raw)
+            return value
         with self.assertRaises(p.Held):self.run_probe(transport)
     def test_restart_during_health_refused(self):
         def transport(*args):value=self.transport(*args);f=self.proc/'123'/'stat';f.write_text(f.read_text().replace('987','988'));return value

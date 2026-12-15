@@ -317,7 +317,11 @@ class Endpoint(unittest.TestCase):
    changed=[]
    def corrupt(fd):
     if not changed and not (root/endpoint._SESSION_PENDING).exists():
-     changed.append(True);p=history/'closed.json';p.unlink();p.write_bytes(b'closed');p.chmod(0o600)
+     changed.append(True);p=history/'closed.json'
+     with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+         p.unlink()
+         p.write_bytes(b'closed')
+     p.chmod(0o600)
     return real_fsync(fd)
    with patch.object(endpoint,'_ROOT_SESSION',record),patch.object(endpoint.os,'fsync',corrupt):
     with self.assertRaises(ValueError):

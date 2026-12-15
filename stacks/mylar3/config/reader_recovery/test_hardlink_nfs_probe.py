@@ -202,7 +202,11 @@ class Controls(unittest.TestCase):
         with self.assertRaises(p.Held):self.run_probe()
 
     def test_samebytes_input_replacement_held(self):
-        raw=self.input.read_bytes();self.input.unlink();self.input.write_bytes(raw);self.input.chmod(0o600)
+        raw=self.input.read_bytes()
+        with self.input.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            self.input.unlink()
+            self.input.write_bytes(raw)
+        self.input.chmod(0o600)
         with self.assertRaises(p.Held):self.run_probe()
 
     def test_serialized_constructor_does_not_mint_observation(self):

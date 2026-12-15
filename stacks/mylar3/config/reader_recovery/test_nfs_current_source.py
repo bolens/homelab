@@ -564,7 +564,11 @@ class CohortControls(unittest.TestCase):
         ref,refs=self.make();original=P.fact;fired=[]
         def late(path,*args,**kwargs):
             if str(path)==refs['probe']['path'] and not fired:
-                p=Path(path);raw=p.read_bytes();p.unlink();p.write_bytes(raw);p.chmod(0o644);fired.append(True)
+                p=Path(path);raw=p.read_bytes()
+                with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    p.unlink()
+                    p.write_bytes(raw)
+                p.chmod(0o644);fired.append(True)
             return original(path,*args,**kwargs)
         with patch.object(P,'fact',side_effect=late),self.assertRaisesRegex(P.Held,'cohort-original-file-CAS'):
             P.SourceCohort(ref)

@@ -157,8 +157,9 @@ class Tests(unittest.TestCase):
         b = self.make()
         p = self.wroot / m.NAME
         raw = p.read_bytes()
-        p.unlink()
-        p.write_bytes(raw)
+        with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            p.unlink()
+            p.write_bytes(raw)
         p.chmod(384)
         with self.assertRaises(m.Held):
             b.close_prepared()

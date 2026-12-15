@@ -58,8 +58,9 @@ class PhaseTests(unittest.TestCase):
     def test_source_control_replacement_holds(self):
         p = self.fixture.control
         raw = p.read_bytes()
-        p.unlink()
-        p.write_bytes(raw)
+        with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            p.unlink()
+            p.write_bytes(raw)
         p.chmod(384)
         with self.assertRaises(Exception):
             self.phase.close_native_phase_passive(None)

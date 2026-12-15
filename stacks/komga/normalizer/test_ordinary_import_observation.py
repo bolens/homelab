@@ -141,7 +141,11 @@ class Bridge(AuthorityFixture,unittest.TestCase):
         def late(*args,**kwargs):
             result=self.transport(*args,**kwargs)
             if kwargs['form']['cmd']=='ordinaryImportObservation':
-                raw=self.receipt.read_bytes();self.receipt.unlink();self.receipt.write_bytes(raw);self.receipt.chmod(0o600)
+                raw=self.receipt.read_bytes()
+                with self.receipt.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    self.receipt.unlink()
+                    self.receipt.write_bytes(raw)
+                self.receipt.chmod(0o600)
             return result
         self.assertEqual(self.dispatch(late),0)
     def test_last_close_callback_target_change_is_held(self):

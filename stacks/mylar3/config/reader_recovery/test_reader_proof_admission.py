@@ -349,7 +349,10 @@ class AdmissionTests(unittest.TestCase):
 
     def test_samebytes_replacement_and_public_seal_cannot_reseal(self):
         a=self.admission();db=self.config/'database.sqlite';raw=db.read_bytes()
-        db.unlink();db.write_bytes(raw);db.chmod(0o600)
+        with db.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            db.unlink()
+            db.write_bytes(raw)
+        db.chmod(0o600)
         a._pairs['database.sqlite']=a._disk.pair(db);a._reader_directory=m.sig(self.config)
         a._state_seal=a._state_value()
         with self.assertRaisesRegex(m.Held,'reader-admission-lifetime'):a.revalidate()

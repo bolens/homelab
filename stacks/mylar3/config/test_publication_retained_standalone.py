@@ -17,6 +17,25 @@ import publication_archive_owned as o
 s=importlib.import_module('mylar.publication_retained_standalone')
 a=importlib.import_module('mylar.comic_retained_standalone_action')
 
+def change_ctime(path, temporary_mode):
+    """Round-trip permissions until ctime actually differs, including on coarse tmpfs."""
+    import time
+    before = path.stat()
+    mode = before.st_mode & 0o7777
+    deadline = time.monotonic() + 1
+    while True:
+        path.chmod(temporary_mode)
+        path.chmod(mode)
+        current = path.stat()
+        if current.st_mode != before.st_mode or current.st_ino != before.st_ino:
+            raise AssertionError("fixture changed mode or inode")
+        if current.st_ctime_ns != before.st_ctime_ns:
+            return
+        if time.monotonic() >= deadline:
+            raise AssertionError("fixture ctime never advanced")
+        time.sleep(0.005)
+
+
 class Standalone(base.Retained):
     # Inherit fixture setup, not predecessor owning test cases.
     def setUp(self):
@@ -442,7 +461,7 @@ class Standalone(base.Retained):
             def late(fd):
                 path=os.readlink('/proc/self/fd/'+str(fd))
                 if path.endswith('/initialized-body.json') and not fired:
-                    folder=path.rsplit('/',1)[0];os.chmod(folder,0o750);os.chmod(folder,0o700);fired.append(True)
+                    folder=path.rsplit('/',1)[0];change_ctime(Path(folder), 0o750);fired.append(True)
                 return real(fd)
             with patch.object(s.os,'fsync',late),self.assertRaises(o.Held):self.channel.initialized(session)
         self.assertTrue(fired);self.assertEqual(a._CHANNELS[self.channel]['sequence'],0)
@@ -453,7 +472,7 @@ class Standalone(base.Retained):
             def late(path,stamp):
                 answer=real(path,stamp)
                 if s._CORES[session]['phase']=='uncertain' and path==self.c.native_database and not fired:
-                    os.chmod(path.parent,0o750);os.chmod(path.parent,0o700);fired.append(True)
+                    change_ctime(path.parent, 0o750);fired.append(True)
                 return answer
             with patch.object(s.r,'_sql',late),self.assertRaises(o.Held):cap.accept()
             self.assertIsNone(s._EVENTS[cap]['event'])

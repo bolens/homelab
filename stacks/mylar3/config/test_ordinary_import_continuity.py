@@ -96,7 +96,11 @@ class Continuity(fixture.RenameTests):
             result=real(nodes,files)
             for name,vector in files:
                 if name.endswith('.done.json') and not fired:
-                    p=Path(name);raw=p.read_bytes();p.unlink();p.write_bytes(raw);p.chmod(0o600);fired.append(True)
+                    p=Path(name);raw=p.read_bytes()
+                    with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                        p.unlink()
+                        p.write_bytes(raw)
+                    p.chmod(0o600);fired.append(True)
             return result
         with patch.object(history,'_close',late):
             with self.assertRaises((ValueError,native.Review)):self.call_rename()
@@ -105,7 +109,11 @@ class Continuity(fixture.RenameTests):
 
     def test_pending_same_bytes_new_inode_and_missing_receipt_hold_passive(self):
         self.call_rename();p=next((self.root/continuity._NAME).glob('*.pending.json'))
-        raw=p.read_bytes();p.unlink();p.write_bytes(raw);p.chmod(0o600)
+        raw=p.read_bytes()
+        with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            p.unlink()
+            p.write_bytes(raw)
+        p.chmod(0o600)
         self.assertFalse(history.confirmed_token(self.token,self.owner,str(self.target)))
         p.unlink();self.assertFalse(history.confirmed_token(self.token,self.owner,str(self.target)))
 

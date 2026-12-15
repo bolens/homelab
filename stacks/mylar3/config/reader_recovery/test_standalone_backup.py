@@ -172,7 +172,10 @@ class BackupTests(unittest.TestCase):
         self.assertFalse(result.close_copies()['cleanup'])
     def test_copy_replacement_identical_bytes_holds(self):
         result = self.run_backup(); p=self.out/'restore/existing_target'; data=p.read_bytes()
-        p.unlink(); p.write_bytes(data); p.chmod(0o600)
+        with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            p.unlink()
+            p.write_bytes(data)
+        p.chmod(0o600)
         with self.assertRaises(ValueError): result.close_copies()
     def test_existing_output_refused(self):
         self.out.mkdir()

@@ -12,6 +12,25 @@ import retained_pack_control as c
 
 PRIMITIVES=Path(os.environ['RETAINED_PRIMITIVES'])
 
+def change_ctime(path, temporary_mode):
+    """Round-trip permissions until ctime actually differs, including on coarse tmpfs."""
+    import time
+    before = path.stat()
+    mode = before.st_mode & 0o7777
+    deadline = time.monotonic() + 1
+    while True:
+        path.chmod(temporary_mode)
+        path.chmod(mode)
+        current = path.stat()
+        if current.st_mode != before.st_mode or current.st_ino != before.st_ino:
+            raise AssertionError("fixture changed mode or inode")
+        if current.st_ctime_ns != before.st_ctime_ns:
+            return
+        if time.monotonic() >= deadline:
+            raise AssertionError("fixture ctime never advanced")
+        time.sleep(0.005)
+
+
 class Backup(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name);self.root.chmod(0o700);self.scopes=[]
@@ -34,7 +53,7 @@ class Backup(unittest.TestCase):
  def test_same_bytes_mode_roundtrip_does_not_refresh_original(self):
   original=b.source_module
   def mutation(*args):
-   module=original(*args);x=Path(self.scopes[0]['root'],'note');old=x.stat().st_mode&0o777;x.chmod(0o600);x.chmod(old);return module
+   module=original(*args);x=Path(self.scopes[0]['root'],'note');old=x.stat().st_mode&0o777;change_ctime(x, old ^ 0o040);return module
   with patch.object(b,'source_module',mutation),self.assertRaises(ValueError):self.copy()
  def test_failed_isolated_restore_no_observation(self):
   original=b.source_module

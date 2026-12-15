@@ -217,7 +217,10 @@ class Controls(unittest.TestCase):
   def late(req):
    result=original(req)
    if __import__('inspect').stack()[1].function=='phase_custody':
-    p=Path(self.req['context']['controls']['schema']['path']);raw=p.read_bytes();p.unlink();p.write_bytes(raw)
+    p=Path(self.req['context']['controls']['schema']['path']);raw=p.read_bytes()
+    with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+        p.unlink()
+        p.write_bytes(raw)
    return result
   with patch.object(a,'deadline',late),self.assertRaisesRegex(a.Held,'custody-final-file'):self.call()
 if __name__=='__main__':unittest.main()

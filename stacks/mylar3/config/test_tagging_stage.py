@@ -126,7 +126,9 @@ class StageTests(unittest.TestCase):
     def test_same_bytes_new_inode_and_late_metadata_drift_refuse(self):
         witness, _, _, _, _ = stage.inputs(self.sources, self.map, exact=True)
         first = self.sources / self.rows[0]['path']; raw = first.read_bytes()
-        first.unlink(); first.write_bytes(raw)
+        with first.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            first.unlink()
+            first.write_bytes(raw)
         with self.assertRaisesRegex(ValueError, 'final-drift'): witness.close()
         witness, _, _, _, _ = stage.inputs(self.sources, self.map, exact=True)
         first.chmod(0o640)

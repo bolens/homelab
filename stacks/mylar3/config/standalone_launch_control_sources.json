@@ -566,7 +566,7 @@
   },
   {
     "path": "test_publication_retained_standalone.py",
-    "sha256": "024b2cb8eeccce289fac1662655913debdc630afe38cc1b736743b1e375b3ab9",
+    "sha256": "9ff5a121574d3e271934eb1539ef5e6d432b4a0e2c2e8d6414790114513aa3f6",
     "target": "fixtures/child/source/test_publication_retained_standalone.py"
   },
   {

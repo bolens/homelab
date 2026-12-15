@@ -66,7 +66,10 @@ class Ack(unittest.TestCase):
         self.record['stage']=str(self.root/'foreign-stage');self.receipt.write_text(json.dumps(self.record))
         self.assertIsNone(self.confirmed())
     def test_same_bytes_target_replacement_held(self):
-        data=self.target.read_bytes();self.target.unlink();self.target.write_bytes(data)
+        data=self.target.read_bytes()
+        with self.target.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            self.target.unlink()
+            self.target.write_bytes(data)
         self.assertIsNone(self.confirmed())
     def test_late_history_helper_changes_source_held(self):
         original=file_hash;fired=[]

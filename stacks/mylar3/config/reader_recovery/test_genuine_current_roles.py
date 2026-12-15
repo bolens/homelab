@@ -323,7 +323,11 @@ class Tests(unittest.TestCase):
         def replace(fd):
             fsync(fd)
             if self.f.output.exists() and os.fstat(fd).st_ino == self.f.output.stat().st_ino and not replaced:
-                raw = self.f.output.read_bytes(); self.f.output.unlink(); self.f.output.write_bytes(raw); self.f.output.chmod(0o600); replaced.append(True)
+                raw = self.f.output.read_bytes()
+                with self.f.output.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    self.f.output.unlink()
+                    self.f.output.write_bytes(raw)
+                self.f.output.chmod(0o600); replaced.append(True)
         with patch.object(g.os, 'fsync', side_effect=replace), self.assertRaises(g.p.Held):owner.execute()
         self.assertEqual(replaced, [True])
 

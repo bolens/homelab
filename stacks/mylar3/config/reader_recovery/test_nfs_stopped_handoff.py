@@ -12,6 +12,7 @@ import types
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).parent))
+from fixture_clock import change_ctime
 import comic_nfs_parent_session as S
 import comic_nfs_factual_successor as N
 import comic_reader_lifecycle_parent as P
@@ -179,7 +180,7 @@ class RetentionCustody(unittest.TestCase):
         self.assertEqual(after['phase'],'execute-owned');self.assertEqual(after['signature9'],P.nine(self.retention.stat()))
     def test_retention_descriptor_callback_cannot_refresh_current9(self):
         def callback():
-            self.retention.chmod(0o750);self.retention.chmod(0o700)
+            change_ctime(self.retention, 0o750)
         self.owner.left=callback
         with self.assertRaises(P.Held):self.owner.archive_retention_original(str(self.retention))
     def test_foreign_child_after_enter_refuses(self):

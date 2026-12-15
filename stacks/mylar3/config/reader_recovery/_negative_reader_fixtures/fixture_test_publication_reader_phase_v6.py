@@ -34,7 +34,11 @@ class PhaseTests(unittest.TestCase):
         self.phase.plan['active_wrong_ids']=[]
         with self.assertRaises(m.Held):self.phase.close_native_phase_passive(None)
     def test_source_control_replacement_holds(self):
-        p=self.fixture.control;raw=p.read_bytes();p.unlink();p.write_bytes(raw);p.chmod(0o600)
+        p=self.fixture.control;raw=p.read_bytes()
+        with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            p.unlink()
+            p.write_bytes(raw)
+        p.chmod(0o600)
         with self.assertRaises(Exception):self.phase.close_native_phase_passive(None)
     def test_reader_pair_change_holds(self):
         self.fixture.commit()

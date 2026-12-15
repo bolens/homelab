@@ -293,7 +293,10 @@ class Tests(unittest.TestCase):
 
     def test_replaced_source_same_bytes_still_refuses(self):
         _, frame = self.f.compose(); path = Path(self.f.doc['observer']['path']); raw = path.read_bytes()
-        path.unlink(); path.write_bytes(raw); path.chmod(0o600)
+        with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            path.unlink()
+            path.write_bytes(raw)
+        path.chmod(0o600)
         with self.assertRaises(g.p.Held):frame.close()
 
     def test_missing_inputs_do_not_prepare_or_install(self):

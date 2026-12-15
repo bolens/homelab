@@ -288,7 +288,11 @@ class Controls(unittest.TestCase):
         def replace(fd):
             original(fd);path=self.f.output/'controls.stdout'
             if path.exists() and path.stat().st_ino==os.fstat(fd).st_ino and not replaced:
-                raw=path.read_bytes();path.unlink();path.write_bytes(raw);path.chmod(0o600);replaced.append(True)
+                raw=path.read_bytes()
+                with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    path.unlink()
+                    path.write_bytes(raw)
+                path.chmod(0o600);replaced.append(True)
         with patch.object(g.os,'fsync',side_effect=replace),self.assertRaises(g.p.Held):self.f.owner().execute()
         self.assertEqual(replaced,[True]);self.assertFalse((self.f.output/'readiness.json').exists())
     def test_primary_timeout_survives_secondary_epoch_failure(self):

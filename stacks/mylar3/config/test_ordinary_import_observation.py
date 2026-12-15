@@ -109,7 +109,11 @@ class Rename(Common,fixtures.Continuity):
         with patch.object(observation,'_close',late),self.assertRaises(ValueError):result.close()
         self.assertTrue(fired)
     def test_terminal_receipt_replacement_is_held(self):
-        self.prepare();path=next((self.writer.root/'release-completed-v1').glob('*.json'));raw=path.read_bytes();path.unlink();path.write_bytes(raw);path.chmod(0o600)
+        self.prepare();path=next((self.writer.root/'release-completed-v1').glob('*.json'));raw=path.read_bytes()
+        with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            path.unlink()
+            path.write_bytes(raw)
+        path.chmod(0o600)
         with self.assertRaises(Exception):self.observe(self.target)
     def test_first_source_read_later_history_mode_change_is_held(self):
         self.prepare();request=json.dumps(self.build_request(self.target));real=os.read;fired=[]
