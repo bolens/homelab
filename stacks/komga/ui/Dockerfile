@@ -1,4 +1,4 @@
-FROM gotson/komga:1.30.1@sha256:d43bb3b57aeeafd274ea805214f5da71ff9306accf012fb14cc13dedc3307212 AS upstream
+FROM gotson/komga:1.30.3@sha256:3585021bc37f2a6dd4247c7501c918cf5d760f4e20aaded6cbdc02730369e115 AS upstream
 FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS source
 ADD --checksum=sha256:b5f9b49dd5d6d38fa10b1e9315db07c28b645c6b26254a5abe6b78ab64bb0164 https://codeload.github.com/gotson/komga/tar.gz/1.30.1 /tmp/source.tar.gz
 WORKDIR /source
