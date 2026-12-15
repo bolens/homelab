@@ -17,10 +17,10 @@ from PIL import Image
 
 class RuntimeCompatibilityTests(unittest.TestCase):
     def test_reviewed_installed_versions(self):
-        expected = {"ghunt": "2.3.4+homelab.3", "alive-progress": "3.3.0+homelab.1",
-                    "httpx": "0.28.1", "jsonpickle": "4.1.4",
+        expected = {"ghunt": "2.3.4+homelab.4", "alive-progress": "3.3.0+homelab.1",
+                    "httpx": "0.29.0", "jsonpickle": "4.1.4",
                     "graphemeu": "0.11.0", "pillow": "13.0.0",
-                    "packaging": "26.3", "protobuf": "7.36.2"}
+                    "packaging": "26.4", "protobuf": "7.37.0"}
         for name, wanted in expected.items():
             self.assertEqual(version(name), wanted)
 
