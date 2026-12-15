@@ -155,6 +155,11 @@ other extensions, preserve their explicitly approved hostnames in the comma-sepa
 allowlist rather than allowing every private address.
 Caddy and the broker share `ingress-admin`; server-to-extension traffic uses the
 stack network. Only exact trusted proxy peers can assert forwarded HTTPS/host.
+Pin Caddy's `ingress-admin` address as described in the Caddy stack's
+[fixed ingress-admin address](../../caddy/README.md#fixed-ingress-admin-address)
+section, and trust only that `/32`. Without a pinned address, a Caddy restart can
+change its address. The broker then refuses every redemption with 403 and logs
+nothing, so publishing fails at `authorize-candidate`.
 The normal agent build networks do not need direct access to the internal
 extension endpoint.
 
