@@ -1,0 +1,10 @@
+# Optional read-only photo library; the source must already exist.
+services:
+  plex:
+    volumes:
+      - type: bind
+        source: ${PLEX_PHOTOS_PATH:?Set an existing Photos library directory}
+        target: /data/photos
+        read_only: true
+        bind:
+          create_host_path: false

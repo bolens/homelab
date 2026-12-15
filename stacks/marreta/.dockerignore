@@ -1,0 +1,5 @@
+# Allow only reviewed build inputs; never send runtime secrets to the builder.
+**
+!Dockerfile
+!patches/
+!patches/*.php

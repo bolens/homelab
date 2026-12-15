@@ -1,0 +1,6 @@
+services:
+  pwpush:
+    env_file:
+      - path: ./secrets/infisical.env
+        format: raw
+        required: true

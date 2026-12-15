@@ -58,3 +58,51 @@ Ensure Nextcloud and Postfix are on `mail-clients`. For **internal-only** (Mailp
 
 - Configure additional apps, external storage, and clients using the Nextcloud admin UI.
 - For large deployments, consider separate Redis configuration, object storage for primary/secondary storage, and tuning PHP settings as described in the Nextcloud admin manual.
+
+## Per-user document storage
+
+Nextcloud stores private files under `<data-root>/<user-id>/files/`. A deployment
+can bind the data root to a separate, existing host directory at
+`/var/www/html/data` and keep the application and database on their own storage.
+This layout applies to existing and new accounts. Nextcloud permissions control
+access to each home directory and to shared files.
+
+Nextcloud Office uses the same file store. Collabora reads and saves documents
+through Nextcloud’s WOPI endpoints, so Collabora needs no copy or bind mount of
+the user directories. Access these files through Nextcloud or WebDAV so changes
+remain consistent with Nextcloud’s file index, versions, and permissions.
+
+## Moving an existing deployment
+
+Keep the Nextcloud data directory at its original path inside the container and
+preserve its marker, hidden files, and ownership. Compare the final source and
+destination file trees by checksum while the source writer is paused.
+
+Inspect the active database role from Nextcloud’s native configuration. An
+initialized instance may use a separate application role with credentials that
+differ from the PostgreSQL bootstrap account. A database-only dump does not
+carry cluster roles. Before starting Nextcloud on the destination, restore or
+recreate the active role and preserve ownership of the application database
+and objects. Confirm that `occ status` can connect using the restored native
+configuration before changing ingress.
+
+## Upgrade recovery checks
+
+An HTTP 200 from `/status.php` does not establish application readiness. Require
+`maintenance: false` and `needsDbUpgrade: false`, then verify `/login`, existing
+users, shares and file records. Compare user-file hashes with the stopped-state
+baseline. Follow [backup and recovery](../../documents/BACKUP-AND-RECOVERY.md)
+before completing a pending database upgrade.
+
+Talk's `25000Date20260923155555` migration can reject an already existing
+`tta_throom_attendee` unique index. Compare its columns and uniqueness with the
+installed migration, then rehearse rebuilding that index and resuming
+`occ upgrade` on an isolated database restore. Verify Talk records and the recreated
+index before applying the tested repair to the stopped live application.
+
+A missing `federated_invites` table can also remain after an older Cloud Federation
+repair removed an empty table now owned by Contacts. See the [upstream
+issue](https://github.com/nextcloud/server/issues/64487). Rehearse the installed
+Contacts migrations against the restored database and preserve existing migration
+history. Restore any temporary debug setting before resuming service. Retain
+application-specific indexes when reviewing schema warnings.

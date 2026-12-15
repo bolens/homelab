@@ -1,0 +1,2 @@
+# Host-specific guarded lifecycle wrapper; credentials live under ignored secrets/.
+/manage

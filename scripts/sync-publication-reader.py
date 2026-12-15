@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the worker's read-only correction verifier from native sources.
+"""Generate read-only worker peers and current finite native source pins.
 
 The independent Docker context contains no registry transaction implementation.
 Only the selected read-side definitions are copied; this script is checked by
@@ -7,6 +7,9 @@ repository validation so native protocol changes cannot leave a stale worker.
 """
 import argparse
 import ast
+import hashlib
+import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,11 +160,85 @@ def outputs():
     return result
 
 
+
+def retained_source_pins():
+    """Current finite native handler pins; enrollment and historical cohorts stay separate."""
+    source = (WORKER / 'retained_pack_handoff.py').read_text()
+    assignments = [node for node in ast.parse(source).body
+                   if isinstance(node, ast.Assign) and any(
+                       isinstance(target, ast.Name) and target.id == 'NATIVE_SOURCE_PINS'
+                       for target in node.targets)]
+    names = ('native_writers.py', 'publication_retained_api.py',
+             'publication_retained_delivery.py', 'publication_retained_finalize.py')
+    if len(assignments) != 1 or set(ast.literal_eval(assignments[0].value)) != set(names):
+        raise ValueError('Retained native source pin graph changed; review its finite contract')
+    pins = {name: hashlib.sha256((NATIVE / name).read_bytes()).hexdigest() for name in names}
+    lines = source.splitlines(keepends=True)
+    node = assignments[0]
+    lines[node.lineno - 1:node.end_lineno] = ['NATIVE_SOURCE_PINS=' + repr(pins) + '\n']
+    return ''.join(lines)
+
+
+
+def configured_source_pins():
+    """Refresh the current finite source-only base, preserving historical cohorts."""
+    cohort_path = NATIVE / 'publication_reader_cohort.json'
+    cohort = json.loads(cohort_path.read_bytes())
+    if (len(cohort['modules']) != 25 or len(cohort['existing_sdk_closure']) != 80
+            or cohort['runtime_acceptance'] is not False
+            or cohort['publication_acceptance'] is not False):
+        raise ValueError('Reader cohort membership changed; review its finite contract')
+    for row in cohort['modules'].values():
+        row['sha256'] = hashlib.sha256((NATIVE / row['filename']).read_bytes()).hexdigest()
+    for name, row in cohort['existing_sdk_closure'].items():
+        source = NATIVE / (name + '.py')
+        if not source.is_file():
+            source = NATIVE / 'reader_recovery' / (name + '.py')
+        row['tracked_source_sha256'] = hashlib.sha256(source.read_bytes()).hexdigest()
+    cohort_raw = json.dumps(cohort, indent=2) + '\n'
+    base_path = NATIVE / 'reader_recovery/configured_reader_parent_base_sources.json'
+    base = json.loads(base_path.read_bytes())
+    if (len(base['required_sdk_names']) != 103 or len(base['base_installed_sources']) != 180
+            or base['installed_acceptance'] is not False or base['image'] is not None):
+        raise ValueError('Configured base membership changed; review its finite contract')
+    # The original initializer and optional assembled API/provider fixtures keep
+    # their predecessor pins. Only declared required canonical leaves advance.
+    for name in base['required_sdk_names']:
+        source = NATIVE / name
+        if not source.is_file():
+            source = NATIVE / 'reader_recovery' / name
+        if source.is_file():
+            base['base_installed_sources'][name] = hashlib.sha256(source.read_bytes()).hexdigest()
+        elif name != '__init__.py':
+            raise ValueError('Missing configured canonical source: ' + name)
+    base['base_cohort'] = cohort
+    base['base_cohort_sha256'] = hashlib.sha256(cohort_raw.encode()).hexdigest()
+    # Keep credential-like source names off their digest line so secret scanners
+    # do not mistake these public file digests for API keys.
+    base_raw = re.sub(r'^(    "[^"]*(?:api|auth)[^"]*\.py":) ("[0-9a-f]{64}",?)$',
+                      r'\1\n      \2', json.dumps(base, indent=2), flags=re.M) + '\n'
+    installer_path = NATIVE / 'reader_recovery/install_configured_reader_parent.py'
+    installer = installer_path.read_text()
+    nodes = [node for node in ast.parse(installer).body if isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id == 'BASE_SOURCE_MANIFEST_SHA'
+                     for target in node.targets)]
+    if len(nodes) != 1:
+        raise ValueError('Configured base pin assignment changed')
+    lines = installer.splitlines(keepends=True)
+    node = nodes[0]
+    lines[node.lineno - 1:node.end_lineno] = ['BASE_SOURCE_MANIFEST_SHA=' +
+        repr(hashlib.sha256(base_raw.encode()).hexdigest()) + '\n']
+    return {cohort_path: cohort_raw, base_path: base_raw, installer_path: ''.join(lines)}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     targets = {WORKER / name: content for name, content in outputs().items()}
+    targets.update(configured_source_pins())
+    retained = retained_source_pins()
+    targets[WORKER / 'retained_pack_handoff.py'] = retained
+    targets[NATIVE / 'test_fixtures/retained_pack_worker/retained_pack_handoff.py'] = retained
     # Current installer controls must be self-contained in Mylar's Docker context.
     # Keep the historical worker separate and preserve exact canonical bytes.
     targets[NATIVE / 'reader_recovery/_current_worker_source/archive_terminal_observation.py'] = (WORKER / 'archive_terminal_observation.py').read_text()

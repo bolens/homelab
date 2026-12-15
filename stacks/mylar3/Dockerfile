@@ -1,10 +1,10 @@
-FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805dbc3ec26323cc0c78d3c132596efe5ef AS tagger-build
+FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS tagger-build
 # Modern alone uses CPython 3.13, compiled against this same Jammy ABI/ICU.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        build-essential=12.9ubuntu3 libicu-dev=70.1-2 pkg-config=0.29.2-1ubuntu3 \
-        libssl-dev=3.0.2-0ubuntu1.30 libffi-dev=3.4.2-4 \
-        libsqlite3-dev=3.37.2-2ubuntu0.8 zlib1g-dev=1:1.2.11.dfsg-2ubuntu9.2 \
+        build-essential=12.9ubuntu3 libicu-dev=70.1-2ubuntu1.2 pkg-config=0.29.2-1ubuntu3 \
+        libssl-dev=3.0.2-0ubuntu1.31 libffi-dev=3.4.2-4 \
+        libsqlite3-dev=3.37.2-2ubuntu0.10 zlib1g-dev=1:1.2.11.dfsg-2ubuntu9.2 \
         libbz2-dev=1.0.8-5ubuntu0.1 liblzma-dev=5.2.5-2ubuntu1.2 \
     && rm -rf /var/lib/apt/lists/*
 COPY tagger-sources.json /tmp/tagger-sources.json
@@ -52,9 +52,9 @@ COPY config/fetch_tagger_sources.py /tmp/fetch_ddl_sources.py
 RUN python3 /tmp/fetch_ddl_sources.py /tmp/ddl-sources.json /opt/ddl-transport/sources
 COPY ddl-NOTICES.md /opt/ddl-transport/NOTICES.md
 
-FROM ghcr.io/bolens/archiving-utils@sha256:204ce37e88a75c09b009fc6142da259857900b223c4af86a06ef7162a3899501 AS archive-verifier
+FROM ghcr.io/bolens/archiving-utils@sha256:14cc3aa73e2bdf33897a2b7ab909e7c5b4cc0aa42e9b0dee15a3626e59c05660 AS archive-verifier
 
-FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805dbc3ec26323cc0c78d3c132596efe5ef AS libarchive-build
+FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS libarchive-build
 # Release tarball digest is published by the official v3.8.9 release asset.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -79,11 +79,11 @@ RUN python3 -c "import hashlib,urllib.request; data=urllib.request.urlopen('http
     && rm -rf /opt/libarchive/include /opt/libarchive/lib/pkgconfig /opt/libarchive/share/man \
     && rm -f /opt/libarchive/lib/*.la
 
-FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805dbc3ec26323cc0c78d3c132596efe5ef AS pdf-runtime
+FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS pdf-runtime
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends poppler-utils libarchive13=3.6.0-1ubuntu1.9 \
-        libssl3=3.0.2-0ubuntu1.30 libffi8=3.4.2-4 libsqlite3-0=3.37.2-2ubuntu0.8 \
+        libssl3=3.0.2-0ubuntu1.31 libffi8=3.4.2-4 libsqlite3-0=3.37.2-2ubuntu0.10 \
         zlib1g=1:1.2.11.dfsg-2ubuntu9.2 libbz2-1.0=1.0.8-5ubuntu0.1 \
         liblzma5=5.2.5-2ubuntu1.2 libzstd1=1.4.8+dfsg-3build1 \
         liblz4-1=1.9.3-2build2 libacl1=2.3.1-1 \
@@ -165,6 +165,7 @@ COPY config/archive_monitor.py \
     config/publication_retained_finalize.py \
     config/publication_tagging_recovery.py \
     config/publication_transaction.py \
+    config/queue_admission.py \
     config/queue_control.py \
     config/queue_progress.py \
     config/release_naming.py \
@@ -196,6 +197,7 @@ COPY config/archive_monitor.py \
     config/workflow.py \
     config/workflow_nzb.py \
     config/workflow_store.py \
+    config/writer_turn.py \
     /opt/mylar-tagging-inputs/
 # END TAGGING STAGE INPUTS
 RUN --mount=type=tmpfs,target=/tmp,size=268435456 --mount=type=tmpfs,target=/run/tagging-fixtures,size=67108864 --network=none \

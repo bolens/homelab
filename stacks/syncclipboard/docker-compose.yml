@@ -1,0 +1,43 @@
+services:
+  syncclipboard:
+    image: docker.io/jericx/syncclipboard-server:v3.3.4@sha256:c0d0ec4ad362d2d9f5f6e9c403c902a7bf6abd45bb6aec9b8d3fbf9e5be06a08
+    container_name: syncclipboard
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 512m
+    memswap_limit: 768m
+    pids_limit: 256
+    cpu_shares: 256
+    labels:
+      logging: "true"
+    env_file:
+      - stack.env
+      - secrets.env
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      HOME: /tmp
+      DOTNET_CLI_HOME: /tmp
+    entrypoint: ["/bin/sh", "/opt/syncclipboard/entrypoint.sh"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m
+    volumes:
+      - syncclipboard_data:/app/data
+      - ./appsettings.json:/app/data/appsettings.json:ro
+      - ./entrypoint.sh:/opt/syncclipboard/entrypoint.sh:ro
+    networks:
+      - ingress-sensitive
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5033"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+networks:
+  ingress-sensitive:
+    name: ingress-sensitive
+    external: true
+volumes:
+  syncclipboard_data:

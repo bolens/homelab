@@ -10,7 +10,7 @@ source "$_PREPDIR/../../scripts/prepare-stack-lib.sh"
 prepare_stack_begin "$_PREPDIR"
 prepare_stack_copy_env
 
-prepare_stack_msg "stack-specific steps..."
+prepare_stack_msg "Set FTLCONF_webserver_api_password in your private environment or secret-delivery override before startup."
 # stack.env
 # caddy_snippet.conf
 

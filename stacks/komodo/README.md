@@ -20,6 +20,24 @@ Periphery's Docker socket mount grants host-level control even with `:ro`. This 
 
 Initially observe the existing containers only. Keep Watchtower stopped and Portainer available. Do not create or deploy imported Stack resources or enable automatic updates. Future adoption must preserve the exact original Compose project name, file/override set, working directory, volumes and environment. Komodo deployment writes `.env`, so importing a stack is a separate reviewed migration, not an inventory action.
 
+## Secret delivery
+
+A secrets manager can own the database password, initial administrator password,
+JWT signing secret, and webhook secret. Import existing values without rotating
+passwords or signing keys during adoption. An initial administrator password is a
+bootstrap setting; changing it does not reset an existing account.
+
+Deliver an explicit allowlist to a mode-0600 local cache outside Git, inside a
+mode-0700 directory. Use the same cache for Compose interpolation and container
+environment overrides so MongoDB receives the existing database password. Remove
+migrated assignments from both `stack.env` and any separate `.env` mirror after
+verifying the complete effective Compose model. Keep non-secret settings and
+original project, file order, mounts, images, and server identities unchanged.
+Use the recorded deployment wrapper; a plain Compose invocation cannot supply
+removed secrets. Startup must work from the verified cache without contacting
+the secrets manager. Retain independent recovery access and preserve the Noise
+keys with the application data.
+
 ## Verification
 
 Check `/version`, native administrator login, rejection of anonymous `/read` requests, disabled registration and absent procedures/stacks, Local server connectivity and Docker inventory. Compare existing container IDs and start times before/after onboarding. No existing stack is redeployed by this initial setup.

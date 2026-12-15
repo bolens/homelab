@@ -1,6 +1,7 @@
 name: bazarr
 default_port: 6767
-databases: []
+databases:
+- sqlite
 health:
   endpoint: /
   internal_only: false

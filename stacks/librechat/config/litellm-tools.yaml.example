@@ -1,0 +1,10 @@
+# Merge this entry into the private LibreChat configuration.
+mcpServers:
+  litellm-local:
+    type: stdio
+    command: node
+    args: [/app/config/litellm-tools.cjs]
+    timeout: 60000
+    env:
+      LITELLM_SEARCH_API_KEY: ${LITELLM_SEARCH_API_KEY}
+      LITELLM_RERANK_API_KEY: ${LITELLM_RERANK_API_KEY}

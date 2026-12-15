@@ -36,6 +36,12 @@ Docker container monitors connect to
 `tcp://uptime-kuma-docker-socket-proxy:2375` over a private internal network.
 The proxy permits container inspection but blocks Docker API mutations.
 
+### Arcane replacement checks
+
+Keep the former Portainer HTTP and remote-agent monitors paused so historical heartbeats remain available. Add an `Arcane` HTTPS monitor for `/api/health`, a `Container: Arcane` Docker monitor on the local read-only socket proxy, and a remote agent push monitor fed by the existing host reporter's container-health check. Copy notification associations and grouping from the corresponding old host checks. Remove the retired agent from the reporter inventory after the replacement push succeeds. Never reuse an old push token for a new monitor.
+
+Follow the [Arcane retirement sequence](../arcane/README.md#retire-portainer-and-verify). Verify replacement heartbeats before stopping the old components. Back up and restore-check Kuma before any stopped-database maintenance. Public status pages should refer to the new monitor IDs.
+
 ### Monitoring baseline
 
 The managed baseline is in
@@ -139,3 +145,41 @@ replaces the initialization heartbeat.
 ## Start
 
 `docker compose up -d` from this directory.
+
+## Reader health checks
+
+Kuma joins `ingress-public` and `ingress-sensitive` for internal reader and identity readiness probes. This grants a trusted monitoring service access to those peers. Keep its administration private. Internal reader checks use native service DNS and ports, with the configured Host header where required. Disable redirect following when a readiness result intentionally returns a login redirect. Keep anonymous edge checks expecting the authentication gate separate from application health, and monitor Authentik readiness independently. The read-only Docker socket proxy remains unchanged.
+
+
+## Updating within v2
+
+The stack pins Uptime Kuma 2.5.9 and its Docker socket proxy by digest. This
+release includes security fixes and corrections for push retries, monitor
+timeouts and status-page caching. See the
+[upstream release notes](https://github.com/louislam/uptime-kuma/releases/tag/2.5.9).
+Versions since 2.5.8 remove TLS support from the generic TCP Port monitor. Use a
+protocol-aware monitor when a TLS handshake is required, rather than treating a
+successful TCP connection as a TLS check.
+
+Stop Kuma and back up the entire data volume plus every owning Compose override,
+environment file and mounted customization. Restore to a separate private
+location and verify SQLite structure, protected configuration records and
+historical heartbeats before updating. Exercise the old and candidate images on
+separate recovered working copies with no production networks or published
+ports. Pause monitors only in those disposable copies, and mock notification
+transports when checking local provider customizations. Preserve existing
+monitor activation, notification credentials, status pages and account records
+in production. Retain rollback material until live behavior and data checks pass.
+
+The example has no environment credentials. If local environment files contain
+credentials, keep their canonical values in Infisical and install verified local
+runtime delivery before deployment. Notification credentials configured through
+Kuma's UI live in its database. Preserve them through backup and recovery. Do not
+replace database values with secret-manager references that Kuma cannot resolve,
+or print them while comparing data. Normal restarts must use the verified local
+configuration without requiring the secret manager to be available.
+
+A local mounted notification provider shadows the corresponding file in the
+image. Compare the full upstream provider between versions and test the local
+policy before retaining it. Keep credentials out of the patch and preserve its
+existing delivery rules during an image update.

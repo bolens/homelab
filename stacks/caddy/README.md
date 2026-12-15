@@ -5,7 +5,7 @@ Reverse proxy with automatic HTTPS. Proxies to services on the host via `host.do
 **Website:** https://caddyserver.com
 **Docs:** https://caddyserver.com/docs/
 **GitHub:** https://github.com/caddyserver/caddy
-**Docker image:** https://hub.docker.com/r/serfriz/caddy-cloudflare
+**Docker image:** `ghcr.io/bolens/homelab-caddy:latest`, or build the maintained [Dockerfile](Dockerfile).
 **Releases:** https://github.com/caddyserver/caddy/releases
 
 **Sensitive config:** The real `Caddyfile` is gitignored and never committed (domains, email, etc.). Only `Caddyfile.example` lives in the repo.
@@ -46,6 +46,43 @@ reconciler.
 
 ## Configuration
 
+The example returns `200 Caddy ready` for HTTP requests addressed to `localhost`
+or `127.0.0.1`, preserving the container health check. Unconfigured HTTP hostnames
+return 404. Keep that fallback after hostname routes when applying a JSON runtime
+configuration. An empty default 200 response can otherwise hide a missing route
+from an uptime monitor. Check application content as well as status codes.
+
+The router UI example retries transient upstream transport failures at most twice
+within three seconds, restricted to `GET` and `HEAD` after a failed round trip.
+This handles intermittent embedded-server `EOF` responses without replaying
+`POST` settings submissions. Keep these retries scoped to the router upstream
+and preserve its authentication and access restrictions. See Caddy's
+[retry settings](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy#load-balancing).
+
+Some router firmware sends malformed headers when downloading `syslog.txt`, such
+as a separate `filename=syslog.txt` header line without a colon. The optional
+`router-log-download.caddy` snippet handles that exact path with a browser download
+page. It reads the same authenticated log-data endpoint as General Log and saves
+the current log text as `syslog.txt`, not older rotated logs. It requires
+JavaScript. Log text is never interpreted as HTML or executable code.
+The router's read-only Save form POST is handled locally without forwarding its
+form fields upstream. Login pages and failed reads
+produce an error instead of a misleading log file. Log data stays in the browser.
+
+The example imports the snippet once at top level and invokes
+`import router_log_download` inside the router site. Existing installations must
+add those imports to their private Caddyfile and gracefully reload Caddy after
+validation. Keep the snippet and `router-log-download/` directory at their tracked
+locations under the existing read-only stacks mount. Apply it only to router sites;
+retain existing router login, proxy authentication, and tunnel access controls.
+No extra service, image, host port, or credential is needed. Caddy's HTTP parser
+remains strict. Without JavaScript, copy the text from General Log.
+
+Run the isolated Chromium checks with
+`node --test tests/caddy/router-log-download.test.mjs` after installing the locked
+Node dependencies and Playwright Chromium. They cover log fidelity, expired
+authentication, failed reads with retry, and the download size limit.
+
 | Item | Details |
 |------|---------|
 | **Ports** | 80, 443 (HTTP/HTTPS) |
@@ -61,7 +98,7 @@ tunnel traffic may retain `ingress-admin`.
 - **Local DNS:** Add A records (e.g. `portainer.home`, `kuma.home`) to your resolver so hostnames point at this host. Use `https://portainer.home` etc.
 - **Public (your domain):** Use Cloudflare Tunnel (see `stacks/cloudflare-tunnel`) or port forwarding + Let's Encrypt. Set hostnames and email in `Caddyfile`.
 - **URL shortener (YOURLS):** The shortener is reverse-proxied at the same hostnames (e.g. urls.yourdomain.com, short.yourdomain.com). Set `YOURLS_SITE` in the stack to match. Login is handled by YOURLS itself (see `stacks/yourls`).
-- **Optional HTTP forward proxy:** For CLI tools (e.g. Blackbird) that need to route traffic through Caddy, see the commented block in `Caddyfile.example`. Requires Caddy built with `github.com/caddyserver/forwardproxy`; the default `serfriz/caddy-cloudflare` image does not include it. When enabled, add `3128:3128` to the Caddy stack's `ports`.
+- **Optional HTTP forward proxy:** For CLI tools (e.g. Blackbird) that need to route traffic through Caddy, see the commented block in `Caddyfile.example`. Requires Caddy built with `github.com/caddyserver/forwardproxy`; the maintained image includes it, but the listener remains opt-in. When enabled, add `3128:3128` to the Caddy stack's `ports`.
 
 ### Fixed ingress-admin address
 
@@ -90,49 +127,11 @@ Never move another running container to free an address.
 
 ## Building Caddy with plugins
 
-The default `serfriz/caddy-cloudflare` image includes the Cloudflare DNS plugin but not the HTTP forward proxy. To add the forward proxy (for Blackbird and other CLI tools), build a custom Caddy image with [xcaddy](https://github.com/caddyserver/xcaddy). Skip this section if you don't need the forward proxy.
+The maintained Dockerfile compiles Caddy 2.11.9 with Go 1.26.10 and includes Cloudflare DNS, layer 4, forward proxy and rate-limit modules at explicit source commits. Build it with `docker compose build caddy`. To use a separate registry or local image, set `CADDY_IMAGE` to that reviewed image before deployment. Building does not deploy the service.
 
-**1. Install xcaddy** (if needed):
+Before updating, preserve private configuration, imported snippets, the existing DNS token, and `caddy_data`, including certificates and private keys. Verify an isolated restore and validate the complete configuration with the candidate image. After recreation, verify HTTP/TLS routes, required modules, and certificate preservation. Restore the prior compatible image and verified data if acceptance fails. Keep public ingress and authentication policies unchanged.
 
-```bash
-go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
-```
-
-**2. Build Caddy**, forward proxy only, or both Cloudflare DNS and forward proxy:
-
-```bash
-# Forward proxy only (if you don't need Cloudflare DNS)
-xcaddy build --with github.com/caddyserver/forwardproxy
-
-# Forward proxy + Cloudflare DNS (to keep both plugins)
-xcaddy build \
-  --with github.com/caddy-dns/cloudflare \
-  --with github.com/caddyserver/forwardproxy
-```
-
-**3. Create a Docker image**, from `stacks/caddy`, create a `Dockerfile`:
-
-```dockerfile
-FROM golang:1-alpine AS builder
-WORKDIR /build
-RUN go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
-RUN xcaddy build \
-  --with github.com/caddy-dns/cloudflare \
-  --with github.com/caddyserver/forwardproxy
-
-FROM caddy:latest
-COPY --from=builder /build/caddy /usr/bin/caddy
-```
-
-Then build and push:
-
-```bash
-cd stacks/caddy
-docker build -t harbor.yourdomain.com/homelab/caddy:latest .
-docker push harbor.yourdomain.com/homelab/caddy:latest
-```
-
-**4. Use the custom image**, update the Caddy stack's `docker-compose.yml` to use your image instead of `serfriz/caddy-cloudflare`, then uncomment the `:3128 { forward_proxy }` block in your Caddyfile and add `3128:3128` to the Caddy `ports`.
+When Infisical supplies `CLOUDFLARE_API_TOKEN`, stage its existing value in a private local cache before deployment. Verify exact read-back and the complete Compose model before removing old env assignments. Caddy startup must read the cache locally so the proxy can start before Infisical and provide its ingress when the service is ready. Keep recovery credentials independent of this proxy and the secrets service.
 
 ## Deploy (keeping Caddyfile out of the repo)
 

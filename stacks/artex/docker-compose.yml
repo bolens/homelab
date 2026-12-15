@@ -1,0 +1,86 @@
+services:
+  artex:
+    image: ${ARTEX_IMAGE:?Set the reviewed source-built image}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ARTEX_PG_DSN: postgres://artex:${POSTGRES_PASSWORD:?Set via Infisical delivery cache}@postgres:5432/artex?sslmode=disable
+      ARTEX_SECRET_KEY: ${ARTEX_SECRET_KEY:?Set via Infisical delivery cache}
+      ARTEX_JWT_KEY_DIR: /app/keys
+      ARTEX_LLM_PROVIDER: ${ARTEX_LLM_PROVIDER:-}
+      ARTEX_LLM_BASE_URL: ${ARTEX_LLM_BASE_URL:-}
+      ARTEX_LLM_MODEL: ${ARTEX_LLM_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ARTEX_NOISE_PROFILE: quiet
+      ARTEX_TASK_BUDGET_TOKENS: ${ARTEX_TASK_BUDGET_TOKENS:-250000}
+      ARTEX_TASK_BUDGET_TURNS: ${ARTEX_TASK_BUDGET_TURNS:-16}
+      ARTEX_INTENT_BUDGET_TOKENS: ${ARTEX_INTENT_BUDGET_TOKENS:-60000}
+      ARTEX_INTENT_BUDGET_TURNS: ${ARTEX_INTENT_BUDGET_TURNS:-12}
+    volumes:
+      - artex_data:/app/data
+      - artex_keys:/app/keys
+      - ./skills/php-november-session-review:/app/skills/php-november-session-review
+      - ./skills/nginx-november-memory-safety-review:/app/skills/nginx-november-memory-safety-review
+      - ./skills/imagemagick-delegate-policy-review:/app/skills/imagemagick-delegate-policy-review
+      - ./skills/openssh-musl-authentication-review:/app/skills/openssh-musl-authentication-review
+      - ./skills/java4shell-base64-review:/app/skills/java4shell-base64-review
+      - ./skills/arch-host-security-review:/app/skills/arch-host-security-review
+      - ./skills/netbird-isolation-review:/app/skills/netbird-isolation-review
+      - ./skills/harbor-registry-trust-review:/app/skills/harbor-registry-trust-review
+      - ./skills/infisical-identity-access-review:/app/skills/infisical-identity-access-review
+      - ./skills/webhook-trust-review:/app/skills/webhook-trust-review
+      - ./skills/ai-agent-mcp-boundary-review:/app/skills/ai-agent-mcp-boundary-review
+      - ./skills/litellm-credential-boundary-review:/app/skills/litellm-credential-boundary-review
+      - ./skills/gitea-owner-hash-exposure-review:/app/skills/gitea-owner-hash-exposure-review
+      - ./skills/gitea-repository-init-review:/app/skills/gitea-repository-init-review
+      - ./skills/immich-oauth-state-review:/app/skills/immich-oauth-state-review
+      - ./skills/immich-svg-processing-review:/app/skills/immich-svg-processing-review
+      - ./skills/authentik-email-mfa-review:/app/skills/authentik-email-mfa-review
+      - ./skills/nodejs-november-2026-review:/app/skills/nodejs-november-2026-review
+      - ./skills/node2shell-brotli-review:/app/skills/node2shell-brotli-review
+      - ./skills/nextjs-svg-optimization-review:/app/skills/nextjs-svg-optimization-review
+      - ./skills/n8n-owner-role-review:/app/skills/n8n-owner-role-review
+      - ./skills/container-config-review:/app/skills/container-config-review
+      - ./skills/homelab-ingress-audit:/app/skills/homelab-ingress-audit
+      - ./skills/oidc-integration-review:/app/skills/oidc-integration-review
+      - ./skills/secret-exposure-review:/app/skills/secret-exposure-review
+      - ./skills/security-fix-retest:/app/skills/security-fix-retest
+      - ./skills/web-session-review:/app/skills/web-session-review
+    networks:
+      - backend
+      - ingress-sensitive
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --output, /dev/null, http://127.0.0.1:8787/]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+  postgres:
+    image: postgres:16.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: artex
+      POSTGRES_DB: artex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set via Infisical delivery cache}
+    volumes:
+      - artex_pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: [CMD, pg_isready, -U, artex, -d, artex]
+      interval: 30s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+      start_interval: 5s
+networks:
+  backend:
+    internal: true
+  ingress-sensitive:
+    external: true
+volumes:
+  artex_data:
+  artex_keys:
+  artex_pgdata:

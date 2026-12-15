@@ -2,7 +2,7 @@
 
 [Stack documentation](../README.md)
 
-This service targets Woodpecker **3.20.1**, with the 3.18.1 request contract retained for compatibility and four explicitly configured native
+This service targets Woodpecker **3.21.0**, with the 3.18.1 request contract retained for compatibility and four explicitly configured native
 GitHub repositories: Appicon, AUR Response Toolkit, uDDNS, and Audio Utils. It is
 an optional secret extension, not a registry or a replacement CI server. It
 publishes no host ports and mounts neither a Docker socket nor a host Nix store.
@@ -18,9 +18,12 @@ read-only private files; neither enters a pipeline or image build context.
 
 1. `/secrets` accepts only Woodpecker's RFC 9421 Ed25519 signatures over
    `@request-target` and `content-digest`, verified with the pinned instance PEM
-   key and the same `httpsign` v0.6.2 library used by Woodpecker 3.20.1. The
+   key and the same `httpsign` v0.6.5 library used by Woodpecker 3.21.0. The
    signature must be no older than 30 seconds or more than 3 seconds in the
-   future. Authenticated signature fingerprints persist across restarts.
+   future. Releases before 3.21.0 sign with httpsign v0.6.2 or earlier, which
+   encodes `@request-target` differently only for percent-encoded paths or a
+   bare `?`. Keep the extension URL a plain `/secrets` path so that every
+   supported server version verifies. Authenticated signature fingerprints persist across restarts.
 2. Repository forge ID, immutable GitHub repository ID, exact full name, source
    SHA and event/ref must match the private allowlist. PRs, forks, feature
    branches, manual runs, cron jobs and any transferred `netrc` are denied.

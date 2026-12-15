@@ -1,0 +1,9 @@
+# Select a quality profile explicitly after comparing the installed profiles.
+sonarr:
+  sonarr:
+    base_url: http://sonarr:8989
+    api_key: !env_var RECYCLARR_SONARR_API_KEY
+radarr:
+  radarr:
+    base_url: http://radarr:7878
+    api_key: !env_var RECYCLARR_RADARR_API_KEY

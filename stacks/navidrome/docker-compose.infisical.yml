@@ -1,0 +1,5 @@
+# Optional owner-only offline cache. Stage and verify it before deployment.
+services:
+  navidrome:
+    env_file:
+      - ./secrets/infisical.env

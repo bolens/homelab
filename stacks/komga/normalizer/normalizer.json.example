@@ -8,6 +8,7 @@
   "publication_roots": [],
   "reader_state": "/normalizer-state",
   "poll_seconds": 60,
+  "deterministic_discovery": false,
   "settle_seconds": 120,
   "max_expanded_bytes": 2147483648,
   "komga": {

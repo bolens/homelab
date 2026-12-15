@@ -1,0 +1,64 @@
+services:
+  marreta:
+    build: .
+    image: ${MARRETA_IMAGE:-homelab/marreta:3.0.5-reader-fixes}
+    container_name: marreta
+    restart: unless-stopped
+    env_file:
+      - stack.env
+      - path: stack.env.secrets
+        format: raw
+    volumes:
+      - marreta_storage:/var/www/html/storage/app
+    networks:
+      - ingress-public
+      - browser
+    depends_on:
+      - marreta-browser
+    cap_drop: [NET_RAW]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 1g
+    pids_limit: 256
+    labels:
+      logging: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  marreta-browser:
+    image: lightpanda/browser:1.0.3@sha256:d901cf2374b8372935f690da1db896b8c1d5317022d462fdceeaf4813e8be724
+    restart: unless-stopped
+    command: ["/bin/lightpanda", "serve", "--host", "0.0.0.0", "--port", "9222", "--advertise-host", "marreta-browser", "--remote-allow-origins", "http://127.0.0.1"]
+    networks:
+      - browser
+    cap_drop: [NET_RAW]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 1.0
+    mem_limit: 1g
+    pids_limit: 128
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+  # Dedicated bridge permits browser egress without joining shared ingress.
+  browser: {}
+
+volumes:
+  marreta_storage:

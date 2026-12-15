@@ -1,4 +1,4 @@
-FROM ghcr.io/bolens/archiving-utils@sha256:204ce37e88a75c09b009fc6142da259857900b223c4af86a06ef7162a3899501 AS runtime
+FROM ghcr.io/bolens/archiving-utils@sha256:14cc3aa73e2bdf33897a2b7ab909e7c5b4cc0aa42e9b0dee15a3626e59c05660 AS runtime
 USER root
 # hadolint ignore=DL3008
 RUN apt-get update \
@@ -25,7 +25,7 @@ FROM runtime
 LABEL org.opencontainers.image.source="https://github.com/bolens/homelab" \
       org.opencontainers.image.title="Comic normalization and import recovery"
 ENV PYTHONDONTWRITEBYTECODE=1
-COPY --from=checked /app/cache_reservation.py /app/worker_cache.py /app/normalize.py /app/maintenance.py /app/import_match.py /app/import_recovery.py /app/guided_match.py /app/pack_recovery.py /app/pack_only.py /app/edition_evidence.py /app/media_writer.py /app/writer_cycle.py /app/normalizer_state_binding.py /app/reader_scan.py /app/pdf_conversion.py /app/release_naming.py /app/naming_worker.py /app/
+COPY --from=checked /app/cache_reservation.py /app/worker_cache.py /app/normalize.py /app/maintenance.py /app/import_match.py /app/import_recovery.py /app/guided_match.py /app/pack_recovery.py /app/pack_only.py /app/edition_evidence.py /app/media_writer.py /app/writer_turn.py /app/writer_cycle.py /app/normalizer_state_binding.py /app/reader_scan.py /app/pdf_conversion.py /app/release_naming.py /app/naming_worker.py /app/
 COPY --from=checked /app/publication_guard.py /app/publication_evidence.py /app/publication_metadata.py /app/publication_zip.py /app/publication_lock.py /app/publication_derivative_evidence.py /app/
 COPY --from=checked /app/publication_identity_adoption.py /app/publication_identity_readers.py /app/publication_filesystem_binding.py /app/
 COPY --from=checked /app/publication_archive_layout.py /app/publication_archive_derivative.py /app/publication_archive_repair.py /app/publication_archive_diagnostics.py /app/

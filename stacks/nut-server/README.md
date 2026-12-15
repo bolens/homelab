@@ -76,3 +76,11 @@ upsc ups@nut-server:3493
 
 - NUT is a TCP service (not HTTP). The included Caddy snippet provides a small `.home/.local` status page only.
 - For TCP proxying through Caddy on `3493`, use a Caddy layer4 config in your Caddy stack.
+
+## Infisical secret delivery
+
+Use a dedicated Infisical project with production values in `prod:/` for upsd account passwords and matching upsmon credentials. Preserve native roles, device identity and power policy. Never test credentials with shutdown or battery-control commands.
+
+Follow [secret delivery and recovery](../../documents/INFISICAL-DELIVERY.md) when adopting the
+running deployment. Keep committed examples as placeholders. Preparation keeps
+existing runtime configuration and does not fetch secrets or start containers.

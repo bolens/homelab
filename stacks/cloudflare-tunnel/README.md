@@ -79,3 +79,7 @@ If the hostname resolves (e.g. you see AAAA addresses) but the browser or `curl`
 **Fix (client resolver):** Use a resolver that returns A records: set system or router DNS to **1.1.1.1** (or 8.8.8.8), or flush local DNS cache (e.g. `resolvectl flush-caches` on systemd-resolved, or reboot the device that fails).
 
 **Fix (Cloudflare):** If `dig @1.1.1.1 +short <hostname> A` is also empty, in **Cloudflare Dashboard** → your domain → **DNS** ensure the hostname's record is **Proxied** (orange cloud). Proxied CNAMEs for tunnels normally get both A and AAAA from Cloudflare.
+
+## Secrets manager delivery
+
+When Infisical supplies `TUNNEL_TOKEN`, preserve the existing token and stage it in a mode-0600 local cache before deployment. Verify exact read-back and the complete Compose model before removing old env assignments. Use the deployment command that includes the cache. The connector reads its token from the environment and starts without fetching from Infisical, so it can provide ingress for the secrets service. Preserve tunnel identity, routes, transport, and access policies during migration. Preparation does not fetch or rotate the token.

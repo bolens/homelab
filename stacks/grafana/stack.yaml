@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Optional Infisical-backed encryption-key file preserves existing encrypted database values and offline restarts.'
 runtime_security:
   privileged_services: []
   host_network_services: []

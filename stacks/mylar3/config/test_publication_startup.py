@@ -60,6 +60,28 @@ class ExistingAdmissionTests(unittest.TestCase):
         self.assertEqual(store.path.read_bytes(),before)
         self.assertFalse((self.root/'media-writer/publication-v1.json').exists())
 
+    def test_scheduling_priority_never_admits_uninitialized_publication(self):
+        store=self.Store(self.root);self.Writer(self.root/'media-writer',create=True)
+        before=store.path.read_bytes()
+        self.assertEqual(self.activate()['state'],'held')
+        turns=importlib.import_module('mylar.writer_turn')
+        entered=[]
+        with turns.priority(True),self.assertRaises(self.guard.Unavailable):
+            with self.native.operation():entered.append(True)
+        self.assertEqual(entered,[])
+        self.assertEqual(store.path.read_bytes(),before)
+
+    def test_primary_read_preparation_has_scheduling_priority_only(self):
+        turns=importlib.import_module('mylar.writer_turn')
+        self.native._PUBLICATION=True
+        self.mylar.CONFIG=types.SimpleNamespace(API_ENABLED=True,API_KEY='fixture')
+        handler=types.SimpleNamespace(data='OK',cmd='getHealth',apikey='fixture')
+        callback=self.native.publication_api_call(lambda handler:turns.is_priority())
+        self.assertTrue(callback(handler))
+        self.assertFalse(turns.is_priority())
+        handler.apikey='wrong'
+        self.assertFalse(callback(handler))
+
     def test_initialized_empty_authority_admits_existing_operation(self):
         store,writer=self.authority();before=store.path.read_bytes()
         self.assertEqual(self.activate()['state'],'ready')

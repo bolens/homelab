@@ -1,0 +1,6 @@
+# Operator-owned rules, loaded at application startup. Empty is valid.
+# For a publisher needing the shared challenge solver, replace [] with:
+# - domain: news.example.org
+#   useFlareSolverr: true
+# Add only reviewed publisher-specific rules. See the README for upstream sources.
+[]

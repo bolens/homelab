@@ -49,4 +49,6 @@ fi
 
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "telemetry" "true"
+prepare_stack_msg "Producer-owned Infisical credential staging is explicit; see README."
+prepare_stack_msg "Optional LiteLLM scrape: merge litellm-scrape.yml.example after staging its credential."
 prepare_stack_end

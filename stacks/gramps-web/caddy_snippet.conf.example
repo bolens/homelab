@@ -1,0 +1,9 @@
+# Copy privately and set the hostname before enabling the tunnel route.
+http://gramps-web.example.com {
+    reverse_proxy gramps-web:5000 {
+        header_up X-Forwarded-Proto https
+        transport http {
+            versions 1.1
+        }
+    }
+}

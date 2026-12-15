@@ -49,9 +49,9 @@ class NativeWriterTest(unittest.TestCase):
         obj=SimpleNamespace(queue=queue.Queue(), nzb_name='Issue.cbz',
                             nzb_folder='/cache/Issue.cbz', issueid='35', comicid='12',
                             apicall=True, ddl=True, download_info={'provider':'DDL','id':'99'})
-        proxy=SimpleNamespace(hold=lambda **kwargs:owner.hold(timeout=0))
-        with patch.object(self.native,'owner',return_value=proxy):
-            wrapped(obj)
+        # A durable fence now refuses immediately through the actual turn helper.
+        # Keep the real Writer so its binding and nested ownership are exercised.
+        wrapped(obj)
         operation.assert_not_called();self.assertFalse(self.mylar.APILOCK)
         self.assertEqual(obj.queue.get_nowait(),[{'mode':'stop'}])
         self.assertEqual(self.mylar.PP_QUEUE.get_nowait(), {

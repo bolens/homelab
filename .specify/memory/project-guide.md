@@ -111,6 +111,13 @@ files, secret-free diagnostics, and metadata/catalog consistency. Use placeholde
 isolated fixtures. Describe backup and rollback requirements before any live deployment
 task.
 
+For external catalog lookups, check semantic errors inside a successful HTTP or
+GraphQL response before treating it as evidence. A search error or null result
+list is inconclusive, not an empty catalog. Validate search options against a
+known record, retain the returned error, and verify candidate IDs against current
+source records. Repeat affected bounded lookups after correcting a collector;
+preserve the earlier receipts as historical evidence.
+
 ## Validation and operational limits
 
 ```sh
@@ -472,6 +479,15 @@ SQLite recovery on isolated copies before touching the original. Keep recovery
 locks separate from shutdown prevention: an external SQLite RESERVED lock can
 mask a hot journal, and a process-local store lock does not cover direct database
 writers. Verify the actual writer paths and lock behavior on disposable fixtures.
+The native `mylar.db` startup check also refuses any retained catalog journal.
+A valid workflow publication census and `startup-restart-required` do not prove
+catalog initialization. Inspect both database families and native startup logs.
+For reviewed catalog recovery, verify the exact database/journal preimages in
+Restic, independently recover isolated copies with the deployed SQLite engine,
+and compare complete logical table contents before recovering the original in
+place. Preserve its inode and all publication controls. Verify native health
+before resuming the restricted pack worker; a stale worker status alone does not
+establish a separate worker fault.
 When Writer contention persists, identify the owning process through kernel lock
 inventory and confirm its application identity before changing wait limits. An
 empty device/inode match alone does not establish that the lock is free. A bounded
@@ -603,6 +619,23 @@ including files produced by `sqlite3.backup`. Keep retained backup pairs and
 pristine captured snapshots untouched, verify their original bytes and companion
 namespaces, and allow readmarks only in disposable query copies. Use genuine
 WAL-header fixtures rather than rollback-mode fixtures for this boundary.
+Compare stable application records separately from append-only startup logs.
+New log rows do not indicate lost library data; still check every restored log
+database for integrity and preserve the complete cold backup.
+Resolve each running service's Compose project, configuration files and working
+directory from its labels before selecting a deployment wrapper. Several
+independent wrappers can manage services on the same host.
+For a subsequent live-source check after a cold backup, permit rebuilt SQLite
+shared memory or a newly created zero-byte WAL only after verifying identical
+main database bytes and metadata and every pre-existing WAL. Any nonempty WAL
+change remains a refusal. Keep the complete backup and its exact restore proof
+unchanged. The [SQLite WAL format](https://sqlite.org/walformat.html) describes
+the recovery boundary between durable frames and the shared-memory index.
+For API preservation checks, require unique record identifiers to match the
+reported total. Offset pages without a stable unique order can repeat records
+and omit others while their totals remain unchanged. Use a bounded complete
+result or a proven stable paging order. Deduplication alone does not prove that
+the original catalog was fully enumerated.
 Build schema fixtures from the actual owning creator or migration and confirm them
 against retained metadata before live verification. A later `CREATE TABLE IF NOT
 EXISTS` declaration may differ from the existing startup-created schema; deriving
@@ -891,15 +924,20 @@ historical file modes. Reserve temporary filesystems for disposable test fixture
 Before a planned reboot, verify the checkpoint and its referenced files are durable; after reboot, recapture process epochs and live file bindings rather
 than treating retained historical proof as fresh authorization.
 
-Do not copy the entire comic library for routine interface, image or configuration
-updates. Back up affected application state and verify the library in place. If
-an operation changes existing media, preserve those specific files first. Reserve
-full-library copies for major library changes.
+Use the [app-data-only Restic workflow](../../documents/BACKUP-AND-RECOVERY.md)
+for live maintenance. Protect configuration, databases, caches, dependent dumps
+and operational state through the existing repository, and verify the actual
+snapshot with an isolated app-data restore. Do not create ad hoc full backup trees
+or media/library/download backup copies. Verify media in place with hashes and
+inventories and preserve originals through non-destructive operations. After
+verified completion, remove operation-owned staging, restores and obsolete review
+artifacts, including old leftovers for that completed item. Keep compact receipts,
+normal Restic retention, unresolved original payloads and active dependencies.
 When affected files reside on NFS, check whether their metadata is representable
 on the backup filesystem before stopping the application. Btrfs cannot apply
 `system.nfs4_acl` directly. Preserve unsupported metadata losslessly and prove
 restoration to a compatible filesystem; silently dropping it does not verify a
-complete backup. Use disposable fixtures before copying the full affected scope.
+complete backup. Use disposable fixtures before an affected app-data restore drill.
 Observe private NFS namespaces as the eventual owning UID. A root-squashed export
 can refuse UID 0 access to a UID 1000 mode-0700 directory while UID 1000 succeeds.
 Preserve the first refusal and verify the owning principal and mount/device
@@ -945,14 +983,12 @@ Measure complete backup and restore on the actual destination with representativ
 file counts; byte capacity alone does not bound serial filesystem commit cost.
 Keep failure deadlines separate from acceptance evidence.
 
-Before a large application-state backup, measure its size and verify free space
-on the destination filesystem for both the backup and isolated restore. Prefer
-disk storage for large snapshots: tmpfs output consumes memory and can exhaust a
-backup helper's container allowance even when its process uses little memory.
-Place large backup and isolated-restore copies on the dedicated backup filesystem
-when available, rather than consuming application storage. After the owning
-operation is verified, remove its disposable restore copy while preserving the
-required backup and unresolved original evidence.
+Before a Restic backup or isolated app-data restore, verify available repository
+and scratch space. Keep database staging and restore samples bounded; use disk
+rather than tmpfs for large database restores. Do not reserve space by cloning
+media or creating a second full app-data backup tree. Remove disposable staging
+and restore artifacts after verification while preserving Restic recovery points
+and unresolved original evidence.
 
 A successful flock does not validate the Writer protocol. Read-only catalog
 snapshot adapters must check the existing private parent and the exact opened
@@ -974,6 +1010,106 @@ scratch storage. Verify the retained namespace and hashes after all SQL callback
 finish. Use a genuine closed WAL-mode fixture; a default rollback-journal fixture
 does not test this behavior. Observe a running database through its supported
 read-only WAL snapshot without `immutable` or a write fallback.
+
+## NAS media identity and shared mount repairs
+
+Treat a NAS path repair as a storage-identity transition even when no media bytes
+move. Identify the actual server export, backing filesystem, persistent export
+owner and filesystem ID, host mount owner, container mount namespace, and live
+deployment owner before editing. A healthy API or readable host path does not
+prove that a container can read its media; compare both views as the application
+UID. A stop/start may refresh stale handles without correcting their cause.
+
+When evidence points to expiring FUSE inode mappings and a complete share resides
+on one pool, a direct export can remove that identity layer. Prove completeness
+against registered application paths and the old view first; share placement
+settings alone do not rule out residual
+files on other disks. Use a unique, persistent export ID, a verified backing-mount
+guard, and a client restriction. Preserve required UID/GID and read/write semantics;
+do not copy wildcard exports or weaken root squashing without an explicit owning
+contract and operational reason. Do not change mover, share placement, or the
+server's global FUSE policy as an incidental repair.
+
+For a fleet request, inventory all readers and writers of the exact mount,
+including parent-directory binds, download clients, importers, and dependent
+databases. Preserve a shared container filesystem for applications that need
+hardlinks or atomic renames. Prefer correcting the shared host mount while keeping
+its path when every consumer can be quiesced in a coordinated window. Use a
+separate verified mount and a scoped rollout when unrelated or protected work
+cannot be paused. Never assume changing the host mount refreshes existing
+container namespaces. Record exactly which containers were running; preserve
+intentionally stopped services and coordinate active Writer guards through the
+owning stack before stopping anything.
+
+Back up app data and actual owner configuration through the existing Restic flow,
+then restore-verify the recovery point before cutover. Cleanly stop affected
+database writers or use supported consistent dumps. Keep media outside app-data
+snapshots: named NFS volumes under Docker's volume root can accidentally put entire
+libraries into a broad volume backup. Inspect media binds for embedded app state,
+such as Calibre catalogs and notes, download queues, and storage identity markers.
+Protect those bounded files separately without copying the surrounding payloads.
+Use consistent database snapshots and verify unsupported filesystem metadata on
+a compatible restore filesystem. Compare both namespace inventories and
+representative in-place hashes; preserve container paths, library IDs, associations,
+watch history, images, ownership, and access modes. A missing Photos bind is not a
+missing-file diagnosis. Separate missing mounts, absent files, and references
+outside the inspected namespace. Do not create empty directories, delete catalog
+records, or choose replacements by filename similarity to make validation pass.
+
+Read the deployed database schema and run protected helpers in their actual target
+runtime before a stop. Exercise preflight refusal, retry, and failed-restart paths
+without stopping production first. Surface underlying lifecycle errors and retain
+recovery evidence. If access requires interactive elevation, use the normal
+administrator authentication path rather than granting broad Docker access.
+Update the active Compose owner, then align portable contracts and any retained
+fallback inputs; do not redeploy an older wrapper over an adopted project.
+
+After cutover, verify application reads and behavior in addition to health,
+registered-path coverage, database integrity/counts, representative hashes, and the
+original running/inactive sets. Check media readability in health probes where
+appropriate, and refuse missing bind sources. Record configured boot persistence
+separately from a real reboot test, and bounded handle-stability checks separately
+from long-term observation. Report per-stack results and remaining gaps; never
+label an incomplete fleet rollout complete. Keep rollback scoped to the changed
+mount/export/owner and remove disposable restores only after acceptance. See
+[shared storage guidance](../../documents/SHARED-RESOURCES.md#unraid-nfs-source)
+and [backup ownership](../../documents/BACKUP-AND-RECOVERY.md).
+
+## GPU handoff and playback recovery
+
+Trace GPU recovery through each boundary: PCI driver ownership, host driver API,
+container device/library injection, application decoder and encoder, output codec,
+and the actual client. Successful `nvidia-smi`, an HTTP health response, or a running
+transcoder does not prove a visible picture or sustained playback. Capture the
+session's actual codec and direct-play/transcode decision before changing quality,
+buffering, or codec preferences. Inspect the deployed settings schema; an obsolete
+preference can be accepted but have no effect. Verify audio and nonblank video,
+then distinguish server-side proof from playback on the user's client.
+
+A server preference that disables HEVC encoding does not disable HEVC copying.
+Audio-only browser playback can therefore recur with working GPU acceleration
+and a persisted server setting. Verify both the output codec and the video
+copy/transcode decision in the affected client session. Keep a forced H.264
+server test separate from that actual session; apply persistent client
+compatibility settings where required and verify visible playback after renewal.
+After a driver update, inspect the container's effective GPU injection mechanism
+and library paths before reinstalling drivers. A saved reference to a removed
+driver library differs from a missing host driver. Select a supported runtime
+through the deployment owner and verify its behavior on the installed toolkit.
+Keep library-path overrides narrow and test both the transcoder and system health
+tools; adding an application's bundled libraries globally can break those tools.
+Keep version-specific Plex settings and runtime instructions in the
+[owning stack](../../stacks/plex/README.md#nvidia-runtime-and-vm-handoff).
+
+For VM handoff, persist the previously running service set outside volatile boot
+storage. Serialize recovery, retain failed entries, and clear each entry only after
+its service is ready. Match a replaced container by its recorded name and Compose
+project/service, not by a broad project restart. Retry only after positively proving
+the VM is off and the host GPU API works; a failed VM query is not proof of shutdown.
+Perform libvirt recovery queries outside synchronous libvirt hooks to avoid a
+callback waiting on the daemon that invoked it. Test refusal, retry and replacement
+paths before production, and report a service-only recovery test separately from
+an actual VM handoff or host reboot. Preserve intentionally stopped GPU consumers.
 
 ## Session scope and operational checkpoints
 
@@ -1080,6 +1216,89 @@ exact helper and establish its terminal state before restarting a writer that it
 could still exclude. Keep failure captures private and bounded, with a fixed
 assertion callsite for diagnosis. Preserve failed evidence and service recovery
 requirements rather than interpreting a generic exit code as completion.
+
+## Arcane live project adoption
+
+Keep repository image pins for Dependabot when explicitly adopting live upstream
+applications into private Arcane projects. The private Compose source becomes the
+live deployment authority. Preserve the original wrapper for recovery and avoid
+using it for routine updates after adoption. Set adopted services to a mutable
+upstream tag, updater strategy `auto`, the requested delay and a `pull_policy`
+of `missing`. A `never` pull policy can block installation despite an enabled job.
+Keep custom rebuilds excluded and retain their upstream release visibility.
+
+Check the worker's actual UID before assigning project ownership. Arcane can
+start a root supervisor and drop its worker to UID 65532, so Docker's configured
+`User` alone does not establish filesystem access. Keep project directories at
+0700 and secret-bearing files at 0600 under the worker's ownership. After fixing
+a directory skipped by the filesystem watcher, refresh discovery and verify the
+project and effective update policy through the environment API. Inventory
+visibility alone does not establish project adoption. Credential refreshes must
+preserve the adopted image reference and updater policy. A same-image recreation
+that leaves an image ID in the live source can silently disable future updates.
+Preserve later vault-matching credential changes when reconciling that source.
+
+After adoption, verify that host checkpoint/export jobs resolve manager-local
+Compose paths through the manager's actual host data mount. A label beginning
+with `/app/data/projects/` is not necessarily a host path. Verify a fresh native
+checkpoint and the scheduled backup's success heartbeat; a failed exporter can
+leave the checkpoint stale and block Restic through its freshness guard.
+
+Compare adopted environment assignments with the original image's defaults.
+Do not freeze an inherited image version or installation path as an operator
+override. Seafile startup fails if an adopted `SEAFILE_VERSION` names an older
+directory than the installed image contains. Remove only confirmed inherited
+assignments after backup and isolated restore checks, preserve real overrides,
+and verify the same-image recreation and application data.
+
+For Open Notebook 1.15.1 with an existing SurrealDB 3 datastore, migration
+bookkeeping still calls the removed `type::thing` function. Retain the tested
+`type::record` compatibility override in later deployment file lists until a
+compatible upstream image replaces it. Check migration completion and preserved
+credential, model and notebook records. Never attach that v3 datastore to a v2
+engine as a shortcut. Keep the repair source and rollback receipt with the live
+deployment, outside Git.
+
+Avoid repeated full archive reads for large application trees. Native Restic
+file backups can preserve an inventory and support selected file restores.
+Verify snapshot coverage, ownership and database readability explicitly. Restic
+shared backup/read locks are compatible. Wait for exclusive maintenance and let
+Restic enforce its own locks rather than removing them.
+
+Compose renders omit disabled profiles by default. Include retained profiles
+when reading a private project that will be written back, so a temporarily
+stopped service is not silently dropped. Keep manual recovery services disabled
+during application deployment.
+
+## Remote host access
+
+For private application DNS alongside Cloudflare Tunnel, read the
+[NetBird split DNS rollout guide](../../documents/NETBIRD-SPLIT-DNS-ROLLOUT.md)
+before changing zones, client groups or private ingress. Use its staged pilot
+gates and ownership handoff for additional stacks or agents. A public app response
+does not prove VPN forwarding, and Cloudflare Access does not protect the direct
+private path. Keep human client tests outside backup and failover outage windows.
+
+Compare tunnel hostnames with the loaded Caddy routes on port 80. A successful
+HTTP status alone can be an empty response from an unmatched hostname. Verify
+application-specific content or a structured health response, and follow login
+redirects when checking destination identity. Treat intentionally retired routes
+separately from unhealthy deployed applications.
+
+Use `ssh grove` and `ssh bamboo` for normal homelab administration. These
+operator-maintained aliases use persistent key authentication over NetBird.
+Use `docker --host ssh://grove` for ordinary remote Docker work. Do not continue
+using an initial setup address merely because an older task used it.
+
+The explicit `grove-tailscale` and `bamboo-tailscale` aliases remain recovery
+paths. Use them when NetBird is unavailable or when the operation intentionally
+stops NetBird. The verified NetBird backup uses the independent `grove-backup-lan` SSH
+alias over the dedicated LAN link so it can resume the stopped native clients
+and control plane. Its backup-specific key is owned by the NetBird production
+project in Infisical, refreshed before each job, and kept in a validated private
+cache for recovery when Infisical is unavailable. Do not replace that transport
+with the VPN it is quiescing. Record the reason
+when selecting a recovery path, then return to the default alias afterward.
 
 ## Working through Spec Kit
 

@@ -8,11 +8,22 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import threading
 import time
+from functools import wraps
 
 ATTEMPT_LIMIT = 6
 COOLDOWN_SECONDS = 900
 _LOCK = threading.RLock()
 _STORE = None
+
+
+def admitted_state(function):
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        if __package__:
+            from . import queue_admission
+            return queue_admission.state_call(function, *args, **kwargs)
+        return function(*args, **kwargs)
+    return wrapped
 
 
 class Store:
@@ -133,12 +144,14 @@ def store():
     return _STORE
 
 
+@admitted_state
 def reset(key):
     with _LOCK:
         store().reset(key)
 
 
 
+@admitted_state
 def stop_retry(item, result=None, lookup_failed=False):
     """Retain why discovery stopped, independently of the transfer attempt budget."""
     with _LOCK:
@@ -178,6 +191,7 @@ def failure_reason(value):
     return prefix + '; automatic retries stopped; review mirrors'
 
 
+@admitted_state
 def search_order(order, nzbproviders):
     """Prefer available NZB searches while every known GetComics host is cooling."""
     lowered = {name.casefold() for name in order}
@@ -214,6 +228,7 @@ def mylar_cache_destination():
     return mylar.CONFIG.DDL_LOCATION or mylar.CONFIG.CACHE_DIR
 
 
+@admitted_state
 def cache_held(item, queue, reason, refund=False):
     """Keep an admitted original queued, without provider failure or deletion."""
     with _LOCK:
@@ -229,6 +244,7 @@ def cache_held(item, queue, reason, refund=False):
     time.sleep(1)
 
 
+@admitted_state
 def begin(item, queue):
     from mylar import db, helpers
     database = db.DBConnection()
@@ -266,6 +282,7 @@ def begin(item, queue):
     return True
 
 
+@admitted_state
 def finish(item, result):
     with _LOCK:
         store().finish(item, bool(result.get('success')), result.get('_queue_reason'))
@@ -485,12 +502,14 @@ def diagnostics(rows, persist=True):
     return result
 
 
+@admitted_state
 def useful_progress():
     with _LOCK:
         values = store().data['items'].values()
         return [sum(v.get('high_water', 0) for v in values), sum(bool(v.get('completed')) for v in values)]
 
 
+@admitted_state
 def rate_limited(key):
     with _LOCK:
         state = store()
@@ -500,3 +519,19 @@ def rate_limited(key):
             state.data['providers'][provider] = {'failures': 2, 'until': state.clock() + COOLDOWN_SECONDS}
             value['reason'] = 'Provider rate limit'
             state.save()
+
+
+def observe_download(key, size):
+    """Optional progress sampling must not stall a streaming response."""
+    def observe():
+        with _LOCK:
+            state = store()
+            previous = state.data['items'].get(str(key), {}).get('sample_time', 0)
+            state.observe(key, size)
+            if state.clock() - previous >= 2:
+                state.save()
+        return True
+    if __package__:
+        from . import queue_admission
+        return queue_admission.optional_state_call(observe)
+    return observe()

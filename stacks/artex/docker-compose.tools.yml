@@ -1,0 +1,35 @@
+services:
+  tool-broker:
+    image: ${ARTEX_IMAGE:?Set the reviewed source-built image}
+    restart: unless-stopped
+    entrypoint: [python3]
+    command: [/opt/artex-tools/broker.py]
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: "1.0"
+    mem_limit: 512m
+    pids_limit: 128
+    environment:
+      HOME: /tmp/tool-home
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    depends_on:
+      artex:
+        condition: service_healthy
+    volumes:
+      - ./tools:/opt/artex-tools:ro
+      - ${ARTEX_TOOLS_CONFIG:?Set the private Infisical-derived tools config}:/run/secrets/tools.json:ro
+      - ${ARTEX_TOOLS_STATE:?Set an existing owner-writable tool state directory}:/state
+    networks:
+      - backend
+      - tools-egress
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8790/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+networks:
+  tools-egress: {}

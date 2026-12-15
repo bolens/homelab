@@ -1,0 +1,91 @@
+services:
+  equicloud:
+    image: ghcr.io/equicord/equicloud:latest@sha256:8e328818692d9c745e1318a8ce4c6b40985c82ecc47db6dc542456efa0a39924
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 128
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    env_file:
+      - path: ./.secrets/equicloud.env
+        format: raw
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "9000"
+      SERVER_FQDN: ${SERVER_FQDN:-https://discord-sync.example.com}
+      SCYLLA_URI: scylla:9042
+      DISCORD_ALLOW_ALL_USERS: "false"
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://discord.com,https://canary.discord.com,https://ptb.discord.com}
+      API_ROOT_REDIRECT_URL: ""
+      MAX_BACKUP_SIZE_BYTES: "62914560"
+      METRICS_ENABLED: "false"
+      TRUST_PROXY_HEADERS: "false"
+      RUST_LOG: info
+    depends_on:
+      scylla:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, --quiet, --tries=1, --spider, --timeout=4, 'http://127.0.0.1:9000/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks: [frontend, database]
+
+  scylla:
+    image: scylladb/scylla:2025.3.1@sha256:147118f8ac0f240d486a0227d3e41b1b93c81e3635c05b499e33b16bdf8e6b41
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 3g
+    pids_limit: 1024
+    command: [--smp=1, --memory=1G, --overprovisioned=1]
+    volumes:
+      - scylla_data:/var/lib/scylla
+    healthcheck:
+      test: [CMD-SHELL, "cqlsh -e 'describe cluster' >/dev/null 2>&1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    networks: [database]
+
+  equicloud-caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 128
+    tmpfs: [/data:size=16m, /config:size=16m]
+    environment:
+      EQUICLOUD_HOSTNAME: ${EQUICLOUD_HOSTNAME:-discord-sync.example.com}
+    volumes:
+      - type: bind
+        source: ./caddy_snippet.conf
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [frontend, ingress]
+
+networks:
+  frontend: {}
+  database:
+    internal: true
+  ingress:
+    name: ${EQUICLOUD_INGRESS_NETWORK:-ingress-sensitive}
+    external: true
+
+volumes:
+  scylla_data: {}

@@ -1,0 +1,95 @@
+name: bookorbit
+
+services:
+  bookorbit:
+    image: ghcr.io/bookorbit/bookorbit:3.8.0@sha256:d318f7732f6f6330312e2c5f854f7899f858b54cc4b18a13cde1f43b5bea0515
+    restart: unless-stopped
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: bookorbit
+      POSTGRES_DB: bookorbit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      SETUP_BOOTSTRAP_TOKEN: ${SETUP_BOOTSTRAP_TOKEN:?set SETUP_BOOTSTRAP_TOKEN}
+      APP_URL: ${APP_URL:?set APP_URL}
+      CLIENT_URL: ${APP_URL:?set APP_URL}
+      LIBRARY_BROWSE_ROOT: /books
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - bookorbit_data:/data
+      - type: bind
+        source: ${AUDIOBOOKS_PATH:?set AUDIOBOOKS_PATH}
+        target: /books/audiobooks
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${EBOOKS_PATH:?set EBOOKS_PATH}
+        target: /books/ebooks
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${COMICS_PATH:?set COMICS_PATH}
+        target: /books/comics
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MANGA_PATH:?set MANGA_PATH}
+        target: /books/manga
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    networks:
+      - default
+      - ingress-admin
+
+  postgres:
+    image: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bookorbit
+      POSTGRES_DB: bookorbit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - bookorbit_postgres:/var/lib/postgresql
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bookorbit", "-d", "bookorbit"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+      start_interval: 5s
+
+volumes:
+  bookorbit_data:
+  bookorbit_postgres:
+
+networks:
+  ingress-admin:
+    external: true

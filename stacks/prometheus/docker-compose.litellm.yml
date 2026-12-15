@@ -1,0 +1,10 @@
+# Optional direct scrape network for LiteLLM metrics.
+services:
+  prometheus:
+    networks:
+      - litellm-metrics
+
+networks:
+  litellm-metrics:
+    name: litellm-metrics
+    external: true

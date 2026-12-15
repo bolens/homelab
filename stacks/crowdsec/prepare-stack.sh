@@ -28,4 +28,5 @@ fi
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "telemetry" "true"
 prepare_stack_ensure_docker_network "ingress-admin"
+prepare_stack_msg "optional: gotify-notification.yaml.example is not enabled automatically; see README for explicit notification-only configuration."
 prepare_stack_end

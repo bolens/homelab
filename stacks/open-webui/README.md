@@ -85,12 +85,36 @@ Use this as your web UI for installing and maintaining Ollama models.
 - Use `#` command in chat to reference documents
 - Supports PDFs, text files, images, and more
 
+For local hybrid retrieval, enable **Hybrid Search** in Admin Settings →
+Documents. Select **External** as the reranking engine, use
+`bge-reranker-v2-m3` as the model, and point the reranker at
+`http://litellm:4000/v1/rerank`. Store the dedicated key in the Open WebUI
+Infisical project as `LITELLM_RERANK_API_KEY`. Scope it to that model and the
+rerank route. This uses the existing document embeddings and sends candidate
+passages to [the local Infinity reranker](../infinity/README.md).
+
 #### Web search
 - Enable web search in chat settings
 - Supports SearXNG, Google, Brave, Kagi, and more
 - Automatically injects search results into context
 
+For LiteLLM-backed search, select **Perplexity Search** in Admin Settings → Web
+Search and set its API URL to `http://litellm:4000/v1/search/searxng-web`.
+Use a dedicated LiteLLM key with an allowed route and search-tool grant for
+`searxng-web`. Store the key in the Open WebUI Infisical project as
+`LITELLM_SEARCH_API_KEY` and enter it in the connector's API key field.
+Open WebUI sends the configured **Search Result Count** as `max_results` for
+each query. See [LiteLLM's SearXNG result limit](../litellm/README.md#searxng-result-limit).
+
 #### Voice & Video
+
+For local voice through LiteLLM, store a virtual key scoped to
+`whisper-base-faster-whisper` and `kokoro-82m` in the Open WebUI Infisical project.
+In Admin Settings → Audio, use the OpenAI-compatible engine for both sections and set
+the API base to `http://litellm:4000/v1`. Select `whisper-base-faster-whisper` for
+transcription and `kokoro-82m` with voice `af_heart` for speech. Standard voice mode
+uses those audio settings and the chat's selected model. Saved Admin settings take
+precedence over environment defaults.
 - Speech-to-text with Whisper, OpenAI, Deepgram, Azure
 - Text-to-speech with Azure, ElevenLabs, OpenAI, Transformers
 

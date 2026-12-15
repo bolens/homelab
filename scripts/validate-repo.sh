@@ -41,6 +41,7 @@ python3 -B -m unittest discover -s stacks/mylar3/config -p test_standalone_gate.
 python3 -B -m unittest discover -s stacks/mylar3/config -p test_tagger_python_runtime.py
 python3 -B -m unittest discover -s stacks/mylar3/config -p test_authenticated_standalone_copy.py
 python3 -B -m unittest discover -s stacks/komga/effective_scope -p test_target_runner.py
+python3 -B -m unittest discover -s stacks/woodpecker-ci/upgrade -p test_woodpecker_upgrade.py
 
 echo "Parsing Compose YAML..."
 python3 scripts/ci-parse-composes.py

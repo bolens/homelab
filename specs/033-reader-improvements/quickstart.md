@@ -1,0 +1,3 @@
+# Validation guide
+
+Use synthetic settings and private temporary fixtures for Compose/preparation validation. Build the guarded images and run native patch fixtures. Before live changes, verify scoped backup restores. Test controlled public articles, library persistence, SQLite integrity, exact secret equality and owner sign-in. Probe anonymous root/admin/API routes and require Access redirects. Run private-destination denial probes from actual fetch contexts. Check independent app/auth monitors and scheduled snapshot inclusion. Regenerate owning documentation and run `make validate`. Record outcomes and gaps in evidence.md without private values.

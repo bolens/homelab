@@ -22,6 +22,12 @@ server:
     issuer: "https://netbird.example.com/oauth2"
     signKeyRefreshEnabled: true
     localAuthDisabled: false
+    # Optional first owner, before public exposure. In server 0.82.0 the field
+    # named password requires a bcrypt hash, not the plaintext login password.
+    # Remove owner after verified login so it cannot reset later password changes.
+    # owner:
+    #   email: "admin@example.com"
+    #   password: "REPLACE_WITH_BCRYPT_HASH"
     dashboardRedirectURIs:
       - "https://netbird.example.com/nb-auth"
       - "https://netbird.example.com/nb-silent-auth"

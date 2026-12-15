@@ -2,7 +2,7 @@ services:
   scrutiny:
     labels:
       logging: "true"
-    image: ghcr.io/analogj/scrutiny:master-omnibus
+    image: ghcr.io/analogj/scrutiny:v0.10.0-omnibus@sha256:90062edac57a2bd891d641344184f5f730f19394b1124f6fc53904a3d8cb21c2
     container_name: scrutiny
     restart: unless-stopped
     privileged: true  # Required for /dev access to read SMART data

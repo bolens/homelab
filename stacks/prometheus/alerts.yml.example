@@ -89,7 +89,7 @@ groups:
           runbook: "https://github.com/bolens/docker/blob/main/documents/TROUBLESHOOTING.md#prometheus--blackbox"
 
       - alert: BlackboxRootCriticalDown
-        expr: probe_success{job="blackbox_public",instance=~"https://(prometheus|grafana|booking|gitea|paperless|portainer|authentik|vault)\\.example\\.com"} == 0
+        expr: probe_success{job="blackbox_public",instance=~"https://(prometheus|grafana|booking|gitea|paperless|arcane|authentik|vault)\\.example\\.com"} == 0
         for: 5m
         labels:
           severity: critical
@@ -101,7 +101,7 @@ groups:
           runbook: "https://github.com/bolens/docker/blob/main/documents/TROUBLESHOOTING.md#prometheus--blackbox"
 
       - alert: BlackboxRootWarningDown
-        expr: probe_success{job="blackbox_public"} == 0 unless on(instance) probe_success{job="blackbox_public",instance=~"https://(prometheus|grafana|booking|gitea|paperless|portainer|authentik|vault)\\.example\\.com"} == 0
+        expr: probe_success{job="blackbox_public"} == 0 unless on(instance) probe_success{job="blackbox_public",instance=~"https://(prometheus|grafana|booking|gitea|paperless|arcane|authentik|vault)\\.example\\.com"} == 0
         for: 5m
         labels:
           severity: warning
@@ -113,7 +113,7 @@ groups:
           runbook: "https://github.com/bolens/docker/blob/main/documents/TROUBLESHOOTING.md#prometheus--blackbox"
 
       - alert: BlackboxPathCriticalDown
-        expr: probe_success{job="blackbox_http_paths_public",instance=~"https://(prometheus\\.example\\.com/-/healthy|gitea\\.example\\.com/api/healthz|portainer\\.example\\.com/api/status|alertmanager\\.example\\.com/-/healthy|immich\\.example\\.com/api/server/ping|authentik\\.example\\.com/|crowdsec\\.example\\.com/health|vault\\.example\\.com/alive)"} == 0
+        expr: probe_success{job="blackbox_http_paths_public",instance=~"https://(prometheus\\.example\\.com/-/healthy|gitea\\.example\\.com/api/healthz|arcane\\.example\\.com/api/health|alertmanager\\.example\\.com/-/healthy|immich\\.example\\.com/api/server/ping|authentik\\.example\\.com/|crowdsec\\.example\\.com/health|vault\\.example\\.com/alive)"} == 0
         for: 3m
         labels:
           severity: critical
@@ -125,7 +125,7 @@ groups:
           runbook: "https://github.com/bolens/docker/blob/main/documents/TROUBLESHOOTING.md#prometheus--blackbox"
 
       - alert: BlackboxPathWarningDown
-        expr: probe_success{job="blackbox_http_paths_public"} == 0 unless on(instance) probe_success{job="blackbox_http_paths_public",instance=~"https://(prometheus\\.example\\.com/-/healthy|gitea\\.example\\.com/api/healthz|portainer\\.example\\.com/api/status|alertmanager\\.example\\.com/-/healthy|immich\\.example\\.com/api/server/ping|authentik\\.example\\.com/|crowdsec\\.example\\.com/health|vault\\.example\\.com/alive)"} == 0
+        expr: probe_success{job="blackbox_http_paths_public"} == 0 unless on(instance) probe_success{job="blackbox_http_paths_public",instance=~"https://(prometheus\\.example\\.com/-/healthy|gitea\\.example\\.com/api/healthz|arcane\\.example\\.com/api/health|alertmanager\\.example\\.com/-/healthy|immich\\.example\\.com/api/server/ping|authentik\\.example\\.com/|crowdsec\\.example\\.com/health|vault\\.example\\.com/alive)"} == 0
         for: 3m
         labels:
           severity: warning

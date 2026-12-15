@@ -10,6 +10,16 @@
 	email admin@example.com
 }
 
+# Keep the container health check explicit. Unconfigured HTTP hostnames must not
+# look like healthy applications to tunnel probes or uptime monitors.
+http://localhost, http://127.0.0.1 {
+	respond "Caddy ready" 200
+}
+
+:80 {
+	respond "Unknown hostname" 404
+}
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # Optional: HTTP forward proxy for CLI tools (Blackbird, etc.)
 # Requires Caddy built with: xcaddy build --with github.com/caddyserver/forwardproxy
@@ -26,9 +36,16 @@
 
 # LAN router UI. Add +router to scripts/local-hosts.overrides so the host's
 # mDNS reconciler advertises router.local at the Caddy LAN address.
+import /etc/caddy/import/stacks/caddy/router-log-download.caddy
+
 router.local {
 	tls internal
+	import router_log_download
 	reverse_proxy https://192.168.50.1:8443 {
+		# Retry transient embedded-server resets only for read requests.
+		lb_retries 2
+		lb_try_duration 3s
+		lb_retry_match method GET HEAD
 		transport http {
 			tls_insecure_skip_verify
 		}

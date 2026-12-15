@@ -1,0 +1,30 @@
+{
+	admin off
+	auto_https off
+}
+# Dedicated origin behind a TLS-terminating tunnel. Never expose this HTTP listener directly.
+http://{$EQUICLOUD_HOSTNAME:discord-sync.example.com}:8080 {
+	header Cache-Control "private, no-store"
+	reverse_proxy equicloud:9000 {
+		header_up X-Forwarded-Proto https
+		transport http {
+			versions 1.1
+		}
+	}
+}
+http://:8080 {
+	@health {
+		host 127.0.0.1 localhost
+		path /health
+	}
+	handle @health {
+		reverse_proxy equicloud:9000 {
+			transport http {
+				versions 1.1
+			}
+		}
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

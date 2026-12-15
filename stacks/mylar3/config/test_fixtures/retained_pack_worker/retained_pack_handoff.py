@@ -17,7 +17,7 @@ from publication_guard import current, scope, remote_unlocked, evidence
 ENABLED=False
 NATIVE_SOURCE_ROOT='/app/mylar3/mylar'
 NATIVE_API_SHA=None  # Root must prove final installed canonical API bytes.
-NATIVE_SOURCE_PINS={'native_writers.py': 'ca683bd94d3284770c912fcb73fb10cf450a4844b4b4f25f41de8257a9310954', 'publication_retained_api.py': '5c350920db0defe4ed2cb7a65b65b76ded7fa03255ee714061b9e887f450776d', 'publication_retained_delivery.py': 'e0fcfa3790700d97674fc2ee0351159eed2df4c209335db6e960a26196603804', 'publication_retained_finalize.py': '19cfd06dd7a3678d01126fd2a448c95584d9defa28ac32f0d3332853148c5632'}
+NATIVE_SOURCE_PINS={'native_writers.py': '41b9e2b709e943232529883f5ee28b7870f1fd3b398b50d0b8cac0d5b3bc5cd8', 'publication_retained_api.py': '5c350920db0defe4ed2cb7a65b65b76ded7fa03255ee714061b9e887f450776d', 'publication_retained_delivery.py': 'e0fcfa3790700d97674fc2ee0351159eed2df4c209335db6e960a26196603804', 'publication_retained_finalize.py': '19cfd06dd7a3678d01126fd2a448c95584d9defa28ac32f0d3332853148c5632'}
 # Missing installed api.py source pin keeps operational export consumption held.
 
 _RETURN=Maintenance.retained_pack_return

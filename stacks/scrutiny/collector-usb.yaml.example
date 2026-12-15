@@ -1,0 +1,10 @@
+# Merge the commands into the existing entry for a verified USB disk.
+# Replace /dev/sdX only after checking its current model and serial number.
+# This profile keeps SMART attributes and extended error/self-test history,
+# while avoiding unrelated --xall probes unsupported by some USB bridges.
+version: 1
+devices:
+  - device: /dev/sdX
+    type: sat
+    commands:
+      metrics_smart_args: '--all --json --log=xerror,256 --log=xselftest'

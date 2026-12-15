@@ -12,7 +12,7 @@
 1. **Environment**
    - From this directory: copy `stack.env.example` → `stack.env`.
    - Set `APP_URL` to your Caddy hostname (e.g. `https://bookstack.yourdomain.com`).
-   - Set `APP_KEY` to `base64:` followed by `openssl rand -base64 32` for a new installation. Existing installations must reuse their persisted key.
+   - Set `APP_KEY` to `base64:` followed by `openssl rand -base64 32` for a new installation. Existing installations must reuse their effective application key.
    - Set `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` (e.g. `openssl rand -base64 24`).
 2. **Deploy**
 
@@ -32,7 +32,7 @@
 | ----------- | --------------------------------------------------------------------------- |
 | **Access**  | Via Caddy (reverse-proxy to `bookstack:80`)                                 |
 | **Network** | `ingress-public` (for Caddy) + default (MariaDB)                             |
-| **Images**  | `lscr.io/linuxserver/bookstack:latest`, `lscr.io/linuxserver/mariadb:latest` |
+| **Images**  | BookStack 26.09.2 and LinuxServer MariaDB 11.8.9, both pinned by digest |
 | **Storage** | `bookstack_data`, `bookstack_mariadb`                                       |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `bookstack.yourdomain.com` → `bookstack:80` |
 
@@ -46,12 +46,19 @@ Add stack from this directory; set `APP_URL`, `MYSQL_ROOT_PASSWORD`, and `MYSQL_
 ## Upgrading to BookStack 26.09
 
 BookStack 26.09 requires a nonempty application encryption key. Before upgrading,
-verify the existing `APP_KEY` in `/config/www/.env` and preserve it in the backup.
-If supplying it through `stack.env`, copy that same key privately; changing it
-can make encrypted data unreadable. Preparation preserves existing configuration
+verify the effective application `APP_KEY` and preserve it with the backup.
+Compare the runtime environment with `/config/www/.env`. If they differ,
+determine which key the application uses before supplying a value through
+`stack.env`. Reuse that effective key; changing it can make encrypted data unreadable. Preparation preserves existing configuration
 and does not generate or replace this key.
 
 Stop BookStack before quiescing MariaDB. Back up both configuration/data volumes
 and verify an isolated restore using the previous compatible images. Verify
 users, books, chapters, pages, revisions, uploads and the application migration
 after updating. Restore both volumes with the previous images on failure.
+
+The current pins select BookStack 26.09.2 and the MariaDB 11.8.9 maintenance release. The MariaDB image uses LinuxServer's official Docker Hub mirror with the same verified image index as LSCR. This keeps the existing 11.8 database series. Verify the engine patch in the isolated restore before applying it to existing data.
+
+When using Infisical or another secrets manager, stage a private local cache containing the existing `APP_KEY`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD` and `DB_PASSWORD`. Preserve their values and validate the complete Compose model before removing old env assignments. Application startup reads the staged cache without fetching secrets. Preserve the generated `/config/www/.env` as part of the application backup. The database health check runs an authenticated query with the application account and supplies its password through the child process environment. A successful server ping alone does not prove database authentication.
+
+Changing `MYSQL_ROOT_PASSWORD` in deployment settings does not update the account in an existing MariaDB volume. To repair a mismatch, preserve the configured secret and application credentials, verify a complete backup and isolated restore, and rehearse the native account change using existing administrative access. Verify password authentication, application data, grants and unrelated accounts afterward. Do not delete the database volume to apply a password.

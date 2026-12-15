@@ -1,0 +1,9 @@
+# Append this job to scrape_configs after staging its bearer credential.
+- job_name: litellm
+  scrape_interval: 30s
+  metrics_path: /metrics/
+  authorization:
+    type: Bearer
+    credentials_file: /etc/prometheus/rules/litellm_metrics_token
+  static_configs:
+    - targets: [litellm:4000]

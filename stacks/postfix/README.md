@@ -26,13 +26,37 @@ Apps send mail to this container; it then relays via your real mail provider (SE
 
 The stack uses the dedicated `mail-clients` network so explicitly attached applications can reach the relay by container name. For one-time setup and how other stacks use this relay, see [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md).
 
+## Secret delivery and recovery
+
+A secrets manager can own `RELAYHOST_USERNAME` and `RELAYHOST_PASSWORD`. Import
+existing provider credentials without rotating them during adoption. Deliver only
+these keys to a mode-0600 local cache outside Git, inside a mode-0700 directory,
+and supply it through the recorded Compose wrapper. After verifying the complete
+effective model, remove migrated assignments from `stack.env` and any separate
+`.env` mirror. Preserve sender restrictions, relay destination, TLS settings,
+network access, and DKIM keys. A plain Compose invocation cannot supply removed
+credentials; the verified cache permits startup during a secrets-manager outage.
+
+When retaining an OpenDKIM deployment on this image, set `DKIM_BACKEND=opendkim`
+explicitly before upgrading. Verify that the original signing keys and milter
+settings survive the update.
+
+Before an image update, record the active image and all persistent mounts,
+quiesce the relay, and back up its configuration, queue, and signing keys. Restore
+copies in isolation with no outbound access, check queue readability and key
+integrity, and rehearse the candidate there. Preserve existing anonymous volumes
+explicitly when adapting deployment inputs; never discard a queue to update an
+image. Compare the queue and signing keys afterward, verify native configuration
+and SMTP behavior, and retain the original compatible image for rollback. Do not
+send test mail to external recipients as an update check.
+
 ## Configuration
 
 | Item | Details |
 |------|---------|
 | **Access** | Internal only by default (no host port). Mail clients use `smtp-relay:587` on `mail-clients`. |
 | **Network** | `mail-clients` (external), limited to the relay and configured mail clients. |
-| **Image** | `boky/postfix:latest` |
+| **Image** | `boky/postfix:v5.2.1` |
 | **Env** | `ALLOWED_SENDER_DOMAINS` (recommended), `RELAYHOST` (required), optional `RELAYHOST_USERNAME`, `RELAYHOST_PASSWORD`, `POSTFIX_myhostname`, `POSTFIX_message_size_limit`, `TZ`. See `stack.env.example` and upstream docs. |
 
 ### Example: Password Pusher

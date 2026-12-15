@@ -32,8 +32,8 @@
 | ----------- | ------------------------------------------------------------------------------ |
 | **Access**  | Via Caddy (reverse-proxy to `keycloak:8080`)                                  |
 | **Network** | `ingress-sensitive` for Caddy + `mail-clients` for SMTP + default internal network for DB |
-| **Images**  | `quay.io/keycloak/keycloak:latest`, `postgres:16-alpine`                      |
-| **Storage** | `keycloak_pg_data` volume for Postgres data                                   |
+| **Images**  | Keycloak and PostgreSQL 18, using the pins in `docker-compose.yml`                      |
+| **Storage** | `keycloak_pg18_data` volume for Postgres data                                   |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `keycloak.yourdomain.com` → `keycloak:8080` |
 
 ## Integrations
@@ -60,5 +60,28 @@ For **internal-only** (Mailpit): deploy [stacks/postfix](../postfix/README.md) a
 
 ## Notes
 
-- This stack uses Postgres for persistence. For production, consider pinning a specific Keycloak image tag instead of `latest`.
+- This stack uses PostgreSQL 18 with `PGDATA=/var/lib/postgresql/data`. Changing a PostgreSQL major version requires a separate verified data migration.
 - When changing `KC_HOSTNAME` or TLS settings, restart the stack to ensure Keycloak picks up the new configuration.
+
+## Infisical secret delivery
+
+Use a dedicated Infisical project with production values in `prod:/` for database and bootstrap credentials, configured client secrets and realm signing keys. Keep password verifiers and the complete realm database in the native database.
+
+Follow [secret delivery and recovery](../../documents/INFISICAL-DELIVERY.md) when adopting the
+running deployment. Keep committed examples as placeholders. Preparation keeps
+existing runtime configuration and does not fetch secrets or start containers.
+
+Initialization and bootstrap settings apply to first setup. They do not prove
+the current account password or token works. Verify native authentication before
+marking a credential active. Preserve current accounts during migration.
+
+## Upgrades
+
+Review the [Keycloak upgrading guide](https://www.keycloak.org/docs/latest/upgrading/index.html)
+before changing the pinned release. Rehearse against an isolated PostgreSQL
+restore and test existing OIDC/SAML clients and administrative automation.
+Keycloak 26.8.2 requires the `kc-admin-api` scope and matching audience for the
+Admin REST API. Assign that scope to custom administrative clients instead of
+disabling the audience check. Preserve issuer URLs and signing identities.
+Rollback requires the matching verified database dump and prior compatible
+application image.

@@ -12,6 +12,10 @@ services:
     restart: unless-stopped
     env_file:
       - stack.env
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit_data:/data
     networks:
       - mail-clients
       - ingress-admin
@@ -29,3 +33,6 @@ networks:
   ingress-admin:
     name: ingress-admin
     external: true
+
+volumes:
+  mailpit_data:

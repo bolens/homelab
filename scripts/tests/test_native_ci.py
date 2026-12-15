@@ -286,14 +286,14 @@ class MandatoryCoverageTests(unittest.TestCase):
     def test_dotnet_prerequisite_refuses_absent_or_wrong_compilers(self):
         with patch.object(DOTNET.shutil, 'which', return_value=None), self.assertRaises(RuntimeError):
             DOTNET.prerequisite()
-        for sdk in ('9.0.1', '10.0.403'):
+        for sdk in ('9.0.1', '10.0.404'):
             with self.subTest(sdk=sdk), \
                     patch.object(DOTNET.shutil, 'which', return_value='/tool'), \
                     patch.object(DOTNET.subprocess, 'check_output', side_effect=[sdk, 'v26.7.0']), \
                     self.assertRaises(RuntimeError):
                 DOTNET.prerequisite()
         with patch.object(DOTNET.shutil, 'which', return_value='/tool'), \
-                patch.object(DOTNET.subprocess, 'check_output', side_effect=['10.0.404', 'v26.7.0']):
+                patch.object(DOTNET.subprocess, 'check_output', side_effect=['10.0.405', 'v26.7.0']):
             DOTNET.prerequisite()
 
     def test_native_core_and_explicit_sdk_jdk_lanes_are_unconditional(self):

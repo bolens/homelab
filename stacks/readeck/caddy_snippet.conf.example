@@ -1,0 +1,26 @@
+(readeck_authenticated) {
+    route {
+        request_header -X-Authentik-*
+        reverse_proxy readeck:8000 {
+            header_up Host {host}
+            header_up X-Forwarded-Proto https
+            header_up X-Forwarded-Host {host}
+            transport http {
+                versions 1.1
+            }
+        }
+    }
+}
+
+# Whole-site authentication includes the reader, fetching endpoints and admin UI.
+# Native OIDC callback: /login/oidc. Protect the whole hostname with edge access.
+http://readeck.example.com {
+    import readeck_authenticated
+}
+
+readeck.example.com {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+    import readeck_authenticated
+}

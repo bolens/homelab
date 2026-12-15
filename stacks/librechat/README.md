@@ -106,6 +106,24 @@ Configure providers in Settings → Endpoints after login.
 - Multiple search providers
 - Customizable reranking
 
+To use LiteLLM's `searxng-web` and local BGE reranker from the composer, enable
+the `litellm-local` MCP server. Merge
+`config/litellm-tools.yaml.example` into the private LibreChat configuration.
+Store `LITELLM_SEARCH_API_KEY` and `LITELLM_RERANK_API_KEY` in the LibreChat
+Infisical project's `prod:/`. Scope the first key to `searxng-web` and the
+second to `bge-reranker-v2-m3` on `/v1/rerank`.
+
+Run `python3 stage-infisical-tools.py PROJECT_ID --output .secrets/infisical-litellm-tools.env`
+with an authenticated Infisical CLI. Include
+`docker-compose.litellm-tools.yml` alongside the base Compose file and
+redeploy LibreChat. The cache is kept private for restarts.
+
+Select **litellm-local** under **MCP Servers** in the composer. The
+`local_web_search` tool returns source links and reranks search snippets
+locally. Set `max_results` to a number from 1 to 20. The default is 3.
+Use `local_rerank` to rank supplied text passages independently. These tools
+use snippets and do not retrieve full pages.
+
 #### Image generation
 - DALL-E 3/2
 - Stable Diffusion
@@ -207,6 +225,14 @@ This stack does not expose host ports; use a reverse proxy (Caddy, Nginx, Traefi
 ## Documentation
 
 For more information, visit: https://www.librechat.ai/docs
+
+## Updates
+
+Compose pins v0.8.8 from the upstream `ghcr.io/librechat-ai/librechat` registry. The former personal namespace no longer receives new releases.
+
+MongoDB 8.3.13 and Redis 8.10.3 are pinned by digest. The application requires stable `CREDS_KEY` and `CREDS_IV` values for stored provider credentials. Generate them only for a new deployment or after proving the prior deployment had no encryption values and no stored encrypted credentials. Preparation preserves existing configuration and does not generate replacement keys.
+
+Before upgrading from v0.8.7, verify an isolated MongoDB restore and complete application-file backup, including persisted encryption credentials. Keep existing JWT values, `CREDS_KEY`, `CREDS_IV`, and generated credential files. With the application stopped, run the new image's `migrate:tenant-indexes:dry-run` script, review its result, then apply `migrate:tenant-indexes` before startup. Preserve providers, users, conversations, messages, and files. Follow the [upstream upgrade guidance](https://www.librechat.ai/docs/configuration/upgrade) and retain a compatible database backup for rollback.
 
 ## Optional ChatGPT OAuth through LiteLLM
 

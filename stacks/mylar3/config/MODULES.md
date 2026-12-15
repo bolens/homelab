@@ -15,6 +15,8 @@ Mylar's package; adapters and tests stay in the build stage.
 | Exhausted mirrors | `patch_ddl_exhaustion.py` | `test_ddl_exhaustion.py` |
 | Transient mirror lookup failures | `patch_ddl_mirror_retries.py` | `test_ddl_mirror_retries.py` |
 | Shared media writer ownership | `patch_media_writers.py` | `media_writer.py`, `native_writers.py`; lock, crash-fence and native admission tests |
+| Background search and DDL admission | `patch_queue_admission.py` | `queue_admission.py`, `test_queue_admission.py`; enter native admission before workflow locks and retain refused queue work |
+| Deterministic worker scheduling | `patch_writer_turn.py` | `writer_turn.py`, `test_writer_turn.py`; bounded original requests, cooperative native yielding, no added publication rights |
 | ComicTagger backend preference and availability | `patch_tagger_backend.py` | `tagger_backend.py`, `test_tagger_backend.py`; follows observer and handoff adapters |
 | Native tagger result ownership | `patch_tagger_handoff.py` | `tagger_handoff.py`, `test_tagger_handoff.py`; follows native processing and monitoring adapters |
 | ComicTagger timeout | `patch_tagger_timeout.py` | `test_tagger_timeout.py` |

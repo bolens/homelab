@@ -1,0 +1,8 @@
+# Optional transport for an ingress proxy on another host. Never bind all interfaces.
+services:
+  navidrome:
+    ports:
+      - target: 4533
+        published: "${NAVIDROME_TRANSPORT_PORT:-4533}"
+        host_ip: "${NAVIDROME_TRANSPORT_IP:?Set a private transport address}"
+        protocol: tcp

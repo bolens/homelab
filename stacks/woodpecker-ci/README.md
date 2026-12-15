@@ -52,7 +52,7 @@
 | ----------- | ------------------------------------------------------------------------------------ |
 | **Access**  | Via Caddy (reverse-proxy to `woodpecker-server:8000`)                                |
 | **Network** | `ingress-admin` for Caddy + default internal network for Postgres and agent          |
-| **Images**  | `woodpeckerci/woodpecker-server:v3`, `woodpeckerci/woodpecker-agent:v3`, `postgres:18-alpine` (`:latest` was removed upstream; pin `v3.x.y` if you want a fixed patch) |
+| **Images**  | `woodpeckerci/woodpecker-server:v3.21.0`, `woodpeckerci/woodpecker-agent:v3.21.0`, `postgres:18.7-alpine`, pinned by digest |
 | **Storage** | `woodpecker_pg18_data` (DB), `woodpecker_agent_data` (agent identity)                     |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `woodpecker-ci.yourdomain.com` or `ci.yourdomain.com` → `woodpecker-server:8000` |
 
@@ -175,7 +175,7 @@ holds the host Docker socket alongside it.
 
 The [publisher broker contract](publisher-broker/README.md) defines a separately
 selected `docker-compose.publisher-broker.yml` override for native GitHub
-publication. It authenticates exact Woodpecker 3.20.1 extension signatures and
+publication. It authenticates exact Woodpecker 3.21.0 extension signatures and
 returns short-lived, source-bound publication leases for the four configured
 repositories. Publisher helpers redeem them immediately before use through the
 existing HTTPS ingress; queueing does not consume the GitHub token lifetime.
@@ -209,7 +209,7 @@ directory and recreate only `publisher-broker` under an authorized deployment.
 
 ## Optional CI-only no-swap ancestor
 
-The [patched-agent contract](agent-patches/README.md) adds an administrator-only
+The [patched-agent contract](patches/README.md#ci-only-cgroup-parent) adds an administrator-only
 Docker cgroup parent while preserving the existing workflow-network creation fix.
 The optional `docker-compose.cgroup-parent.yml.example` and host slice are
 inactive by default. They do not
@@ -221,3 +221,75 @@ Some runc/systemd combinations can lose a child's zero swap ceiling on a manager
 reload. A CI-only ancestor with `MemorySwapMax=0` keeps the effective swap ceiling
 zero even if a descendant's own ceiling becomes unlimited. Verify the actual
 ancestor chain. Docker `HostConfig` alone is insufficient evidence.
+
+## Patched images and libvirt runners
+
+This deployment can run upstream Woodpecker with the local fixes in
+[`patches/`](patches/): an accepted `network_mode` schema entry for the server,
+and Docker backend workflow-network creation plus an optional
+`WOODPECKER_BACKEND_DOCKER_CGROUP_PARENT` for agents. A private
+`docker-compose.override.yml` selects the resulting `localhost/` images. Agents
+may also run in libvirt guests, each as a `woodpecker-agent.service` unit that
+pins its image ID. The [`upgrade/`](upgrade/) tools repeat that whole update
+for a new release.
+
+[`patches/README.md`](patches/README.md) describes each patch and the
+cgroup parent's host-slice and qualification requirements.
+`runner` manages guests whose agent runs as a systemd unit. A guest started
+from the [VM agent Compose example](agent-vm/README.md) is updated through that
+Compose project instead.
+
+| Tool | Runs as | Does |
+| --- | --- | --- |
+| `woodpecker_upgrade.py prepare` | operator | Ports the patches onto `v<version>`, runs the affected Go tests and builds static binaries. The server build includes the release archive's web UI. Base images are pinned by digest, and image contexts are written with a `receipt.json`. |
+| `host.sh images\|backup\|upgrade\|unpause` | root on the server host | Builds and verifies the images, takes a Restic recovery point and test-restores it, then pauses agents, drains and switches images. |
+| `woodpecker_upgrade.py runner` | libvirt user | Stages, switches, rolls back or reports the agent in a runner guest through the QEMU guest agent. |
+
+`host.sh` reads compose files, env files and containers from the running
+stack's labels, so it reuses the deployment's own override and secret caches.
+Keep the operation directory private (for example under
+`~/.local/state/`) and outside this repository.
+
+```sh
+cd stacks/woodpecker-ci/upgrade
+W=~/.local/state/woodpecker-upgrade-3.22.0
+
+# 1. Build. A Go toolchain satisfying upstream go.mod must be on PATH.
+./woodpecker_upgrade.py prepare --version 3.22.0 --workdir "$W"
+
+# 2. Preflight, images and verified recovery point (root, server host).
+sudo ./host.sh check
+sudo ./host.sh images "$W"
+sudo ./host.sh backup "$W"
+
+# 3. Stage agent images in every runner guest while CI keeps running.
+./woodpecker_upgrade.py runner stage --domain RUNNER_DOMAIN --workdir "$W"
+./woodpecker_upgrade.py runner stage --domain RUNNER_DOMAIN --workdir "$W" \
+  --uri qemu+ssh://RUNNER_HOST/system
+
+# 4. Pause scheduling, drain, switch PostgreSQL/server/local agent.
+sudo ./host.sh upgrade "$W"
+
+# 5. Switch each runner (it stays idle while scheduling is paused), then resume.
+./woodpecker_upgrade.py runner switch --domain RUNNER_DOMAIN --workdir "$W"
+sudo ./host.sh unpause "$W"
+```
+
+`prepare` stops on a patch conflict and leaves the clone in `$W/src`. Resolve
+it, finish with `git am --continue`, rerun `prepare`, and store the refreshed
+series with `woodpecker_upgrade.py export-patches --version VERSION --src "$W/src"
+--author "NAME <ID+NAME@users.noreply.github.com>"`. Drop a patch once upstream
+includes it.
+
+`host.sh check` reports any running service whose configuration differs from
+the files by more than its image. Review real differences. Accept intended ones
+with `WP_ACCEPT_DRIFT=service,...`. The drain ignores workflows still marked
+`running` past `WP_STALE_HOURS` (default 6). These are stale records beyond
+the maximum pipeline timeout. `upgrade` restores the override and scheduling
+if it fails before the switch completes. A stopped local agent stays stopped.
+
+Rollback: `runner rollback` restores a guest's previous unit and image. Copy
+`$W/host/override.before` over the override, then recreate the server. New
+releases can add database migrations, so return to an older server only with
+the database restored from the recorded Restic snapshot in
+`$W/host/backup.json`.
