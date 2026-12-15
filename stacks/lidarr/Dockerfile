@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS patch-build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS patch-build
 
 ARG LIDARR_VERSION=3.1.6.5079
 ARG LIDARR_COMMIT=da7b4dfb1a9e7e1d6625c2dbc3fff96971ab26bd

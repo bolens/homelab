@@ -1,4 +1,4 @@
-FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805dbc3ec26323cc0c78d3c132596efe5ef AS tagger-build
+FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS tagger-build
 # Modern alone uses CPython 3.13, compiled against this same Jammy ABI/ICU.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -52,9 +52,9 @@ COPY config/fetch_tagger_sources.py /tmp/fetch_ddl_sources.py
 RUN python3 /tmp/fetch_ddl_sources.py /tmp/ddl-sources.json /opt/ddl-transport/sources
 COPY ddl-NOTICES.md /opt/ddl-transport/NOTICES.md
 
-FROM ghcr.io/bolens/archiving-utils@sha256:204ce37e88a75c09b009fc6142da259857900b223c4af86a06ef7162a3899501 AS archive-verifier
+FROM ghcr.io/bolens/archiving-utils@sha256:14cc3aa73e2bdf33897a2b7ab909e7c5b4cc0aa42e9b0dee15a3626e59c05660 AS archive-verifier
 
-FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805dbc3ec26323cc0c78d3c132596efe5ef AS libarchive-build
+FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS libarchive-build
 # Release tarball digest is published by the official v3.8.9 release asset.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -79,7 +79,7 @@ RUN python3 -c "import hashlib,urllib.request; data=urllib.request.urlopen('http
     && rm -rf /opt/libarchive/include /opt/libarchive/lib/pkgconfig /opt/libarchive/share/man \
     && rm -f /opt/libarchive/lib/*.la
 
-FROM lscr.io/linuxserver/mylar3:latest@sha256:08db04be13a3536a18aae2d1b455b805dbc3ec26323cc0c78d3c132596efe5ef AS pdf-runtime
+FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS pdf-runtime
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends poppler-utils libarchive13=3.6.0-1ubuntu1.9 \
