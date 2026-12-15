@@ -1,0 +1,132 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: bolens <1218380+bolens@users.noreply.github.com>
+Date: Fri, 6 Nov 2026 14:24:35 -0700
+Subject: [PATCH] fix(schema): accept existing container network mode
+
+---
+ pipeline/frontend/yaml/linter/linter_test.go  | 30 +++++++++++++++++++
+ .../frontend/yaml/linter/schema/schema.json   | 13 ++++++++
+ .../yaml/linter/schema/schema_test.go         | 24 +++++++++++++++
+ 3 files changed, 67 insertions(+)
+
+diff --git a/pipeline/frontend/yaml/linter/linter_test.go b/pipeline/frontend/yaml/linter/linter_test.go
+index 66a8434..ee19794 100644
+--- a/pipeline/frontend/yaml/linter/linter_test.go
++++ b/pipeline/frontend/yaml/linter/linter_test.go
+@@ -26,6 +26,36 @@ import (
+ 	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/linter"
+ )
+ 
++func TestNetworkModeTrust(t *testing.T) {
++	t.Parallel()
++
++	configurations := []string{
++		`steps: {build: {image: alpine, commands: ["true"], network_mode: MODE}}`,
++		`steps: {build: {image: alpine}}` + "\n" + `services: {database: {image: alpine, network_mode: MODE}}`,
++	}
++	for _, configuration := range configurations {
++		for _, mode := range []string{"none", "host", "container:example"} {
++			for _, trusted := range []bool{false, true} {
++				config := "when: {event: push}\n" + strings.ReplaceAll(configuration, "MODE", mode)
++				workflow, err := yaml.ParseString(config)
++				require.NoError(t, err)
++				err = linter.New(linter.WithTrusted(linter.TrustedConfiguration{Network: trusted})).Lint([]*linter.WorkflowConfig{{
++					File: "network.yml", RawConfig: config, Workflow: workflow,
++				}})
++				if trusted || mode == "none" {
++					require.NoError(t, err, "network_mode=%s trusted=%t must have no schema warning", mode, trusted)
++					continue
++				}
++				require.Error(t, err)
++				lintErrors := errors.GetPipelineErrors(err)
++				require.Len(t, lintErrors, 1, "only the trust restriction should fail, not the schema")
++				assert.Equal(t, "Insufficient trust level to use `network_mode`", lintErrors[0].Message)
++				assert.False(t, lintErrors[0].IsWarning, "network trust remains a blocking error")
++			}
++		}
++	}
++}
++
+ func TestLint(t *testing.T) {
+ 	testdatas := []struct{ Title, Data string }{{
+ 		Title: "map", Data: `
+diff --git a/pipeline/frontend/yaml/linter/schema/schema.json b/pipeline/frontend/yaml/linter/schema/schema.json
+index 5fe8d29..7749d6c 100644
+--- a/pipeline/frontend/yaml/linter/schema/schema.json
++++ b/pipeline/frontend/yaml/linter/schema/schema.json
+@@ -399,6 +399,9 @@
+         "failure": {
+           "$ref": "#/definitions/step_failure"
+         },
++        "network_mode": {
++          "$ref": "#/definitions/step_network_mode"
++        },
+         "backend_options": {
+           "$ref": "#/definitions/step_backend_options"
+         },
+@@ -457,6 +460,9 @@
+         "failure": {
+           "$ref": "#/definitions/step_failure"
+         },
++        "network_mode": {
++          "$ref": "#/definitions/step_network_mode"
++        },
+         "backend_options": {
+           "$ref": "#/definitions/step_backend_options"
+         }
+@@ -716,6 +722,10 @@
+       "enum": ["fail", "ignore", "cancel"],
+       "default": "fail"
+     },
++    "step_network_mode": {
++      "description": "Container network mode. The none mode disables networking; other modes require Trusted Network permission.",
++      "type": "string"
++    },
+     "step_backend_options": {
+       "description": "Advanced options for the different agent backends. Read more: https://woodpecker-ci.org/docs/usage/workflow-syntax#backend_options",
+       "type": "object",
+@@ -1046,6 +1056,9 @@
+           "enum": ["fail", "ignore"],
+           "default": "fail"
+         },
++        "network_mode": {
++          "$ref": "#/definitions/step_network_mode"
++        },
+         "backend_options": {
+           "$ref": "#/definitions/step_backend_options"
+         },
+diff --git a/pipeline/frontend/yaml/linter/schema/schema_test.go b/pipeline/frontend/yaml/linter/schema/schema_test.go
+index d04b513..92a37e2 100644
+--- a/pipeline/frontend/yaml/linter/schema/schema_test.go
++++ b/pipeline/frontend/yaml/linter/schema/schema_test.go
+@@ -28,6 +28,30 @@ import (
+ 	"go.woodpecker-ci.org/woodpecker/v3/pipeline/frontend/yaml/linter/schema"
+ )
+ 
++func TestNetworkModeSchema(t *testing.T) {
++	t.Parallel()
++
++	configurations := []string{
++		`steps: {build: {image: alpine, commands: ["true"], network_mode: %s}}`,
++		`steps: {build: {image: alpine, settings: {message: test}, network_mode: %s}}`,
++		`steps: [{name: build, image: alpine, commands: ["true"], network_mode: %s}]`,
++		`steps: {build: {image: alpine}}` + "\n" + `services: {database: {image: alpine, network_mode: %s}}`,
++		`steps: {build: {image: alpine}}` + "\n" + `services: [{name: database, image: alpine, network_mode: %s}]`,
++	}
++	for _, configuration := range configurations {
++		for _, mode := range []string{`none`, `host`, `bridge`, `"container:example"`, `""`} {
++			configErrors, err := schema.LintString(fmt.Sprintf(configuration, mode))
++			require.NoError(t, err, "network_mode %s: %v", mode, configErrors)
++			assert.Empty(t, configErrors)
++		}
++		for _, mode := range []string{`true`, `42`, `[none]`, `{mode: none}`, `null`} {
++			configErrors, err := schema.LintString(fmt.Sprintf(configuration, mode))
++			require.Error(t, err, "non-string network_mode %s must be rejected", mode)
++			assert.NotEmpty(t, configErrors)
++		}
++	}
++}
++
+ func TestSchema(t *testing.T) {
+ 	t.Parallel()
+ 
