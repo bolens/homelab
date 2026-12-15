@@ -28,6 +28,32 @@ Set the output as `PWPUSH_MASTER_KEY` in `stack.env`. Alternatively, generate a 
 
 The stack uses a **named volume** for the SQLite database and file uploads, so it works when deployed from Portainer.
 
+## Infisical delivery
+
+Use a dedicated Infisical project with the existing `PWPUSH_MASTER_KEY` and,
+when configured, `SECRET_KEY_BASE` in `prod:/`. The master key decrypts stored
+pushes and the session key signs cookies. Preserve both values during adoption.
+
+Stage those assignments from Infisical into `secrets/infisical.env`. Use a
+mode-`0700` directory and a mode-`0600` file containing one literal
+`KEY=value` assignment per line. The override requires Docker Compose 2.30
+or later and reads the file in raw mode, so omit quotes and escaping.
+Verify exact read-back and the resolved service environment privately before
+removing the assignments from `stack.env` or its mirrors.
+
+```bash
+docker compose --env-file stack.env -f docker-compose.yml \
+  -f docker-compose.infisical.yml up -d
+```
+
+For the CLI's default file discovery, link `docker-compose.override.yml` to
+`docker-compose.infisical.yml` if no local override exists. If you already
+have a local override, add the required env-file binding there and preserve
+its other settings. Include the active override in explicit `-f` invocations.
+Preparation copies the settings template. Stage credentials before deployment.
+Use the accepted private cache for offline recreation and refresh it using the
+[Infisical delivery workflow](../../documents/INFISICAL-DELIVERY.md).
+
 ## Configuration
 
 | Item | Details |

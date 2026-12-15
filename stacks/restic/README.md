@@ -40,7 +40,7 @@ dead-man callback path to Uptime Kuma.
 3. **Run a manual backup (optional)**:
 
    ```bash
-   docker compose exec restic restic backup /data/docker /data/appdata /data/media
+   docker compose exec restic restic backup /data/docker /data/appdata
    ```
 
 4. **Let the scheduler run**
@@ -53,6 +53,23 @@ dead-man callback path to Uptime Kuma.
    Successful, incomplete, and failed backup runs update the `Restic Backup`
    push monitor in Uptime Kuma. The default daily schedule uses a 26-hour
    heartbeat grace period.
+
+## Application maintenance backups
+
+Follow [Backup and recovery](../../documents/BACKUP-AND-RECOVERY.md): use normal
+Restic snapshots of app data, including configuration, databases, caches, required
+dumps and operational state. Include app-data binds outside the usual volume root.
+Do not copy libraries, completed downloads or held original payloads into backup
+trees or include them in maintenance snapshots. Verify media in place with hashes
+and inventories.
+
+Check the effective sources before invoking the image's `backup` wrapper. Its
+fallback can select all of `/data`; a mounted media tree must not become an
+accidental backup source. Use explicit app-data paths for a manual Restic command.
+Local mode already excludes media. Record the actual snapshot ID, verify covered
+paths and perform a bounded isolated app-data restore before relying on it.
+After acceptance, remove database staging, disposable restores and obsolete
+operation-owned artifacts. Keep normal Restic retention and unresolved evidence.
 
 ## Local backup disk
 
@@ -161,3 +178,9 @@ Set these in `stack.env` (see `stack.env.example` for comments and examples):
 A successful host mount unit does not prove an older container sees that filesystem. Compare host and container reads of the existing repository's `keys` and `snapshots` directories. If the host is readable but only the container returns I/O errors, investigate a stale bind mount across automount activation before treating the disk as lost. Never initialize a replacement repository or create a local directory over a missing mount.
 
 With no backup running and `RUN_ON_STARTUP=false`, record the current image, environment and snapshot IDs through a fresh read-only mount. Stop the scheduler, back up and verify its complete cache/configuration in an isolated copy, then start the same container to refresh its mount namespace. Verify native repository reads and the exact snapshot ID set. Preserve its schedule, retention, exclusions and heartbeat settings, and do not trigger a backup as part of this mount repair. If fresh host reads fail too, stop here and diagnose storage instead.
+
+## Secrets manager delivery
+
+Stage the existing `RESTIC_PASSWORD`, storage access credentials, and `UPTIME_KUMA_RESTIC_PUSH_TOKEN` from Infisical in a mode-0600 local cache before deployment. Verify exact read-back and the complete effective Compose model before removing old env assignments. Keep the owning local-repository overrides, source mounts, schedule, and retention settings. Existing root-only overrides retain their permissions, so configuration rendering may require the same privilege as deployment. Preparation does not retrieve or rotate credentials.
+
+Retain an independent recovery copy of the repository encryption password. Do not make recovery depend on starting Infisical or reading the encrypted repository first. Startup uses the staged cache locally. Verify repository access and a bounded restore after delivery changes. Credential extraction does not authorize a new backup, retention run, prune, repository migration, or snapshot deletion.

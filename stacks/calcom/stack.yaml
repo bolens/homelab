@@ -59,7 +59,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Optional Infisical cache delivery preserves existing signing and encryption keys.'
 runtime_security:
   privileged_services: []
   host_network_services: []

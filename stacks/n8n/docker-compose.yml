@@ -38,7 +38,7 @@ services:
   n8n:
     labels:
       logging: "true"
-    image: docker.n8n.io/n8nio/n8n:latest@sha256:f5140088385af2d4e681e177d8264bcb41e8fe126062030c5c65cd8f3e1605e1
+    image: docker.n8n.io/n8nio/n8n:2.46.6@sha256:8602f5dfacbe2c931eeafd010de0e68182310e9f309921e780ab69182e92b3ae
     container_name: n8n
     restart: unless-stopped
     volumes:

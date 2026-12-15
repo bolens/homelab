@@ -137,6 +137,9 @@ def catalog_destination(worker, database, matched):
 
 
 class Packs:
+    # Confirmed, fully cleaned captures only read archives and prepare a report.
+    CLEANED_REPORT_ONLY = 1
+
     def __init__(self, maintenance):
         self.m = maintenance
         self.worker = maintenance.worker

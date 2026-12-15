@@ -17,30 +17,54 @@ services:
       - PGID=${PGID:-1000}
       - TZ=${TZ:-America/Denver}
       - VERSION=${PLEX_VERSION:-latest}
+      # CDI can inject NVIDIA libraries in /usr/lib, outside Plex's defaults.
+      - LD_LIBRARY_PATH=/usr/lib
+      - NVIDIA_VISIBLE_DEVICES=all
     # Plex needs the host's LAN interface for correct discovery and Remote
     # Access advertisement. Bridge mode makes Plex publish a container-only IP.
     network_mode: host
+    # Resolve current driver libraries on every start via NVIDIA JIT-CDI.
+    runtime: nvidia
     volumes:
       - plex_config:/config
       - plex_transcode:/transcode
       - ./config/10-fix-volume-ownership.sh:/custom-cont-init.d/10-fix-volume-ownership.sh:ro
-      - "${PLEX_TV_PATH:-/mnt/unraid/media/tv}:/data/tv"
-      - "${PLEX_MOVIES_PATH:-/mnt/unraid/media/movies}:/data/movies"
-      - "${PLEX_MUSIC_PATH:-/mnt/unraid/media/music}:/data/music"
-      - "${PLEX_AUDIOBOOKS_PATH:-/mnt/unraid/media/audiobooks}:/data/audiobooks:ro"
+      - type: bind
+        source: ${PLEX_TV_PATH:-/mnt/unraid/media/tv}
+        target: /data/tv
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PLEX_MOVIES_PATH:-/mnt/unraid/media/movies}
+        target: /data/movies
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PLEX_MUSIC_PATH:-/mnt/unraid/media/music}
+        target: /data/music
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PLEX_AUDIOBOOKS_PATH:-/mnt/unraid/media/audiobooks}
+        target: /data/audiobooks
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:32400/identity"]
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS --max-time 5 http://127.0.0.1:32400/identity >/dev/null &&
+          stat -t /data/tv /data/movies /data/music /data/audiobooks >/dev/null &&
+          for dir in /data/dvr /data/photos; do
+            if grep -Fq " $$dir " /proc/self/mountinfo; then
+              stat -t "$$dir" >/dev/null || exit 1;
+            fi;
+          done
       interval: 60s
       timeout: 10s
       retries: 3
       start_period: 60s
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
 
   plex-network-proxy:
     labels:

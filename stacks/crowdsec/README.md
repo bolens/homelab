@@ -131,8 +131,41 @@ For **Cloudflare edge protection**, use the **Cloudflare Workers bouncer** so Cr
 
 Stacks → Add stack → **Repository** → Compose path `stacks/crowdsec/docker-compose.yml`. Add env vars from `stack.env.example` if needed. Set **`CROWDSEC_ACQUIS_PATH`** to the **absolute path** to your `acquis.yaml` on the host (e.g. `/home/youruser/.config/crowdsec/acquis.yaml`), since the default uses `$HOME` which is not set in Portainer's environment. Deploy; LAPI is reached via Caddy (https://crowdsec.yourdomain.com or your internal hostname) or from containers on the same Docker network at `http://crowdsec:8080`.
 
+## Optional Gotify local-remediation notifications
+
+Create a dedicated `security-decisions` Gotify application. Copy
+`gotify-notification.yaml.example` explicitly into the private notification
+directory as `gotify_local.yaml`, replacing only the application token. Both
+services already use `ingress-admin`; no published port or firewall change is
+needed. Preparation does not enable this example.
+
+The template sends one valid JSON object per batch, with a count and scenario
+names. It omits source request logs and headers. Batches wait up to 30 seconds or
+flush at 10 alerts. Add `gotify_local` exactly once to the `notifications` list of
+each existing remediation profile that should notify. Preserve all existing
+filters, decision types, durations, profile order and `on_success` behavior. The
+default IP/range profiles are mutually exclusive and stop after a match, avoiding
+duplicate sends for one alert. Keep service availability with existing monitoring.
+
+Back up configuration and application-consistent SQLite state, verify isolated
+copies, then validate with `crowdsec -t`. Use
+`cscli notifications test gotify_local` to exercise only the new sender and check
+the corresponding Gotify receipt before activation. This notification-only test
+does not require reinjecting alerts or creating a ban. Restart the existing engine
+to load notification routing, then verify its health, profile policy, original
+data and application tokens. Preserve existing decision and bouncer state. Remove
+only operation-created backup and restore copies after successful verification.
+
 ## References
 
 - CrowdSec product overview: https://www.crowdsec.net/  
 - CrowdSec Docker install docs: https://docs.crowdsec.net/u/getting_started/installation/docker/  
   - Docker data source docs: https://docs.crowdsec.net/docs/next/log_processor/data_sources/docker/
+
+## Infisical secret delivery
+
+Use a dedicated Infisical project with production values in `prod:/` for local and central API credentials plus credentials in enabled notification integrations. Preserve native machine and bouncer records, acquisitions and notification policy.
+
+Follow [secret delivery and recovery](../../documents/INFISICAL-DELIVERY.md) when adopting the
+running deployment. Keep committed examples as placeholders. Preparation keeps
+existing runtime configuration and does not fetch secrets or start containers.

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download router log</title>
+<main>
+  <h1>Download router log</h1>
+  <p id="status" role="status">Preparing your log download…</p>
+  <p><a id="download" download="syslog.txt" hidden>Download syslog.txt again</a></p>
+  <p><button id="retry" type="button" hidden>Retry</button></p>
+  <p><a href="/Main_LogStatus_Content.asp">Back to General Log</a></p>
+  <noscript>JavaScript is required to download the log. You can also copy the text from General Log.</noscript>
+</main>
+<script type="module" src="/__router_log_download.mjs"></script>
+</html>

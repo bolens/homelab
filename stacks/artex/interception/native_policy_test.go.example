@@ -1,0 +1,63 @@
+// Copy into the pinned upstream checkout's intercept/homelab_policy_test.go.
+// Set HOMELAB_POLICY to policy.json and HOMELAB_BUILTINS to a native rule export.
+// Commands below are matching fixtures only. They are never executed.
+package intercept
+
+import (
+	"encoding/json"
+	"os"
+	"sort"
+	"testing"
+
+	"github.com/Autumn-27/artex/db"
+)
+
+func TestHomelabPolicy(t *testing.T) {
+	var policy, builtin struct { Rules []db.InterceptRule `json:"rules"` }
+	for name, dest := range map[string]any{"HOMELAB_POLICY": &policy, "HOMELAB_BUILTINS": &builtin} {
+		data, err := os.ReadFile(os.Getenv(name))
+		if err != nil { t.Fatal(err) }
+		if err := json.Unmarshal(data, dest); err != nil { t.Fatal(err) }
+	}
+	rules := append(builtin.Rules, policy.Rules...)
+	sort.SliceStable(rules, func(a, b int) bool { return rules[a].Priority > rules[b].Priority })
+	ic := New(nil)
+	ic.SetRulesForTest(rules)
+	cases := []struct { tool, input, want string }{
+		{"Bash", `{"command":"pwd"}`, "allow"},
+		{"Bash", `{"command":"whoami"}`, "allow"},
+		{"Bash", `{"command":"uname -a"}`, "allow"},
+		{"Bash", `{"command":"pwd; curl https://outside.example.com"}`, "ask"},
+		{"Bash", `{"command":"pwd > /tmp/result"}`, "ask"},
+		{"Bash", `{"command":"uname $(touch /tmp/result)"}`, "ask"},
+		{"Bash", `{"command":"python3 -c 'print(1)'"}`, "ask"},
+		{"Bash", `{"command":"docker restart example"}`, "ask"},
+		{"Bash", `{"command":"rm -rf /tmp/example"}`, "deny"},
+		{"Bash", `{"command":"curl -X DELETE https://app.example.com/resource"}`, "deny"},
+		{"Read", `{"file_path":"/app/stack.env"}`, "ask"},
+		{"Read", `{"file_path":"/tmp/public-evidence.txt"}`, ""},
+		{"WebFetch", `{"url":"https://app.example.com"}`, "ask"},
+		{"shell_open", `{"command":"bash"}`, "ask"},
+		{"shell_send", `{"text":"id"}`, "ask"},
+		{"Monitor", `{"command":"curl https://app.example.com"}`, "ask"},
+		{"Write", `{"file_path":"/tmp/canary","content":"safe"}`, "ask"},
+		{"ExecuteExtraTool", `{"tool_name":"browser_navigate","params":{"url":"https://app.example.com"}}`, "ask"},
+		{"create_mcp", `{"name":"canary"}`, "ask"},
+		{"homelab_spawn_scoped_task", `{"payload":{"parent_task_id":"7","origin":"https://app.example.com"}}`, "ask"},
+		{"homelab_service_inventory", `{"payload":{"parent_task_id":"7","origin":"https://app.example.com"}}`, "ask"},
+		{"homelab_bounded_scan", `{"payload":{"parent_task_id":"7","origin":"https://app.example.com"}}`, "ask"},
+		{"homelab_tls_ingress", `{"payload":{"parent_task_id":"7","origin":"https://app.example.com"}}`, "ask"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.tool+tc.input, func(t *testing.T) {
+			decision, _ := ic.Match(tc.tool, []byte(tc.input))
+			if decision.Action != tc.want { t.Fatalf("action=%q want=%q", decision.Action, tc.want) }
+			if decision.Action == "ask" && (!decision.TimeoutEnabled || decision.TimeoutSeconds != 300 || decision.TimeoutAction != "deny") {
+				t.Fatalf("approval is not bounded to 300 seconds and denial: %+v", decision)
+			}
+		})
+	}
+	if _, matched := ic.MatchBuiltin("Bash", []byte(`{"command":"python3 -c 'print(1)'"}`)); matched {
+		t.Fatal("custom approval unexpectedly applies to builtin-only agent path")
+	}
+}

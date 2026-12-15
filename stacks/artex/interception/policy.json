@@ -1,0 +1,177 @@
+{
+  "source_commit": "ac5e714eb69f869891ec2ca12fbcaebd265d1d7f",
+  "rules": [
+    {
+      "name": "Homelab / sensitive material",
+      "enabled": true,
+      "priority": 75,
+      "match_target": "tool_input",
+      "match_type": "regex",
+      "pattern": "(?i)(/run/secrets|/\\.ssh/|/\\.aws/|/\\.kube/|/etc/shadow|\\.env\\b|stack\\.env|private[ _-]?key|client[ _-]?secret|access[ _-]?token|infisical|restic|/backups?\\b|/media\\b|/libraries\\b)",
+      "action": "ask",
+      "message": "Approve the exact secret, backup or library access and its purpose. Use metadata and redacted evidence. Never export production secret values.",
+      "timeout_enabled": true,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / account and deployment changes",
+      "enabled": true,
+      "priority": 70,
+      "match_target": "tool_input",
+      "match_type": "regex",
+      "pattern": "(?i)\\b(password|credential|rotation|rotate|useradd|usermod|passwd|systemctl|kubectl|terraform|ansible|docker|podman|helm|retention|garbage.collection|registry|harbor)\\b",
+      "action": "ask",
+      "message": "Approve the exact account, deployment, registry or retention operation. Preserve production data, tags and credentials. Use a designated canary project for write tests.",
+      "timeout_enabled": true,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / tool and scope administration",
+      "enabled": true,
+      "priority": 65,
+      "match_target": "tool_name",
+      "match_type": "regex",
+      "pattern": "^(create_custom_tool|update_custom_tool|create_mcp|update_mcp|add_task_scope|add_company_scope|set_constraints|spawn_task)$",
+      "action": "ask",
+      "message": "Approve tool installation, scope or constraint changes explicitly. An existing task does not authorize another task or additional targets.",
+      "timeout_enabled": true,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / identity pwd",
+      "enabled": true,
+      "priority": 20,
+      "match_target": "tool_input",
+      "match_type": "argv",
+      "pattern": "[\"pwd\"]",
+      "action": "allow",
+      "message": "Allow one parsed identity command only. Compound commands, redirections and substitutions require review.",
+      "timeout_enabled": false,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / identity whoami",
+      "enabled": true,
+      "priority": 20,
+      "match_target": "tool_input",
+      "match_type": "argv",
+      "pattern": "[\"whoami\"]",
+      "action": "allow",
+      "message": "Allow one parsed identity command only. Compound commands, redirections and substitutions require review.",
+      "timeout_enabled": false,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / identity uname",
+      "enabled": true,
+      "priority": 20,
+      "match_target": "tool_input",
+      "match_type": "argv",
+      "pattern": "[\"uname\"]",
+      "action": "allow",
+      "message": "Allow one parsed identity command only. Compound commands, redirections and substitutions require review.",
+      "timeout_enabled": false,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / network requests",
+      "enabled": true,
+      "priority": 15,
+      "match_target": "tool_name",
+      "match_type": "regex",
+      "pattern": "^(WebFetch|web_search)$",
+      "action": "ask",
+      "message": "Approve the exact URL and request within the selected task origins. Treat a redirect, new host or port as a new target. Documentation retrieval needs a separate explicit destination.",
+      "timeout_enabled": true,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / execution and file writes",
+      "enabled": true,
+      "priority": 10,
+      "match_target": "tool_name",
+      "match_type": "regex",
+      "pattern": "^(Bash|shell_open|shell_send|Monitor|Write|Edit|MultiEdit|ExecuteExtraTool)$",
+      "action": "ask",
+      "message": "Review the full command, script, write or deferred tool input. Approve only the selected task targets and named disposable canaries. Account changes, credential rotation, deployment actions and application writes need specific approval.",
+      "timeout_enabled": true,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    },
+    {
+      "name": "Homelab / custom homelab tools",
+      "enabled": true,
+      "priority": 60,
+      "match_target": "tool_name",
+      "match_type": "regex",
+      "pattern": "^(homelab_spawn_scoped_task|homelab_service_inventory|homelab_bounded_scan|homelab_tls_ingress)$",
+      "action": "ask",
+      "message": "Approve this exact scoped tool payload. Check parent task, origin, engine and execute flag. Child creation and scanning require explicit per-call approval.",
+      "timeout_enabled": true,
+      "timeout_seconds": 300,
+      "timeout_action": "deny"
+    }
+  ],
+  "enabled_tools": [
+    "Bash",
+    "WebFetch",
+    "web_search",
+    "shell_open",
+    "shell_send",
+    "Monitor",
+    "Read",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "ExecuteExtraTool",
+    "create_custom_tool",
+    "update_custom_tool",
+    "create_mcp",
+    "update_mcp",
+    "add_task_scope",
+    "add_company_scope",
+    "set_constraints",
+    "spawn_task",
+    "homelab_spawn_scoped_task",
+    "homelab_service_inventory",
+    "homelab_bounded_scan",
+    "homelab_tls_ingress"
+  ],
+  "template_rules": [
+    {
+      "enabled": true,
+      "action": "block",
+      "kind": "cidr",
+      "pattern": "169.254.0.0/16",
+      "note": "Homelab control: link-local metadata and neighbor services are outside the default assessment scope."
+    },
+    {
+      "enabled": true,
+      "action": "block",
+      "kind": "cidr",
+      "pattern": "fe80::/10",
+      "note": "Homelab control: link-local metadata and neighbor services are outside the default assessment scope."
+    }
+  ],
+  "goal_marker": "[Homelab interception controls v1]",
+  "goal_append": "[Homelab interception controls v1]\nBefore network activity, select exact HTTPS origins and enable Target Gate at task creation. Company ownership and coverage scope do not grant test authorization. Approve only the selected origins, resolved addresses and ports. Redirects, new hosts and new ports need separate operator review. Never broaden scope through add_task_scope or by following discovered links. Agent-driven task spawning is enabled and requires per-spawn approval. Keep child tasks within the approved parent scope. Review child-task controls explicitly because spawn_task does not expose Target Gate or template interception options. No scheduled assessments.\nRequest per-operation approval before arbitrary scripts, interactive sessions, file/application writes, account changes, credential rotation, deployment/restart operations, production registry modifications, secret reads, backup access or library access. Use disposable accounts, projects, files and canaries. Do not retrieve production secret values to prove exposure. Stop when approval expires or is denied. Preserve built-in denials. Planner/Main custom-rule coverage is limited, so use read-only planning and operator-controlled runners for privileged evidence.\nThe native target gate checks declared destinations and supported HTTP connections. It is not a container firewall. Encoded/generated shell connections and tool implementations can exceed that coverage. Do not work around a gate or missing permission.",
+  "tool_states": {
+    "spawn_task": true
+  },
+  "goal_replacements": {
+    "No automatic assessments or child tasks.": "Agent-driven task spawning is enabled and requires per-spawn approval. Keep child tasks within the approved parent scope. Review child-task controls explicitly because spawn_task does not expose Target Gate or template interception options. No scheduled assessments."
+  },
+  "reviewed_custom_tools": [
+    "homelab_spawn_scoped_task",
+    "homelab_service_inventory",
+    "homelab_bounded_scan",
+    "homelab_tls_ingress"
+  ]
+}

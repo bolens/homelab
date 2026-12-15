@@ -12,7 +12,7 @@ import tempfile
 
 SUITE = 'test_publication_tagging.py'
 TESTS = 117
-FILES = 90
+FILES = 92
 MAX_BYTES = 16 * 1024**2
 FLAGS = ('configured_acceptance', 'installed_factory_acceptance', 'NFS_acceptance', 'import_grant', 'ACK')
 CHILD = """import importlib,json,sys,unittest

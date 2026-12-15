@@ -1,0 +1,4 @@
+# Copy explicitly to /opt/scrutiny/config/gotify-curl.conf with mode 0600.
+# Keep the live file private. Do not enable curl tracing or verbose logging.
+url = "https://notify.example.com/message"
+header = "X-Gotify-Key: REPLACE_WITH_DEDICATED_APPLICATION_TOKEN"

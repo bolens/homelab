@@ -1,0 +1,15 @@
+# Merge the server options into the existing server block.
+server:
+    extended-statistics: yes
+    statistics-cumulative: yes
+# Replace the existing remote-control block. Do not publish port 8953.
+# Generate distinct credentials per resolver with unbound-control-setup -d DIR.
+remote-control:
+    control-enable: yes
+    control-interface: 127.0.0.1
+    control-port: 8953
+    control-use-cert: yes
+    server-key-file: "/opt/unbound/etc/unbound/var/control/unbound_server.key"
+    server-cert-file: "/opt/unbound/etc/unbound/var/control/unbound_server.pem"
+    control-key-file: "/opt/unbound/etc/unbound/var/control/unbound_control.key"
+    control-cert-file: "/opt/unbound/etc/unbound/var/control/unbound_control.pem"

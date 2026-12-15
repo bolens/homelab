@@ -16,7 +16,7 @@ OSINT framework for investigating Google accounts and assets: emails, Gaia IDs, 
    # or: cp stack.env.example stack.env
    ```
 
-   The default image comes from GHCR. To use Harbor instead, set `GHUNT_IMAGE` in `stack.env` and run `./prepare-stack.sh`.
+   The default image is pinned by digest to the verified GHCR build. To use Harbor instead, set `GHUNT_IMAGE` in `stack.env` and run `./prepare-stack.sh`.
 
 2. **(Optional) Set timezone / proxy** in `stack.env`:
 
@@ -106,3 +106,22 @@ Set `GHUNT_IMAGE` in `stack.env` to match the tag you use. Run `./prepare-stack.
 
 - GHunt is an offensive/defensive research tool; use it only for **lawful and ethical** purposes and follow the upstream license and disclaimer.
 - The container does not run persistently; each `docker compose run` invocation performs one operation and exits.
+
+## Inactive verification and credential storage
+
+An unused CLI stack can remain stopped. Verify the argument parser without
+network access against restored copies of its persistent volumes. GHunt checks
+GitHub for its public version before parsing `--help`, so verify the full command
+separately on the stack's configured network. These checks do not authenticate an
+account or perform personal-data lookups.
+
+Audit private environment settings and application credential files before
+migration. Store configured proxy passwords or reusable account credentials in
+Infisical and deliver only the required keys or files through a private local
+cache. Native account files and personal profiles require protected application
+storage and encrypted backups. An empty credential or profile volume does not
+need an empty secrets project.
+
+Retain volumes and deployment inputs after verification. Remove only unshared,
+registry-verified images that can be downloaded again. Keep locally built images
+when no verified registry copy exists.

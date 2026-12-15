@@ -55,7 +55,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Optional Infisical users-fragment cache preserves native YAML authentication and restart independence.'
 runtime_security:
   privileged_services: []
   host_network_services: []

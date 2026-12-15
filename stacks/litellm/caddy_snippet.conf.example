@@ -83,12 +83,32 @@
 				}
 			}
 		}
+		# The dashboard uses this endpoint to verify the signed-in session.
+		handle /management/v1/users/me {
+			reverse_proxy litellm:4000 {
+				transport http {
+					versions 1.1
+				}
+			}
+		}
+		@litellm_dashboard_status {
+			method GET
+			path /gateway/daily/activity /telemetry/settings /telemetry/ui_events/enabled
+		}
+		handle @litellm_dashboard_status {
+			reverse_proxy litellm:4000 {
+				transport http {
+					versions 1.1
+				}
+			}
+		}
 		# Omit /login* from legacy → /api (would break auth). Omit /callback* — it matches /callbacks (admin). POST /ui/login is rewritten to upstream /login above.
 		@litellm_legacy_api path /v1* /openapi.json /docs* /swagger* /redoc* /scalar* /health* /key* /spend* /team* /user* /session* /public* /models /models/* /model* /batch* /responses* /realtime*
 		handle @litellm_legacy_api {
 			redir * /api{uri} 308
 		}
-		@litellm_root expression `{http.request.uri.path} == "/"`
+		# LiteLLM sends the browser to bare /ui after sign-in.
+		@litellm_root path / /ui
 		handle @litellm_root {
 			rewrite * /ui/
 			reverse_proxy litellm:4000 {

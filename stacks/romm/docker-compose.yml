@@ -6,7 +6,7 @@ services:
   romm-db:
     labels:
       logging: "true"
-    image: mariadb:13
+    image: mariadb:13.0.2@sha256:f4054da26e3a9dd6c8b5cc97363e544408b15c0fb369d7359c25dc04826eb6e1
     container_name: romm-db
     restart: unless-stopped
     cpus: 1.5
@@ -36,7 +36,7 @@ services:
   romm:
     labels:
       logging: "true"
-    image: rommapp/romm:latest@sha256:8677fb7b81b1d3db20b849e989a1dadc2a11159e51eb34a2acdcb01102274edf
+    image: rommapp/romm:5.4.1@sha256:8677fb7b81b1d3db20b849e989a1dadc2a11159e51eb34a2acdcb01102274edf
     container_name: romm
     restart: unless-stopped
     cpus: 3.0

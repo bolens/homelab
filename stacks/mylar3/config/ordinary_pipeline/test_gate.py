@@ -13,7 +13,7 @@ FIXES = Path(__file__).absolute().parent.parent
 
 
 class Gate(unittest.TestCase):
-    def setup_gate(self, root, count=180):
+    def setup_gate(self, root, count=182):
         source = root / 'source'
         source.mkdir()
         expected = {}
@@ -47,7 +47,7 @@ class Gate(unittest.TestCase):
     def test_incomplete_source_and_existing_map_refuse_before_child(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            source, _, namespace, calls = self.setup_gate(root, count=179)
+            source, _, namespace, calls = self.setup_gate(root, count=181)
             with self.assertRaisesRegex(AssertionError, 'complete native source'):
                 namespace['ordinary_pipeline_controls'](source, root)
             self.assertEqual(calls, [])

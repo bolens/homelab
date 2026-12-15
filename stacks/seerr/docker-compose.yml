@@ -26,6 +26,7 @@ services:
     networks:
       - ingress-public
       - mail-clients
+      - media-automation
     healthcheck:
       test:
         [
@@ -46,4 +47,7 @@ networks:
     external: true
   mail-clients:
     name: mail-clients
+    external: true
+  media-automation:
+    name: media-automation
     external: true

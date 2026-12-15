@@ -52,7 +52,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: Optional OpenAI transcription adapter on the internal ai-backend network for LiteLLM.
 runtime_security:
   privileged_services: []
   host_network_services: []

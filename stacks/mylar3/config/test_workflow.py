@@ -1122,4 +1122,78 @@ class ObserverAttributionTest(unittest.TestCase):
         self.assertEqual(last['category'],'admission')
         self.assertNotIn('private',json.dumps(last))
 
+class QueueAdmissionBoundary(unittest.TestCase):
+    setUp = WorkflowTest.setUp
+
+    def guard(self):
+        from contextlib import contextmanager
+        from mylar import queue_admission
+        self.depth = 0
+        @contextmanager
+        def operation():
+            self.depth += 1
+            try:yield
+            finally:self.depth -= 1
+        self.enter = patch.object(queue_admission, 'operation', operation)
+        self.enter.start();self.addCleanup(self.enter.stop)
+        actual = workflow.store
+        def checked():
+            self.assertGreater(self.depth, 0)
+            return actual()
+        guard = patch.object(workflow, 'store', side_effect=checked)
+        guard.start();self.addCleanup(guard.stop)
+
+    def test_handoff_state_is_admitted_but_search_wait_is_not(self):
+        workflow.request_handoff('1')
+        item = app.SEARCH_QUEUE.get_nowait()
+        self.guard()
+        app.search.searchforissue = Mock(side_effect=lambda *_a, **_k: self.assertEqual(self.depth, 0))
+        self.assertTrue(workflow.queue_item(item, app.SEARCH_QUEUE))
+        app.search.searchforissue.assert_called_once_with('10', manual=False)
+        self.assertEqual(workflow._OBSERVER_ERRORS, 0)
+
+    def test_search_and_provider_observers_release_writer_for_network(self):
+        self.guard()
+        def provider(info):
+            self.assertEqual(self.depth, 0)
+            return {'status': False}
+        def search(IssueID, ComicID, ComicName, manual=False):
+            self.assertEqual(self.depth, 0)
+            workflow.observe_provider(provider)({'current_prov': 'fixture'})
+            return {'status': False}, 'None'
+        result = workflow.observe_search(search)('10', '20', 'Example')
+        self.assertFalse(result[0]['status'])
+        self.assertEqual(workflow._OBSERVER_ERRORS, 0)
+
+    def test_dispatch_reenters_writer_before_reservation_and_send(self):
+        self.guard()
+        def allowed(*_args):
+            self.assertGreater(self.depth, 0)
+            return True
+        def send(IssueID, ComicID=None):
+            self.assertGreater(self.depth, 0)
+            return {'status': True}
+        with patch.object(workflow, 'send_allowed', side_effect=allowed):
+            self.assertTrue(workflow.dispatch(send)('10', ComicID='20')['status'])
+        self.assertEqual(self.depth, 0)
+        self.assertEqual(workflow._OBSERVER_ERRORS, 0)
+
+    def test_catalog_change_during_provider_wait_prevents_dispatch(self):
+        self.guard()
+        sent=[]
+        def send(IssueID, ComicID):
+            sent.append(True)
+            return {'status': True}
+        def search(IssueID, ComicID, ComicName, manual=False):
+            self.assertEqual(self.depth, 0)
+            self.conn.execute("UPDATE issues SET Status='Downloaded' WHERE IssueID='10'")
+            self.conn.commit()
+            result=workflow.dispatch(send)(IssueID,ComicID)
+            self.assertEqual(result,'downloadchk-fail')
+            return {'status':False}, 'None'
+        workflow.observe_search(search)('10','20','Example')
+        self.assertEqual(sent,[])
+        self.assertEqual(workflow._OBSERVER_ERRORS,0)
+
+
 if __name__=='__main__':unittest.main()

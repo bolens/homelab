@@ -22,7 +22,7 @@
    - Linkding listens on port `9090` inside the container.
    - Put it behind Caddy on the `ingress-public` network, e.g.:
      - `https://linkding.yourdomain.com` → `linkding:9090`
-   - Create your user on first visit (no public signup by default; set via env if needed).
+   - Create the administrator with `LD_SUPERUSER_NAME` and `LD_SUPERUSER_PASSWORD`, or the documented `manage.py createsuperuser` command. Public registration is disabled.
 
 ## Configuration
 
@@ -30,7 +30,7 @@
 | ----------- | --------------------------------------------------------------------------- |
 | **Access**  | Via Caddy (reverse-proxy to `linkding:9090`)                                 |
 | **Network** | `ingress-public` (dedicated Caddy-to-service ingress)                        |
-| **Images**  | `sissbruecker/linkding:latest`                                              |
+| **Images**  | `sissbruecker/linkding:1.47.0`                                              |
 | **Storage** | `linkding_data` (SQLite and uploads)                                        |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `linkding.yourdomain.com` → `linkding:9090` |
 
@@ -39,3 +39,9 @@ For optional env (e.g. `LD_HOST`, `LD_SERVER_PORT`, authentication), see [Linkdi
 ## Portainer
 
 Add stack from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
+
+## Secrets and updates
+
+For an administrator bootstrap account, supply `LD_SUPERUSER_NAME` and the existing `LD_SUPERUSER_PASSWORD` through the deployment environment. Keep credentials outside Git. If an external secrets manager supplies the password, stage a private local cache explicitly before deployment and preserve its value during image changes. Preparation does not fetch or rotate credentials.
+
+The image is pinned to Linkding 1.47.0 with an immutable digest. Before updating, stop the writer and back up the complete `linkding_data` volume, settings and matching credentials. Restore to isolated storage, compare file content and metadata, and verify SQLite integrity and existing users, bookmarks, tags and archives. Rehearse the candidate in isolation, then verify application readiness and original records after recreation. If preservation fails, restore the verified volume and prior compatible image. Remove only temporary copies created for the verified operation.

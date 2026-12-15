@@ -1,0 +1,29 @@
+http://{$DAV_HOSTNAME:obsidian-sync.example.com}:8080 {
+	header Cache-Control "private, no-store"
+
+	@hidden path_regexp hidden (^|/)\.
+	respond @hidden 404
+
+	@hiddenDestination header_regexp Destination (?i)(/|%2f)(\.|%2e)
+	respond @hiddenDestination 403
+
+	@rootFile {
+		not path /
+		path_regexp rootFile ^/[^/]+\.[^/]+/?$
+	}
+	respond @rootFile 404
+
+	@rootWrite {
+		method DELETE MOVE MKCOL PUT PROPPATCH COPY LOCK UNLOCK
+		path_regexp rootWrite ^/[^/]*/?$
+	}
+	respond @rootWrite 403
+
+	@rootDestination header_regexp Destination ^(?:https?://[^/]+)?/[^/?]*/?(?:\?.*)?$
+	respond @rootDestination 403
+
+	reverse_proxy webdav:8080 {
+		header_up X-Forwarded-Proto https
+		header_up Destination ^https://[^/]+(/.*)$ http://{host}:8080$1
+	}
+}

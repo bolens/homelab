@@ -24,7 +24,7 @@ services:
         max-file: "3"
     mem_limit: 128m
     cpus: '0.25'
-    # unbound-control needs control-enable: yes + remote-control in unbound.conf; this image ships with control disabled.
+    # Control is opt-in: merge remote-control.conf.example and install distinct mTLS keys.
     healthcheck:
       test:
         - CMD-SHELL

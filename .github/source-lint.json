@@ -8,6 +8,8 @@
     "stacks/openai-oauth/*.mjs",
     "site/*.js",
     "tests/*.js",
+    "tests/caddy/*.mjs",
+    "stacks/caddy/router-log-download/*.mjs",
     "playwright.config.js"
   ],
   "css": [

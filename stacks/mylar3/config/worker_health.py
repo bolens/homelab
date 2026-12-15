@@ -163,7 +163,7 @@ def _snapshot():
     cooldown = cooldown_health.snapshot(database)
     active = []
     active_rows = database.select("SELECT * FROM ddl_info WHERE status='Downloading'")
-    if cooldown["valid"]:
+    if cooldown["valid"] and active_rows:
         queue_control.diagnostics(active_rows, persist=False)
     for row in active_rows:
         paths = [row["tmp_filename"]]

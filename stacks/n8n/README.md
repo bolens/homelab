@@ -172,3 +172,7 @@ Create `local-files` on the host; in n8n use path `/files`.
 ## Start
 
 `docker compose up -d` from this directory.
+
+## Updates
+
+Compose pins the stable 2.46.6 release by version and digest. Preserve `N8N_ENCRYPTION_KEY`, workflow activation state, and the restart gateway's token and allowlist. Stop n8n before backing up its complete data volume and private configuration. Restore the backup in isolation, check SQLite integrity, and verify credential decryption and existing workflows before updating. Test the updated application without approving an unrelated service restart.

@@ -1,0 +1,3 @@
+# Private interpolation cache and staged refresh candidates.
+infisical.env
+infisical.env.*

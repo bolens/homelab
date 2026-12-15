@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
 # renovate: datasource=git-refs packageName=https://github.com/DedSecInside/TorBot.git currentValue=dev
-ARG TORBOT_COMMIT=9a829a593cd2a5b8e01487962e29cb47d26e001b
+ARG TORBOT_COMMIT=a7000496a02adeb4d66ea4453c1ea52bcdaddc2d
 RUN git init /app \
     && git -C /app remote add origin https://github.com/DedSecInside/TorBot.git \
     && git -C /app fetch --depth 1 origin "${TORBOT_COMMIT}" \
@@ -23,6 +23,8 @@ ENV PATH=/opt/venv/bin:$PATH
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --require-hashes -r /tmp/requirements.txt \
     && pip install --no-deps . \
+    && pip check \
+    && python -m pytest -q tests \
     && rm -rf /app/.git
 
 FROM python:3.14-slim@sha256:a2b82f3c48559aa0a8446d9af49826b6e2b2016f4cd2afabfe6013ec53729170

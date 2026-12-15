@@ -1,6 +1,6 @@
 # Config: copy loki-config.yml.example to ~/.config/loki/loki-config.yml
 # (create the directory if needed). Override with LOKI_CONFIG_PATH if desired (e.g. in Portainer).
-# For log shipping, deploy the promtail stack (stacks/promtail) separately.
+# For log shipping, deploy Grafana Alloy (stacks/grafana-alloy) separately.
 services:
   loki:
     labels:

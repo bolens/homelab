@@ -10,7 +10,7 @@ COPY patches/4get-hijacked-sidecar-hardening.patch /tmp/sidecar-hardening.patch
 WORKDIR /tmp/4get-hijacked
 # Upstream contains whitespace-only lines in mock.php; ignore whitespace while
 # still failing closed when any reviewed code context changes.
-RUN patch -N -l -p1 < /tmp/sidecar-hardening.patch
+RUN patch --batch --forward --ignore-whitespace --fuzz=0 -p1 < /tmp/sidecar-hardening.patch
 
 FROM ${PHP_IMAGE}
 

@@ -1,0 +1,10 @@
+# Opt in only after checking these subnets against Docker, LAN and VPN routes.
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: ${EQUICLOUD_FRONTEND_SUBNET:?Set an unused frontend subnet}
+  database:
+    ipam:
+      config:
+        - subnet: ${EQUICLOUD_DATABASE_SUBNET:?Set an unused database subnet}

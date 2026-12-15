@@ -1,0 +1,31 @@
+# Opt-in: configure mTLS control on loopback before enabling this override.
+services:
+  unbound:
+    ports:
+      - "${UNBOUND_METRICS_BIND_IP:?Set a private monitoring interface}:9167:9167/tcp"
+  unbound-exporter:
+    build:
+      context: ./exporter
+    image: ${UNBOUND_EXPORTER_IMAGE:-homelab-unbound-exporter:0.6.0}
+    restart: unless-stopped
+    network_mode: service:unbound
+    depends_on:
+      unbound:
+        condition: service_started
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 64m
+    cpus: '0.25'
+    command:
+      - -unbound.host=tcp://127.0.0.1:8953
+      - -unbound.ca=/control/unbound_server.pem
+      - -unbound.cert=/control/unbound_control.pem
+      - -unbound.key=/control/unbound_control.key
+    volumes:
+      # Mount client material individually. The exporter never needs the server key.
+      - ${UNBOUND_CONTROL_PATH:?Set the private certificate directory}/unbound_server.pem:/control/unbound_server.pem:ro
+      - ${UNBOUND_CONTROL_PATH:?Set the private certificate directory}/unbound_control.pem:/control/unbound_control.pem:ro
+      - ${UNBOUND_CONTROL_PATH:?Set the private certificate directory}/unbound_control.key:/control/unbound_control.key:ro

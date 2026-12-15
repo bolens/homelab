@@ -40,6 +40,7 @@ import ordinary_import_continuity
 import ordinary_import_history
 import publication_rename
 import media_writer
+import writer_turn
 
 requires_verifier=unittest.skipUnless(
     (Path(cases.fixtures.TOOL_ROOT)/'lib/archive_backend.py').is_file(),
@@ -567,7 +568,7 @@ class ServicePublicationTests(unittest.TestCase):
         names={'_mode','operation','owner','admission','active','publication_mode'}
         functions=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in names]
         runtime=types.ModuleType('mylar.native_writers')
-        runtime.__dict__.update(__package__='mylar',Path=Path,threading=threading,
+        runtime.__dict__.update(__package__='mylar',Path=Path,threading=threading,writer_turn=writer_turn,
             contextmanager=contextmanager,Writer=type(self.writer),_LOCAL=threading.local(),
             _MODE_LOCK=threading.Lock(),_OPERATIONS=0,_PUBLICATION=True,_STARTUP_COMPLETE=True)
         exec(compile(ast.Module(body=functions,type_ignores=[]),'actual-native-runtime','exec'),runtime.__dict__)

@@ -1,0 +1,17 @@
+# Restricted worker acceptance
+
+The complete selected-image reliability gate passed, including all 31 owning suites, all 117 tagging tests, authenticated controls, genuine ordinary-pipeline cases, the complete copied reader-recovery controls, installed SDK proof, modern tagger and real DDL streaming checks. The worker candidate passed 207 focused source controls and 25 installed-runtime controls with zero skips. Repository validation and generated-source checks passed.
+
+The canonical workflow now owns rolling observations directly: all 121 corresponding native modules are byte-exact in the image. Current reader-cohort, configured-base and retained-handler pins are generated from their finite canonical sources together. Historical source fixtures, exact source guards and acceptance flags remain intact. Fixture admission contexts and the corresponding-source check for a bundled CPython runtime were corrected without changing installed dependencies.
+
+The original DDL thread failed when streaming telemetry and completion accessed persistent retry state outside native admission. Retry, cooldown and completion now use short admitted windows. Streaming samples skip contention and pending worker turns, while full admission still owns every persistent update. Admission waits never replay a mutation or its exit; provider requests and streaming remain outside Writer.
+
+Both writers stopped at safe boundaries before a fresh backup to the existing Restic repository. Snapshot coverage matched the complete non-media source inventory. Its isolated restore matched 55,589 files, 13,076 directories and one symlink with zero content, ownership or permission mismatches. Both current SQLite databases passed integrity checks, and restored catalog/configuration matched the frozen baseline.
+
+The matching images were deployed native-first. Full admitted health passed before the worker started. Both services are healthy; fresh restricted checks complete without errors, and the startup Wanted scan completed queueing. DDL recovered from a dead thread to an enabled, unpaused queue: the observed queue fell from 67 to 62, four additional transfers completed and useful byte progress increased by 493,587,265 bytes while another download was active. Native provider searches remained active without thread or retained-item errors. A later full observation found the DDL queue at 60 with six additional transfers completed and Downloaded records increased from 3,874 to 3,876.
+
+Preservation checks retained all 16,535 issue, 145 annual and 2,747 series identities and owners, with no lost Downloaded records. Application and worker settings were unchanged. All 587 held payloads were hashed in place, including preserved prefixes for four partial downloads. The media inventory retained every original file and size; all 19 archive samples retained their hashes. Image selectors were the only intended configuration changes; commands, mounts, networks and resource/security constraints were preserved.
+
+The restricted `--packs-only` mode remains enabled. Bulk normalization and unrelated recovery acceptance remain held. Snapshot/image identities and detailed verification receipts remain in private operational state outside the repository.
+
+Disposable restores, staged credentials, source/build review trees were removed after verification. No obsolete candidate images remained. The Restic snapshot, compatible prior images, compact receipts and unresolved original payloads remain. Normal Restic retention was unchanged.

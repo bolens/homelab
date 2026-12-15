@@ -70,12 +70,12 @@ class SourceContract(unittest.TestCase):
 
     def test_runtime_library_pairs_are_exact_and_build_tools_not_copied(self):
         docker = (STACK/'Dockerfile').read_text()
-        for dev, runtime, version in (('libssl-dev', 'libssl3', '3.0.2-0ubuntu1.30'),
+        for dev, runtime, version in (('libssl-dev', 'libssl3', '3.0.2-0ubuntu1.31'),
                                        ('libffi-dev', 'libffi8', '3.4.2-4'),
-                                       ('libsqlite3-dev', 'libsqlite3-0', '3.37.2-2ubuntu0.8')):
+                                       ('libsqlite3-dev', 'libsqlite3-0', '3.37.2-2ubuntu0.10')):
             self.assertIn(dev + '=' + version, docker)
             self.assertIn(runtime + '=' + version, docker)
-        self.assertIn('libicu-dev=70.1-2', docker)
+        self.assertIn('libicu-dev=70.1-2ubuntu1.2 ', docker)
         self.assertNotIn('COPY --from=tagger-build /opt/tagger-build', docker)
         self.assertIn('/opt/tagger-python/lib/python3.13/ensurepip', docker)
         self.assertIn('/opt/tagger-python/lib/python3.13/site-packages/pip-*.dist-info', docker)

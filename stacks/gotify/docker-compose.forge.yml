@@ -1,0 +1,38 @@
+# Opt-in callback from a private VPN peer, never a public/WAN bind address.
+# Combine with docker-compose.yml and docker-compose.events.yml.
+services:
+  gotify-events:
+    environment:
+      GOTIFY_GITEA_SECRET: ${GOTIFY_GITEA_SECRET:?set a random webhook signing secret}
+      GOTIFY_TOKEN_GITEA: ${GOTIFY_TOKEN_GITEA:?set the Gitea application token}
+      GOTIFY_TOKEN_WOODPECKER: ${GOTIFY_TOKEN_WOODPECKER:?set the Woodpecker application token}
+      WOODPECKER_PUBLIC_URL: ${WOODPECKER_PUBLIC_URL:?set the exact Woodpecker HTTPS origin}
+    ports:
+      - "${GOTIFY_EVENTS_BIND_IP:?set the host private VPN IPv4 address}:18081:8080"
+  gotify-woodpecker:
+    image: python:3.13.13-alpine3.22@sha256:e81548ac35b07a3bd4805f275107592ef458b1e893c0e04d45aedaa19416cca5
+    container_name: gotify-woodpecker
+    restart: unless-stopped
+    command: [python, -B, /app/woodpecker_poll.py]
+    environment:
+      GOTIFY_TOKEN_WOODPECKER: ${GOTIFY_TOKEN_WOODPECKER:?set the Woodpecker application token}
+      WOODPECKER_PUBLIC_URL: ${WOODPECKER_PUBLIC_URL:?set the exact Woodpecker HTTPS origin}
+      WOODPECKER_NOTIFY_TOKEN: ${WOODPECKER_NOTIFY_TOKEN:?set a native Woodpecker API token}
+    volumes:
+      - ./woodpecker_poll.py:/app/woodpecker_poll.py:ro
+      - ./komodo_bridge.py:/app/komodo_bridge.py:ro
+      - ./forge_events.py:/app/forge_events.py:ro
+      - gotify_events:/state
+    networks: [ingress-admin]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    user: 65534:65534
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, python, -c, "import time,pathlib; assert time.time()-pathlib.Path('/state/woodpecker-poll-health').stat().st_mtime < 120"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

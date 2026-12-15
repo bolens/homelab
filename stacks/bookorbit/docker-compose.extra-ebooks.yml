@@ -1,0 +1,15 @@
+services:
+  bookorbit:
+    volumes:
+      - type: bind
+        source: ${EXTRA_EBOOKS_PATH:?set EXTRA_EBOOKS_PATH}
+        target: /books/extra-ebooks
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${EBOOK_IMPORTS_PATH:?set EBOOK_IMPORTS_PATH}
+        target: /books/ebook-imports
+        read_only: true
+        bind:
+          create_host_path: false

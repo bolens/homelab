@@ -123,3 +123,21 @@ From this directory:
 
 - **Run with profile:** `docker compose run --rm privotron --profile jane`
 - **Run with args:** `docker compose run --rm privotron --first "Jane" --last "Doe" --email "j@ex.com" --zip "12345"`
+
+## Inactive verification and credential storage
+
+An unused CLI stack can remain stopped. Verify `--help` without network access
+against restored copies of its persistent volumes. An offline Chromium launch
+also checks the browser dependency. These checks do not submit broker opt-out
+forms.
+
+Audit private environment settings and application credential files before
+migration. Store configured proxy passwords or reusable account credentials in
+Infisical and deliver only the required keys or files through a private local
+cache. Native account files and personal profiles require protected application
+storage and encrypted backups. An empty credential or profile volume does not
+need an empty secrets project.
+
+Retain volumes and deployment inputs after verification. Remove only unshared,
+registry-verified images that can be downloaded again. Keep locally built images
+when no verified registry copy exists.

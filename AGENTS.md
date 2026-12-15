@@ -29,6 +29,13 @@ portable example; local stack documentation overrides nearby conventions.
   `$XDG_RUNTIME_DIR/docker.sock`) is only for disposable tests and CI image work.
   Never deploy, inspect, or recover a stack through it, and never point
   `DOCKER_HOST` at it while doing stack work.
+- For NAS or shared-mount repairs, follow the project guide's
+  [storage identity and fleet rollout guidance](.specify/memory/project-guide.md#nas-media-identity-and-shared-mount-repairs).
+  Distinguish a missing mount from missing files and stale container handles;
+  preserve media paths and the original running/inactive sets.
+- For GPU passthrough or playback recovery, follow the project guide's
+  [handoff and client verification guidance](.specify/memory/project-guide.md#gpu-handoff-and-playback-recovery).
+  Verify driver, container, application and client behavior separately.
 - Do not create bind-mount directories when a missing remote mount could be the
   cause. Treat ports, privileges, host networking, Docker socket, devices, GPU,
   and public ingress as security-relevant contract changes.
@@ -43,28 +50,41 @@ portable example; local stack documentation overrides nearby conventions.
 
 ## Live configuration and updates
 
+Use the configured SSH host aliases for routine administration, following the
+[remote-access guidance](.specify/memory/project-guide.md#remote-host-access).
+Keep an independent recovery transport for operations that stop the preferred VPN.
+
 A request to update or repair a live service authorizes the necessary scoped
 configuration access and lifecycle actions. Do not request a separate exception
 for that access. Repository-only work and validation remain read-only.
 
-1. Record the current image, configuration, data locations, and application data
-   baseline. Back up the configuration and all persistent state the operation
-   could change. Keep backups private and outside Git. Quiesce the service or
-   use an application-consistent backup method.
-2. Verify the backup before updating: restore it to an isolated location and
-   check completeness, file integrity, and database readability as applicable.
-   Do not proceed if verification fails.
+1. Record the current image, configuration, data locations and application-data
+   baseline. Use the existing Restic repository for application-data backups:
+   configuration, databases, caches, required database dumps and operational state.
+   Follow [Backup and recovery](documents/BACKUP-AND-RECOVERY.md). Quiesce affected
+   writers or use application-consistent database snapshots/dumps.
+2. Verify the actual Restic snapshot ID and covered paths before updating. Restore
+   app data to an isolated location and check completeness, hashes and database
+   readability. Do not proceed if verification fails. Do not create ad hoc full
+   backup trees or backup copies of media, libraries, completed downloads or held
+   payloads. Verify media in place with inventories and hashes; preserve originals
+   and use operations that refuse destructive overwrites.
 3. Apply the requested update, preserving unrelated settings and data.
-4. Verify service health and application behavior, then compare the data with
-   the baseline. Check records, files, and database integrity as applicable;
-   a healthy container alone does not prove the data survived.
-5. If data is missing or corrupted, stop the updated service and restore the
-   verified backup with the prior compatible image and configuration. Verify
-   recovery before resuming service. If verification is inconclusive, retain
-   the backup and report the gap rather than declaring success.
-6. After successful update or rollback verification, remove only the temporary
-   backup and restore copies created for this operation. Preserve existing
-   backups and retention policies. Report the update or rollback and evidence.
+4. Verify service health and application behavior, then compare records, database
+   integrity and in-place media inventories/hashes with the baseline. A healthy
+   container alone does not prove preservation.
+5. If application data is missing or corrupted, stop the affected writer and
+   restore the verified Restic app-data snapshot with its prior compatible image
+   and configuration. Verify recovery before resuming. Retain the recovery point
+   and report any inconclusive verification; do not claim media recovery from an
+   app-data-only backup.
+6. After verified completion, remove operation-owned database staging, disposable
+   restores, extracted review files, cloned tools and obsolete ad hoc backup
+   copies, including older leftovers for that completed operation. Keep compact
+   final receipts, unresolved original payloads and evidence or suppliers still
+   needed by active work. Preserve the Restic owner's normal snapshot retention;
+   do not manually forget/prune snapshots as task-artifact cleanup. Report what
+   was verified, removed and retained.
 
 ## Planning and evidence
 

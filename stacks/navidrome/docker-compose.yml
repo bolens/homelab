@@ -5,7 +5,7 @@ services:
     labels:
       logging: "true"
     container_name: navidrome
-    image: deluan/navidrome:latest@sha256:38dc2727bfcfd5ede290f8ada114fc90368146f265ae4701ddddbcbe2a44ee52
+    image: deluan/navidrome:0.64.2@sha256:38dc2727bfcfd5ede290f8ada114fc90368146f265ae4701ddddbcbe2a44ee52
     cpus: 2.0
     mem_limit: 2g
     memswap_limit: 3g
@@ -17,7 +17,11 @@ services:
       - TZ=${TZ:-America/Denver}
     volumes:
       - navidrome_data:/data
-      - "${NAVIDROME_MUSIC_PATH:-/mnt/unraid/media/music}:/music"
+      - type: bind
+        source: ${NAVIDROME_MUSIC_PATH:-/mnt/unraid/media/music}
+        target: /music
+        bind:
+          create_host_path: false
     restart: unless-stopped
     networks:
       - media-services

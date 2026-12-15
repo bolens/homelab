@@ -48,7 +48,8 @@ class OptionalStackOverrideTests(unittest.TestCase):
         command = [self.docker, "compose", "--env-file", "stack.env",
                    "-f", "docker-compose.yml"]
         if override:
-            command.extend(["-f", override])
+            for filename in ([override] if isinstance(override, str) else override):
+                command.extend(["-f", filename])
         command.extend(["config", "--format", "json"])
         result = subprocess.run(
             command, cwd=target,
@@ -69,6 +70,24 @@ class OptionalStackOverrideTests(unittest.TestCase):
         self.assertFalse((self.root / "missing-dvr").exists())
         self.assertEqual(base["network_mode"], enabled["network_mode"])
 
+    def test_plex_photos_is_readonly_and_composes_with_dvr_in_either_order(self):
+        photos = "docker-compose.photos.yml"
+        dvr = "docker-compose.dvr.yml"
+        target = self.fixture("plex", photos,
+                              f"PLEX_PHOTOS_PATH={self.root}/missing-photos\n")
+        shutil.copy2(ROOT / "stacks/plex" / dvr, target / dvr)
+        base = self.render(target)["plex"]
+        self.assertNotIn("/data/photos", {v["target"] for v in base["volumes"]})
+        for files in ([photos], [dvr, photos], [photos, dvr]):
+            with self.subTest(files=files):
+                enabled = self.render(target, files)["plex"]
+                mounts = {v["target"]: v for v in enabled["volumes"]}
+                self.assertTrue(mounts["/data/photos"]["read_only"])
+                self.assertFalse(mounts["/data/photos"]["bind"]["create_host_path"])
+                self.assertEqual(base["healthcheck"], enabled["healthcheck"])
+                self.assertEqual("/data/dvr" in mounts, dvr in files)
+        self.assertFalse((self.root / "missing-photos").exists())
+
     def test_library_artwork_reuses_loopback_without_new_ports_or_networks(self):
         override = "docker-compose.library-artwork.yml"
         target = self.fixture("dispatcharr", override)
@@ -77,15 +96,11 @@ class OptionalStackOverrideTests(unittest.TestCase):
         self.assertEqual(base.get("ports"), enabled.get("ports"))
         self.assertEqual(base["networks"], enabled["networks"])
         self.assertEqual(enabled["environment"]["LIBRARY_ARTWORK_ORIGIN"], "https://dispatcharr.example.com")
-        self.assertEqual(enabled["environment"]["PLEX_XMLTV_SPECIALS"], "false")
         mounts = {v["target"]: v for v in enabled["volumes"]}
         self.assertEqual(enabled["entrypoint"], ["/bin/bash", "/opt/dispatcharr-library-entrypoint.sh"])
         for name in ["/opt/dispatcharr-library-entrypoint.sh", "/opt/dispatcharr-library-artwork.py"]:
             self.assertTrue(mounts[name]["read_only"])
             self.assertFalse(mounts[name]["bind"].get("create_host_path", False))
-        with (target / "stack.env").open("a") as stream:
-            stream.write("\nDISPATCHARR_PLEX_XMLTV_SPECIALS=true\n")
-        self.assertEqual(self.render(target, override)["dispatcharr"]["environment"]["PLEX_XMLTV_SPECIALS"], "true")
 
     def test_node_textfile_uses_existing_readonly_mount_without_new_listener(self):
         override = "docker-compose.textfile.yml"

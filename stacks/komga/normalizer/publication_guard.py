@@ -13,6 +13,7 @@ import threading
 import time
 
 import publication_evidence as evidence
+import writer_turn
 from media_writer import Writer, Busy, deny_negative_phase
 
 Unavailable = evidence.Unavailable
@@ -434,7 +435,7 @@ def confirmation_check(worker, source, target, match):
 def remote_unlocked(worker):
     """Reject HTTP before a guarded native handler waits for our own Writer."""
     value = getattr(_ACTIVE, 'value', None)
-    if value is not None:
+    if value is not None or writer_turn.owns_writer():
         raise Unavailable('Native API work must occur outside shared writer exclusion')
     # Also cover direct callers holding the configured Writer without scope.
     root = worker.config.get('writer_state')
@@ -445,7 +446,7 @@ def remote_unlocked(worker):
         # A second bind spelling can have a separate Python registry entry but
         # the same flock inode. Probe and release, never retain it across HTTP.
         try:
-            with writer.hold(allow_pending=True, allow_tagger_pending=True,
+            with writer_turn.worker_hold(writer, allow_pending=True, allow_tagger_pending=True,
                              allow_release_pending=True, timeout=0):
                 pass
         except Busy:

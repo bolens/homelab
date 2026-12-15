@@ -1,0 +1,11 @@
+# Stage the existing binary key first. Keep OG_SECRET_KEY unset so OpenGist reads
+# the file. A missing cache must fail instead of creating a directory or new key.
+services:
+  opengist:
+    volumes:
+      - type: bind
+        source: ./secrets/opengist-secret.key
+        target: /opengist/opengist-secret.key
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,22 @@
+# Arcane requires its native login on both HTTP tunnel and direct HTTPS paths.
+# Keep ARCANE_APP_URL equal to the public HTTPS origin. Caddy forwards WebSockets.
+http://arcane.example.com {
+    header Cache-Control "private, no-store"
+    reverse_proxy arcane:3552 {
+        header_up X-Forwarded-Proto https
+        transport http {
+            versions 1.1
+        }
+    }
+}
+arcane.example.com {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+    header Cache-Control "private, no-store"
+    reverse_proxy arcane:3552 {
+        transport http {
+            versions 1.1
+        }
+    }
+}

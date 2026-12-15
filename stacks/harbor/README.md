@@ -364,3 +364,15 @@ applicable earlier upgrade steps first.
 This is a portable source example. No installer migration, running bundle,
 security setting or restored deployment has been verified by changing these
 tracked files.
+
+## Infisical secret delivery
+
+Use a dedicated Infisical project with production values in `prod:/` for database, registry, core and jobservice credentials plus signing keys. Preserve robot-account records, projects, registry blobs and generated installer configuration together.
+
+Follow [secret delivery and recovery](../../documents/INFISICAL-DELIVERY.md) when adopting the
+running deployment. Keep committed examples as placeholders. Preparation keeps
+existing runtime configuration and does not fetch secrets or start containers.
+
+Initialization and bootstrap settings apply to first setup. They do not prove
+the current account password or token works. Verify native authentication before
+marking a credential active. Preserve current accounts during migration.

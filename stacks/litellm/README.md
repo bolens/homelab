@@ -4,7 +4,7 @@ OpenAI-compatible **LLM proxy** for Ollama, OpenAI, Anthropic, Azure, and [many 
 
 **Docs:** https://docs.litellm.ai/docs/proxy/docker_quick_start
 **GitHub:** https://github.com/BerriAI/litellm
-**Image:** `ghcr.io/berriai/litellm:main-stable` (pin a release tag in production)
+**Image:** `ghcr.io/berriai/litellm:v1.108.0`, pinned by digest in Compose
 
 ## Quick start
 
@@ -18,7 +18,7 @@ OpenAI-compatible **LLM proxy** for Ollama, OpenAI, Anthropic, Azure, and [many 
 
 | Public URL | Upstream |
 |------------|----------|
-| `https://<host>/` | Dashboard (exact `/` is rewritten to upstream `/ui/`; Swagger stays under `/api/…`) |
+| `https://<host>/` and `https://<host>/ui` | Dashboard. Both paths are rewritten to upstream `/ui/` with the original query string, including on return from sign-in. Swagger stays under `/api/…`. |
 | `https://<host>/api/v1/...` | OpenAI-compatible API (prefix stripped) |
 | `https://<host>/api/docs`, `/api/openapi.json`, `/api/health/liveliness`, … | Same as upstream root paths after stripping `/api` |
 | Old `https://<host>/v1/...` | **308** to `/api/v1/...` |
@@ -27,6 +27,8 @@ OpenAI-compatible **LLM proxy** for Ollama, OpenAI, Anthropic, Azure, and [many 
 | `https://<host>/ui/*/favicon.ico` and **`/ui/*/*/favicon.ico`** | **Rewrite** → **`/ui/favicon.ico`** (two `handle` lines; deeper paths need another rule or upstream fix) |
 | `https://<host>/ui/login`, **`/ui/v2/login`**, … (**POST**) | **`uri strip_prefix /ui`** → upstream **`/login`** or **`/v2/login`** (POST to `/ui/v2/...` alone upstream returns **405**) |
 | `https://<host>/login`, **`/v2/login`**, … (**POST**) | Pass-through (not rewritten to **`/ui/...`**) |
+| `https://<host>/management/v1/users/me` | Pass-through for the dashboard's authenticated session lookup. |
+| `https://<host>/gateway/daily/activity`, `/telemetry/settings`, and `/telemetry/ui_events/enabled` (**GET**) | Pass-through for gateway Usage data and the Telemetry settings page. |
 | **`/get/*`**, **`/get_image`**, **`/organization/*`**, **`/project/*`**, **`/sso/*`**, **`/policy/*`**, **`/policies/*`**, **`/prompts/*`**, **`/guardrails/*`**, **`/callbacks/*`**, **`/config/*`**, **`/config_overrides/*`**, **`/credential*`**, **`/credentials*`**, **`/customer*`**, **`/end_user*`**, **`/end_users*`**, **`/budget*`**, **`/cache*`**, **`/global*`**, **`/router*`**, **`/cloudzero*`**, **`/alerting*`**, **`/email*`**, **`/claude-code*`**, **`/schedule/*`**, **`/search_tools/*`**, **`/tag/*`**, **`/vector_store/*`**, **`/in_product_nudges`**, **`/v2/*`**, **`/callback`** (OAuth) | Admin UI & proxy management APIs (pass-through via a CEL prefix matcher; the default SPA rule would otherwise prefix **`/ui`** and cause **404**/**405**). Do not use legacy **`path /callback*`**, it matches **`/callbacks`**. |
 
 **Docker-only clients** (same Docker network as `litellm`) should keep **`http://litellm:4000/v1`**, no `/api` prefix (traffic does not go through this Caddy layout).
@@ -38,6 +40,63 @@ OpenAI-compatible **LLM proxy** for Ollama, OpenAI, Anthropic, Azure, and [many 
 | **Open WebUI** | Through Caddy: API base **`https://<host>/api/v1`** (not `/v1` at host root). On **`ai-backend`**: **`http://litellm:4000/v1`**. API key = `LITELLM_MASTER_KEY` or a LiteLLM virtual key. |
 | **LibreChat / n8n** | Any field expecting an OpenAI-compatible base URL + API key |
 | **Ollama** | Keep `http://ollama:11434` for direct pulls; LiteLLM adds routing, keys, and extra backends |
+| **Infinity** | [CPU reranking](../infinity/README.md) on `ai-backend`. Clients use LiteLLM's authenticated `POST /v1/rerank`. |
+| **Whisper ASR** | [OpenAI-compatible adapter](../whisper-asr/README.md#integration) on `ai-backend`. Clients use authenticated `POST /v1/audio/transcriptions`. |
+| **Kokoro** | [Speech synthesis](../kokoro-tts/README.md#integration) on `ai-backend`. Clients use authenticated `POST /v1/audio/speech`. |
+| **SearXNG** | Register `searxng-web` using provider `searxng`, base URL `http://searxng:8080`, and zero cost per query. Enable JSON search in SearXNG. The optional result limit below applies to authenticated `POST /v1/search/searxng-web`. |
+
+When using GitHub Copilot models with Vane or other clients that depend on system
+instructions, set `litellm_settings.disable_copilot_system_to_assistant: true` in
+the proxy YAML. Some LiteLLM versions otherwise rewrite system messages as
+assistant messages, which breaks Vane's JSON classifier output. The example
+includes this setting. Preparation preserves existing configurations, so add the
+setting explicitly after a verified configuration and database backup, then
+restart the same proxy image and check structured output plus streaming.
+
+## SearXNG result limit
+
+If your LiteLLM version returns a full results page for SearXNG, include
+`docker-compose.searxng.yml` alongside the base Compose file. Append
+`searxng_result_limit.handler` to `litellm_settings.callbacks` in the private
+proxy YAML, then redeploy. The callback preserves the provider's order and
+returns at most `max_results` results for `searxng-web`. It defaults to ten
+when the client omits the limit.
+
+## Local routing, retries, and access groups
+
+Use local chat deployments for every tier of a local auto-router. Set its
+default to a local deployment as well. Preview simple and reasoning prompts
+before publishing the alias, then check live completions and the selected
+deployment. If clients use scoped keys, verify that the key can call the
+alias and its eligible tier targets. [LiteLLM auto-routing](https://docs.litellm.ai/docs/proxy/auto_routing)
+
+Use `router_settings.model_group_retry_policy` for chat deployments that
+should retry transient backend errors. One retry for internal or unavailable
+errors is sufficient for the local Ollama chat tiers. Skip timeout retries
+on a single Ollama backend to avoid repeating a long generation. Set
+`litellm_params.num_retries: 0` on local speech, reranking, and Decision
+deployments that should return the first error. [LiteLLM retry policies](https://docs.litellm.ai/docs/router/learn/reliability)
+
+Group models by what a client needs. Give a reranking app only the local
+reranking group and restrict its key to `/v1/rerank`. When switching an
+existing key to a group, test a permitted request and a denied request
+and verify that its budget and allowed routes are preserved.
+[LiteLLM access groups](https://docs.litellm.ai/docs/proxy/access_groups)
+
+Set `litellm_params.num_ctx` on Ollama chat deployments to an explicit
+runtime context size. Keep `model_info.max_input_tokens` within that
+window with room for generation. Verify the effective context in
+`ollama ps` after a request through LiteLLM.
+
+### Optional gateway metrics
+
+Append `prometheus` to `litellm_settings.callbacks` and enable
+`litellm_settings.require_auth_for_metrics_endpoint`. Use a dedicated
+virtual key limited to `/metrics` and `/metrics/`, and keep it in
+Infisical as `LITELLM_PROMETHEUS_API_KEY`. Include
+`docker-compose.metrics.yml` on the private scrape network. See the
+[Prometheus setup](../prometheus/README.md#optional-litellm-metrics) and
+[Grafana dashboard](../grafana/README.md#litellm-gateway).
 
 When using GitHub Copilot models with Vane or other clients that depend on system
 instructions, set `litellm_settings.disable_copilot_system_to_assistant: true` in
@@ -73,11 +132,16 @@ preserves the selection when it refreshes `.env`.
 
 ## Notes
 
-- **Admin UI Usage (`?page=usage`) and SVG `NaN`:** if every model has **$0** spend (typical for Ollama with no pricing), some chart builds can throw **`rect` x/width/y `NaN`**. Set tiny **`input_cost_per_token`** / **`output_cost_per_token`** under each model's **`litellm_params`** in **`config.yaml`** (see **`litellm_config.yaml.example`**) so **`/global/spend/*`** returns non-zero spend; then hard-refresh the UI.
+- **Model names and metadata:** Use the Ollama tag or the provider and model name for the visible deployment. For existing clients, map former names to the new deployment via `router_settings.model_group_alias` with `hidden: true`, and migrate scoped model grants to the canonical name. Verify that each model appears once in discovery and that a scoped key can still call its old name. Record supported endpoints, verified input and output limits or embedding dimensions where applicable, and provider pricing. Use the installed Ollama model's metadata and configured context caps for local routes. Router-dependent limits and unsupported fields can be left blank.
+- **Local model pricing:** set both `input_cost_per_token` and `output_cost_per_token` to `0` under `litellm_params` for self-hosted Ollama routes. Explicit zeros let LiteLLM serve those routes after a key reaches its spend limit. Use request and token counts for local usage. [LiteLLM budget behavior](https://docs.litellm.ai/docs/proxy/users)
 - **CSP report-only + `/cdn-cgi/challenge-platform`:** if the console reports violations against **`script-src 'unsafe-inline' 'unsafe-eval'`** or **`connect-src 'none'`** for Cloudflare's **`…/cdn-cgi/challenge-platform/…`** scripts, that is almost always **Cloudflare bot / challenge scripts** colliding with a **Content-Security-Policy-Report-Only** policy (from Cloudflare **Transform / Security Headers** or similar). **Report-only does not block anything**, it only logs. To reduce noise: relax or remove that report-only CSP for this hostname, lower **Security Level** / bot sensitivity for **`litellm.example.com`**, or accept the messages. This stack's **Caddy snippet does not set that CSP**; fixing it is in **Cloudflare** (or whatever adds the header), not in the proxy routes here.
 - **Browser console noise:** messages from **`console-log.service.ts`**, **`runtime.lastError`**, **`Failed to set badge state`**, or **`bitwarden_*`** / **`bootstrap-autofill-overlay.js`** are almost always **password-manager extensions** (e.g. Bitwarden), not LiteLLM. Use a private window or disable the extension on this site to confirm.
 - **Postgres** ships with this stack (`litellm-postgres`, volume **`litellm_pg18data`**). Set **`POSTGRES_PASSWORD`** in **`stack.env`**; **`DATABASE_URL`** is built in **`docker-compose.yml`**. **External DB:** remove the **`postgres`** service, remove the **`DATABASE_URL`** line under the **`litellm`** service **`environment:`** block, and set **`DATABASE_URL`** in **`stack.env`** yourself ([upstream deploy](https://docs.litellm.ai/docs/proxy/deploy#deploy-with-database)).
 - Do not commit **`stack.env`** or secrets inside **`~/.config/litellm/config.yaml`**; use `os.environ/VAR` for keys.
+
+## Updates
+
+Verify the candidate digest against the signature and pinned signing key published in its [upstream release](https://github.com/BerriAI/litellm/releases/tag/v1.108.0). Stop proxy writers, back up configuration and PostgreSQL, and verify an isolated restore before allowing schema changes. Preserve service keys, model routes, provider settings, and UI authentication policy. After updating, verify existing key authorization, model listing, structured output, streaming, and database records. Restore the verified database with its original compatible proxy image if rollback is needed.
 
 ## Optional ChatGPT account proxy
 

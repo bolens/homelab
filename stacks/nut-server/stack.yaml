@@ -21,7 +21,7 @@ exposure:
 data_profile:
   contains_pii: false
   contains_logs_only: false
-  recommended_backup: false
+  recommended_backup: true
 host_requirements:
   needs_gpu: false
   needs_privileged: true
@@ -31,8 +31,8 @@ links:
   docs: https://networkupstools.org/docs/user-manual.chunked/
   repo: null
 backup:
-  priority: low
-  schedule_hint: manual
+  priority: high
+  schedule_hint: daily
 volumes: []
 auth:
   mode: app_local

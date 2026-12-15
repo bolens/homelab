@@ -38,7 +38,7 @@
   "reader_scan.py": "2963ee58ec016bb2ee488b2c64fac0e5f2d2d4963f961ce548b31fa99fe88700",
   "release_naming.py": "4479b6027a5180b31ee5a994202bca87e5bb1cb2f1685d6cb7463f736b1526e8",
   "retained_pack_control.py": "53b8546838adc32fbd4bded66b0e0d12a369826d88e4652c84d103255153fa57",
-  "retained_pack_handoff.py": "6cdb365d9206d87c2588b0d2b744f26eaed789a0d20f8ab8996cf71943067463",
+  "retained_pack_handoff.py": "7a3cb7954e1924f41b70ba2601fa4cf1dc017ad43b6a73864ed848ca80fe67e4",
   "retained_pack_operations.py": "01513d97e510312294a9493d61d5990c3c7323f1b2670c5ceb6aa512f543d981",
   "worker_cache.py": "efb31f946b4664c32133533e9f19aee3f378b892c78c06066c8cd9319bd615b5",
   "writer_cycle.py": "f9e8b1008f295fcf335e7f1fb192da7e03e81722b738c7a00356cfe1d95d02e2"

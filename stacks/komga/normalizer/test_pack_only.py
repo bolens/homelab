@@ -93,6 +93,41 @@ class OwnedPassTests(AuthorityFixture, unittest.TestCase):
         self.assertFalse(result['complete']);imports.assert_called_once_with(m,());reports.assert_called_once_with(m,())
         self.assertFalse(self.writer.fenced())
 
+    def cleaned_pass(self):
+        from publication_guard import NativeBatch
+        module,worker,m,init=self.setup_pass()
+        cache=self.root/'cache';cache.mkdir()
+        m.state.mkdir();m.settings={'pack_import':True,'ddl_cache':str(cache),'mylar_ddl_cache':'/cache'};m.roots=[cache]
+        record={'id':'a'*64,'ddl_id':'1','source':'/cache/original',
+                'phase':'confirmed','cleanup_complete':True,'members':[]}
+        m.prepare.return_value=NativeBatch(worker,{'packWork':{'enabled':True,'packs':[record]}})
+        return module,worker,m,init
+
+    def test_reviewed_cleaned_branch_retains_writer_without_unneeded_recovery_birth(self):
+        module,worker,m,init=self.cleaned_pass()
+        for enabled,capability in ((False,1),(True,1),(True,0)):
+            worker.config['deterministic_discovery']=enabled
+            def cleaned(packs,record):
+                from publication_guard import current
+                self.assertTrue(current(worker).writer.local[1].depth)
+                self.assertEqual(self.writer.fenced(),not(enabled and capability==1))
+            with self.subTest(enabled=enabled,capability=capability),patch('publication_guard.Authority.__init__',init),patch.object(module,'Maintenance',return_value=m),patch.object(module.Packs,'CLEANED_REPORT_ONLY',capability),patch.object(module.Packs,'refresh_cleaned',new=cleaned),patch.object(module.Packs,'inventory',side_effect=AssertionError('cleaned archive inventory mutation')),patch.object(module.Packs,'member',side_effect=AssertionError('cleaned member mutation')):
+                result=module.run(worker,'a'*64,'1')
+            self.assertEqual((result['import_requests'],result['maintenance_requests']),(0,0))
+            self.assertFalse(self.writer.fenced())
+
+    def test_cleaned_read_failure_grants_no_ack_and_creates_no_recovery_marker(self):
+        module,worker,m,init=self.cleaned_pass();worker.config['deterministic_discovery']=True
+        before=self.catalog.read_bytes()
+        def refused(packs,record):
+            self.assertFalse(self.writer.fenced())
+            raise ValueError('read-only archive evidence unavailable')
+        with patch('publication_guard.Authority.__init__',init),patch.object(module,'Maintenance',return_value=m),patch.object(module.Packs,'refresh_cleaned',new=refused):
+            result=module.run(worker,'a'*64,'1')
+        self.assertEqual((result['import_requests'],result['maintenance_requests']),(0,0))
+        self.assertFalse(self.writer.fenced())
+        self.assertEqual(self.catalog.read_bytes(),before)
+
     def test_cli_preserves_zero_request_and_finite_dispatch_diagnostic(self):
         module,worker,m,init=self.setup_pass()
         diagnostic=dict(state='held',stage='health',reason='protocol-unavailable',exception=None)

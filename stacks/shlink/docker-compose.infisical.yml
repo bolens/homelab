@@ -1,0 +1,6 @@
+services:
+  shlink:
+    env_file:
+      - path: ./secrets/infisical.env
+        format: raw
+        required: true

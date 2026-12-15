@@ -1,0 +1,74 @@
+services:
+  webdav:
+    image: mirror.gcr.io/library/httpd:2.4.67@sha256:2a7deaaaf357261a1dffcb8fc725f4aaba2af95fbde1a40a68bca7cb0f03594e
+    restart: unless-stopped
+    user: "${VAULT_UID:-1000}:${VAULT_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    tmpfs:
+      - /tmp:mode=1777
+    command: [httpd-foreground, -f, /usr/local/apache2/conf/webdav.conf]
+    volumes:
+      - type: bind
+        source: ./webdav.conf
+        target: /usr/local/apache2/conf/webdav.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${VAULT_ROOT:?Set VAULT_ROOT to the existing vault root}
+        target: /vaults
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WEBDAV_AUTH_FILE:?Set WEBDAV_AUTH_FILE to the credential hash file}
+        target: /run/secrets/webdav.htpasswd
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r status <&3
+          [[ "$$status" == "HTTP/1.1 401 "* ]]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [backend]
+
+  obsidian-sync-caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    tmpfs: [/data, /config]
+    environment:
+      DAV_HOSTNAME: ${DAV_HOSTNAME:-obsidian-sync.example.com}
+    volumes:
+      - type: bind
+        source: ./caddy_snippet.conf
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [backend, tunnel-origin]
+
+networks:
+  backend:
+    internal: true
+  tunnel-origin:
+    name: ${DAV_INGRESS_NETWORK:-ingress-sensitive}
+    external: true

@@ -1,0 +1,21 @@
+# Import once at top level, then import router_log_download in router sites only.
+(router_log_download) {
+	@router_log_download path /syslog.txt /__router_log_download.mjs
+	handle @router_log_download {
+		# ASUS submits its read-only Save action as POST; never forward that form.
+		@router_log_save {
+			method POST
+			path /syslog.txt
+		}
+		method @router_log_save GET
+		header {
+			Cache-Control "private, no-store"
+			X-Content-Type-Options nosniff
+			Content-Security-Policy "default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+		}
+		root * /etc/caddy/import/stacks/caddy/router-log-download
+		rewrite /syslog.txt /index.html
+		rewrite /__router_log_download.mjs /download.mjs
+		file_server
+	}
+}

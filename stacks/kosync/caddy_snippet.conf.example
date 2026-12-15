@@ -1,0 +1,26 @@
+# Native KOReader clients use app credentials; an interactive SSO gate is unsuitable.
+# Keep this hostname private with split DNS / VPN access and a matching source allowlist.
+kosync.yourdomain.com {
+    tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    }
+    @private remote_ip private_ranges
+    handle @private {
+        reverse_proxy kosync:17200
+    }
+    handle {
+        respond "Private service" 403
+    }
+}
+
+# Optional Cloudflare Tunnel origin route. Add only when deliberately enabling
+# public access; the server's native account authentication still protects data.
+# http://kosync.yourdomain.com {
+#     @origin remote_ip private_ranges
+#     handle @origin {
+#         reverse_proxy kosync:17200
+#     }
+#     handle {
+#         respond "Private origin" 403
+#     }
+# }
