@@ -1536,7 +1536,7 @@
   },
   {
     "path": "test_publication_archive_diagnostics.py",
-    "sha256": "8f2a7371df4b78391ff5d7a1cb6c93909a9fd66cbf6007848c08ef19bb05d4e0",
+    "sha256": "0d4873aa62025c557a7d53750b0c5ed4b0564fd29df48e426e1bb536a97df1dd",
     "target": "test_publication_archive_diagnostics.py"
   },
   {
