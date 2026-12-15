@@ -240,7 +240,7 @@ Duplicate hosted Source lint, Dockerfile Lint, Workflow Security and Weekly Main
 ## 4. Woodpecker CI
 
 Enable the intended repository on the native GitHub or Gitea forge and use the
-root `.woodpecker.yml`. It retains the single `woodpecker` result on pull
+`.woodpecker/woodpecker.yml` workflow. It retains the single `woodpecker` result on pull
 requests, default-branch pushes, manual runs and cron. Feature-branch pushes
 receive native validation when their pull request opens or updates. This avoids
 duplicate push and PR runs for the same feature commit. The default branch uses
@@ -384,3 +384,12 @@ setup, because that would duplicate analysis.
 
 - [stacks/woodpecker-ci/README.md](../stacks/woodpecker-ci/README.md), deploy Woodpecker server/agent and Gitea OAuth.
 - [scripts/README.md](../scripts/README.md), `scan-secrets-gitleaks.sh` for local scans (including `--no-git` for the working tree).
+
+## Disposable image qualification
+
+The packaging workflow runs on build01 for main or immutable reviewed
+promotions only. It exercises the pinned Mylar and comic converter controls
+and a non-publishing Buildx qualification of the comic-normalizer and unbound-exporter inventory
+entry. Keep the hosted runtime checks and the full custom-image matrix until
+equivalent native coverage has been demonstrated. No registry write credentials
+or production mounts enter the guest.

@@ -297,7 +297,7 @@ class MandatoryCoverageTests(unittest.TestCase):
             DOTNET.prerequisite()
 
     def test_native_core_and_explicit_sdk_jdk_lanes_are_unconditional(self):
-        pipeline = yaml.safe_load((ROOT / '.woodpecker.yml').read_text())
+        pipeline = yaml.safe_load((ROOT / '.woodpecker/woodpecker.yml').read_text())
         self.assertEqual(pipeline['clone']['git']['settings'], {'depth': 0, 'partial': False})
         self.assertEqual(pipeline['when'], [
             {'event': 'push', 'branch': '${CI_REPO_DEFAULT_BRANCH}'},
@@ -321,7 +321,7 @@ class MandatoryCoverageTests(unittest.TestCase):
                       steps['ail-pystemon-controls']['commands'])
 
     def test_native_event_truth_table_excludes_only_feature_pushes(self):
-        pipeline = yaml.safe_load((ROOT / '.woodpecker.yml').read_text())
+        pipeline = yaml.safe_load((ROOT / '.woodpecker/woodpecker.yml').read_text())
         links = next(step for step in pipeline['steps']
                      if step['name'] == 'weekly-documentation-links')
         # Woodpecker 3.20 constraints OR alternatives and AND each alternative's
@@ -439,3 +439,18 @@ class LinkPolicyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class NativeImageChecks(unittest.TestCase):
+    def test_local_runner_and_matching_controls(self):
+        workflow = yaml.safe_load((ROOT / '.woodpecker/packaging.yml').read_text())
+        self.assertEqual(workflow['labels'], dict(platform='linux/amd64', backend='local',
+                                                   runner='build01', purpose='packaging'))
+        self.assertEqual(workflow['when'], [{'event': event, 'branch': ['main', 'ci/packaging/*']}
+                                             for event in ['push', 'manual']])
+        self.assertEqual([step['name'] for step in workflow['steps']],
+                         ['mylar-image', 'comic-maintenance', 'custom-images'])
+        hosted = yaml.safe_load((ROOT / '.github/workflows/repository-validation.yml').read_text())
+        for step in workflow['steps'][:2]:
+            name = step['name']
+            self.assertIn(hosted['jobs'][name]['steps'][-1]['run'].strip(),
+                          (ROOT / f'scripts/ci/{name}.sh').read_text())

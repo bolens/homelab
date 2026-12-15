@@ -1,0 +1,30 @@
+# Dedicated capacity-one VM; no registry publication credentials.
+labels:
+  platform: linux/amd64
+  backend: local
+  runner: build01
+  purpose: packaging
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
+    settings:
+      depth: 0
+      partial: false
+when:
+  - event: push
+    branch: [main, ci/packaging/*]
+  - event: manual
+    branch: [main, ci/packaging/*]
+steps:
+  - name: mylar-image
+    image: bash
+    commands:
+      - bash scripts/ci/mylar-image.sh
+  - name: comic-maintenance
+    image: bash
+    commands:
+      - bash scripts/ci/comic-maintenance.sh
+  - name: custom-images
+    image: bash
+    commands:
+      - bash scripts/ci/custom-images.sh
