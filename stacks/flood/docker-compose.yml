@@ -23,6 +23,21 @@ services:
       dockerfile: Dockerfile.rtorrent
     image: ${FLOOD_RTORRENT_IMAGE:-ghcr.io/bolens/homelab-flood-rtorrent:latest}
     container_name: rtorrent
+    # rTorrent runs as PID 1 and records hostname:+PID in session/rtorrent.lock.
+    # After an unclean exit that lock names a live PID 1 on the same hostname,
+    # so every restart fails. A fixed hostname plus this guard clears only a lock
+    # written by this service; a lock from any other host still blocks startup.
+    hostname: rtorrent
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        lock=/home/download/.local/share/rtorrent/session/rtorrent.lock
+        if [ -f "$$lock" ] && [ "$$(cut -d: -f1 "$$lock")" = "$$(hostname)" ]; then
+          rm -f "$$lock"
+        fi
+        exec /usr/bin/rtorrent "$$@"
+      - rtorrent
     restart: unless-stopped
     cpus: 3.0
     mem_limit: 4g
