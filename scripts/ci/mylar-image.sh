@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $(git rev-parse HEAD) == "$CI_COMMIT_SHA" ]]
+# Git tracks executable bits, but the agent's umask can leave sources
+# group-writable. Tighten the disposable checkout before COPY and inventory.
+find stacks/mylar3/config -type f -perm /022 -exec chmod go-w -- {} +
 image=$(awk '$1 == "FROM" {print $2; exit}' stacks/mylar3/Dockerfile)
 [[ "$image" == *@sha256:* ]]
 # LSCR redirects to GHCR, which can throttle shared hosted runners.

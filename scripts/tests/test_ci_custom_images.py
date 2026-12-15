@@ -322,15 +322,16 @@ class MylarInstalledGateTests(unittest.TestCase):
                 self.assertGreater(runtime_bytes, required)
 
     def invoke(self, failed_command=None):
-        workflow = (ROOT / ".github/workflows/repository-validation.yml").read_text()
-        section = workflow.split("  mylar-image:\n", 1)[1].split("  comic-maintenance:\n", 1)[0]
-        body = section.split("        run: |\n", 1)[1]
-        script = "\n".join(line[10:] for line in body.splitlines() if line.strip())
+        script = (ROOT / "scripts/ci/mylar-image.sh").read_text()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             stack = root / "stacks/mylar3"
             stack.mkdir(parents=True)
             (stack / "Dockerfile").write_bytes((ROOT / "stacks/mylar3/Dockerfile").read_bytes())
+            source = stack / "config" / "source.py"
+            source.parent.mkdir()
+            source.touch()
+            source.chmod(0o664)
             log = root / "calls.jsonl"
             docker = root / "docker"
             docker.write_text("""#!/usr/bin/env python3
@@ -350,10 +351,16 @@ with open(os.environ['CI_GATE_LOG'],'a') as output:
 assert sys.argv[1]=='mylar-ci-installed'
 """)
             verifier.chmod(0o755)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+            subprocess.run(["git", "-c", "commit.gpgsign=false", "-c", "user.name=CI", "-c", "user.email=ci@example.invalid",
+                            "commit", "--allow-empty", "-qm", "test"], cwd=root, env=env, check=True)
+            sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, env=env, text=True).strip()
             result = subprocess.run(["bash", "-euo", "pipefail", "-c", script], cwd=root,
-                                    env=dict(os.environ, PATH=str(root) + os.pathsep + os.environ['PATH'],
-                                             CI_GATE_LOG=str(log), CI_GATE_FAIL=failed_command or ""),
+                                    env=dict(env, PATH=str(root) + os.pathsep + os.environ['PATH'],
+                                             CI_COMMIT_SHA=sha, CI_GATE_LOG=str(log), CI_GATE_FAIL=failed_command or ""),
                                     text=True, capture_output=True)
+            self.assertEqual(source.stat().st_mode & 0o777, 0o644)
             calls = [json.loads(line) for line in log.read_text().splitlines()]
             return result, calls
 
