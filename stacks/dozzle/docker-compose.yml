@@ -6,7 +6,7 @@ services:
   dozzle-docker-socket-proxy:
     labels:
       logging: "false"
-    image: ghcr.io/tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    image: ghcr.io/tecnativa/docker-socket-proxy:3.4@sha256:0467aabfeed03217eda01a041ac7b207d764370658c6f3e1d48a08cbe2d8204d
     container_name: dozzle-docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -38,7 +38,7 @@ services:
   dozzle:
     labels:
       logging: "false"
-    image: amir20/dozzle:v11.4.1@sha256:915a5acf91b01bb4d11de1fde7e30d55646211240269e4404c03a6f71c5fc91e
+    image: amir20/dozzle:v11.6.1@sha256:9acf3d1fbaa75807432d9c88a66f237b276e587cf02d6b0bcb7cfa8df569f56d
     container_name: dozzle
     restart: unless-stopped
     cpus: 1.0

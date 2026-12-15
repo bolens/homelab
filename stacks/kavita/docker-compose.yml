@@ -5,7 +5,7 @@ services:
   kavita:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/kavita:latest@sha256:de556f62dadefdd59dc69e04855db91157d774f84b242568c8858251aff1340b
+    image: lscr.io/linuxserver/kavita:latest@sha256:34a50695f81be014ef905d54e16087cc27de270caf447d5be4e330e1394d9356
     container_name: kavita
     restart: unless-stopped
     cpus: 2.0
