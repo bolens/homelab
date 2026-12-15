@@ -51,6 +51,11 @@ Linkwarden connects to its private search service at
 `http://linkwarden-meilisearch:7700`. Keep this unique hostname when other
 Meilisearch instances share an external network with Linkwarden.
 
+Changing the Meilisearch image needs the database migration described in the
+[Meilisearch upgrade steps](../meilisearch/README.md#upgrades). Stop Linkwarden
+as well as its search service before the backup, and compare its database
+record counts before and after the migration.
+
 ## Infisical delivery
 
 Optional interpolation delivery preserves `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`,
