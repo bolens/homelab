@@ -1,6 +1,16 @@
 # Cloudflare Tunnel: paperclip.example.com -> http://caddy:80.
 # HTTPS terminates at Cloudflare. Paperclip provides its own form authentication.
 http://paperclip.example.com {
+    # Since 2026.1202.0, authenticated instances always serve public assistant
+    # (MCP) discovery, OAuth and tools. This keeps them unreachable through
+    # ingress, as before the upgrade. Remove the matcher to allow assistant
+    # connections; each still requires a person's OAuth consent per company.
+    @assistant_mcp {
+        path /mcp /mcp/* /mcp-connect /mcp-connect/* /mcp-device /mcp-device/*
+        path /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+        path /.well-known/oauth-authorization-server /.well-known/oauth-authorization-server/*
+    }
+    respond @assistant_mcp 404
     reverse_proxy paperclip:3100 {
         header_up Host {host}
         header_up X-Forwarded-Proto https
