@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
+import time
 import sys
 import unittest
 from unittest.mock import patch
@@ -212,11 +213,26 @@ class BackupTests(unittest.TestCase):
         with patch.object(b,'need',change), self.assertRaisesRegex(ValueError,'backup-root-conflict'):
             self.run_backup()
         self.assertTrue(fired); self.assertFalse(self.out.exists())
+    def transient_mode_change(self, directory):
+        # On coarse-clock tmpfs, both chmod calls can share the original
+        # ctime. Require an observable change before testing its detection.
+        original = directory.stat()
+        deadline = time.monotonic() + 1
+        while True:
+            directory.chmod(0o750)
+            directory.chmod(0o700)
+            current = directory.stat()
+            self.assertEqual(current.st_mode, original.st_mode)
+            if current.st_ctime_ns != original.st_ctime_ns:
+                return
+            self.assertLess(time.monotonic(), deadline, "fixture ctime never advanced")
+            time.sleep(0.005)
+
     def test_output_parent_transient_metadata_before_birth_holds(self):
         real=b.load_primitives; fired=[]
         def change(*args):
             result=real(*args); fired.append(True)
-            self.root.chmod(0o750); self.root.chmod(0o700)
+            self.transient_mode_change(self.root)
             return result
         with patch.object(b,'load_primitives',change), self.assertRaisesRegex(ValueError,'backup-output-parent-drift'):
             self.run_backup()
@@ -228,7 +244,7 @@ class BackupTests(unittest.TestCase):
             if z.st_mode & 0o170000 == 0o100000 and not fired:
                 fired.append(True)
                 directory=self.out/'backup/native_state'
-                directory.chmod(0o750); directory.chmod(0o700)
+                self.transient_mode_change(directory)
             return real(fd)
         with patch.object(b.os,'fsync',change), self.assertRaises(ValueError): self.run_backup()
         self.assertTrue(fired)

@@ -1,8 +1,7 @@
 name: Weekly Maintenance
 
 on:
-  schedule:
-    - cron: "41 8 * * 1"
+  # Portable validation runs in Woodpecker. Keep manual recovery available.
   workflow_dispatch:
 
 permissions:

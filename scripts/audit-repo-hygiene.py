@@ -207,7 +207,8 @@ def main() -> int:
         audit_stack(directory, errors, warnings)
     audit_markdown(errors)
     config_files = [
-        ROOT / ".woodpecker.yml",
+        ROOT / ".woodpecker/woodpecker.yml",
+        ROOT / ".woodpecker/packaging.yml",
         ROOT / ".pre-commit-config.yaml",
         ROOT / ".yamllint.yml",
         *sorted((ROOT / ".github" / "workflows").glob("*.yml")),

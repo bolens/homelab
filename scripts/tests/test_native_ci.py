@@ -297,7 +297,7 @@ class MandatoryCoverageTests(unittest.TestCase):
             DOTNET.prerequisite()
 
     def test_native_core_and_explicit_sdk_jdk_lanes_are_unconditional(self):
-        pipeline = yaml.safe_load((ROOT / '.woodpecker.yml').read_text())
+        pipeline = yaml.safe_load((ROOT / '.woodpecker/woodpecker.yml').read_text())
         self.assertEqual(pipeline['clone']['git']['settings'], {'depth': 0, 'partial': False})
         self.assertEqual(pipeline['when'], [
             {'event': 'push', 'branch': '${CI_REPO_DEFAULT_BRANCH}'},
@@ -321,7 +321,7 @@ class MandatoryCoverageTests(unittest.TestCase):
                       steps['ail-pystemon-controls']['commands'])
 
     def test_native_event_truth_table_excludes_only_feature_pushes(self):
-        pipeline = yaml.safe_load((ROOT / '.woodpecker.yml').read_text())
+        pipeline = yaml.safe_load((ROOT / '.woodpecker/woodpecker.yml').read_text())
         links = next(step for step in pipeline['steps']
                      if step['name'] == 'weekly-documentation-links')
         # Woodpecker 3.20 constraints OR alternatives and AND each alternative's
@@ -365,8 +365,26 @@ class MandatoryCoverageTests(unittest.TestCase):
                 guard = workflow['jobs'][job]['if']
                 self.assertIn("vars.WOODPECKER_LINUX_CI != 'true'", guard)
                 self.assertNotIn('WOODPECKER_PUBLISHING', guard)
-        for name in ['custom-images.yml', 'pages.yml']:
-            self.assertNotIn('WOODPECKER_LINUX_CI', (ROOT / '.github/workflows' / name).read_text())
+        self.assertNotIn('WOODPECKER_LINUX_CI', (ROOT / '.github/workflows/pages.yml').read_text())
+
+    def test_native_validation_owns_portable_triggers(self):
+        folder = ROOT / '.github/workflows'
+        for name in ['source-lint', 'workflow-security', 'dockerfile-lint', 'weekly-maintenance', 'spec-kit']:
+            triggers = yaml.load((folder / f'{name}.yml').read_text(), Loader=yaml.BaseLoader)['on']
+            expected = {'workflow_dispatch'}
+            if name == 'spec-kit':
+                expected.add('schedule')
+            self.assertEqual(set(triggers), expected)
+        jobs = yaml.safe_load((folder / 'custom-images.yml').read_text())['jobs']
+        for name in ['build', 'result']:
+            self.assertNotIn('WOODPECKER_LINUX_CI', str(jobs[name]))
+        selector = next(step for step in jobs['changes']['steps']
+                        if 'test_ci_custom_images.py' in step.get('run', ''))
+        self.assertEqual(selector['if'], "github.event_name != 'pull_request' || vars.WOODPECKER_LINUX_CI != 'true'")
+        native = (ROOT / 'scripts/ci/check-native.sh').read_text()
+        self.assertIn('python3 scripts/ci-custom-images.py filters', native)
+        self.assertIn('make validate-strict', native)
+        self.assertIn('test_ci_custom_images.py', (ROOT / 'scripts/validate-repo.sh').read_text())
 
     def test_manifest_preserves_chrome_channel_and_locked_test_packages(self):
         tools = json.loads(TOOLS.MANIFEST.read_text())['tools']
@@ -421,3 +439,18 @@ class LinkPolicyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class NativeImageChecks(unittest.TestCase):
+    def test_local_runner_and_matching_controls(self):
+        workflow = yaml.safe_load((ROOT / '.woodpecker/packaging.yml').read_text())
+        self.assertEqual(workflow['labels'], dict(platform='linux/amd64', backend='local',
+                                                   runner='build01', purpose='packaging'))
+        self.assertEqual(workflow['when'], [{'event': event, 'branch': ['main', 'ci/packaging/*']}
+                                             for event in ['push', 'manual']])
+        self.assertEqual([step['name'] for step in workflow['steps']],
+                         ['mylar-image', 'comic-maintenance', 'custom-images'])
+        hosted = yaml.safe_load((ROOT / '.github/workflows/repository-validation.yml').read_text())
+        for step in workflow['steps'][:2]:
+            name = step['name']
+            self.assertIn(hosted['jobs'][name]['steps'][-1]['run'].strip(),
+                          (ROOT / f'scripts/ci/{name}.sh').read_text())

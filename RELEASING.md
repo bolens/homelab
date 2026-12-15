@@ -69,7 +69,7 @@ Fleet policy: <https://github.com/bolens/.github/blob/main/RELEASING.md>.
 Maintained Python, JavaScript and CSS selected by
 [`.github/source-lint.json`](.github/source-lint.json) are checked by the native
 `source-and-workflow-policy` lane. Hosted Source lint and the other portable
-Linux jobs remain fallback producers while `WOODPECKER_LINUX_CI` is absent or
+Linux jobs offer manual recovery when `WOODPECKER_LINUX_CI` is absent or
 false. Retire them only after native PR, genuine merged-main and weekly-cron
 proof and a coordinated required-check migration; follow the
 [acceptance and recovery sequence](documents/DEVELOPMENT-WORKFLOW.md#hosted-retirement-and-recovery).

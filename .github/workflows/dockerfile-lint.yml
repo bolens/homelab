@@ -1,17 +1,7 @@
 name: Dockerfile Lint
 
 on:
-  pull_request:
-    paths:
-      - "**/Dockerfile"
-      - ".github/workflows/dockerfile-lint.yml"
-      - ".hadolint.yaml"
-  push:
-    branches: ["main"]
-    paths:
-      - "**/Dockerfile"
-      - ".github/workflows/dockerfile-lint.yml"
-      - ".hadolint.yaml"
+  # Portable validation runs in Woodpecker. Keep manual recovery available.
   workflow_dispatch:
 
 permissions:

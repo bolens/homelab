@@ -240,7 +240,7 @@ Duplicate hosted Source lint, Dockerfile Lint, Workflow Security and Weekly Main
 ## 4. Woodpecker CI
 
 Enable the intended repository on the native GitHub or Gitea forge and use the
-root `.woodpecker.yml`. It retains the single `woodpecker` result on pull
+`.woodpecker/woodpecker.yml` workflow. It retains the single `woodpecker` result on pull
 requests, default-branch pushes, manual runs and cron. Feature-branch pushes
 receive native validation when their pull request opens or updates. This avoids
 duplicate push and PR runs for the same feature commit. The default branch uses
@@ -310,16 +310,18 @@ requirements. The raw executable manifest requires a reviewed coordinated update
 
 ### Hosted retirement and recovery
 
-`WOODPECKER_LINUX_CI` defaults off. With it absent or false, existing hosted pure
-validation still runs. An operator may set it to `true` only after the same native
-candidate passes a PR, a genuine merged-main push and a configured weekly cron
-(the existing Monday 08:41 UTC schedule), and the protected branch requires the
-actual native result on the latest SHA. Keep native trust/fork approval enabled.
-There is no publishing-flag dependency for homelab. This source change does not
-set the variable, create a cron or change protection.
+Woodpecker owns routine source lint, Dockerfile lint, workflow security,
+Spec Kit validation, PR image-selection tests and weekly maintenance (Monday
+08:41 UTC). Keep `WOODPECKER_LINUX_CI=true` after native PR, merged-main and
+scheduled verification. The protected branch requires the native result.
+Keep native trust and fork approval enabled. GitHub still tests image selection
+before publication and generates its build matrix for every applicable event.
 
-To recover, clear `WOODPECKER_LINUX_CI` and verify the hosted required producers
-on a new run before changing protection. Preserve the native check until its
+For recovery, clear `WOODPECKER_LINUX_CI` to restore automatic hosted repository,
+site and image-selection tests. Manually dispatch Source lint, Dockerfile Lint,
+Workflow Security, Weekly Maintenance and Spec Kit with updates disabled for
+the revision under review. Restore their previous triggers for a prolonged
+outage. Verify every replacement before changing protection. Preserve the native check until its
 replacement is proven. GitHub retains actual Docker image builds/runtime tests
 and publication, Mylar and converter fixtures, CodeQL, dependency review,
 Scorecard, Pages OIDC deployment and deployment-bound browser evidence, metadata
@@ -382,3 +384,12 @@ setup, because that would duplicate analysis.
 
 - [stacks/woodpecker-ci/README.md](../stacks/woodpecker-ci/README.md), deploy Woodpecker server/agent and Gitea OAuth.
 - [scripts/README.md](../scripts/README.md), `scan-secrets-gitleaks.sh` for local scans (including `--no-git` for the working tree).
+
+## Disposable image qualification
+
+The packaging workflow runs on build01 for main or immutable reviewed
+promotions only. It exercises the pinned Mylar and comic converter controls
+and a non-publishing Buildx qualification of the comic-normalizer and unbound-exporter inventory
+entry. Keep the hosted runtime checks and the full custom-image matrix until
+equivalent native coverage has been demonstrated. No registry write credentials
+or production mounts enter the guest.

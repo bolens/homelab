@@ -681,7 +681,7 @@
   },
   {
     "path": "reader_recovery/test_standalone_backup.py",
-    "sha256": "216b2c38911ee36cdd61047a8c836530e3a97cf0789f84c2badd6f4e97fc7697"
+    "sha256": "466e71df07093b75664671fb7aeab53d823c1b5f3dd31fdb06cacb7b921fc703"
   },
   {
     "path": "reader_recovery/test_standalone_bodies.py",
@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "d9402f2bdfd118024f935a4a6c2e7943c42e9e6486cf03130015ce9d988648e2"
+    "sha256": "5f4a62c6d37e8abe871574980f33474031041ad607df9c3391e4e2f2a3a2ba39"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
