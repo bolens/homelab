@@ -1,4 +1,4 @@
-FROM node:26.13.0-bookworm-slim@sha256:add5c17c14752c54d2f3d519ec46a3815684d41c33f198bcb09fb998f7dcbf68
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
 WORKDIR /opt/openai-oauth
 COPY package.json package-lock.json test-runtime.mjs ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
