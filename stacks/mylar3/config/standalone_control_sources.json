@@ -1691,7 +1691,7 @@
   },
   {
     "path": "test_publication_negative_namespace_kernel.py",
-    "sha256": "b7fd26377d9e591d6cc4112a6c9b457eef3347157f09e6143e96bad387cd00dc",
+    "sha256": "ba0df6983458eb23b81d75520adf04042eda19efc224f2e7f6b6ee88fc88bc19",
     "target": "test_publication_negative_namespace_kernel.py"
   },
   {

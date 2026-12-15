@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 P = Path(str(_PORTABLE_ROOT / 'publication_negative_namespace_kernel.py'))
@@ -155,7 +156,15 @@ class Controls(unittest.TestCase):
             def late(phase, **kw):
                 value = real(phase, **kw)
                 if phase == 'linked':
-                    os.chmod(self.source, os.stat(self.source).st_mode & 511)
+                    # Same-mode chmod can land in the hardlink's clock tick.
+                    before = self.source.stat()
+                    deadline = time.monotonic() + 1
+                    while True:
+                        self.source.chmod(before.st_mode & 0o7777)
+                        if self.source.stat().st_ctime_ns != before.st_ctime_ns:
+                            break
+                        self.assertLess(time.monotonic(), deadline, "fixture ctime never advanced")
+                        time.sleep(0.005)
                 return value
             with patch.object(k, '_append', late), self.assertRaisesRegex(m.Held, 'known-custody-incarnation'):
                 k.apply()

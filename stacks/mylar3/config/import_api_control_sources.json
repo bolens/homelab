@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "414f03d13e0b626c3938ebe9fb28cacc9ba7f8cfc830b4a07df70f15c3858813"
+    "sha256": "c60f2027bceab1ed296027485c534835a8fa624d4ec3c0e164701d47d0973a80"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -1441,7 +1441,7 @@
   },
   {
     "path": "test_publication_negative_namespace_kernel.py",
-    "sha256": "b7fd26377d9e591d6cc4112a6c9b457eef3347157f09e6143e96bad387cd00dc"
+    "sha256": "ba0df6983458eb23b81d75520adf04042eda19efc224f2e7f6b6ee88fc88bc19"
   },
   {
     "path": "test_publication_negative_phase.py",
