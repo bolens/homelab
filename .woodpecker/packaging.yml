@@ -21,10 +21,14 @@ steps:
     commands:
       - bash scripts/ci/mylar-image.sh
   - name: comic-maintenance
+    when:
+      - status: [success, failure]
     image: bash
     commands:
       - bash scripts/ci/comic-maintenance.sh
   - name: custom-images
+    when:
+      - status: [success, failure]
     image: bash
     commands:
       - bash scripts/ci/custom-images.sh

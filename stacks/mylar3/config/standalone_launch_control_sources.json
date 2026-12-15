@@ -371,7 +371,7 @@
   },
   {
     "path": "standalone_launch_host/comic_retained_standalone_parent.py",
-    "sha256": "9ddf3791bb0e6413a69eedbf3539992af36b5077c1dd7425d74cb848a4a25d6d",
+    "sha256": "138205313eed42ca389920290f3b43ab42f279a9b57abb173a0277eee4b3883a",
     "target": "source/comic_retained_standalone_parent.py"
   },
   {
@@ -491,7 +491,7 @@
   },
   {
     "path": "test_fixtures/authenticated_standalone/fixtures/host/comic_retained_standalone_parent.py",
-    "sha256": "3f77f155b15cd02af4fe14be882c71dbcd02ca3284b9f77eab8d43c51096021d",
+    "sha256": "9701dc1d194e7c41ae609e8145d43aba37ebfe5edd47c8d166ea99138b4d14a0",
     "target": "fixtures/host/comic_retained_standalone_parent.py"
   },
   {

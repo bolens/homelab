@@ -174,6 +174,14 @@ def selected_profile(native, selected, *, installed_anchors=False):
     return True
 
 
+def _pipe_identity(fd):
+    # A normal write can advance pipe mtime and ctime on Linux.
+    # Keep the stable FIFO attributes separate from regular file stamps.
+    z = os.fstat(fd)
+    need(z.st_mode & 0o170000 == 0o010000, 'standalone-real-OS-pipe')
+    return (z.st_dev, z.st_ino, z.st_size, z.st_mode, z.st_uid, z.st_gid, z.st_nlink)
+
+
 class OriginalPipe:
     __slots__ = ('__weakref__',)
     def __init__(self, *args, **kwargs):
@@ -186,9 +194,7 @@ class OriginalPipe:
              process.stdout is not None, 'standalone-original-running-pipe')
         value = object.__new__(cls)
         write_fd, read_fd = process.stdin.fileno(), process.stdout.fileno()
-        read, write = nine(os.fstat(read_fd)), nine(os.fstat(write_fd))
-        need(read[5] & 0o170000 == write[5] & 0o170000 == 0o010000,
-             'standalone-real-OS-pipe')
+        read, write = _pipe_identity(read_fd), _pipe_identity(write_fd)
         _CHANNELS[value] = dict(process=process, process_pid=process.pid, read_fd=read_fd,
                                 write_fd=write_fd, read=read, write=write, nonce=nonce,
                                 challenge=challenge, sequence=1, buffer=b'', pid=os.getpid(),
@@ -203,8 +209,8 @@ class OriginalPipe:
         need(state['process'].pid == state['process_pid'] and
              state['process'].stdin.fileno() == state['write_fd'] and
              state['process'].stdout.fileno() == state['read_fd'] and
-             nine(os.fstat(state['read_fd'])) == state['read'] and
-             nine(os.fstat(state['write_fd'])) == state['write'], 'standalone-original-pipe-FDs')
+             _pipe_identity(state['read_fd']) == state['read'] and
+             _pipe_identity(state['write_fd']) == state['write'], 'standalone-original-pipe-FDs')
         return state
 
     def receive(self, *, data_root=None, request=None, mounts=None):
