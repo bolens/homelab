@@ -22,7 +22,14 @@ Caddy on the dedicated `ingress-admin` network. Application state is stored in
 
 ## Session lock recovery
 
-`Could not lock session directory` can indicate an active rTorrent instance or a
+rTorrent runs as PID 1 and records `hostname:+PID` in `session/rtorrent.lock`.
+After an unclean exit, that lock names a live PID 1 on the same hostname, so
+every restart used to fail with `Could not lock session directory`. The service
+now uses the fixed hostname `rtorrent`, and its entrypoint removes a lock only
+when the lock names that hostname. A lock written by any other host, including a
+container created before this change, still blocks startup.
+
+Otherwise, `Could not lock session directory` can indicate an active rTorrent instance or a
 lock left by an old container. Identify every container mounting `rtorrent_data`
 and confirm that the recorded lock owner and any other rTorrent process are gone.
 Stop rTorrent and Flood before backing up their state and affected downloads.
