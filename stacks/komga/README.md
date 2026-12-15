@@ -27,7 +27,7 @@ metadata lookup fails or takes more than 1.5 seconds, the toast uses a cleaned
 filename. Its Open action still targets the imported book. Failure notifications
 also omit the source directory; detailed import history remains unchanged.
 
-The image builds the UI from the checksum-verified Komga 1.30.1 source and locked
+The image builds the UI from the checksum-verified Komga 1.30.2 source and locked
 npm dependencies. Its patch fails if the expected upstream notification changes.
 The patch preserves all other entries in the pinned server JAR, including the
 legacy UI. Its exact server-version gate must advance with the source archive.

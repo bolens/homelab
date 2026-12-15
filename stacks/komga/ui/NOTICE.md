@@ -1,8 +1,8 @@
 # Komga next-UI notification patch
 
 Komga is copyright its contributors and licensed under GNU GPL version 3.
-Komga version: 1.30.1.
-Upstream source: https://github.com/gotson/komga/tree/1.30.1
+Komga version: 1.30.2.
+Upstream source: https://github.com/gotson/komga/tree/1.30.2
 
 The Dockerfile downloads and verifies that complete source archive, applies
 patch-source.py and import-title.ts, and builds with the upstream npm lockfile.

@@ -257,7 +257,7 @@ The pipeline runs:
 - pinned shared source lint, actionlint, offline zizmor, Spec Kit integrity and
   Hadolint for tracked files named exactly `Dockerfile`;
 - the existing Komga source/compile controls with JDK 21;
-- the default-CI Kavita compiler controls with .NET SDK 10.0.404 and Node 26.7.0,
+- the default-CI Kavita compiler controls with .NET SDK 10.0.405 and Node 26.7.0,
   requiring at least nine executed tests and no skips;
 - the private AIL Pystemon runtime controls on Ubuntu 22.04, without starting
   collectors or replacing full AIL image and startup verification;
