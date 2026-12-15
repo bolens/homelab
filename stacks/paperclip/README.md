@@ -7,7 +7,7 @@ Paperclip includes email/password authentication through Better Auth.
 - [Documentation](https://docs.paperclip.ing)
 - [Source](https://github.com/paperclipai/paperclip)
 - [Container image](https://github.com/paperclipai/paperclip/pkgs/container/paperclip)
-- [Pinned release](https://github.com/paperclipai/paperclip/releases/tag/v2026.1106.0)
+- [Pinned release](https://github.com/paperclipai/paperclip/releases/tag/v2026.1214.0)
 
 ## Deployment
 
@@ -21,7 +21,9 @@ Paperclip includes email/password authentication through Better Auth.
 3. Replace `paperclip.example.com` in the ignored `caddy_snippet.conf`.
 4. Start with `docker compose --env-file stack.env up -d`.
 5. Validate the existing Caddy configuration, including its stack-snippet import,
-   then reload Caddy. See [Caddy](../caddy/README.md).
+   then reload Caddy. See [Caddy](../caddy/README.md). The snippet returns 404
+   for the public assistant (MCP) endpoints; see
+   [Assistant connections](#assistant-connections-mcp).
 6. Add a Cloudflare Tunnel published application route for your hostname to
    `http://caddy:80`. HTTPS terminates at Cloudflare. The supplied snippet sets
    the forwarded HTTPS headers and supports WebSocket upgrades.
@@ -72,6 +74,10 @@ stack. A small `/28` leaves room for the two services and their bridge gateway.
 | `PAPERCLIP_SUBNET` | Optional private subnet used only by the opt-in network override |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Optional provider credentials for local adapters |
 
+Do not set any `ACPX_AUTH_*` variable in `stack.env` or `../../shared.env`.
+Since 2026.1202.0 the server refuses to start ACPX agents while one is present,
+because it would authenticate every agent with that host credential.
+
 Locale settings belong in the optional `../../shared.env`. Provider credentials
 can be configured later through Paperclip. Without credentials, the dashboard
 starts but agents cannot make paid provider calls. No host home directory,
@@ -79,13 +85,20 @@ provider credential directory, Docker socket, or device is mounted.
 
 ## Storage and runtime
 
-The digest-pinned `2026.1106.0` image runs the server and bundled agent CLIs.
+The digest-pinned `2026.1214.0` image runs the server and bundled agent CLIs.
 Public authenticated mode requires a separate PostgreSQL connection. A pinned
 PostgreSQL 17 service stores its database in `paperclip_paperclip_pgdata` on the
 private stack network, with no host port or Caddy network access. Named volume
 `paperclip_paperclip_data` persists `/paperclip`: uploads, encryption key,
 workspaces, backups, and CLI state.
 The entrypoint initializes volume ownership and drops to UID/GID 1000.
+Since 2026.1117.0, skill package contents move from PostgreSQL to the configured
+storage, here the local storage under `/paperclip`. Both volumes therefore form
+one recovery point.
+
+If the server loses its instance lease, for example after more than 60 seconds
+without database access, it exits with status 1 so a newer server can recover
+the work. The `unless-stopped` restart policy restarts it.
 
 Only the app joins `ingress-admin` for Caddy. Port 3100 is internal, with no host
 port published. Public exposure uses authenticated mode with an explicit URL.
@@ -93,20 +106,82 @@ The app has a 2 CPU, 4 GiB memory, and 2048 process ceiling. PostgreSQL has
 a 1 CPU and 1 GiB memory ceiling. Agent workloads
 share these limits. Raise them deliberately if agent runs need more resources.
 
-## Selected release and existing overrides
+## Selected release and upgrade actions
 
-[2026.1106.0](https://github.com/paperclipai/paperclip/releases/tag/v2026.1106.0)
-removes the Pipelines experiment while retaining its stored records. New agents
-use the native Runner on supported hosts; existing agents retain their runner.
-Run-history API clients must paginate, and run-failure reporting is now opt-in.
-Review those changes against the existing agent and API configuration before an
-operator upgrades the service.
+[2026.1214.0](https://github.com/paperclipai/paperclip/releases/tag/v2026.1214.0)
+follows 2026.1117.0, 2026.1202.0 and 2026.1207.0. Migrations `0375`–`0520` run
+automatically on start. Review these changes against the existing instance
+before an operator upgrades it from 2026.1106.0:
 
-The optional Codex Git workaround below remains a separate, explicitly pinned
-`2026.1023.0` image with its original source-hash guards. Selecting that override
-keeps that image rather than the updated base image. Its maintained port or
-retirement needs its own source and authentication verification. Preserve the
-existing override selection until that work is accepted.
+- **Rollback floor.** 2026.1117.0 is the oldest release that can read the
+  upgraded data. After migration `0415`, skill package contents move from
+  PostgreSQL to local storage under `/paperclip`. Rolling back means restoring
+  both pre-upgrade volumes together with the prior image; a database or image
+  rollback alone is not enough. See [Backup, upgrade, and rollback](#backup-upgrade-and-rollback).
+- **Better Auth account index.** Migration `0465` adds a unique
+  `account(provider_id, account_id)` index and fails if duplicates exist. Run
+  the check in the upgrade procedure below before starting the new image.
+- **Assistant connections (MCP).** Authenticated instances now always serve the
+  public MCP discovery, OAuth and tool endpoints; there is no setting to turn
+  them off. The Caddy example blocks them, as described below. Apply the same
+  block to an existing ignored `caddy_snippet.conf`, since preparation does not
+  overwrite it.
+- **ACPX credentials.** The server refuses ACPX agents while an `ACPX_AUTH_*`
+  variable is set. Remove any such variable from `stack.env` and
+  `../../shared.env`. ACPX model choice is limited to models each agent
+  advertises, and `XAI_API_KEY` is no longer passed through.
+- **Google Workspace.** The built-in connector is opt-in and blocks connections
+  saved on 2026.1106.0 until an administrator enables **Settings → Experimental
+  → Google Workspace connector (Paperclip)**. Self-hosted instances also need
+  their own Google OAuth client; Paperclip's hosted Google sign-in is offered
+  only on Paperclip Cloud. Grants made through it keep refreshing until an
+  announced sunset date.
+- **Agent behavior.** Subtasks get their own execution workspace, so a child
+  task no longer edits its parent's checkout. Native agents report status with
+  `paperclip_finish`/`paperclip_block`; their own status `PATCH` returns `409`.
+  Tasks with a pull request deliverable stay open until the PR is merged.
+  Projects no longer choose an execution environment; set it on the agent.
+  Local Codex and OpenCode agents keep a warm runner for 5 minutes after a run
+  unless set to **Turn by turn**, which uses more of the shared container
+  limits.
+- **Permissions and API clients.** Migration `0423` grants company-wide
+  `agents:read` to existing standard agents; remove it from any agent that
+  should not read peer configuration. Re-check **Can create agents** on CEO
+  agents. Agents can no longer change budgets, read gateway token values,
+  create unauthenticated routine webhooks or reach plugin tools without an
+  installed connection. Native agents no longer receive
+  `PAPERCLIP_NATIVE_MCP_*` variables. Deployment-wide tool OAuth clients now
+  apply only to gallery apps. Update custom instructions, skills and API
+  clients that relied on these behaviors.
+- **Codex Git workaround retired.** Upstream now forwards the scoped GitHub
+  broker capability itself. Drop `-f docker-compose.codex-git.yml` from the
+  Compose file list; see [Codex and private GitHub repositories](#codex-and-private-github-repositories).
+- **Harnesses.** Codex moves to 0.170.0, the Claude Agent SDK to 0.3.328 and
+  ACPX to 0.22.0. Claude agents started through ACPX lose Claude's built-in
+  scheduling tools. Re-verify the [optional nested Codex sandbox](#optional-nested-codex-sandbox)
+  if it is in use.
+
+The AWS connector is always on. Its public OIDC discovery routes under
+`/oidc/companies/` return 404 until a company creates a signing key. Telemetry
+events changed in these releases; `PAPERCLIP_TELEMETRY_DISABLED=1` and
+`DO_NOT_TRACK=1` still turn telemetry off.
+
+## Assistant connections (MCP)
+
+The public endpoint is `/mcp/paperclip`, with OAuth discovery under
+`/.well-known/oauth-protected-resource/mcp/paperclip` and
+`/.well-known/oauth-authorization-server`, and protocol, consent and device
+routes under `/mcp/`, `/mcp-connect/` and `/mcp-device`. Before 2026.1202.0 the
+endpoint was an experimental setting that was off by default. The Caddy example
+keeps it unreachable by returning 404 for those paths. If an administrator had
+enabled that setting and assistants already connect, remove the block instead.
+
+To allow outside assistants such as Codex or Claude Code to connect, remove the
+`@assistant_mcp` matcher and its `respond` line, then validate and reload Caddy.
+A connection still requires a signed-in person to approve OAuth consent for one
+company, and that person or an administrator can revoke it under
+**Assistant connections**. Cloudflare Access in front of the hostname also
+blocks these clients unless a policy admits them.
 
 ## Codex and private GitHub repositories
 
@@ -115,37 +190,35 @@ Configuration tab. A connector alone does not create a local Git checkout.
 Paperclip can clone private repositories with the responsible user's existing
 managed GitHub identity. OpenAI sign-in does not authenticate GitHub.
 
-Release `2026.1023.0` omits its scoped GitHub broker capability from Codex shell
-environments. This causes `GitHub capability_missing` even with a connected
-account. The optional local image fixes the CLI and ACP allowlists while retaining
-the exclusions for provider keys, GitHub tokens, and other host secrets:
+Releases `2026.1023.0` through `2026.1106.0` omitted the scoped GitHub broker
+capability from Codex shell environments, which caused `GitHub capability_missing`
+even with a connected account. Release `2026.1214.0` forwards that capability
+through its shared Codex shell policy for both CLI and ACP execution. It still
+excludes provider keys, GitHub tokens and other host secrets. The local
+`docker-compose.codex-git.yml` workaround and its source patch are therefore
+retired.
 
-```bash
-docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.codex-git.yml build paperclip
-docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.codex-git.yml up -d --no-deps paperclip
-```
-
-If using the subnet override, also pass `-f docker-compose.override.yml` before
-the Codex override. Keep the same file list for later deployments. Preparation
-does not enable this workaround. The build context excludes runtime configuration.
-The patch verifies both upstream source hashes and refuses other versions. Review
-and retire it when upgrading to a release with the corrected allowlist.
+If a deployment selected that override, drop `-f docker-compose.codex-git.yml`
+from its Compose file list when upgrading. The upstream image replaces the local
+`paperclip-codex-git` image. Keep any other overrides, such as
+`docker-compose.override.yml` or `docker-compose.codex-sandbox.yml`, in the list.
+Retain the old local image until the upgrade is verified, since rollback to
+2026.1106.0 needs it, then remove it.
 
 The broker still checks each operation against the run's identity and policy.
-No persistent GitHub token or host credential directory is added. Verify a fresh
-agent shell can fetch the attached private repository and create a local commit.
-Do not use a push as an authentication test. Preserve a verified backup before
-recreating the service, and retain the original image for rollback.
+No persistent GitHub token or host credential directory is added. After the
+upgrade, verify a fresh agent shell can fetch the attached private repository
+and create a local commit. Do not use a push as an authentication test.
 
 ## Optional nested Codex sandbox
 
 Docker's default seccomp policy blocks the namespace operations used by Codex's
 Linux sandbox. If agent commands report disabled user namespaces even though the
 host permits them, opt in to `docker-compose.codex-sandbox.yml` alongside the
-existing Compose files. For the local Git workaround, for example:
+existing Compose files, for example:
 
 ```bash
-docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.codex-git.yml -f docker-compose.codex-sandbox.yml up -d --no-deps --pull never --no-build paperclip
+docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.codex-sandbox.yml up -d --no-deps paperclip
 ```
 
 Preserve a verified recoverable backup before recreation, and retain this override
@@ -271,11 +344,24 @@ and private `stack.env`, `.env`, and Caddy snippet. Keep backups outside Git.
 Restore to an isolated volume, compare file hashes, and verify PostgreSQL
 readability with the matching version before applying an update.
 
-Review upstream migrations before changing the image pin. Start the new version,
-verify login and adapter behavior, and compare companies, agents, tasks, files,
-and database integrity with the baseline. A healthy container alone is insufficient.
+Review upstream migrations before changing the image pin. Before upgrading from
+a release older than 2026.1202.0, check for duplicate Better Auth accounts
+before stopping the stack for the backup:
+
+```bash
+docker compose --env-file stack.env exec -T postgres psql -U paperclip -d paperclip -c \
+  'SELECT provider_id, account_id, count(*) FROM account GROUP BY provider_id, account_id HAVING count(*) > 1;'
+```
+
+An empty result lets migration `0465` apply. Resolve any returned rows first.
+
+Start the new version, verify login and adapter behavior, and compare companies,
+agents, tasks, files, skills and database integrity with the baseline. A healthy container alone is insufficient.
 If verification fails, stop both stack services and restore the verified volumes and config
-with the prior image. An older image alone may not read migrated data. Retain
+with the prior image. An older image alone may not read migrated data. Once
+2026.1117.0 or later has moved skill packages out of PostgreSQL, an older image
+cannot serve them from the database; restore the data and database volumes
+together, not only the database. Retain
 backup evidence if verification is inconclusive. Remove only disposable backup
 and restore copies created for a completed, verified operation. Never use
 `docker compose down -v` for routine maintenance.

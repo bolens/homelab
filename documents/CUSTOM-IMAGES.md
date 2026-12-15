@@ -41,9 +41,7 @@ Those images remain local builds until their source preparation is made
 reproducible in CI. The optional Woodpecker publisher credential broker is also
 an explicit local-only build; it is excluded from automatic registry publication.
 Its allowlisted context contains source and notices, never runtime credentials.
-See its [owning contract](../stacks/woodpecker-ci/publisher-broker/README.md). Paperclip’s optional `codex-git.Dockerfile` is also excluded:
-it is an explicitly selected operator-local workaround for one upstream release,
-not the default stack image. Its base-image updates remain monitored.
+See its [owning contract](../stacks/woodpecker-ci/publisher-broker/README.md).
 
 The [patched Woodpecker server and agent](../stacks/woodpecker-ci/patches/README.md)
 are also explicit local-only builds. The stack's upgrade tooling generates their

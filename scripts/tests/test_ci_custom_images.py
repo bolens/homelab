@@ -62,7 +62,6 @@ class ImageSelectionTests(unittest.TestCase):
         excluded = {
             "stacks/woodpecker-ci/publisher-broker/Dockerfile",  # Explicit local-only optional credential broker.
             "stacks/ail-framework/Dockerfile.build",  # Untracked vendor source.
-            "stacks/paperclip/codex-git.Dockerfile",  # Explicit operator-local workaround.
             "stacks/searx-ng/Dockerfile.4get",  # Operator-managed unlicensed source.
             "stacks/searx-ng/Dockerfile.4get-sidecar",  # Same source restriction.
         }

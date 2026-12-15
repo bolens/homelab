@@ -60,8 +60,9 @@ lifecycle:
   status: stable
   replacement_for: null
   notes: Dedicated PostgreSQL on a private stack network; uploads, encryption key
-    and agent workspaces persist separately. Optional local Codex Git workaround
-    forwards the scoped broker capability for release 2026.1023.0. Optional
+    and agent workspaces persist separately. Release 2026.1117.0 is the data
+    rollback floor. The Caddy example blocks the always-on public MCP/OAuth
+    endpoints. Optional
     versioned build/browser, developer checks and publication scanning tools live in a separate Root-owned tool volume; their explicit
     preparation does not install host packages or change the server runtime.
   # The opt-in Codex sandbox override relaxes only nested namespace/mount syscalls.
