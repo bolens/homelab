@@ -65,9 +65,11 @@ scrape_configs:
 
 ## Updating
 
-The stack pins Blackbox Exporter 0.29.1 by digest. Its
-[release notes](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.29.1)
-include CA trust and HTTP/TLS security fixes. Preserve TLS verification when
+The stack pins Blackbox Exporter 0.30.0 by digest. The
+[0.29.1 release notes](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.29.1)
+include CA trust and HTTP/TLS security fixes.
+[0.30.0](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.30.0) stops
+decoding target URLs twice, so escapes such as `%2F` are kept as written. Preserve TLS verification when
 checking probe changes. Validate the entire existing configuration with
 `--config.check` before replacing the service, then compare `probe_success` for
 representative modules and targets. An exporter scrape returning HTTP 200 does

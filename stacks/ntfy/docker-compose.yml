@@ -5,7 +5,7 @@ services:
   ntfy:
     labels:
       logging: "true"
-    image: binwiederhier/ntfy:latest@sha256:6ef4b819f722fccdc036af611c4774cfdc2de821ab74fdd48bbf4c9d6f8973da
+    image: binwiederhier/ntfy:latest@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559
     container_name: ntfy
     restart: unless-stopped
     env_file:

@@ -48,7 +48,7 @@ or Authentik.
 | ----------- | ----------------------------------------------------------------------- |
 | **Access**  | Via Caddy (reverse-proxy to `outline:3000`)                             |
 | **Network** | `ingress-sensitive` for Caddy + `mail-clients` for SMTP + default internal network for DB/Redis |
-| **Images**  | `outlinewiki/outline:1.12.0` and `redis:8.10.3-alpine` pinned by digest, `postgres:18-alpine` |
+| **Images**  | `outlinewiki/outline:1.13.0` and `redis:8.12.1-alpine` pinned by digest, `postgres:18-alpine` |
 | **Storage** | `outline_pg18_data` (Postgres), `outline_data` (local app data/cache) |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `outline.yourdomain.com` → `outline:3000` |
 

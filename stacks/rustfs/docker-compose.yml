@@ -2,7 +2,7 @@ services:
   rustfs:
     labels:
       logging: "true"
-    image: rustfs/rustfs:latest@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2
+    image: rustfs/rustfs:latest@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
     container_name: rustfs
     restart: unless-stopped
     cpus: 4.0

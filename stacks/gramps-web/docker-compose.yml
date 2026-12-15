@@ -1,5 +1,5 @@
 x-gramps: &gramps
-  image: ghcr.io/gramps-project/grampsweb:latest@sha256:bf672745c0428ec37f398f51a89e07a0dabe4f2abc1038fd0952e358ae0228a3
+  image: ghcr.io/gramps-project/grampsweb:latest@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
   restart: unless-stopped
   environment:
     GRAMPSWEB_TREE: ${GRAMPSWEB_TREE:-Family Tree}
