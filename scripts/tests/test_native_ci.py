@@ -437,9 +437,6 @@ class LinkPolicyTests(unittest.TestCase):
             LINKS.main()
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 class NativeImageChecks(unittest.TestCase):
     def test_local_runner_and_matching_controls(self):
         workflow = yaml.safe_load((ROOT / '.woodpecker/packaging.yml').read_text())
@@ -450,7 +447,18 @@ class NativeImageChecks(unittest.TestCase):
         self.assertEqual([step['name'] for step in workflow['steps']],
                          ['mylar-image', 'comic-maintenance', 'custom-images'])
         hosted = yaml.safe_load((ROOT / '.github/workflows/repository-validation.yml').read_text())
-        for step in workflow['steps'][:2]:
+        for step in workflow['steps']:
             name = step['name']
-            self.assertIn(hosted['jobs'][name]['steps'][-1]['run'].strip(),
-                          (ROOT / f'scripts/ci/{name}.sh').read_text())
+            self.assertEqual(step['commands'], [f'bash scripts/ci/{name}.sh'])
+            self.assertIn('CI_COMMIT_SHA', (ROOT / f'scripts/ci/{name}.sh').read_text())
+        for name, invocation in (
+                ('mylar-image', 'stacks/mylar3/verify-image.sh mylar-ci-installed'),
+                ('comic-maintenance', '-I -B /ci-controls.py worker')):
+            script = (ROOT / f'scripts/ci/{name}.sh').read_text()
+            self.assertNotIn(name, hosted['jobs'])
+            self.assertIn('[[ "$image" == *@sha256:* ]]', script)
+            self.assertIn(invocation, script)
+
+
+if __name__ == '__main__':
+    unittest.main()

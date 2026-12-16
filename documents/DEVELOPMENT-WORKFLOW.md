@@ -387,9 +387,8 @@ setup, because that would duplicate analysis.
 
 ## Disposable image qualification
 
-The packaging workflow runs on build01 for main or immutable reviewed
-promotions only. It exercises the pinned Mylar and comic converter controls
-and a non-publishing Buildx qualification of the comic-normalizer and unbound-exporter inventory
-entry. Keep the hosted runtime checks and the full custom-image matrix until
-equivalent native coverage has been demonstrated. No registry write credentials
-or production mounts enter the guest.
+Build01 runs the packaging workflow on main and immutable reviewed refs.
+The `mylar-image` and `comic-maintenance` checks run there in pinned images.
+Buildx also checks comic-normalizer and unbound-exporter without publishing.
+The full custom-image matrix and publication remain on GitHub Actions.
+The guest receives no registry write credentials or production mounts.

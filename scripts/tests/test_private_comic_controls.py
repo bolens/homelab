@@ -373,7 +373,7 @@ class Controls(unittest.TestCase):
         self.assertIsInstance(primary.__cause__, ValueError)
 
     def test_workflow_keeps_readonly_inputs_and_fixed_modes(self):
-        workflow = (ROOT / '.github/workflows/repository-validation.yml').read_text()
+        workflow = (ROOT / 'scripts/ci/comic-maintenance.sh').read_text()
         verifier = (ROOT / 'stacks/mylar3/verify-image.sh').read_text()
         for source in (workflow, verifier):
             self.assertIn('--network=none --read-only --user=1000:1000', source)
