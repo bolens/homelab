@@ -25,9 +25,13 @@ services:
   keycloak:
     labels:
       logging: "true"
-    image: quay.io/keycloak/keycloak:latest@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+    image: quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
     container_name: keycloak
     restart: unless-stopped
+    # The JVM sizes its heap from this limit. No swap: a swapped JVM stalls
+    # far longer than an out-of-memory restart.
+    mem_limit: 2g
+    memswap_limit: 2g
     depends_on:
       postgres:
         condition: service_healthy
