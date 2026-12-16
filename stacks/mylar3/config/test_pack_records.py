@@ -3,6 +3,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import os
 import queue
 import sqlite3
 from pathlib import Path
@@ -362,7 +363,11 @@ class RecordsTest(unittest.TestCase):
         self.module.report(json.dumps(payload))  # Full destination hash verified.
         self.assertTrue(self.module.evidence()['1'][1])
         self.assertNotIn(self.key,[r['id'] for r in self.module.work()['packs']])
+        # Equal-sized rewrites can leave both timestamps unchanged on the same tick.
+        before = target.stat()
         target.write_bytes(b'changed archive')
+        os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns - 2_000_000_000))
+        self.assertNotEqual(target.stat().st_mtime_ns, before.st_mtime_ns)
         self.assertIn(self.key,[r['id'] for r in self.module.work()['packs']])
         with self.assertRaisesRegex(ValueError,'Library destination changed'):
             self.module.report(json.dumps(payload))

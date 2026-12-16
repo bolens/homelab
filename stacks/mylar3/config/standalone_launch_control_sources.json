@@ -546,7 +546,7 @@
   },
   {
     "path": "test_pack_records.py",
-    "sha256": "28f12fb81100439a6bf00eb94b0c227978dd8bacfc15b6a445c0d202d1ac742e",
+    "sha256": "5eaadbaa58752a7f27a0e6e73ec275cc7dbd4d3b8796426f15a6c43e3c169d25",
     "target": "fixtures/child/source/test_pack_records.py"
   },
   {
@@ -561,7 +561,7 @@
   },
   {
     "path": "test_publication_retained_delivery.py",
-    "sha256": "6520cd5b0dbe01406e31b310f7b6fd844a6580fb0e1b22bc495778c361ff8a2f",
+    "sha256": "feeeebf9cc430f23634616ef2b6372d733ff41087b7005a24e8e7ae5c68f36e9",
     "target": "fixtures/child/source/test_publication_retained_delivery.py"
   },
   {

@@ -49,6 +49,43 @@ class FixtureTimingTests(unittest.TestCase):
                         AssertionError, 'ctime never advanced'):
                 clock.change_ctime(path, 0o750)
 
+    def test_permission_mutations_do_not_rely_on_clock_resolution(self):
+        def target(stmt):
+            if not isinstance(stmt, ast.Expr) or not isinstance(stmt.value, ast.Call):
+                return None
+            call = stmt.value
+            if isinstance(call.func, ast.Attribute) and call.func.attr in ('chmod', 'fchmod'):
+                owner = ast.unparse(call.func.value)
+                return ast.unparse(call.args[0]) if owner == 'os' else owner
+            return None
+
+        unsafe = []
+        for scope in ('stacks/mylar3/config', 'stacks/komga/normalizer'):
+            for path in sorted((ROOT / scope).rglob('test_*.py')):
+                source = path.read_text()
+                if 'chmod' not in source:
+                    continue
+                for node in ast.walk(ast.parse(source)):
+                    if isinstance(node, ast.FunctionDef) and node.name.startswith('test_'):
+                        calls = [c for c in ast.walk(node) if isinstance(c, ast.Call)
+                                 and isinstance(c.func, ast.Attribute)]
+                        # signature9 stores ctime_ns at index 4. Even a single
+                        # same-mode chmod can leave it unchanged.
+                        if any(c.func.attr in ('assertNotEqual', 'assertGreater', 'assertLess')
+                               and any(ast.unparse(arg).endswith(('[4]', '.st_ctime_ns'))
+                                       for arg in c.args[:2]) for c in calls):
+                            unsafe.extend(f'{path.relative_to(ROOT)}:{c.lineno}' for c in calls
+                                          if c.func.attr in ('chmod', 'fchmod'))
+                    if isinstance(node, ast.While) and 'st_ctime_ns' in ast.unparse(node):
+                        continue  # The bounded retry helpers check the transition.
+                    for field in ('body', 'orelse', 'finalbody'):
+                        body = getattr(node, field, None)
+                        if isinstance(body, list):
+                            for first, second in zip(body, body[1:]):
+                                if target(first) and target(first) == target(second):
+                                    unsafe.append(f'{path.relative_to(ROOT)}:{first.lineno}')
+        self.assertFalse(unsafe, f'Use change_ctime or change mode explicitly: {unsafe}')
+
     def test_same_bytes_replacements_keep_old_inode_alive(self):
         # Detect direct read/unlink/recreate sequences, including semicolon-separated calls.
         names = subprocess.check_output(

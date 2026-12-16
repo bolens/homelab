@@ -358,7 +358,11 @@ class Stopped(unittest.TestCase):
         self.mount['source']='foreign:/export'
         with self.assertRaisesRegex(N.Held,'current-export'):self.handoff.current(stopped=True)
     def test_original_leaf_or_owned_absence_drift_refuses(self):
+        # Equal-sized rewrites can leave both timestamps unchanged on the same tick.
+        before = self.leaf.stat()
         self.leaf.write_bytes(b'replaced')
+        os.utime(self.leaf, ns=(before.st_atime_ns, before.st_mtime_ns - 2_000_000_000))
+        self.assertNotEqual(self.leaf.stat().st_mtime_ns, before.st_mtime_ns)
         with self.assertRaises(P.Held):self.handoff.current(stopped=True)
     def test_no_active_or_unknown_exit_or_foreign_core_route(self):
         with self.assertRaises(N.Held):self.handoff.current(stopped=False)

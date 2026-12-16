@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "fac508f8c3801e27416657ad392c9eb279ed0f4de50a02ed402e3c92a8c68ec9"
+    "sha256": "8ed15fa3ed7b9c3430bb83784e25547587f887a4ec0d486e4a1621e00dc18605"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -1273,7 +1273,7 @@
   },
   {
     "path": "test_pack_records.py",
-    "sha256": "28f12fb81100439a6bf00eb94b0c227978dd8bacfc15b6a445c0d202d1ac742e"
+    "sha256": "5eaadbaa58752a7f27a0e6e73ec275cc7dbd4d3b8796426f15a6c43e3c169d25"
   },
   {
     "path": "test_patch_cache_admission.py",
@@ -1509,7 +1509,7 @@
   },
   {
     "path": "test_publication_retained_delivery.py",
-    "sha256": "6520cd5b0dbe01406e31b310f7b6fd844a6580fb0e1b22bc495778c361ff8a2f"
+    "sha256": "feeeebf9cc430f23634616ef2b6372d733ff41087b7005a24e8e7ae5c68f36e9"
   },
   {
     "path": "test_publication_retained_finalize.py",
