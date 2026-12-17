@@ -19,6 +19,7 @@ Generated from every `stacks/<name>/README.md`. Do not edit the table directly; 
 | [**archivebox**](../stacks/archivebox/README.md) | Self-hosted web archive: save full copies of web pages (HTML, screenshots, PDFs, and WARCs) from URLs, bookmarks, and feeds. | None |
 | [**artex**](../stacks/artex/README.md) | [ARTEX](https://github.com/BaaRai/ARTEX) provides autonomous security testing for authorized targets. This stack builds on its Go application and PostgreSQL deployment. | None |
 | [**asking**](../stacks/asking/README.md) | Lightweight self-hosted strawpoll-style polling app with a Next.js frontend and Node.js API backed by PostgreSQL. | None |
+| [**asking-ng**](../stacks/asking-ng/README.md) | Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL. It is a separate next-generation implementation of the `asking` stack. | None |
 | [**atomic-red-team**](../stacks/atomic-red-team/README.md) | Atomic Red Team is a library of small, portable adversary-simulation tests mapped to MITRE ATT&CK techniques. | None |
 | [**audiobookshelf**](../stacks/audiobookshelf/README.md) | Self-hosted podcast (and audiobook) server: subscribe to podcasts, stream or download episodes, sync progress across web and mobile apps. | None |
 | [**auth-fuzz**](../stacks/auth-fuzz/README.md) | HTTP authentication fuzzer for testing login endpoints against wordlists and brute-force attack patterns. | None |

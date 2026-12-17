@@ -1,0 +1,71 @@
+# asking-ng — single Caddy layer.
+# WebSocket upgrades (e.g. GET /api/ws/poll/:id) are supported by Caddy reverse_proxy.
+
+(asking_ng_edge_policy) {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(self), gyroscope=(), identity-credentials-get=(self), magnetometer=(), microphone=(), payment=(), publickey-credentials-create=(self), publickey-credentials-get=(self), usb=(), screen-wake-lock=(self)"
+		Content-Security-Policy-Report-Only "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; require-trusted-types-for 'script'; report-uri /api/security/csp-report"
+	}
+}
+
+(asking_ng_api_proxy) {
+	reverse_proxy asking-ng-api:3001 {
+		transport http {
+			versions 1.1
+		}
+	}
+}
+
+(asking_ng_frontend_proxy) {
+	reverse_proxy asking-ng-frontend:80 {
+		transport http {
+			versions 1.1
+		}
+	}
+}
+
+(asking_ng_site_routes) {
+	handle /.well-known/change-password {
+		import asking_ng_api_proxy
+	}
+	handle /.well-known/passkey-endpoints {
+		import asking_ng_api_proxy
+	}
+	handle /.well-known/webauthn {
+		import asking_ng_api_proxy
+	}
+	handle /api/* {
+		request_body {
+			max_size 1MB
+		}
+		uri strip_prefix /api
+		import asking_ng_api_proxy
+	}
+	handle {
+		import asking_ng_frontend_proxy
+	}
+}
+
+asking-ng.home, asking-ng.local {
+	tls internal
+	import asking_ng_edge_policy
+	import asking_ng_site_routes
+}
+
+# Public routing is intentionally disabled until a real hostname is configured.
+# http://asking-ng.yourdomain.com {
+# 	import asking_ng_edge_policy
+# 	import asking_ng_site_routes
+# }
+#
+# asking-ng.yourdomain.com {
+# 	tls {
+# 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+# 	}
+# 	import asking_ng_edge_policy
+# 	import asking_ng_site_routes
+# }

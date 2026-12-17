@@ -1,0 +1,167 @@
+# Deploy compose for asking-ng. Application source and development live in the
+# separate asking-ng repository; ./clone-repo.sh checks out the pinned revision
+# into ./repo (ignored) as the build context. Keep this file in step with that
+# repository's docker-compose.yml when the pin changes.
+services:
+  asking-db:
+    image: postgres:16-alpine
+    container_name: asking-ng-db
+    env_file:
+      - path: ../../shared.env
+        required: false
+      - stack.env
+    expose:
+      - "5432"
+    volumes:
+      - asking_ng_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      # Expand at runtime inside the container (env from env_file), not at compose parse time.
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 5s
+    mem_limit: 512m
+    cpus: 0.5
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - backend
+
+  asking-api:
+    build:
+      context: ./repo
+      dockerfile: api/Dockerfile
+    container_name: asking-ng-api
+    env_file:
+      - path: ../../shared.env
+        required: false
+      - stack.env
+    environment:
+      RUNTIME_ENV_FILE: /workspace/api/runtime/overrides.env
+    volumes:
+      - asking_ng_runtime_env:/workspace/api/runtime
+    depends_on:
+      asking-db:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - logging=true
+      - logging_sampling=false
+      - com.centurylinklabs.watchtower.enable=false
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-S", "http://127.0.0.1:3001/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 1g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    networks:
+      - backend
+
+  asking-frontend:
+    build:
+      context: ./repo
+      dockerfile: client/Dockerfile.prod
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-/api}
+        VITE_PUBLIC_ORIGIN: ${VITE_PUBLIC_ORIGIN:-}
+        VITE_APP_NAME: ${VITE_APP_NAME:-}
+        VITE_SITE_FOOTER: ${VITE_SITE_FOOTER:-}
+        VITE_ATTRIBUTION_URL: ${VITE_ATTRIBUTION_URL:-}
+        VITE_STREAMING_OBS_DOC_URL: ${VITE_STREAMING_OBS_DOC_URL:-}
+        VITE_UMAMI_SCRIPT_URL: ${VITE_UMAMI_SCRIPT_URL:-}
+        VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID:-}
+        VITE_UMAMI_DOMAINS: ${VITE_UMAMI_DOMAINS:-}
+        VITE_PLAUSIBLE_SCRIPT_URL: ${VITE_PLAUSIBLE_SCRIPT_URL:-}
+        VITE_PLAUSIBLE_DOMAIN: ${VITE_PLAUSIBLE_DOMAIN:-}
+        VITE_FATHOM_SCRIPT_URL: ${VITE_FATHOM_SCRIPT_URL:-}
+        VITE_FATHOM_SITE_ID: ${VITE_FATHOM_SITE_ID:-}
+        VITE_MATOMO_BASE_URL: ${VITE_MATOMO_BASE_URL:-}
+        VITE_MATOMO_SITE_ID: ${VITE_MATOMO_SITE_ID:-}
+        VITE_LEGAL_CONTACT_EMAIL: ${VITE_LEGAL_CONTACT_EMAIL:-}
+        VITE_LEGAL_CONTACT_URL: ${VITE_LEGAL_CONTACT_URL:-}
+        VITE_LEGAL_JURISDICTION: ${VITE_LEGAL_JURISDICTION:-}
+        VITE_LEGAL_LAST_UPDATED: ${VITE_LEGAL_LAST_UPDATED:-}
+        VITE_LEGAL_SECURITY_EMAIL: ${VITE_LEGAL_SECURITY_EMAIL:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        VITE_SENTRY_ENVIRONMENT: ${VITE_SENTRY_ENVIRONMENT:-}
+        VITE_SENTRY_REPLAY_SESSION_SAMPLE_RATE: ${VITE_SENTRY_REPLAY_SESSION_SAMPLE_RATE:-}
+        VITE_SENTRY_REPLAY_ON_ERROR_SAMPLE_RATE: ${VITE_SENTRY_REPLAY_ON_ERROR_SAMPLE_RATE:-}
+        VITE_LOGROCKET_APP_ID: ${VITE_LOGROCKET_APP_ID:-}
+        VITE_POSTHOG_KEY: ${VITE_POSTHOG_KEY:-}
+        VITE_POSTHOG_HOST: ${VITE_POSTHOG_HOST:-}
+        VITE_SHOO_AUTH_ENABLED: ${VITE_SHOO_AUTH_ENABLED:-}
+        VITE_SHOO_BASE_URL: ${VITE_SHOO_BASE_URL:-}
+        VITE_FEDCM_CONFIG_URL: ${VITE_FEDCM_CONFIG_URL:-}
+        VITE_FEDCM_CLIENT_ID: ${VITE_FEDCM_CLIENT_ID:-}
+    container_name: asking-ng-frontend
+    env_file:
+      - path: ../../shared.env
+        required: false
+      - stack.env
+    depends_on:
+      asking-api:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - logging=true
+      - logging_sampling=false
+      - com.centurylinklabs.watchtower.enable=false
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 5s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 512m
+    cpus: 0.5
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /config
+      - /data
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  asking_ng_pg_data:
+  asking_ng_runtime_env:
