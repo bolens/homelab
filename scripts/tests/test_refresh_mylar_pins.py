@@ -38,7 +38,10 @@ class RefreshMylarPinsTest(unittest.TestCase):
         spec.loader.exec_module(self.tool)
         self.tool.ROOT = self.root
         self.tool.MAP = config / 'PIN-MAP.json'
-        self.tool.save_map(self.tool.scan(self.tool.tracked()))
+        self.tool.SOURCES = config / 'SOURCES.json'
+        files = self.tool.tracked()
+        self.tool.SOURCES.write_bytes(self.tool.sources_document(files))
+        self.tool.save_map(self.tool.scan(files))
 
     def tearDown(self):
         self.tmp.cleanup()

@@ -28,6 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCOPE = 'stacks/mylar3'
 MAP = ROOT / SCOPE / 'config' / 'PIN-MAP.json'
+CONFIG = ROOT / SCOPE / 'config'
+SOURCES = CONFIG / 'SOURCES.json'
 HEX = re.compile(r'(?<![0-9a-f])([0-9a-f]{64})(?![0-9a-f])')
 # Records of earlier source versions; their hashes must not follow edits.
 HISTORICAL = re.compile(r'(historical|evidence-history|/_negative_reader_fixtures/|'
@@ -56,7 +58,17 @@ def digest(rel):
 
 def containers(files):
     return [f for f in files if f.endswith(('.py', '.json')) and not HISTORICAL.search('/' + f)
-            and (ROOT / f) != MAP]
+            and (ROOT / f) not in (MAP, SOURCES)]
+
+
+def sources_document(files):
+    """SOURCES.json: reviewed hashes of every tracked config file (SOURCE-TRUST.md)."""
+    prefix = SCOPE + '/config/'
+    hashes = {f[len(prefix):]: digest(f) for f in files
+              if f.startswith(prefix) and (ROOT / f) not in (MAP, SOURCES)}
+    # Records, not a path-keyed map: secret scanners read "*api*.py": "<hex>" as a key.
+    rows = [{'path': name, 'sha256': value} for name, value in sorted(hashes.items())]
+    return (json.dumps({'version': 2, 'files': rows}, indent=1) + '\n').encode()
 
 
 def scan(files):
@@ -65,6 +77,8 @@ def scan(files):
         by_hash.setdefault(digest(rel), []).append(rel)
     pins = {}
     for rel in containers(files):
+        if (ROOT / rel) == SOURCES:
+            continue
         for value in set(HEX.findall((ROOT / rel).read_text(errors='replace'))):
             if value in by_hash and rel not in by_hash[value]:
                 pins[(rel, value)] = sorted(by_hash[value])
@@ -118,7 +132,9 @@ def write(limit=50):
             break
     else:
         raise PinError('pins did not reach a fixed point; check for a pin cycle')
-    save_map(scan(tracked()))
+    files = tracked()
+    SOURCES.write_bytes(sources_document(files))
+    save_map(scan(files))
     return pins
 
 
@@ -127,7 +143,11 @@ def check():
     stale = [e for e in pins if current(e) != e['sha256']]
     for entry in stale:
         print(f"stale pin: {entry['container']} -> {entry['targets'][0]}", file=sys.stderr)
-    fresh = scan(tracked())
+    files = tracked()
+    if not SOURCES.exists() or SOURCES.read_bytes() != sources_document(files):
+        print('SOURCES.json is out of date: run scripts/refresh-mylar-pins.py --write', file=sys.stderr)
+        return 1
+    fresh = scan(files)
     if not stale and fresh != pins:
         print('PIN-MAP.json is out of date: run scripts/refresh-mylar-pins.py --write', file=sys.stderr)
         return 1
@@ -143,7 +163,9 @@ def main():
     args = parser.parse_args()
     try:
         if args.scan:
-            pins = scan(tracked())
+            files = tracked()
+            SOURCES.write_bytes(sources_document(files))
+            pins = scan(files)
             save_map(pins)
             print(f'recorded {len(pins)} pins')
         elif args.write:

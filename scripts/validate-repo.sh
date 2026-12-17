@@ -38,6 +38,7 @@ python3 scripts/sync-publication-reader.py --check
 echo "Checking generated Mylar source pins..."
 python3 -B -m unittest discover -s scripts/tests -p test_refresh_mylar_pins.py
 python3 scripts/refresh-mylar-pins.py --check
+python3 -B -m unittest discover -s stacks/mylar3/config -p test_source_trust.py
 
 echo "Checking native source-copy contracts..."
 python3 -B -m unittest discover -s stacks/mylar3/config -p test_import_api_copy.py
