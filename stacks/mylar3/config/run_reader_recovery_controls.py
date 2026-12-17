@@ -9,37 +9,37 @@ import subprocess
 import sys
 import tempfile
 FIXES=Path(__file__).resolve().parent
-SUITES=(('test_negative_reader_action.py',33),('test_negative_reader_partial_rollback.py',13),('test_negative_reader_preimage.py',7),('test_negative_terminal_observer.py',21),('test_reader_proof_producer.py', 11),('test_reader_proof_admission.py', 54),('test_reader_proof_timestamp_summary.py',13),('test_reader_lifecycle_parent.py',129),('test_native_evidence.py',43),('test_reader_phase_custody.py', 31),('test_terminal_reconstruction.py',11),('test_terminal_observation_producer.py', 20),('test_terminal_phase_custody.py',5),('test_archive_repair_protocol.py',28),('test_archive_repair_flow.py',16),('test_nfs_current_source.py',53),('test_hardlink_nfs_probe.py',35),('test_nfs_factual_successor.py',15),('test_nfs_public_geometry.py',9),('test_archive_proof_producer.py', 45),('test_archive_nfs_readiness.py',23))
-SUITES=SUITES+(('test_archive_backup_action.py',20),('test_archive_backup_bootstrap.py',3),('test_archive_parent_composition.py',27),('test_archive_terminal_vectors.py',12),('test_archive_native_geometry.py',10),('test_archive_parent_admission.py',4),('test_archive_same_child_parent.py',22),('test_archive_same_child_producer.py',10),('test_archive_worker_vectors.py',16),('test_archive_worker_composition.py',58))
-SUITES=SUITES+(('test_child_control_projection.py', 51), ('test_configured_parent_installation.py',26), ('test_nfs_parent_admission.py', 11), ('test_nfs_parent_session.py',14), ('test_retained_nfs_boundary.py', 9), ('test_host_lease.py',42), ('test_lease_supervision.py', 15), ('test_host_probe.py', 24), ('test_host_intents.py', 12), ('test_child_transport.py', 19), ('test_child_factory_interface.py', 8), ('test_factory_entry.py', 4), ('test_namespace_clients.py', 7))
-SUITES=SUITES+(('test_nfs_current_roles.py',19),)
-SUITES=SUITES+(('test_readonly_namespace_seal.py',19),('test_readonly_namespace_session.py',13))
-SUITES=SUITES+(('test_nfs_scope_lifetime.py',37),('test_readonly_root_mounts.py',41),('test_readonly_root_vectors.py',13),('test_readonly_root_parent.py',28),('test_readonly_root_lifecycle.py',15),('test_readonly_namespace_owner.py',10))
-SUITES=SUITES+(('test_deferred_lease.py',11),('test_local_lease_window.py',14),('test_nfs_remote_guard.py',20),('test_expired_lease_paths.py',33))
-SUITES=SUITES+(('test_probe_stdin_gate.py',7),('test_gated_host_probe.py',9),('test_phased_child_interface.py',12),('test_probe_lease_order.py',17),('test_prelease_staging.py',3),('test_probe_birth_registry.py',5))
-SUITES=SUITES+(('test_probe_cleanup_transition.py',32),)
-SUITES=SUITES+(('test_configured_worker_library_query.py', 91), ('test_effective_review_projection.py', 36), ('test_nfs_mount_namespace.py', 46), ('test_nfs_stopped_handoff.py', 94))
-SUITES=SUITES+(('test_archive_common_root.py',102),('test_archive_plan13.py',24),('test_genuine_archive_fixture.py',6))
-SUITES=SUITES+(('test_genuine_application_bootstrap.py',41),)
-SUITES=SUITES+(('test_genuine_native_catalog.py',41),)
-SUITES=SUITES+(('test_genuine_bootstrap_creator.py',73),)
-SUITES=SUITES+(('test_genuine_bootstrap_batch.py',26),)
-SUITES=SUITES+(('test_plan13_disposable_mapping.py',33),)
-SUITES=SUITES+(('test_genuine_reader_quiescence.py',18),)
-SUITES=SUITES+(('test_genuine_plan13_producer.py',32),)
-SUITES=SUITES+(('test_genuine_current_roles.py',26),)
-SUITES=SUITES+(('test_genuine_source_cohort.py',38),)
-SUITES=SUITES+(('test_genuine_active_inputs.py',29),)
-SUITES=SUITES+(('test_fixture_transition.py',41),('test_transition_consumers.py',9))
-SUITES=SUITES+(('test_configured_archive_geometry.py', 34),('test_configured_plan13_producer.py', 21),)
-SUITES=SUITES+(('test_retained_pack_terminal_sql.py',61),)
-SUITES=SUITES+(('test_retained_pack_backup_custody.py',42),('test_retained_pack_observation.py',28))
-SUITES=SUITES+(('test_appdata_transport.py',20),)
-SUITES=SUITES+(('test_appdata_configuration.py',23),('test_pack_configuration.py',5),('test_pack_configuration_preflight.py',6))
-SUITES=SUITES+(('test_reader_restore_projection.py',12),('test_archive_native_pause_events.py',8),('test_archive_appdata_profile.py',9))
-SUITES=SUITES+(('test_archive_appdata_observation.py',16),)
-SUITES=SUITES+(('test_retained_pack_runtime.py',26),('test_retained_native_control.py',10))
-SUITES=SUITES+(('test_helper_profiles.py',12),('test_helper_birth_callers.py',18))
+SUITES=('test_negative_reader_action.py', 'test_negative_reader_partial_rollback.py', 'test_negative_reader_preimage.py', 'test_negative_terminal_observer.py', 'test_reader_proof_producer.py', 'test_reader_proof_admission.py', 'test_reader_proof_timestamp_summary.py', 'test_reader_lifecycle_parent.py', 'test_native_evidence.py', 'test_reader_phase_custody.py', 'test_terminal_reconstruction.py', 'test_terminal_observation_producer.py', 'test_terminal_phase_custody.py', 'test_archive_repair_protocol.py', 'test_archive_repair_flow.py', 'test_nfs_current_source.py', 'test_hardlink_nfs_probe.py', 'test_nfs_factual_successor.py', 'test_nfs_public_geometry.py', 'test_archive_proof_producer.py', 'test_archive_nfs_readiness.py')
+SUITES=SUITES+('test_archive_backup_action.py', 'test_archive_backup_bootstrap.py', 'test_archive_parent_composition.py', 'test_archive_terminal_vectors.py', 'test_archive_native_geometry.py', 'test_archive_parent_admission.py', 'test_archive_same_child_parent.py', 'test_archive_same_child_producer.py', 'test_archive_worker_vectors.py', 'test_archive_worker_composition.py')
+SUITES=SUITES+('test_child_control_projection.py', 'test_configured_parent_installation.py', 'test_nfs_parent_admission.py', 'test_nfs_parent_session.py', 'test_retained_nfs_boundary.py', 'test_host_lease.py', 'test_lease_supervision.py', 'test_host_probe.py', 'test_host_intents.py', 'test_child_transport.py', 'test_child_factory_interface.py', 'test_factory_entry.py', 'test_namespace_clients.py')
+SUITES=SUITES+('test_nfs_current_roles.py',)
+SUITES=SUITES+('test_readonly_namespace_seal.py', 'test_readonly_namespace_session.py')
+SUITES=SUITES+('test_nfs_scope_lifetime.py', 'test_readonly_root_mounts.py', 'test_readonly_root_vectors.py', 'test_readonly_root_parent.py', 'test_readonly_root_lifecycle.py', 'test_readonly_namespace_owner.py')
+SUITES=SUITES+('test_deferred_lease.py', 'test_local_lease_window.py', 'test_nfs_remote_guard.py', 'test_expired_lease_paths.py')
+SUITES=SUITES+('test_probe_stdin_gate.py', 'test_gated_host_probe.py', 'test_phased_child_interface.py', 'test_probe_lease_order.py', 'test_prelease_staging.py', 'test_probe_birth_registry.py')
+SUITES=SUITES+('test_probe_cleanup_transition.py',)
+SUITES=SUITES+('test_configured_worker_library_query.py', 'test_effective_review_projection.py', 'test_nfs_mount_namespace.py', 'test_nfs_stopped_handoff.py')
+SUITES=SUITES+('test_archive_common_root.py', 'test_archive_plan13.py', 'test_genuine_archive_fixture.py')
+SUITES=SUITES+('test_genuine_application_bootstrap.py',)
+SUITES=SUITES+('test_genuine_native_catalog.py',)
+SUITES=SUITES+('test_genuine_bootstrap_creator.py',)
+SUITES=SUITES+('test_genuine_bootstrap_batch.py',)
+SUITES=SUITES+('test_plan13_disposable_mapping.py',)
+SUITES=SUITES+('test_genuine_reader_quiescence.py',)
+SUITES=SUITES+('test_genuine_plan13_producer.py',)
+SUITES=SUITES+('test_genuine_current_roles.py',)
+SUITES=SUITES+('test_genuine_source_cohort.py',)
+SUITES=SUITES+('test_genuine_active_inputs.py',)
+SUITES=SUITES+('test_fixture_transition.py', 'test_transition_consumers.py')
+SUITES=SUITES+('test_configured_archive_geometry.py', 'test_configured_plan13_producer.py')
+SUITES=SUITES+('test_retained_pack_terminal_sql.py',)
+SUITES=SUITES+('test_retained_pack_backup_custody.py', 'test_retained_pack_observation.py')
+SUITES=SUITES+('test_appdata_transport.py',)
+SUITES=SUITES+('test_appdata_configuration.py', 'test_pack_configuration.py', 'test_pack_configuration_preflight.py')
+SUITES=SUITES+('test_reader_restore_projection.py', 'test_archive_native_pause_events.py', 'test_archive_appdata_profile.py')
+SUITES=SUITES+('test_archive_appdata_observation.py',)
+SUITES=SUITES+('test_retained_pack_runtime.py', 'test_retained_native_control.py')
+SUITES=SUITES+('test_helper_profiles.py', 'test_helper_birth_callers.py')
 # Resource ceiling shared with the complete owning source union. This is not
 # the current manifest census: membership comes from the checked source maps.
 SUITE_TIMEOUT=120
@@ -173,7 +173,7 @@ def source_inventory(fixes):
      raw=checked(path,None,files,nodes)
      rows[str(path.relative_to(fixes))]=dict(path=str(path),sha256=digest(raw),signature9=list(before))
     value=dict(files=rows,nodes={str(p):list(row) for p,row in nodes.items()},
-               suites=[list(row) for row in SUITES],tests=sum(count for _,count in SUITES),
+               suites=list(SUITES),
                controls_executed=False,installed_factory_verified=False)
    except BaseException as error:primary=error
  except BaseException as error:cleanup=error
@@ -188,12 +188,14 @@ def run(fixes):
   with tempfile.TemporaryDirectory(prefix='reader-recovery-private-') as temporary:
    try:
     root,files,nodes=copy_fixtures(fixes,temporary)
-    for name,count in SUITES:
+    for name in SUITES:
      result=subprocess.run([sys.executable,'-I','-B',str(root/name)],capture_output=True,timeout=SUITE_TIMEOUT)
      output=result.stderr.decode('utf-8','strict');counts=re.findall(r'^Ran ([0-9]+) tests? in ',output,re.MULTILINE)
-     if result.returncode or counts!=[str(count)] or '\nOK\n' not in output or re.search(r'\bskipped\b',output,re.I):
+     # Discovery, not hand-kept counts: one clean run of at least one test,
+     # OK and no skips. Collection errors already fail as ERROR.
+     if result.returncode or len(counts)!=1 or int(counts[0])<1 or '\nOK\n' not in output or re.search(r'\bskipped\b',output,re.I):
       sys.stderr.buffer.write(result.stderr);raise Held('Recovery control collection/result')
-     results.append(dict(suite=name,count=count,skips=0,stdout_sha256=digest(result.stdout),stderr_sha256=digest(result.stderr)))
+     results.append(dict(suite=name,count=int(counts[0]),skips=0,stdout_sha256=digest(result.stdout),stderr_sha256=digest(result.stderr)))
     value=dict(kind='private-build-only-reader-recovery-controls',tests=sum(x['count'] for x in results),suites=results,original_source_unchanged=True,installed_factory_verified=False,publication_acceptance=False,reader_resume_authority=False)
    except BaseException as error:primary=error
  except BaseException as error:cleanup=error

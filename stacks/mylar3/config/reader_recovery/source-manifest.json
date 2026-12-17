@@ -520,7 +520,7 @@
       "sha256": "416df080cda2c0b2c1fe2707229ac13f45955c06505c3df23bfeee976684e568"
     },
     "genuine_active_inputs.py": {
-      "sha256": "fdb1440cbe4648afbee2be125fe1d74223b3553e1aa2513ac612ba4c5492b396"
+      "sha256": "fb91c85d095c1ebaad0c987ab7e55485e7f2e6c80cc51db0e823928e59b57ab9"
     },
     "genuine_application_bootstrap.py": {
       "sha256": "4f540c2db48feefa6fe2891e0bedadc78b175d2adfc105535e13f6d2bfa95a40"
@@ -556,7 +556,7 @@
       "sha256": "1a364068a61d9093d55228eed7596cad4e4aae923cb864b263306190f593c7fd"
     },
     "genuine_source_cohort.py": {
-      "sha256": "9e9d4ec487d243025f8d46cc487f3333c8a5b4a37b003c48eb83d242b4636d6d"
+      "sha256": "09d9304a4a96e1a6cfb4cdc50300d7309d712e86f6ee82539d319b389ce9d406"
     },
     "helper_profile_vectors.json": {
       "sha256": "224270a3202d2dd3f1f46fee4e86296f0e7fd543898895eeb9300a05b099c010"
@@ -718,7 +718,7 @@
       "sha256": "7c3cce082fb7d43dd01cf439e462a887223068292a7cdf2a69b7ba5f4b6e09c9"
     },
     "test_genuine_source_cohort.py": {
-      "sha256": "5583f9079d61869bcb3ef06965700dbfb0d79976cfae7eaf693311ca530f4d56"
+      "sha256": "b5e93edcda2d4acbd94fe7f509b536d28e1125f57b62a770a3744d7b66ba935a"
     },
     "test_hardlink_nfs_probe.py": {
       "sha256": "41b193f8bf8facc889e86746d19bf3460fe22000088c51175c0a71671ca5af33"

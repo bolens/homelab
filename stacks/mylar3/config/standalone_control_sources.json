@@ -871,12 +871,12 @@
   },
   {
     "path": "run_reader_recovery_controls.py",
-    "sha256": "c1479efe5ca790a69132e3ae684ea7005dc41b81a84ceb5c8bad61dad8ea37bf",
+    "sha256": "7396ed91ce7560170747fc1be83bfce4d82f10dbc364fb1ff7e1eae79f8aa26f",
     "target": "run_reader_recovery_controls.py"
   },
   {
     "path": "run_standalone_controls.py",
-    "sha256": "349971b45c0f8d9bfcdaefbff8e0d476a41101f82d07f502a34f0bb584919e28",
+    "sha256": "008ba27af7c1d7171f63005f4f0832f529b2b58f25479b9c354aa624c9beb67d",
     "target": "run_standalone_controls.py"
   },
   {
@@ -1731,7 +1731,7 @@
   },
   {
     "path": "test_publication_reader_recovery_controls.py",
-    "sha256": "79d2e6098c5f6fa4a2e7daa3947ebf0e20fa74473e4d1514c2fb16aaf5e4c14e",
+    "sha256": "420bd2bb3e4d7737a0e5bbee724edf93aa94821f1c4d2223fe3af805eee90f5c",
     "target": "test_publication_reader_recovery_controls.py"
   },
   {

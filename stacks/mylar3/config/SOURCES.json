@@ -11,7 +11,7 @@
   },
   {
    "path": "SOURCE-TRUST.md",
-   "sha256": "d74634d42dfdc11ef9685215f97583415079259fdf1857984edf21e1292c4f44"
+   "sha256": "5adf88d76b797eaf2d457d502bc8dc9950ecf0b2d22f9424b67e382030b3adc6"
   },
   {
    "path": "apply_patches.py",
@@ -247,7 +247,7 @@
   },
   {
    "path": "import_api_control_sources.json",
-   "sha256": "2ad4981dbc2899795039575fc4ed15c9d9312c9433656a898aa2e178710269b2"
+   "sha256": "8d48bfbedc9e0f65e6093957e0fa3c0b4d44e5786fcac95d4f97266d36841fb5"
   },
   {
    "path": "import_api_fixtures/api_predecessor.py",
@@ -1603,7 +1603,7 @@
   },
   {
    "path": "reader_recovery/genuine_active_inputs.py",
-   "sha256": "fdb1440cbe4648afbee2be125fe1d74223b3553e1aa2513ac612ba4c5492b396"
+   "sha256": "fb91c85d095c1ebaad0c987ab7e55485e7f2e6c80cc51db0e823928e59b57ab9"
   },
   {
    "path": "reader_recovery/genuine_application_bootstrap.py",
@@ -1651,7 +1651,7 @@
   },
   {
    "path": "reader_recovery/genuine_source_cohort.py",
-   "sha256": "9e9d4ec487d243025f8d46cc487f3333c8a5b4a37b003c48eb83d242b4636d6d"
+   "sha256": "09d9304a4a96e1a6cfb4cdc50300d7309d712e86f6ee82539d319b389ce9d406"
   },
   {
    "path": "reader_recovery/helper_profile_vectors.json",
@@ -1691,7 +1691,7 @@
   },
   {
    "path": "reader_recovery/source-manifest.json",
-   "sha256": "795ded6725e3e2ceb6ad5a951995d66b78b2ffbf088a09f333217d7aef467eb8"
+   "sha256": "2da354ecb557d0e6c0d8d17423b51a1731596b4624e8052ba6bef89bfd18846b"
   },
   {
    "path": "reader_recovery/test_appdata_configuration.py",
@@ -1871,7 +1871,7 @@
   },
   {
    "path": "reader_recovery/test_genuine_source_cohort.py",
-   "sha256": "5583f9079d61869bcb3ef06965700dbfb0d79976cfae7eaf693311ca530f4d56"
+   "sha256": "b5e93edcda2d4acbd94fe7f509b536d28e1125f57b62a770a3744d7b66ba935a"
   },
   {
    "path": "reader_recovery/test_hardlink_nfs_probe.py",
@@ -2147,11 +2147,11 @@
   },
   {
    "path": "run_reader_recovery_controls.py",
-   "sha256": "c1479efe5ca790a69132e3ae684ea7005dc41b81a84ceb5c8bad61dad8ea37bf"
+   "sha256": "7396ed91ce7560170747fc1be83bfce4d82f10dbc364fb1ff7e1eae79f8aa26f"
   },
   {
    "path": "run_standalone_controls.py",
-   "sha256": "349971b45c0f8d9bfcdaefbff8e0d476a41101f82d07f502a34f0bb584919e28"
+   "sha256": "008ba27af7c1d7171f63005f4f0832f529b2b58f25479b9c354aa624c9beb67d"
   },
   {
    "path": "source_patches.py",
@@ -2163,7 +2163,7 @@
   },
   {
    "path": "standalone_control_sources.json",
-   "sha256": "97cda020ae2e6f35a392a7f42c5230624ca529a287069208197d47abb5b55c55"
+   "sha256": "1699c8ab6827812eaeb933b0e54869921ec120bb4ceef328a59554046285a8ce"
   },
   {
    "path": "standalone_launch_auth/private_crypto.py",
@@ -3019,7 +3019,7 @@
   },
   {
    "path": "test_publication_reader_recovery_controls.py",
-   "sha256": "79d2e6098c5f6fa4a2e7daa3947ebf0e20fa74473e4d1514c2fb16aaf5e4c14e"
+   "sha256": "420bd2bb3e4d7737a0e5bbee724edf93aa94821f1c4d2223fe3af805eee90f5c"
   },
   {
    "path": "test_publication_reader_softdelete.py",

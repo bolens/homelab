@@ -29,7 +29,7 @@ class Controls(unittest.TestCase):
    path=self.fixes/name;path.write_text('# fixture native health '+name+'\n');path.chmod(0o644)
   (self.fixes/'standalone_control_sources.json').write_text(json.dumps([dict(path=name,sha256=digest(self.fixes/name)) for name in ('queue_control.py','worker_health.py')]))
  def copy(self):return m.copy_fixtures(self.fixes,self.stage)
- def test_inventory_derives_original_files_modes_ancestors_and_suite_total(self):
+ def test_inventory_derives_original_files_modes_ancestors_and_suites(self):
   value=m.source_inventory(self.fixes)
   expected={'reader_recovery/fixture.py','reader_recovery/source-manifest.json',
    'publication_reader_admission.py','media_writer.py','publication_native_configured_scope.py',
@@ -38,8 +38,8 @@ class Controls(unittest.TestCase):
   for name,ref in value['files'].items():
    self.assertEqual(ref,dict(path=str(self.fixes/name),sha256=digest(self.fixes/name),signature9=list(m.sig((self.fixes/name).lstat()))))
   self.assertEqual(set(value['nodes']),{str(q) for name in expected for q in (self.fixes/name).parents})
-  self.assertEqual(value['tests'],sum(count for _,count in m.SUITES))
-  self.assertEqual(value['suites'],[list(row) for row in m.SUITES])
+  self.assertNotIn('tests',value)
+  self.assertEqual(value['suites'],list(m.SUITES))
   self.assertFalse(value['controls_executed']);self.assertFalse(value['installed_factory_verified'])
  def test_manifest_growth_is_declared_and_resource_ceiling_is_separate(self):
   size=len(json.loads((PUBLIC/'reader_recovery/source-manifest.json').read_bytes())['files'])+1
@@ -81,7 +81,7 @@ class Controls(unittest.TestCase):
   def child(*args,**kw):
    if primary is not None:raise primary
    return subprocess.CompletedProcess(args,0,b'',b'Ran 1 test in 0.01s\n\nOK\n')
-  with patch.object(m,'SUITES',(('fixture.py',1),)),patch.object(m.tempfile,'TemporaryDirectory',LateCleanup),patch.object(m.subprocess,'run',side_effect=child):m.run(self.fixes)
+  with patch.object(m,'SUITES',('fixture.py',)),patch.object(m.tempfile,'TemporaryDirectory',LateCleanup),patch.object(m.subprocess,'run',side_effect=child):m.run(self.fixes)
  def test_control_run_closes_originals_after_temporary_cleanup(self):
   with self.assertRaisesRegex(m.Held,'Original source file drift'):self.cleanup_run()
  def test_control_run_keeps_primary_failure_when_cleanup_also_drifts(self):
@@ -162,9 +162,9 @@ class Controls(unittest.TestCase):
  def test_late_child_callback_originalbyte_drift_refused(self):
   # A real isolated trivial suite mutates only this synthetic source.
   script=self.tree/'test_stub.py';script.write_text("from pathlib import Path\nimport unittest\nclass T(unittest.TestCase):\n def test_one(self):Path("+repr(str(self.source))+ ").write_bytes(b'foreign')\nif __name__=='__main__':unittest.main()\n");manifest=json.loads((self.tree/'source-manifest.json').read_text());manifest['files']['test_stub.py']={'sha256':digest(script)};(self.tree/'source-manifest.json').write_text(json.dumps(manifest))
-  with patch.object(m,'SUITES',(('test_stub.py',1),)),self.assertRaisesRegex(m.Held,'Original source file drift'):m.run(self.fixes)
+  with patch.object(m,'SUITES',('test_stub.py',)),self.assertRaisesRegex(m.Held,'Original source file drift'):m.run(self.fixes)
  def test_standalone_cli_emits_owning_result_and_requires_no_bytecode(self):
-  value={'kind':'private-build-only-reader-recovery-controls','tests':sum(count for _,count in m.SUITES)};output=io.StringIO()
+  value={'kind':'private-build-only-reader-recovery-controls','tests':1};output=io.StringIO()
   with patch.object(m.sys,'dont_write_bytecode',True),patch.object(m,'run',return_value=value) as run,contextlib.redirect_stdout(output):m.main()
   run.assert_called_once_with(m.FIXES);self.assertEqual(json.loads(output.getvalue()),value)
   with patch.object(m.sys,'dont_write_bytecode',False),patch.object(m,'run') as run,self.assertRaisesRegex(m.Held,'require -B'):m.main()
@@ -176,7 +176,7 @@ class Controls(unittest.TestCase):
   names={row['path']for row in rows}|{'reader_recovery/'+name for name in manifest['files']}|{'reader_recovery/source-manifest.json','publication_reader_cohort.json','standalone_control_sources.json'}
   for name in names:
    dst=actual/name;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(PUBLIC/name,dst);dst.chmod(0o644)
-  before={str(p.relative_to(actual)):(digest(p),p.stat().st_mode,p.stat().st_ino) for p in actual.rglob('*') if p.is_file()};value=m.run(actual);self.assertEqual(value['tests'],sum(count for _,count in m.SUITES));self.assertFalse(value['installed_factory_verified']);self.assertEqual(before,{str(p.relative_to(actual)):(digest(p),p.stat().st_mode,p.stat().st_ino) for p in actual.rglob('*') if p.is_file()})
+  before={str(p.relative_to(actual)):(digest(p),p.stat().st_mode,p.stat().st_ino) for p in actual.rglob('*') if p.is_file()};value=m.run(actual);self.assertEqual(value['tests'],sum(row['count'] for row in value['suites']));self.assertTrue(all(row['count']>=1 and row['skips']==0 for row in value['suites']));self.assertFalse(value['installed_factory_verified']);self.assertEqual(before,{str(p.relative_to(actual)):(digest(p),p.stat().st_mode,p.stat().st_ino) for p in actual.rglob('*') if p.is_file()})
  def extra_source(self):
   p=self.fixes/'extra.py';p.write_bytes(b'# exact explicit source\n');p.chmod(0o644)
   index=self.fixes/'standalone_control_sources.json';rows=json.loads(index.read_bytes());row=dict(path='extra.py',target='alias.py',sha256=digest(p));rows.extend((row,dict(row,target='another-alias.py')));index.write_text(json.dumps(rows));return p,index,rows
@@ -205,12 +205,12 @@ class Controls(unittest.TestCase):
  def test_aggregate_budget_encloses_actual_serial_child_deadlines(self):
   # Only process scheduling/results are projected; actual fixture-copy and
   # parent runner paths execute. This does not rerun or grant the 1904 controls.
-  parent=self.parent();children=[];expected=dict(m.SUITES)
+  parent=self.parent();children=[]
   def child(command,**kw):
-   children.append(kw['timeout']);count=expected[Path(command[-1]).name]
+   children.append(kw['timeout']);count=7
    return subprocess.CompletedProcess(command,0,b'',('Ran %d tests in 0.01s\n\nOK\n'%count).encode())
   with patch.object(m.subprocess,'run',side_effect=child):value=m.run(self.fixes)
-  self.assertEqual(value['tests'],sum(count for _,count in m.SUITES));self.assertEqual(len(children),len(m.SUITES));self.assertEqual(m.SUITES.count(('test_transition_consumers.py',9)),1)
+  self.assertEqual(value['tests'],7*len(m.SUITES));self.assertEqual(len(children),len(m.SUITES));self.assertEqual(m.SUITES.count('test_transition_consumers.py'),1)
   calls=[]
   def scheduled(command,**kw):calls.append((Path(command[-1]).name,kw));return subprocess.CompletedProcess(command,0)
   with patch.object(parent,'FIXES',self.fixes),patch.object(parent.os,'geteuid',return_value=1000),patch.object(parent.subprocess,'run',side_effect=scheduled),contextlib.redirect_stdout(io.StringIO()):parent.main()
@@ -228,7 +228,7 @@ class Controls(unittest.TestCase):
   original=runpy.run_path
   def expanded(path,*args,**kw):
    value=original(path,*args,**kw)
-   value['SUITES']+=(('test_added.py',1),)
+   value['SUITES']+=('test_added.py',)
    value['SUITE_TIMEOUT']=137
    return value
   with patch.object(runpy,'run_path',side_effect=expanded):parent=self.parent()
@@ -241,4 +241,8 @@ class Controls(unittest.TestCase):
    return subprocess.CompletedProcess(command,0)
   with patch.object(parent,'FIXES',self.fixes),patch.object(parent.os,'geteuid',return_value=1000),patch.object(parent.subprocess,'run',side_effect=scheduled),contextlib.redirect_stdout(io.StringIO()),self.assertRaises(subprocess.TimeoutExpired):parent.main()
   self.assertEqual(calls,list(parent.SUITES));self.assertNotIn('run_reader_recovery_controls.py',calls)
+ def test_suite_with_no_tests_or_skips_refused(self):
+  for stderr in (b'Ran 0 tests in 0.01s\n\nOK\n',b'Ran 3 tests in 0.01s\n\nOK (skipped=1)\n',b'Ran 3 tests in 0.01s\nRan 2 tests in 0.01s\n\nOK\n'):
+   def child(command,**kw):return subprocess.CompletedProcess(command,0,b'',stderr)
+   with self.subTest(stderr=stderr),patch.object(m,'SUITES',('fixture.py',)),patch.object(m.subprocess,'run',side_effect=child),contextlib.redirect_stderr(io.TextIOWrapper(io.BytesIO())),self.assertRaisesRegex(m.Held,'collection/result'):m.run(self.fixes)
 if __name__=='__main__':unittest.main()
