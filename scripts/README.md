@@ -68,6 +68,7 @@ changing `stack.env`.
 | `calibre-kavita-sync.sh` | Exports Calibre metadata and EPUB/PDF copies into Kavita's scanner layout, converts AZW3/MOBI copies to EPUB, removes stale exports, and requests a Kavita scan. Install with the matching systemd units for daily runs. |
 | `find-apache2-containers.sh` | Maps running host Apache processes to Docker containers. |
 | `list-layout.sh` | Summarizes the repository layout. |
+| `router-capture.sh` | Records one device's traffic on an SSH-reachable router (`capture`) by uploading a checksum-verified static `tcpdump` built for the router to a private temporary directory, streaming a filtered, time- and packet-limited pcap back, and deleting the binary. `conntrack` follows one source address's tracked connections read-only. Takes the router, interface and filter as arguments; nothing host-specific is stored here. |
 | `migrate-docker-volume-to-path.sh` | Copies a named volume to a bind path. Stop the affected stack first. |
 | `sync-local-hosts.sh` | Maintains explicitly configured local hostname entries. Read its help before use. |
 | `sync-gitea-from-github.sh` | Safely fast-forwards Gitea from authoritative GitHub and mirrors tags; refuses divergent history. |
