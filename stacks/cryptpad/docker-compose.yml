@@ -1,6 +1,6 @@
 services:
   cryptpad:
-    image: cryptpad/cryptpad:latest@sha256:61a12565a532a046996e47b3180a8ac9855d86c262dc98a1bb8d1107557bfe3a
+    image: cryptpad/cryptpad:latest@sha256:b6755f9337ffbf84636ab76031362896547ade43cab5c56023132b592d9486e7
     container_name: cryptpad
     restart: unless-stopped
     labels:

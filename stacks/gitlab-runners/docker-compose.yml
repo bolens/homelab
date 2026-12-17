@@ -2,7 +2,7 @@ services:
   gitlab-runner:
     labels:
       logging: "true"
-    image: gitlab/gitlab-runner:latest@sha256:6d4cdfe23443fa5463bffa65cba9074a4517f68784756b69bcc362ca86f3d4c6
+    image: gitlab/gitlab-runner:latest@sha256:0fa41ece7e48be5c2d3fc59339c172f85b0096dd7712d286045bf9cde116c2de
     container_name: gitlab-runner
     restart: unless-stopped
     cpus: 4.0

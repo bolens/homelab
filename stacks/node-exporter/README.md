@@ -62,12 +62,14 @@ maintenance helper supplies one such metrics file and alert rules.
 
 ## Updating
 
-The image is pinned to Node Exporter 1.12.1 by digest. If the running image already
+The image is pinned to Node Exporter 1.13.1 by digest. If the running image already
 has that digest, verify host metrics without restarting it. Preserve local
 collector flags, textfile input paths and listen-address overrides when updating.
 Check CPU, memory, filesystem, network and collector-success metrics after the
-change. The [release notes](https://github.com/prometheus/node_exporter/releases/tag/v1.12.1)
-describe the upstream fixes.
+change. The [1.13.1 release notes](https://github.com/prometheus/node_exporter/releases/tag/v1.13.1)
+describe the upstream fixes. 1.13 restores the earlier `node_cpu_frequency_hertz`
+behaviour and deprecates `nvme_namespace_capacity_bytes`; check dashboards that use
+them.
 
 This example requires no application credentials. If local web authentication
 is configured, keep its credential files private and manage their canonical
