@@ -84,6 +84,12 @@
     "url": "apps/asking/"
   },
   {
+    "name": "Asking-NG",
+    "category": "AI",
+    "summary": "Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL. It is a separate next-generation implementation of the asking stack.",
+    "url": "apps/asking-ng/"
+  },
+  {
     "name": "Atomic Red Team",
     "category": "Security",
     "summary": "Atomic Red Team is a library of small, portable adversary-simulation tests mapped to MITRE ATT&CK techniques.",
