@@ -6,7 +6,7 @@ from pathlib import Path
 MAX=64*1024**2
 ROOT=Path("/app/mylar3/mylar")
 LIB=Path("/app/mylar3/lib")
-PARENT_SOURCE_SHA=None
+PARENT_SOURCE_SHA='ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f'
 ROLES=frozenset({"stopped_runtime","backup_ack","backup_manifest","backup_acceptance","schema","reader_snapshot","archive_request","custody"})
 
 class Held(ValueError):pass
@@ -839,7 +839,7 @@ def execute_same_child(plan,modules,custody,scope,source_files,source_nodes,args
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--phase',choices=('execute','verify-terminal'),required=True);ap.add_argument('--input',required=True);ap.add_argument('--input-sha256',required=True);ap.add_argument('--source-sha256',required=True);args=ap.parse_args()
  need(sys.dont_write_bytecode,'repair-bytecode-off');own=Path(__file__).absolute();_,source_fact,source_nodes=checked({'path':str(own),'sha256':args.source_sha256});raw,input_fact,input_nodes=checked({'path':args.input,'sha256':args.input_sha256});plan=validate_plan(decode(raw),args,list(sys.orig_argv))
- need(PARENT_SOURCE_SHA is not None and plan['parent_sha256']==PARENT_SOURCE_SHA,'repair-owning-parent-not-installed')
+ need(plan['parent_sha256']==PARENT_SOURCE_SHA,'repair-owning-parent-not-reviewed')
  # Admit every declared control ancestor BEFORE checked module loading/birth.
  refs=[plan['sdk_map'],plan['archive_scopes'],*plan['controls'].values(),*plan.get('fixture_originals',{}).values()]
  if args.phase=='verify-terminal':refs.append(plan['execution_originals'])

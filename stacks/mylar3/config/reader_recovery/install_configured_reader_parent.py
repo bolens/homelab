@@ -7,8 +7,8 @@ import ast
 import hashlib
 from pathlib import Path
 
-EXPECTED={'admission': '8affc2931fe8dc624bad587b282b3000b64d2bf670e9927d0392344366713816', 'archive_action': 'cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64', 'archive_adapter': '6d40d8ec6a2e4941e325d1442e8e80d8b13e546896b3ccfcd40e846581d79194', 'backup_action': 'cac7c563a5f1a8a1741736fbcd297ae62a5bc15f8c79cfaa7c1eba114e2af57d', 'parent': 'ad7fcbd64378fd6516706560f5619f7fa5b4bffc3e15cd64308fb768b073a4f9', 'producer': '981037823b1225fead61f75710199a3531da7dfd79ed0a564a0b73f888ae86ff', 'projection': '878a8f48089a468e424a1ceb7152bb7ed905c80305efa13d3967fd6e1dcdc224', 'worker_vectors': '3fa569e80a8812de545ef71c31ea81f12518fb31454a5249f2605d099dd310d2', 'reader_backup': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'backup_primitives': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'reader_schema': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'native_scope': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770', 'native_probe': '41f5f3bec73769f2ca782f3759fd52323e68f3f0270a0032a6745e4e65ff8861'}
-EXPECTED_NFS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': 'd3011a01af1c38ad05782b706f2d436d945d9bc0623d7a540ecf09780fce4a5b', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_negative_nfs_active_parent.py': '04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61', 'comic_nfs_factual_successor.py': 'fb941ca03e9a7b2df23fa70d51ca1c98a4d2cfa3e20f58a66ba46cf333e9cfb5'}
+EXPECTED={'admission': '8affc2931fe8dc624bad587b282b3000b64d2bf670e9927d0392344366713816', 'archive_action': '9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122', 'archive_adapter': '08be1e586e8594995162035ff6e83060f7f8d0180d9673b5c747e8daa2388206', 'backup_action': 'a816dfb9b18b2edcf5fe9cd8fcae5bff2b95c957212e533aa8ce890e13fa4bf2', 'parent': 'ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f', 'producer': '125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975', 'projection': '878a8f48089a468e424a1ceb7152bb7ed905c80305efa13d3967fd6e1dcdc224', 'worker_vectors': '3fa569e80a8812de545ef71c31ea81f12518fb31454a5249f2605d099dd310d2', 'reader_backup': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'backup_primitives': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'reader_schema': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'native_scope': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770', 'native_probe': '41f5f3bec73769f2ca782f3759fd52323e68f3f0270a0032a6745e4e65ff8861'}
+EXPECTED_NFS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': '7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_negative_nfs_active_parent.py': '04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61', 'comic_nfs_factual_successor.py': 'fb941ca03e9a7b2df23fa70d51ca1c98a4d2cfa3e20f58a66ba46cf333e9cfb5'}
 WORKER_OBSERVER_SOURCE_SHA = '9ec29a5b08dc83bb4097fd2a8fcffd6a19b43f1ece97a52eb629e1e0ad1cad19'
 CHILD_OPERATION = Path('/_operation')
 BASE_SOURCE_MANIFEST_SHA='416df080cda2c0b2c1fe2707229ac13f45955c06505c3df23bfeee976684e568'
@@ -28,6 +28,12 @@ def assignments(raw, edits):
     stripped=lambda t:ast.dump(ast.Module(body=[n for n in t.body if not (isinstance(n,ast.Assign) and len(n.targets)==1 and isinstance(n.targets[0],ast.Name) and n.targets[0].id in edits)],type_ignores=[]),include_attributes=False)
     need(stripped(tree)==stripped(changed),'configured-body-unchanged')
     return result
+
+def install_config_bytes(config):
+    """Canonical INSTALL-CONFIG.json bytes; the Parent's install_configure() checks the shape."""
+    import json
+    return (json.dumps(config,sort_keys=True,indent=2)+'\n').encode()
+
 
 def worker_profile(value):
     import copy
@@ -100,28 +106,20 @@ def build(sources, parent_original_path, *, worker_observation=None, worker_imag
     need(type(sources) is dict and set(sources)==set(EXPECTED),'configured-source-roles')
     for name,raw in sources.items():need(type(raw) is bytes and sha(raw)==EXPECTED[name],'configured-reviewed-source-pin')
     need(type(parent_original_path) is str and Path(parent_original_path).is_absolute() and all(x not in ('','.','..') for x in parent_original_path.split('/')[1:]) and Path(parent_original_path).name=='comic_reader_lifecycle_parent.py','configured-parent-original-path')
-    edits={'CHILD_CONTROL_PROJECTION_ENABLED':'CHILD_CONTROL_PROJECTION_ENABLED = True','CHILD_CONTROL_SOURCE_SHA':'CHILD_CONTROL_SOURCE_SHA = '+repr(EXPECTED['projection'])}
     need(worker_observation is not None or worker_image is None,'configured-worker-no-image-without-profile')
+    worker=None
     if worker_observation is not None:
         profile=worker_profile(worker_observation)
         import re
         need(type(worker_image) is str and re.fullmatch('sha256:[a-f0-9]{64}',worker_image),'configured-worker-original-image-id')
-        observation={key:profile[key] for key in ('mode','source','image_sources')}
-        edits.update(WORKER_OBSERVATION_ENABLED='WORKER_OBSERVATION_ENABLED = True',
-                     WORKER_OBSERVATION_ORIGINALS='WORKER_OBSERVATION_ORIGINALS = '+repr(observation),
-                     WORKER_OBSERVATION_IMAGE='WORKER_OBSERVATION_IMAGE = '+repr(worker_image),
-                     WORKER_OBSERVATION_IMAGE_ORIGINAL='WORKER_OBSERVATION_IMAGE_ORIGINAL = '+repr(profile['image_metadata']))
-    parent=assignments(sources['parent'],edits)
-    parent_sha=sha(parent)
+        worker={'originals':{key:profile[key] for key in ('mode','source','image_sources')},'image':worker_image,'image_original':profile['image_metadata']}
+    # Installed sources are the reviewed bytes (SOURCE-TRUST.md). Install-time
+    # facts live in INSTALL-CONFIG.json, applied by the verifying launcher.
+    config={'version':1,'child_control_source_sha256':EXPECTED['projection'],'worker_observation':worker}
+    parent=sources['parent'];parent_sha=sha(parent)
     child_parent=str(CHILD_OPERATION/('control-'+sha(parent_original_path.encode())[:24])/Path(parent_original_path).name)
     admission=assignments(sources['admission'],{'PARENT_SOURCE':'PARENT_SOURCE = Path('+repr(child_parent)+')','PARENT_SHA':'PARENT_SHA = '+repr(parent_sha)})
-    action=assignments(sources['archive_action'],{'PARENT_SOURCE_SHA':'PARENT_SOURCE_SHA='+repr(parent_sha)})
-    pins=ast.literal_eval(next(n.value for n in ast.parse(sources['producer']).body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='PINS'));pins=dict(pins);pins['comic_archive_repair_action.py']=sha(action)
-    producer=assignments(sources['producer'],{'PINS':'PINS='+repr(pins)})
-    backup_source=sources['backup_action'].replace(EXPECTED['archive_action'].encode(),sha(action).encode()).replace(EXPECTED['producer'].encode(),sha(producer).encode())
-    backup=assignments(backup_source,{'PARENT_SOURCE_SHA':'PARENT_SOURCE_SHA='+repr(parent_sha)})
-    adapter=assignments(sources['archive_adapter'],{'PRODUCER_SHA':'PRODUCER_SHA = '+repr(sha(producer)),'TERMINAL_PRODUCER_SHA':'TERMINAL_PRODUCER_SHA = '+repr(sha(producer)),'ACTION_SHA':'ACTION_SHA = '+repr(sha(action))})
-    artifacts={'comic_reader_lifecycle_parent.py':parent,'comic_child_control_projection.py':sources['projection'],'publication_reader_admission.py':admission,'comic_archive_repair_action.py':action,'comic_archive_backup_action.py':backup,'comic_archive_proof_producer.py':producer,'comic_archive_evidence_adapter.py':adapter,'comic_archive_worker_vectors.py':sources['worker_vectors'],**{name:sources[role] for role,name in {'reader_backup':'comic_reader_backup.py','backup_primitives':'comic_reader_backup_primitives.py','reader_schema':'comic_reader_schema.py','native_scope':'publication_native_configured_scope.py','native_probe':'comic_native_process_probe.py'}.items()}}
+    artifacts={'comic_reader_lifecycle_parent.py':parent,'comic_child_control_projection.py':sources['projection'],'publication_reader_admission.py':admission,'comic_archive_repair_action.py':sources['archive_action'],'comic_archive_backup_action.py':sources['backup_action'],'comic_archive_proof_producer.py':sources['producer'],'comic_archive_evidence_adapter.py':sources['archive_adapter'],'comic_archive_worker_vectors.py':sources['worker_vectors'],'INSTALL-CONFIG.json':install_config_bytes(config),**{name:sources[role] for role,name in {'reader_backup':'comic_reader_backup.py','backup_primitives':'comic_reader_backup_primitives.py','reader_schema':'comic_reader_schema.py','native_scope':'publication_native_configured_scope.py','native_probe':'comic_native_process_probe.py'}.items()}}
     return artifacts,dict(parent_sha256=parent_sha,child_parent_source=child_parent,base_sources=dict(EXPECTED),effective_sources={name:sha(raw) for name,raw in artifacts.items()},installation_authority=False,lifecycle_authority=False,base_image_parity=False)
 
 def build_nfs(sources):
@@ -261,7 +259,7 @@ def configured_maps(base_sdk, base_manifest, artifacts, receipt):
     base=json.loads(base_manifest);known=base['base_installed_sources'];required=set(base['required_sdk_names'])
     need(type(base_sdk) is dict and required<=set(base_sdk) and set(base_sdk)<=set(known),'configured-complete-known-sdk')
     need(all(type(name) is str and type(value) is str and known[name]==value for name,value in base_sdk.items()),'configured-base-sdk-pins')
-    need(set(artifacts)=={'comic_reader_lifecycle_parent.py','comic_child_control_projection.py','publication_reader_admission.py','comic_archive_repair_action.py','comic_archive_backup_action.py','comic_archive_proof_producer.py','comic_archive_evidence_adapter.py','comic_archive_worker_vectors.py','comic_reader_backup.py','comic_reader_backup_primitives.py','comic_reader_schema.py','publication_native_configured_scope.py','comic_native_process_probe.py'} and receipt['effective_sources']=={name:sha(raw) for name,raw in artifacts.items()} and receipt['parent_sha256']==sha(artifacts['comic_reader_lifecycle_parent.py']),'configured-derived-artifact-joins')
+    need(set(artifacts)=={'INSTALL-CONFIG.json','comic_reader_lifecycle_parent.py','comic_child_control_projection.py','publication_reader_admission.py','comic_archive_repair_action.py','comic_archive_backup_action.py','comic_archive_proof_producer.py','comic_archive_evidence_adapter.py','comic_archive_worker_vectors.py','comic_reader_backup.py','comic_reader_backup_primitives.py','comic_reader_schema.py','publication_native_configured_scope.py','comic_native_process_probe.py'} and receipt['effective_sources']=={name:sha(raw) for name,raw in artifacts.items()} and receipt['parent_sha256']==sha(artifacts['comic_reader_lifecycle_parent.py']),'configured-derived-artifact-joins')
     sdk=dict(base_sdk);sdk['publication_reader_admission.py']=sha(artifacts['publication_reader_admission.py'])
     cohort=json.loads(json.dumps(base['base_cohort']));cohort['parent_sha256']=receipt['parent_sha256'];cohort['modules']['publication_reader_admission']['sha256']=sdk['publication_reader_admission.py']
     need(cohort['runtime_acceptance'] is False and cohort['publication_acceptance'] is False,'configured-cohort-no-runtime-grant')

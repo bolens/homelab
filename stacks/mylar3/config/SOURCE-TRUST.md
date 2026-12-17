@@ -58,32 +58,37 @@ current.
 
 ## Configured archive route (cluster 2)
 
-Today the Root launcher calls `genuine_plan13_producer`, which calls
-`comic_reader_lifecycle_parent.run_operation(plan_ref, source_ref, ...)`, where
-`source_ref` is the Parent file's path, hash and signature. The installer stamps
-`PARENT_SOURCE_SHA`, `PRODUCER_SHA`, `ACTION_SHA`, `PARENT_SHA`, `PINS` and the
-child-projection and worker-observation switches into copies of the sources, and
-the Parent rebuilds the expected stamped admission bytes to verify the overlay.
+Installing the reviewed bytes unmodified removes the reason for stamping. Every
+hash the installer used to write into a copy (`PARENT_SOURCE_SHA`, `ACTION_SHA`,
+`PRODUCER_SHA`, `TERMINAL_PRODUCER_SHA`, the producer's `PINS`, the backup
+action's helper pins) is now the hash of a reviewed repository file, so it is an
+ordinary pin that `make mylar-pins` keeps current.
 
-After migration:
+The values that really are install-time facts move to `INSTALL-CONFIG.json`:
 
-- The installer copies the archive sources unmodified and writes
-  `INSTALL-CONFIG.json` with the former stamped values (child projection enabled,
-  worker observation profile and image). It writes the installed `SOURCES.json`
-  over every installed file and returns its hash as `sources_sha256`.
-- The launcher passes `sources_ref` (manifest path, hash, signature) instead of
-  `source_ref`. `run_operation` opens `Sources` from it; the Parent's own hash is
-  `sources.sha256('comic_reader_lifecycle_parent.py')`.
-- Plan provider references keep their `path`/`sha256` shape, but the Parent checks
-  each against `sources.sha256(name)` instead of embedded literals, and loads
-  helpers with `sources.load(name)`.
-- Children receive the trust root in their invocation and open the same installed
-  manifest through their read-only mapping. Admission accepts a Parent whose hash
-  matches the manifest, so no admission bytes are rewritten.
-- `PARENT_SOURCE_SHA`, `PRODUCER_SHA`, `TERMINAL_PRODUCER_SHA`, `ACTION_SHA`,
-  `PARENT_SHA`, the producer `PINS` and the backup action's `_helper` pins are
-  deleted, together with the installer's `assignments()` rewriting and the
-  Parent's stamped-overlay reconstruction.
+- `child_control_source_sha256`: enables the child control projection;
+- `worker_observation`: the worker observer profile, image ID and image metadata
+  original, or `null`.
 
-This changes the Root launcher interface, which T034 rebuilds for the v6 install
-anyway; the v5 launcher stays installed and untouched until then.
+The installer writes it beside the installed sources and lists it in the output
+refs. `genuine_plan13_producer` re-derives the whole installation as before, then
+loads the Parent and calls `install_configure(config)` with the verified bytes.
+An unconfigured Parent keeps its refusing defaults, and `install_configure` runs
+at most once per loaded module.
+
+Only the admission overlay is still rewritten (`PARENT_SOURCE`, `PARENT_SHA`),
+because the child path depends on the output directory. It moves with the rest of
+admission in cluster 3.
+
+The archive Parent no longer rewrites the NFS UID child at run time either.
+`comic_nfs_uid_child.py` pins the reviewed active Parent and lease session
+itself, and the Parent copies the reviewed bytes into the operation.
+
+## Routes configured outside the repository
+
+`comic_retained_pack_parent.py`, `comic_retained_standalone_parent.py`,
+`comic_retained_standalone_action.py` and `retained_pack_control.py` keep `None`
+defaults that private edition builders fill in. Those routes passed live
+acceptance as built, so they move to this model only when they are next
+re-qualified. `comic_negative_nfs_active_parent.py` already takes its values
+from the verified source cohort at run time rather than from stamped source.

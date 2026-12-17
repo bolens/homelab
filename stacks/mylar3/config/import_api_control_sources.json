@@ -645,7 +645,7 @@
   },
   {
     "path": "reader_recovery/comic_reader_lifecycle_parent.py",
-    "sha256": "ad7fcbd64378fd6516706560f5619f7fa5b4bffc3e15cd64308fb768b073a4f9"
+    "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
   },
   {
     "path": "reader_recovery/comic_retained_pack_backup.py",

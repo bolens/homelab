@@ -46,10 +46,10 @@ def _helper(name,pin):
         z=os.lstat(q)
         if (z.st_dev,z.st_ino,z.st_size,z.st_mtime_ns,z.st_ctime_ns,z.st_mode,z.st_uid,z.st_gid,z.st_nlink)!=value:raise ValueError('backup-helper-leaf-final')
     return module
-a=_helper('comic_archive_repair_action.py','cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64')
-p=_helper('comic_archive_proof_producer.py','981037823b1225fead61f75710199a3531da7dfd79ed0a564a0b73f888ae86ff')
+a=_helper('comic_archive_repair_action.py','9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122')
+p=_helper('comic_archive_proof_producer.py','125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975')
 
-PARENT_SOURCE_SHA=None
+PARENT_SOURCE_SHA='ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f'
 HERE=Path(__file__).resolve().parent
 
 def load(name,originals):
@@ -138,7 +138,7 @@ def main():
     for name in ('input','input-sha256','source-sha256'):parser.add_argument('--'+name,required=True)
     args=parser.parse_args();a.need(sys.dont_write_bytecode,'archive-backup-bytecode-off');a.need(os.environ.get('TMPDIR')==str(Path(args.input).parent/'backup'),'archive-backup-private-TMPDIR')
     raw,ownfact,ownnodes=a.checked({'path':str(Path(__file__).absolute()),'sha256':args.source_sha256});inputraw,inputfact,inputnodes=a.checked({'path':args.input,'sha256':args.input_sha256});plan=a.decode(inputraw)
-    a.need(PARENT_SOURCE_SHA is not None and plan['parent_sha256']==PARENT_SOURCE_SHA,'archive-backup-reviewed-parent-required')
+    a.need(plan['parent_sha256']==PARENT_SOURCE_SHA,'archive-backup-reviewed-parent-required')
     a.actual_command(plan,args,list(sys.orig_argv))
     modules,files,nodes=a.sdk(plan['sdk_map']);a.merge(files,_BOOT_FILES,'backup-bootstrap-file-conflict');a.merge(nodes,_BOOT_NODES,'backup-bootstrap-node-conflict');files[Path(__file__).absolute()]=ownfact;files[Path(args.input)]=inputfact
     for group in (ownnodes,inputnodes):

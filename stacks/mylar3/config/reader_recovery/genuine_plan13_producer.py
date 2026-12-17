@@ -94,7 +94,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
         'comic_reader_backup.py', 'comic_reader_backup_primitives.py', 'comic_reader_schema.py',
         'publication_native_configured_scope.py', 'comic_native_process_probe.py',
         'publication_reader_admission.overlay.py', 'configured-sdk-map.json',
-        'configured-cohort.json', 'configured-source-observation.json'}
+        'configured-cohort.json', 'configured-source-observation.json', 'INSTALL-CONFIG.json'}
     need(type(refs) is dict and set(refs) == {str(root / name) for name in names}
          and set(p.nfs_names(root)) == names, 'producer-installation-exact-namespace')
     originals.namespaces[str(root)] = names
@@ -360,9 +360,11 @@ class Producer:
         self.owner_reads = p.bind_owner_reads(geometry)
         try:
             self.plan, self.source, self.configured, self.nfs_sources = _compose(self.document, self.originals, installation)
+            self.install_config = installation['refs']['INSTALL-CONFIG.json']
             need(p.encode(self.document)==original_tape, 'producer-original-admitted-document')
             self.tape = original_tape; self.deadline = time.monotonic() + self.document['seconds']
-            self.bound = p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources))
+            self.bound = p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources,
+                                       install_config=self.install_config))
             catalog = self.originals.json(self.document['catalog'], private=False)
             self.target = next(row['path'] for row in catalog['files'] if row['role'] == 'target')
         except BaseException:
@@ -385,10 +387,12 @@ class Producer:
         """Finite owning call; host controls may exercise pre-engine refusal."""
         need(not self.entered and not os.path.lexists(self.output), 'producer-no-replay')
         self.originals.close(); need(time.monotonic() < self.deadline and p.encode(self.document) == self.tape, 'producer-original-lifetime')
-        need(p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources)) == self.bound,
+        need(p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources,
+                           install_config=self.install_config)) == self.bound,
              'producer-derived-inputs-changed')
         # Use only the original configured source loader and its genuine engine.
         module = p.pinned_module(self.source)
+        module.install_configure(p.decode(p.read(self.install_config)))
         need(callable(getattr(module, 'run_operation', None)) and callable(getattr(module, 'ScopedDocker', None)), 'producer-owning-entry-required')
         self.originals.close()
         self.output.mkdir(mode=0o700)

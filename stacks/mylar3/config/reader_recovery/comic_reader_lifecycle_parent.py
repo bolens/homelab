@@ -1806,7 +1806,7 @@ _NFS_PROBE_SEALS=weakref.WeakKeyDictionary()
 _NFS_LIVE_SESSIONS=weakref.WeakKeyDictionary()
 _NFS_EMPTY_ROWS=weakref.WeakKeyDictionary()
 _NFS_PROBE_ROWS=weakref.WeakKeyDictionary()
-NFS_HOST_SOURCE_PINS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': 'd3011a01af1c38ad05782b706f2d436d945d9bc0623d7a540ecf09780fce4a5b', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02'}
+NFS_HOST_SOURCE_PINS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': '7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02'}
 NFS_ACTIVE_SOURCE_SHA='04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61'
 
 
@@ -3084,15 +3084,10 @@ class LifecycleParent:
 
     def prepare_nfs_child_source(self):
         self.left();need(self in _NFS_SOURCE_CONTEXTS,'nfs-owning-default-unconfigured')
-        refs,raws,_,_,_=_NFS_SOURCE_CONTEXTS[self];raw=raws['comic_nfs_uid_child.py'];tree=ast.parse(raw,feature_version=(3,10));lines=raw.decode().splitlines(keepends=True)
-        edits={'ACTIVE_SOURCE_SHA':NFS_ACTIVE_SOURCE_SHA,'LEASE_INTERFACE_SOURCE_SHA':refs['comic_nfs_lease_session.py']['sha256']}
-        for name,value in edits.items():
-            nodes=[n for n in tree.body if isinstance(n,ast.Assign) and len(n.targets)==1 and getattr(n.targets[0],'id',None)==name]
-            need(len(nodes)==1 and nodes[0].lineno==nodes[0].end_lineno and ast.literal_eval(nodes[0].value) is None,'nfs-child-original-default-assignment')
-            node=nodes[0];lines[node.lineno-1]=lines[node.lineno-1][:node.col_offset]+name+' = '+repr(value)+lines[node.lineno-1][node.end_col_offset:]
-        result=''.join(lines).encode();after=ast.parse(result,feature_version=(3,10))
-        def body(t):return ast.dump(ast.Module(body=[n for n in t.body if not (isinstance(n,ast.Assign) and len(n.targets)==1 and getattr(n.targets[0],'id',None) in edits)],type_ignores=[]),include_attributes=False)
-        need(body(tree)==body(after),'nfs-child-approved-two-constants-only')
+        refs,raws,_,_,_=_NFS_SOURCE_CONTEXTS[self];result=raws['comic_nfs_uid_child.py']
+        # The reviewed child pins the active Parent and lease session itself
+        # (SOURCE-TRUST.md); the operation copy is byte-identical.
+        need(hashlib.sha256(result).hexdigest()==NFS_HOST_SOURCE_PINS['comic_nfs_uid_child.py'],'nfs-child-reviewed-source')
         path=self.op/'nfs-uid-child.py';directory=os.open(self.op,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:
             need(tuple(five(os.fstat(directory)))==self.op_fact,'nfs-child-source-parent-original5')
@@ -5252,6 +5247,33 @@ class LifecycleParent:
         except BaseException:
             self.phase = 'uncertain'
             raise Held('parent-uncertain-evidence-retained-no-replay-or-resume') from None
+
+
+def install_configure(config):
+    """Apply a verified installation's INSTALL-CONFIG.json once (SOURCE-TRUST.md).
+
+    Installed sources are the reviewed bytes; only the launcher that re-derived
+    the installation calls this. Unconfigured modules keep refusing defaults.
+    """
+    global CHILD_CONTROL_PROJECTION_ENABLED, CHILD_CONTROL_SOURCE_SHA, WORKER_OBSERVATION_ENABLED
+    global WORKER_OBSERVATION_ORIGINALS, WORKER_OBSERVATION_IMAGE, WORKER_OBSERVATION_IMAGE_ORIGINAL
+    need(CHILD_CONTROL_PROJECTION_ENABLED is False and WORKER_OBSERVATION_ENABLED is False, 'install-config-once')
+    need(type(config) is dict and set(config) == {'version', 'child_control_source_sha256', 'worker_observation'}
+         and type(config['version']) is int and config['version'] == 1
+         and digest(config['child_control_source_sha256']), 'install-config-shape')
+    worker = config['worker_observation']
+    if worker is not None:
+        need(type(worker) is dict and set(worker) == {'originals', 'image', 'image_original'}
+             and type(worker['originals']) is dict and set(worker['originals']) == {'mode', 'source', 'image_sources'}
+             and type(worker['image']) is str and re.fullmatch('sha256:[0-9a-f]{64}', worker['image'])
+             and type(worker['image_original']) is dict and set(worker['image_original']) == {'path', 'sha256', 'signature9'},
+             'install-config-worker')
+        WORKER_OBSERVATION_ORIGINALS = copy.deepcopy(worker['originals'])
+        WORKER_OBSERVATION_IMAGE = worker['image']
+        WORKER_OBSERVATION_IMAGE_ORIGINAL = copy.deepcopy(worker['image_original'])
+        WORKER_OBSERVATION_ENABLED = True
+    CHILD_CONTROL_SOURCE_SHA = config['child_control_source_sha256']
+    CHILD_CONTROL_PROJECTION_ENABLED = True
 
 
 def run_operation(plan_ref, source_ref, *, engine, configured=None, nfs_sources=None, nfs_intents=None):

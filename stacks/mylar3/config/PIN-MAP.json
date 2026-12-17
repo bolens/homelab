@@ -2344,13 +2344,6 @@
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
-   ],
-   "sha256": "ad7fcbd64378fd6516706560f5619f7fa5b4bffc3e15cd64308fb768b073a4f9"
-  },
-  {
-   "container": "stacks/mylar3/config/import_api_control_sources.json",
-   "targets": [
     "stacks/mylar3/config/tagger_archive.py"
    ],
    "sha256": "af002ba1ec83f2d8c5a2b45920901f122fe08015e92367306321a233941dbb3b"
@@ -2474,6 +2467,13 @@
     "stacks/mylar3/config/cache_admission.py"
    ],
    "sha256": "ba2c06ea40173676b743eb1ba824564e453c569cf213ee71fcc849492eff2e6a"
+  },
+  {
+   "container": "stacks/mylar3/config/import_api_control_sources.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
+   ],
+   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
   },
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
@@ -4257,14 +4257,28 @@
    "targets": [
     "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py"
    ],
-   "sha256": "981037823b1225fead61f75710199a3531da7dfd79ed0a564a0b73f888ae86ff"
+   "sha256": "125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_archive_backup_action.py",
    "targets": [
     "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
    ],
-   "sha256": "cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64"
+   "sha256": "9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/comic_archive_backup_action.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
+   ],
+   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py"
+   ],
+   "sha256": "125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py",
@@ -4282,6 +4296,13 @@
     "stacks/mylar3/config/standalone_launch_host/publication_native_configured_scope.py"
    ],
    "sha256": "4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
+   ],
+   "sha256": "9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py",
@@ -4312,7 +4333,7 @@
    "targets": [
     "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
    ],
-   "sha256": "cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64"
+   "sha256": "9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py",
@@ -4320,6 +4341,13 @@
     "stacks/mylar3/config/reader_recovery/comic_reader_schema.py"
    ],
    "sha256": "e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
+   ],
+   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_native_evidence_adapter.py",
@@ -4465,6 +4493,20 @@
    "sha256": "fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615"
   },
   {
+   "container": "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_negative_nfs_active_parent.py"
+   ],
+   "sha256": "04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_nfs_lease_session.py"
+   ],
+   "sha256": "4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf"
+  },
+  {
    "container": "stacks/mylar3/config/reader_recovery/comic_reader_backup.py",
    "targets": [
     "stacks/mylar3/config/reader_recovery/comic_reader_backup_primitives.py",
@@ -4532,6 +4574,13 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py"
+   ],
+   "sha256": "7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py",
+   "targets": [
     "stacks/mylar3/config/publication_reader_admission.py"
    ],
    "sha256": "8affc2931fe8dc624bad587b282b3000b64d2bf670e9927d0392344366713816"
@@ -4549,13 +4598,6 @@
     "stacks/mylar3/config/reader_recovery/comic_nfs_parent_session.py"
    ],
    "sha256": "b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py"
-   ],
-   "sha256": "d3011a01af1c38ad05782b706f2d436d945d9bc0623d7a540ecf09780fce4a5b"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py",
@@ -5599,7 +5641,7 @@
    "targets": [
     "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py"
    ],
-   "sha256": "6fa59805b6c311de0f2d0da81912433870d2cb0730199590c884a5d2bafc99d4"
+   "sha256": "05526367075d8203be6a1fdd254001ce85551c600288fd298d4373c937e457fe"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/genuine_active_inputs.py",
@@ -5607,6 +5649,13 @@
     "stacks/mylar3/config/reader_recovery/genuine_source_cohort.py"
    ],
    "sha256": "9e9d4ec487d243025f8d46cc487f3333c8a5b4a37b003c48eb83d242b4636d6d"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/genuine_current_roles.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py"
+   ],
+   "sha256": "05526367075d8203be6a1fdd254001ce85551c600288fd298d4373c937e457fe"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/genuine_current_roles.py",
@@ -5642,13 +5691,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/genuine_current_roles.py",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py"
-   ],
-   "sha256": "6fa59805b6c311de0f2d0da81912433870d2cb0730199590c884a5d2bafc99d4"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/genuine_current_roles.py",
-   "targets": [
     "stacks/mylar3/config/reader_recovery/genuine_bootstrap_http.py"
    ],
    "sha256": "756b26bf25e3bf6e669ffdb5bc8eb682fda032a6b01c9c70916cce91f28d40f8"
@@ -5658,7 +5700,7 @@
    "targets": [
     "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
    ],
-   "sha256": "ad7fcbd64378fd6516706560f5619f7fa5b4bffc3e15cd64308fb768b073a4f9"
+   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py",
@@ -5677,9 +5719,23 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py"
+   ],
+   "sha256": "08be1e586e8594995162035ff6e83060f7f8d0180d9673b5c747e8daa2388206"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
+   "targets": [
     "stacks/mylar3/config/reader_recovery/comic_nfs_child_input_projection.py"
    ],
    "sha256": "0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py"
+   ],
+   "sha256": "125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
@@ -5751,9 +5807,9 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py"
+    "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py"
    ],
-   "sha256": "6d40d8ec6a2e4941e325d1442e8e80d8b13e546896b3ccfcd40e846581d79194"
+   "sha256": "7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
@@ -5772,9 +5828,9 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py"
+    "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
    ],
-   "sha256": "981037823b1225fead61f75710199a3531da7dfd79ed0a564a0b73f888ae86ff"
+   "sha256": "9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
@@ -5793,9 +5849,9 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
+    "stacks/mylar3/config/reader_recovery/comic_archive_backup_action.py"
    ],
-   "sha256": "ad7fcbd64378fd6516706560f5619f7fa5b4bffc3e15cd64308fb768b073a4f9"
+   "sha256": "a816dfb9b18b2edcf5fe9cd8fcae5bff2b95c957212e533aa8ce890e13fa4bf2"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
@@ -5807,23 +5863,9 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_backup_action.py"
+    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
    ],
-   "sha256": "cac7c563a5f1a8a1741736fbcd297ae62a5bc15f8c79cfaa7c1eba114e2af57d"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
-   ],
-   "sha256": "cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py"
-   ],
-   "sha256": "d3011a01af1c38ad05782b706f2d436d945d9bc0623d7a540ecf09780fce4a5b"
+   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py",
@@ -5870,6 +5912,13 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py"
+   ],
+   "sha256": "05526367075d8203be6a1fdd254001ce85551c600288fd298d4373c937e457fe"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/publication_archive_reader.py"
    ],
    "sha256": "05affe629333eb81c84180e012d7d497baca73c7c39ce8c877facfc2b2a165a9"
@@ -5891,16 +5940,16 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/genuine_active_inputs.py"
+    "stacks/mylar3/config/reader_recovery/test_terminal_reconstruction.py"
    ],
-   "sha256": "070b3224444100c353cda6b4219f692916a1c0df986136edff356fce02e8bc30"
+   "sha256": "080656b7a0288ff3172fb40d0aed974f3cfac91b72b3e451d98d4a033c359686"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_terminal_reconstruction.py"
+    "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py"
    ],
-   "sha256": "080656b7a0288ff3172fb40d0aed974f3cfac91b72b3e451d98d4a033c359686"
+   "sha256": "08be1e586e8594995162035ff6e83060f7f8d0180d9673b5c747e8daa2388206"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -5922,6 +5971,13 @@
     "stacks/mylar3/config/reader_recovery/comic_nfs_child_input_projection.py"
    ],
    "sha256": "0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/test_configured_parent_installation.py"
+   ],
+   "sha256": "0c0766b7a10b51f0be356f6c7ee50e998afa2346a2f6dab82e44a562d5515cb7"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -5962,16 +6018,16 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_configured_worker_library_query.py"
+    "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/test_publication_archive_adoption.py"
    ],
-   "sha256": "0fbad2a890f04107dd71734bbd9ca309cb205601ff6aba0782d8f6d5086f3949"
+   "sha256": "1067606b8304cb15ebbcba42bf3b3cc6cf4afcc3f12110148791e043291c560a"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/test_publication_archive_adoption.py"
+    "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py"
    ],
-   "sha256": "1067606b8304cb15ebbcba42bf3b3cc6cf4afcc3f12110148791e043291c560a"
+   "sha256": "125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -6055,13 +6111,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_child_transport.py"
-   ],
-   "sha256": "1b7a9cd81ff9fafcbf3479f30a240cc8e7227957f224dc2ef417db881adea076"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/pack_bindings.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/pack_bindings.py"
    ],
@@ -6106,9 +6155,23 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py"
+   ],
+   "sha256": "2120174a793e9c2e10947e32d73f23cec524d05db183f0ae64b93c5c562bd8cd"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
     "stacks/mylar3/config/reader_recovery/helper_profile_vectors.json"
    ],
    "sha256": "224270a3202d2dd3f1f46fee4e86296f0e7fd543898895eeb9300a05b099c010"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/test_child_transport.py"
+   ],
+   "sha256": "2403748af5e7b88b308ecdf641b1059e472a11906577ef3421c33376cfbad0c3"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -6225,6 +6288,13 @@
     "stacks/mylar3/config/reader_recovery/test_local_lease_window.py"
    ],
    "sha256": "3828e6f9d599edf4b676d48f95eb6a524f622fceb5b732d037cd627771829443"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/test_archive_parent_composition.py"
+   ],
+   "sha256": "3899f1745db5a4d223b9860c17bca7998b7c511a617391ae1321c014d0655278"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -6512,13 +6582,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_archive_repair_protocol.py"
-   ],
-   "sha256": "56ea86c9c3a303ed1b9e077434ffc4a92d453737f79e0df20f09d8ba965e723b"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/publication_reader_wal_phase.py",
     "stacks/mylar3/config/reader_recovery/_negative_reader_fixtures/fixture_publication_reader_wal_phase_v5.py"
    ],
@@ -6705,24 +6768,10 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_evidence_adapter.py"
-   ],
-   "sha256": "6d40d8ec6a2e4941e325d1442e8e80d8b13e546896b3ccfcd40e846581d79194"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/publication_fresh.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/publication_fresh.py"
    ],
    "sha256": "6e8100f7114e96ae3e3b0371870e9bcbec82df0367b86e98f725d21bdc8ca46f"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py"
-   ],
-   "sha256": "6fa59805b6c311de0f2d0da81912433870d2cb0730199590c884a5d2bafc99d4"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -6741,16 +6790,16 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_terminal_phase_custody.py"
+    "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py"
    ],
-   "sha256": "72a8a91e46e3191cc0e7aea3746287bcbde28a630a117756378fe916c8850cdd"
+   "sha256": "7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/install_configured_reader_parent.py"
+    "stacks/mylar3/config/reader_recovery/test_terminal_phase_custody.py"
    ],
-   "sha256": "73a3d5af22e211189d56ab0b9f8fe7e015ab399a74c6595e3f8a02490f849fc8"
+   "sha256": "72a8a91e46e3191cc0e7aea3746287bcbde28a630a117756378fe916c8850cdd"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -6952,13 +7001,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_archive_parent_composition.py"
-   ],
-   "sha256": "8ae03100d583e9b6354596774e594ad129fff9c0dc481465260f769da5c6cf21"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/reader_recovery/test_nfs_parent_session.py"
    ],
    "sha256": "8aee8798fd2cbc20ae8af23b932efb372aa13b687ef03559d3af9a9b49a1af4f"
@@ -7052,16 +7094,16 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_proof_producer.py"
+    "stacks/mylar3/config/reader_recovery/_negative_reader_fixtures/fixture_publication_reader_admission_v11.py"
    ],
-   "sha256": "981037823b1225fead61f75710199a3531da7dfd79ed0a564a0b73f888ae86ff"
+   "sha256": "9b24bf7ad4cbcafda37bbf1a19cf7e2d231b4c78b889d2faee1df2a8c6616c6c"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/_negative_reader_fixtures/fixture_publication_reader_admission_v11.py"
+    "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
    ],
-   "sha256": "9b24bf7ad4cbcafda37bbf1a19cf7e2d231b4c78b889d2faee1df2a8c6616c6c"
+   "sha256": "9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7077,6 +7119,13 @@
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/combined_cleanup.py"
    ],
    "sha256": "9d6a91a25dbf6a84d4c937c5536874be976e0383001d6a97eca9a3c0a9f537df"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/test_configured_worker_library_query.py"
+   ],
+   "sha256": "9dcee1bef9db7d42d6a687e50fac5c890374205a6255f92434c6444024888749"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7137,13 +7186,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/genuine_current_roles.py"
-   ],
-   "sha256": "a1e293ab460a06ee8acc0d9851fb31d93d7311baad5629dd5fa04f54b11d20f2"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/reader_recovery/test_helper_birth_callers.py"
    ],
    "sha256": "a2aabbc365bc0a550280483a18689ab607ee62b4ab99d1167bbcb8a8b9b1912c"
@@ -7165,13 +7207,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/test_configured_parent_installation.py"
-   ],
-   "sha256": "a6037d542274a447c16c2d82fab173cf5087c0431f8440ad823b7ed89a61610e"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/reader_recovery/comic_nfs_host_lease.py"
    ],
    "sha256": "a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0"
@@ -7183,6 +7218,13 @@
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/publication_reconcile.py"
    ],
    "sha256": "a7a205d57bdaab13d799b6926cc997dbceb1df91330a6ab45cf871080bd83920"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_archive_backup_action.py"
+   ],
+   "sha256": "a816dfb9b18b2edcf5fe9cd8fcae5bff2b95c957212e533aa8ce890e13fa4bf2"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7220,13 +7262,6 @@
     "stacks/mylar3/config/reader_recovery/GENUINE-ARCHIVE-SCENARIO.md"
    ],
    "sha256": "ace0362403ece80edc30b8cd773b34a126bd5f366262d7d8c725032b62798af9"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
-   ],
-   "sha256": "ad7fcbd64378fd6516706560f5619f7fa5b4bffc3e15cd64308fb768b073a4f9"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7347,6 +7382,13 @@
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/file_identity.py"
    ],
    "sha256": "b9a2bffb0e8f9ae99cdb8f83cdd041d302fb405d00e2450b15b2a003ed977cc9"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/comic_reader_lifecycle_parent.py"
+   ],
+   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7515,13 +7557,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_backup_action.py"
-   ],
-   "sha256": "cac7c563a5f1a8a1741736fbcd297ae62a5bc15f8c79cfaa7c1eba114e2af57d"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/reader_recovery/test_genuine_plan13_producer.py"
    ],
    "sha256": "cb4f795e9b13784859c890d461788a14aef082510657383771178cfeee3ada6c"
@@ -7573,13 +7608,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_archive_repair_action.py"
-   ],
-   "sha256": "cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/reader_recovery/test_genuine_bootstrap_creator.py"
    ],
    "sha256": "d1e9bb167d427a93d4a134ce23ad75104ac4d803bc65d38c3e742bf8bf95706c"
@@ -7587,9 +7615,9 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/comic_nfs_uid_child.py"
+    "stacks/mylar3/config/reader_recovery/genuine_current_roles.py"
    ],
-   "sha256": "d3011a01af1c38ad05782b706f2d436d945d9bc0623d7a540ecf09780fce4a5b"
+   "sha256": "d3122ed10cbe8f031ef4898badb149c29ea55a918b0621839f824140bc315efa"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7597,6 +7625,13 @@
     "stacks/mylar3/config/reader_recovery/genuine_bootstrap_creator.py"
    ],
    "sha256": "d37a2443168a9fc180f984f739615b98b69b389b0174ba97ef01f2fd8682b35f"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/test_archive_repair_protocol.py"
+   ],
+   "sha256": "d5c8e58ce78af4f3729b0b8e4b3a2d0c7ddb0ce9361da2cefdcd3f0f64608bc9"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -7900,6 +7935,13 @@
     "stacks/mylar3/config/reader_recovery/test_configured_plan13_producer.py"
    ],
    "sha256": "fd51f0fed2c3e27a81d3657d8708a84c21370f56028d36dc84d3e685e1e70463"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/genuine_active_inputs.py"
+   ],
+   "sha256": "fdb1440cbe4648afbee2be125fe1d74223b3553e1aa2513ac612ba4c5492b396"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
