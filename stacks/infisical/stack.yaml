@@ -4,7 +4,7 @@ databases:
 - postgres
 - redis
 health:
-  endpoint: /
+  endpoint: /api/status
   internal_only: false
 monitoring:
   prometheus: false
@@ -19,7 +19,7 @@ category: dev
 exposure:
   behind_caddy: true
   public_by_default: false
-  recommended_hostname: infisical.yourdomain.com
+  recommended_hostname: infisical.home.arpa
 data_profile:
   contains_pii: true
   contains_logs_only: false
@@ -34,7 +34,7 @@ links:
   repo: https://github.com/Infisical/infisical
 backup:
   priority: high
-  schedule_hint: weekly
+  schedule_hint: daily
 volumes:
 - name: infisical_pg18_data
   role: app_data
@@ -57,7 +57,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Optional operator-built private SSO image; upstream remains the default.'
 runtime_security:
   privileged_services: []
   host_network_services: []

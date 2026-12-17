@@ -110,7 +110,7 @@
   {
     "name": "authentik – identity provider / SSO",
     "category": "Monitoring",
-    "summary": "authentik is an open-source identity provider and access management platform. It can act as an OIDC/OAuth2/SAML IdP for your other stacks (e.g. Outline, Grafana, Immich, Linkwarden) and integrates well with reverse proxies and Kubernetes/containers.",
+    "summary": "authentik provides OIDC, OAuth2 and SAML for self-hosted applications.",
     "url": "apps/authentik/"
   },
   {
