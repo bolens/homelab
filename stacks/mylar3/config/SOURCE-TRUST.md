@@ -55,3 +55,35 @@ Clusters move one at a time, each passing the complete owning controls:
 
 While a cluster is unmigrated, `refresh-mylar-pins.py` keeps its embedded pins
 current.
+
+## Configured archive route (cluster 2)
+
+Today the Root launcher calls `genuine_plan13_producer`, which calls
+`comic_reader_lifecycle_parent.run_operation(plan_ref, source_ref, ...)`, where
+`source_ref` is the Parent file's path, hash and signature. The installer stamps
+`PARENT_SOURCE_SHA`, `PRODUCER_SHA`, `ACTION_SHA`, `PARENT_SHA`, `PINS` and the
+child-projection and worker-observation switches into copies of the sources, and
+the Parent rebuilds the expected stamped admission bytes to verify the overlay.
+
+After migration:
+
+- The installer copies the archive sources unmodified and writes
+  `INSTALL-CONFIG.json` with the former stamped values (child projection enabled,
+  worker observation profile and image). It writes the installed `SOURCES.json`
+  over every installed file and returns its hash as `sources_sha256`.
+- The launcher passes `sources_ref` (manifest path, hash, signature) instead of
+  `source_ref`. `run_operation` opens `Sources` from it; the Parent's own hash is
+  `sources.sha256('comic_reader_lifecycle_parent.py')`.
+- Plan provider references keep their `path`/`sha256` shape, but the Parent checks
+  each against `sources.sha256(name)` instead of embedded literals, and loads
+  helpers with `sources.load(name)`.
+- Children receive the trust root in their invocation and open the same installed
+  manifest through their read-only mapping. Admission accepts a Parent whose hash
+  matches the manifest, so no admission bytes are rewritten.
+- `PARENT_SOURCE_SHA`, `PRODUCER_SHA`, `TERMINAL_PRODUCER_SHA`, `ACTION_SHA`,
+  `PARENT_SHA`, the producer `PINS` and the backup action's `_helper` pins are
+  deleted, together with the installer's `assignments()` rewriting and the
+  Parent's stamped-overlay reconstruction.
+
+This changes the Root launcher interface, which T034 rebuilds for the v6 install
+anyway; the v5 launcher stays installed and untouched until then.
