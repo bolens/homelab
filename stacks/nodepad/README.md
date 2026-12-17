@@ -5,6 +5,24 @@ Spatial, AI-augmented thinking canvas ([nodepad](https://github.com/mskayyali/no
 - **Homepage:** [nodepad.space](https://nodepad.space)
 - **Repo:** [github.com/mskayyali/nodepad](https://github.com/mskayyali/nodepad)
 
+## Published image (patch-engine)
+
+The published `ghcr.io/bolens/homelab-nodepad` image is built by the private
+patch-engine `nodepad` recipe (`local-ai` selection). The recipe pins the same
+upstream commit as `clone-repo.sh` and carries all eight overlays below in order,
+then builds, tests, scans and publishes a reviewed candidate:
+
+```sh
+patch-engine check nodepad --offline
+patch-engine update nodepad
+patch-engine verify nodepad
+```
+
+Patch-engine is self-contained, so no separate retained checkout or worktree of
+this repository is needed as a Nodepad build context. When a patch here changes,
+update the recipe's overlays to match. The `clone-repo.sh` flow below remains for
+local builds and patch refreshes.
+
 ## Homelab patches (`patches/*.patch`)
 
 Upstream sources live in `./repo` (gitignored). **`clone-repo.sh`** fetches
@@ -109,7 +127,7 @@ Until a registry (for example Harbor) is reachable, **this path is the simplest*
 
 ### Portainer
 
-1. **Image:** Use `ghcr.io/bolens/homelab-nodepad:latest` or a commit tag from [custom-image CI](../../documents/CUSTOM-IMAGES.md). Remove the `build:` block and set `image:` to that tag in your Portainer stack definition. To build your own image, run `./clone-repo.sh`, then build and push it to your registry. The upstream `repo/` checkout is gitignored and must be prepared before a local build.
+1. **Image:** Use `ghcr.io/bolens/homelab-nodepad:latest` or a commit tag from [custom-image CI](../../documents/CUSTOM-IMAGES.md). Remove the `build:` block and set `image:` to that tag in your Portainer stack definition. That image comes from the patch-engine `nodepad` recipe (see [Published image](#published-image-patch-engine)). To build your own image instead, run `./clone-repo.sh`, then build and push it to your registry. The upstream `repo/` checkout is gitignored and must be prepared before a local build.
 2. **Networks:** Ensure external **`ai-backend`** and **`ingress-public`** exist.
 3. **Stack:** In Portainer → **Stacks** → **Add stack** → use **Repository** (recommended) with this monorepo's URL and **Compose path** `stacks/nodepad/docker-compose.yml`, or paste the contents of that file in the web editor.
 4. **Environment:** Paste the same variables as `stack.env.example` into Portainer's stack environment (or attach an env file). Runtime keys match **`env_file`** usage in compose.
