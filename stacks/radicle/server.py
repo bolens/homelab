@@ -8,9 +8,38 @@ import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+import re
+from urllib.parse import unquote, urlsplit
+
+API_SEGMENT = re.compile(r"[A-Za-z0-9._~:+@-]+")
+API_QUERY = re.compile(r"[A-Za-z0-9._~:+@,=&-]{0,2048}")
 
 CHILDREN = []
+
+
+def upstream_path(raw):
+    """Return a canonical local httpd API path, or None for anything else.
+
+    Only /api/v1 paths made of plain, unencoded segments and a plain query are
+    forwarded, so a request cannot reach another local route or host.
+    """
+    if len(raw) > 4096 or any(ord(c) < 0x21 or ord(c) > 0x7e for c in raw):
+        return None
+    parts = urlsplit(raw)
+    if parts.scheme or parts.netloc or parts.fragment or unquote(parts.path) != parts.path:
+        return None
+    segments = parts.path.split("/")
+    if segments[:3] != ["", "api", "v1"]:
+        return None
+    rest = segments[3:]
+    if rest and rest[-1] == "":
+        rest = rest[:-1]
+    if any(s in {".", ".."} or not API_SEGMENT.fullmatch(s) for s in rest):
+        return None
+    if not API_QUERY.fullmatch(parts.query):
+        return None
+    path = "/".join(["", "api", "v1", *rest])
+    return path + ("?" + parts.query if parts.query else "")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -39,9 +68,13 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def proxy(self):
+        path = upstream_path(self.path)
+        if path is None:
+            self.send_error(404)
+            return
         connection = http.client.HTTPConnection("127.0.0.1", 8080, timeout=15)
         try:
-            connection.request("GET", self.path, headers={"Host": "localhost:8080"})
+            connection.request("GET", path, headers={"Host": "localhost:8080"})
             response = connection.getresponse()
             self.send_response(response.status)
             for key, value in response.getheaders():

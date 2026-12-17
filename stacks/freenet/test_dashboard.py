@@ -20,5 +20,15 @@ class DashboardPatchTests(unittest.TestCase):
                 module.patch(value)
 
 
+class DashboardUrlTests(unittest.TestCase):
+    def test_only_the_fixed_root_with_a_plain_query_is_fetched(self):
+        self.assertEqual(module.upstream_url("/"), "http://127.0.0.1:7509/")
+        self.assertEqual(module.upstream_url("/?tab=peers&x=1"), "http://127.0.0.1:7509/?tab=peers&x=1")
+        for raw in ["/api", "//evil.invalid/", "http://evil.invalid/", "/#x", "/?a=<b>", "/?a=b c",
+                    "/?" + "a" * 5000]:
+            with self.subTest(raw=raw):
+                self.assertIsNone(module.upstream_url(raw))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,9 +1,12 @@
 """Dashboard-only paint compatibility shim; native APIs keep their original route."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import re
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 MAX_HTML = 8 * 1024 * 1024
+UPSTREAM = "http://127.0.0.1:7509/"
+QUERY = re.compile(r"[A-Za-z0-9._~:+@,=&%-]{0,4096}")
 STYLE = b'''<style id="local-paint-compat">
 /* Avoid WebKit compositor failures from blurred panels over fixed overlays. */
 header,.card,.toast,.modal-overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -20,14 +23,24 @@ def patch(html):
     return html.replace(marker, STYLE + marker, 1)
 
 
+def upstream_url(raw):
+    """Return the fixed dashboard URL with a plain query, or None."""
+    parts = urlsplit(raw)
+    if parts.scheme or parts.netloc or parts.fragment or parts.path != "/":
+        return None
+    if not QUERY.fullmatch(parts.query):
+        return None
+    return UPSTREAM + ("?" + parts.query if parts.query else "")
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        parts = urlsplit(self.path)
-        if parts.path != "/" or len(parts.query) > 4096:
+        url = upstream_url(self.path)
+        if url is None:
             self.send_error(404)
             return
         try:
-            request = Request("http://127.0.0.1:7509/" + ("?" + parts.query if parts.query else ""), headers={"Host": "localhost:7509"})
+            request = Request(url, headers={"Host": "localhost:7509"})
             with urlopen(request, timeout=10) as response:
                 if response.headers.get_content_type() != "text/html":
                     raise ValueError("Unexpected content type")
