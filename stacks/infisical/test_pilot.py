@@ -159,8 +159,10 @@ class PilotTests(unittest.TestCase):
             for name in ['docker-compose.yml', 'docker-compose.infisical.yml', 'stack.env.example']:
                 shutil.copy2(ROOT / 'stacks/convertx' / name, stack / name)
             (stack / 'stack.env').write_text('JWT_SECRET=old-fixture\n')
-            secret = 'a' * 32 + '$#"\'\\='
-            (stack / 'infisical.env').write_text('JWT_SECRET=' + secret + '\n')
+            # Synthetic placeholder, not a credential: it checks that Compose
+            # preserves quoting and escapes dollar signs from a raw env file.
+            escaping_fixture = 'a' * 32 + '$#"\'\\='
+            (stack / 'infisical.env').write_text('JWT_SECRET=' + escaping_fixture + '\n')
             env = {'PATH': os.environ['PATH'], 'HOME': str(root)}
             args = ['docker', 'compose', '--env-file', str(stack / 'stack.env'), '-f',
                     str(stack / 'docker-compose.yml'), '-f', str(stack / 'docker-compose.infisical.yml'),
@@ -168,7 +170,7 @@ class PilotTests(unittest.TestCase):
             result = subprocess.run(args, env=env, capture_output=True, text=True, check=True)
             model = json.loads(result.stdout)
             # Compose escapes dollar signs when serializing a reusable config.
-            self.assertEqual(model['services']['convertx']['environment']['JWT_SECRET'], secret.replace('$', '$$'))
+            self.assertEqual(model['services']['convertx']['environment']['JWT_SECRET'], escaping_fixture.replace('$', '$$'))
             inf = root / 'stacks/infisical'; inf.mkdir()
             shutil.copy2(STACK / 'docker-compose.yml', inf)
             (inf / 'stack.env').write_text('')
