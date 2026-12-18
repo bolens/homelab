@@ -1277,21 +1277,71 @@ that run on grove. Read a relay's target before acting, and do not treat matchin
 named volumes on the workstation as live data; they can be leftovers from before
 a move.
 
-Grove has no Docker Compose CLI. Its services are defined in Arcane's rendered
-project `compose.yaml` and can also appear in deployment JSON mirrors. A
-container's Compose labels can name a mirror rather than Arcane's file. Before
-changing one service outside Arcane, back up every file that defines it.
-Recreate the container from its exact `docker inspect` output through the Docker
-API, changing only the intended fields. Keep the old container renamed until
-the new one is accepted. Then apply the same change to every defining file,
-using `$$` for a literal `$`. Containers recreated this way keep their
-networks but can lose explicit aliases; check name resolution for clients.
+Grove's services are defined in Arcane project `compose.yaml` files. Older
+deployment JSON mirrors can still exist, and a container's Compose labels can
+name a mirror rather than Arcane's file. Before changing one service, back up
+every file that defines it, change the Arcane project, and deploy through Arcane.
+Update or retire the mirror so it cannot redeploy stale settings.
 
 Back up grove app data with grove's own Restic runtime, `grove-restic`, and its
 repository on grove's backup disk. Take the repository and password paths from
 the grove backup configuration; do not copy them into Git. Run several remote
 checks in one SSH session. Many rapid `docker --host ssh://grove` connections
 can be reset during key exchange.
+
+## Deployment ownership: Arcane first
+
+Arcane owns live deployments on both bamboo and grove. Each deployment is one
+private project directory under the host's Arcane projects path, holding a
+single `compose.yaml`, an owner-only `.env` for interpolation and owner-only
+`secrets/*.env` files. Arcane's worker runs Compose inside its own container
+(UID 65532), so everything it reads must sit inside the project directory:
+absolute bind-mount sources stay on the host, but env files and build contexts
+must be copied in. Keep directories at 0700 and secret files at 0600, owned by
+the worker.
+
+Infisical stays the source of secret values. An Arcane project's `.env` and
+`secrets/*.env` are private delivery caches refreshed from the stack's
+Infisical project (see [Infisical secret delivery](../../documents/INFISICAL-DELIVERY.md)).
+Never write resolved values into `compose.yaml`; keep `${VAR}` and `env_file`
+references instead.
+
+Use standalone Docker Compose only when Arcane cannot own the stack: Arcane's
+own manager and agents, NetBird, which carries private access, and grove's DNS
+stack, which Arcane's connection resolves through. Note the reason in an
+operations file beside the Compose files. Grove has a standalone Compose CLI
+plugin reinstalled at boot from a checksum-verified copy on the flash drive
+(`/boot/config/custom/docker-compose`, installed by `/boot/config/go`).
+
+Every standalone deployment that needs secrets keeps a durable private Infisical
+cache beside its operations notes (bamboo's Arcane manager:
+`~/.local/state/homelab-private/arcane-runtime/manager.env`; grove's agent:
+`agent.env` next to its secret-free Compose file). Never leave a live cache in a
+dated operation folder: removing that folder silently breaks the next recreate.
+Rebuild a missing cache with the stack's staging helper and verify it by hash
+before use. `pkexec` starts in root's home, so pass absolute `--env-file`,
+`--project-directory` and `-f` paths when running Compose through it.
+
+To adopt a running Compose project without recreating it, render the existing
+files with `docker compose ... config --no-interpolate`, copy its env files into
+the project and repoint them, then compare `docker compose config --hash '*'`
+from the new directory with each container's `com.docker.compose.config-hash`
+label. Matching hashes mean Arcane's `up` is a no-op. A mismatch means the live
+container predates its files; name the differing field before accepting the
+recreation. `--no-interpolate` prefixes variable bind sources with the project
+directory; strip that prefix. Containers started with `docker run` cannot be
+adopted in place: generate a service from `docker inspect`, minus the image's
+defaults and with env values in `secrets/`, then swap one container at a time
+and keep the old one renamed until the new one passes.
+
+When generating from `docker inspect`, treat inspect output as observed state,
+not requested settings. Use `network_mode: bridge` only when the default bridge
+is the container's only network; a container created on the bridge and later
+connected elsewhere belongs on those networks. Omit bind propagation unless the
+original bind requested it; inspect reports `rslave` for plain binds and Docker
+rejects an explicit `rslave` on a private host root. Escape `$` as `$$`. Arcane
+waits for health checks, so a check that never passed under `docker run` blocks
+deployment; fix it and record the intended difference.
 
 ## Remote host access
 

@@ -544,7 +544,7 @@ nzbhydra.home, nzbhydra.local {
 
 rtorrent.home, rtorrent.local {
 	tls internal
-	reverse_proxy rtorrent-flood:3000 {
+	reverse_proxy flood:3000 {
 		transport http {
 			versions 1.1
 		}
@@ -1602,7 +1602,7 @@ rtorrent.yourdomain.com {
 	tls {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 	}
-	reverse_proxy rtorrent-flood:3000 {
+	reverse_proxy flood:3000 {
 		transport http {
 			versions 1.1
 		}

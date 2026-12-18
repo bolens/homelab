@@ -35,7 +35,7 @@ Stacks that are typically long‑running and proxied by Caddy (restart these if 
 | kasm        | Exit 137 or failure to start: if the host has **no NVIDIA GPU** or no nvidia-container-toolkit, use the CPU-only override so Kasm doesn't require GPU: `cp stacks/kasm/docker-compose.override.yml.example stacks/kasm/docker-compose.override.yml` then `docker compose up -d`. Otherwise ensure enough memory (stack limits to 64G). |
 | cadvisor    | Exit 137: stack now sets a 512M memory limit to reduce OOM. On **cgroup v2** hosts you may see cgroup warnings in logs; cadvisor often still works. Restart with `docker compose up -d` in `stacks/cadvisor`. |
 
-One-off / job-style stacks (ghunt, blackbird, acquire, docker-gc, reconftw, sublist3r, etc.) often **exit 0** by design after the task; no need to "fix" unless you want to run them again.
+One-off / job-style stacks (ghunt, blackbird, acquire, reconftw, sublist3r, etc.) often **exit 0** by design after the task; no need to "fix" unless you want to run them again.
 
 ## YOURLS: ERR_TOO_MANY_REDIRECTS
 

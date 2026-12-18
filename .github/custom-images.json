@@ -50,16 +50,6 @@
     "dockerfile": "stacks/docker-forensics-toolkit/Dockerfile"
   },
   {
-    "image": "docker-gc",
-    "context": "stacks/docker-gc",
-    "dockerfile": "stacks/docker-gc/Dockerfile"
-  },
-  {
-    "image": "flood-rtorrent",
-    "context": "stacks/flood",
-    "dockerfile": "stacks/flood/Dockerfile.rtorrent"
-  },
-  {
     "image": "ghunt",
     "context": "stacks/ghunt",
     "dockerfile": "stacks/ghunt/Dockerfile"
@@ -173,6 +163,16 @@
     "image": "rreading-glasses",
     "context": "stacks/readarr",
     "dockerfile": "stacks/readarr/rreading-glasses.Dockerfile"
+  },
+  {
+    "image": "rtorrent",
+    "context": "stacks/rtorrent",
+    "dockerfile": "stacks/rtorrent/Dockerfile"
+  },
+  {
+    "image": "rutorrent",
+    "context": "stacks/rutorrent",
+    "dockerfile": "stacks/rutorrent/Dockerfile"
   },
   {
     "image": "torbot",

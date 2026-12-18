@@ -1,95 +1,23 @@
+# Flood web UI for the rTorrent daemon in stacks/rtorrent. It connects to that
+# stack's SCGI socket, so run it on the same Docker host after rTorrent.
 services:
-  # Init container: fix volume ownership so rTorrent (uid 1001) can write.
-  rtorrent-init:
-    labels:
-      logging: "true"
-    image: alpine:latest@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
-    container_name: rtorrent-init
-    restart: "no"
-    user: root
-    command: >
-      sh -c "mkdir -p /data/session &&
-      chown -R 1001:1001 /data /downloads &&
-      echo 'Volume layout and ownership ready.'"
-    volumes:
-      - rtorrent_data:/data
-      - torrents_manual:/downloads
-
-  rtorrent:
-    labels:
-      logging: "true"
-    build:
-      context: .
-      dockerfile: Dockerfile.rtorrent
-    image: ${FLOOD_RTORRENT_IMAGE:-ghcr.io/bolens/homelab-flood-rtorrent:latest}
-    container_name: rtorrent
-    # rTorrent runs as PID 1 and records hostname:+PID in session/rtorrent.lock.
-    # After an unclean exit that lock names a live PID 1 on the same hostname,
-    # so every restart fails. A fixed hostname plus this guard clears only a lock
-    # written by this service; a lock from any other host still blocks startup.
-    hostname: rtorrent
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        lock=/home/download/.local/share/rtorrent/session/rtorrent.lock
-        if [ -f "$$lock" ] && [ "$$(cut -d: -f1 "$$lock")" = "$$(hostname)" ]; then
-          rm -f "$$lock"
-        fi
-        exec /usr/bin/rtorrent "$$@"
-      - rtorrent
-    restart: unless-stopped
-    cpus: 3.0
-    mem_limit: 4g
-    memswap_limit: 6g
-    pids_limit: 768
-    cpu_shares: 256
-    user: "1001:1001"
-    # Foreground ncurses needs a PTY.
-    tty: true
-    stdin_open: true
-    environment:
-      TERM: xterm
-    depends_on:
-      rtorrent-init:
-        condition: service_completed_successfully
-    env_file:
-      - path: ../../shared.env
-        required: false
-      - stack.env
-    command: -n -o import=/home/download/rtorrent.rc
-    volumes:
-      - rtorrent_data:/home/download/.local/share/rtorrent
-      - ./rtorrent.rc:/home/download/rtorrent.rc:ro
-      - torrents_manual:/downloads
-    networks:
-      - torrents
-    ports:
-      - "49160:49160"
-      - "49160:49160/udp"
-
   flood:
     labels:
       logging: "true"
-    # :master is the upstream *dev* image (Node 24) and currently crashes on
-    # createRequire(undefined). Use release tag for production.
     image: jesec/flood:latest@sha256:72bdc95ff160e1f6b8ad72c171eff53f0bab8aa651389ca710ffff170278390a
-    container_name: flood
+    container_name: ${FLOOD_CONTAINER_NAME:-flood}
     restart: unless-stopped
     cpus: 1.0
     mem_limit: 1g
     memswap_limit: 1536m
     pids_limit: 256
     cpu_shares: 256
+    # Must match rTorrent's UID: the socket is writable by its owner only.
     user: "1001:1001"
-    depends_on:
-      - rtorrent
     env_file:
       - path: ../../shared.env
         required: false
       - stack.env
-    # No --rtorrent flag: connect to external rTorrent via socket.
-    # Socket path = rTorrent's basedir default: basedir/rtorrent.sock
     command:
       - --rundir=/data
       - --rtsocket=/rtorrent_data/rtorrent.sock
@@ -109,7 +37,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
-
 networks:
   ingress-admin:
     name: ingress-admin
@@ -117,9 +44,12 @@ networks:
   torrents:
     name: torrents
     external: true
-
 volumes:
-  rtorrent_data:
   flood_data:
+  rtorrent_data:
+    # Owned by stacks/rtorrent; holds rtorrent.sock.
+    name: ${RTORRENT_DATA_VOLUME:-flood_rtorrent_data}
+    external: true
   torrents_manual:
+    name: ${RTORRENT_DOWNLOADS_VOLUME:-torrents_manual}
     external: true

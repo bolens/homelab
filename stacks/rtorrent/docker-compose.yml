@@ -1,24 +1,51 @@
+# rTorrent daemon. Web UIs are separate stacks (stacks/flood, stacks/rutorrent)
+# that attach to this stack's data volume, which holds the SCGI socket at
+# rtorrent.sock. Run those UIs on the same Docker host.
+#
+# Several independent instances can run side by side (for example a private-
+# tracker instance and a VPN-only public one): give each its own Compose project
+# name and env file with distinct RTORRENT_INSTANCE, RTORRENT_DATA_VOLUME,
+# RTORRENT_DOWNLOADS_VOLUME and RTORRENT_PEER_PORT. See README.
 services:
-  # Init container: fix volume ownership so rTorrent (uid 1001) can write.
   rtorrent-init:
     labels:
       logging: "true"
     image: alpine:latest@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
-    container_name: rtorrent-init
+    container_name: ${RTORRENT_INSTANCE:-rtorrent}-init
     restart: "no"
     user: root
     command: >
-      sh -c "chown -R 1001:1001 /data /downloads && echo 'Volume ownership fixed.'"
+      sh -c "mkdir -p /data/session &&
+      chown -R 1001:1001 /data /downloads &&
+      echo 'Volume layout and ownership ready.'"
     volumes:
       - rtorrent_data:/data
       - torrents_manual:/downloads
-
   rtorrent:
     labels:
       logging: "true"
-    image: jesec/rtorrent:latest@sha256:994728c59953e5f19c643827024dd06e9ffaf62b8d903a3f1468794415e72e03
-    container_name: rtorrent
+    build:
+      context: .
+    image: ${RTORRENT_IMAGE:-ghcr.io/bolens/homelab-rtorrent:latest}
+    container_name: ${RTORRENT_INSTANCE:-rtorrent}
+    hostname: ${RTORRENT_INSTANCE:-rtorrent}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        lock=/home/download/.local/share/rtorrent/session/rtorrent.lock
+        if [ -f "$$lock" ] && [ "$$(cut -d: -f1 "$$lock")" = "$$(hostname)" ]; then
+          rm -f "$$lock"
+        fi
+        exec /usr/bin/rtorrent "$$@"
+      - rtorrent
     restart: unless-stopped
+    cpus: 3.0
+    mem_limit: 4g
+    memswap_limit: 6g
+    pids_limit: 768
+    cpu_shares: 256
+    user: "1001:1001"
     tty: true
     stdin_open: true
     environment:
@@ -30,32 +57,29 @@ services:
       - path: ../../shared.env
         required: false
       - stack.env
-    # Use default rc (socket at basedir/rtorrent.sock). Override peer port and
-    # download dir; Flood connects via the named volume at the known socket path.
-    # Load custom rc (sets peer port, download dir; stay foreground with tty: true).
-    # The custom rc itself imports the image default /etc/rtorrent/rtorrent.rc first.
-    command: -n -o import=/home/download/rtorrent.rc
+    command:
+      - -n
+      - -o
+      - import=/home/download/rtorrent.rc
+      - -o
+      - network.port_range.set=${RTORRENT_PEER_PORT:-49160}-${RTORRENT_PEER_PORT:-49160}
     volumes:
-      # Persist rTorrent's default basedir (session, logs, watch dirs, sock, etc.)
       - rtorrent_data:/home/download/.local/share/rtorrent
-      # Bind-mount the custom rc into the container home dir
       - ./rtorrent.rc:/home/download/rtorrent.rc:ro
       - torrents_manual:/downloads
     networks:
       - torrents
-    # Peer port — must hit the host directly for incoming torrent connections.
-    # Web UI served by Flood (stacks/flood) via Caddy — no web port binding here.
     ports:
-      - "49160:49160"
-      - "49160:49160/udp"
-
+      - "${RTORRENT_PEER_PORT:-49160}:${RTORRENT_PEER_PORT:-49160}"
+      - "${RTORRENT_PEER_PORT:-49160}:${RTORRENT_PEER_PORT:-49160}/udp"
 networks:
   torrents:
     name: torrents
     external: true
-
 volumes:
   rtorrent_data:
-    name: rtorrent_data
+    # Default keeps the name used when rTorrent shipped inside stacks/flood.
+    name: ${RTORRENT_DATA_VOLUME:-flood_rtorrent_data}
   torrents_manual:
+    name: ${RTORRENT_DOWNLOADS_VOLUME:-torrents_manual}
     external: true
