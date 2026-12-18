@@ -14,8 +14,8 @@ cascade:
 
 A pin is any 64-hex string in a tracked .py or .json file under stacks/mylar3
 that equals the SHA-256 of a tracked file there. "Tracked" includes new,
-not-yet-staged source files (UNSTAGED_SUFFIXES) that Git does not ignore, so
-results do not depend on what is staged; other untracked files are left out. Historical records keep the
+not-yet-staged files that Git does not ignore, so results do not depend on what
+is staged. Merge and editor leftovers (SCRATCH) are left out. Historical records keep the
 hashes of earlier versions on purpose and are never rewritten.
 """
 import argparse
@@ -46,7 +46,7 @@ class PinError(Exception):
     pass
 
 
-UNSTAGED_SUFFIXES = ('.py', '.json', '.md')
+SCRATCH = re.compile(r'(\.(orig|rej|bak|swp|swo|tmp)|~)$')
 
 
 def tracked():
@@ -57,9 +57,9 @@ def tracked():
         out = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-z', *options, SCOPE],
                              capture_output=True, check=True, env=env).stdout
         return {p for p in out.decode().split('\0') if p and (ROOT / p).is_file()}
-    # New source files count before they are staged; stray scratch (*.orig,
-    # *.rej, editor files) never enters SOURCES.json or the pin scan.
-    new = {p for p in listed('--others', '--exclude-standard') if p.endswith(UNSTAGED_SUFFIXES)}
+    # New files count before they are staged; merge and editor leftovers
+    # never enter SOURCES.json or the pin scan.
+    new = {p for p in listed('--others', '--exclude-standard') if not SCRATCH.search(p)}
     return sorted(listed('--cached') | new)
 
 

@@ -8,8 +8,8 @@ and the Parent and installer check plan references against reviewed hashes.
 
 `scripts/refresh-mylar-pins.py` finds every hash in a tracked Mylar source or
 JSON manifest that names another tracked file, and records it in `PIN-MAP.json`.
-New `.py`, `.json` and `.md` files count before they are staged; other untracked
-files, such as `*.orig`, are left out.
+New files count before they are staged; merge and editor leftovers (`*.orig`,
+`*.rej`, `*.bak`, `*.swp`, `*~`) are left out.
 After any edit, `make mylar-pins` rewrites the stale pins, repeats until nothing
 changes, and regenerates `SOURCES.json`. `scripts/validate-repo.sh` fails when a
 pin, the map or `SOURCES.json` is stale. Historical records and fixture snapshots

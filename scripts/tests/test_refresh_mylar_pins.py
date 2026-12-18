@@ -86,10 +86,15 @@ class RefreshMylarPinsTest(unittest.TestCase):
     def test_new_sources_count_before_staging_but_scratch_does_not(self):
         config = self.root / 'stacks/mylar3/config'
         (config / 'new_helper.py').write_text('NEW = 1\n')
-        (config / 'middle.py.orig').write_text('stale merge copy\n')
+        (config / 'new_ui.js').write_text('export const x = 1;\n')
+        scratch = ('middle.py.orig', 'middle.py.rej', 'notes.bak', '.middle.py.swp', 'middle.py~')
+        for name in scratch:
+            (config / name).write_text('leftover\n')
         listed = self.tool.tracked()
         self.assertIn('stacks/mylar3/config/new_helper.py', listed)
-        self.assertNotIn('stacks/mylar3/config/middle.py.orig', listed)
+        self.assertIn('stacks/mylar3/config/new_ui.js', listed)
+        for name in scratch:
+            self.assertNotIn('stacks/mylar3/config/' + name, listed)
 
 if __name__ == '__main__':
     unittest.main()
