@@ -87,7 +87,6 @@ app_categories:
       - stirling-pdf
       - terminus
       - termix
-      - komodo
       - woodpecker-ci
     description: "it-tools, ConvertX, CUPS print server, Dozzle, Gitea, Harbor, Woodpecker CI, Homarr dashboard, Baserow, Stirling-PDF, Gotify, Changedetection.io, NetBox, PostHog, Snipe-IT, code-server, Beszel, Mattermost, Terminus, NodePad, Asking-NG"
 

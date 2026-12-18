@@ -636,12 +636,6 @@
     "url": "apps/komga/"
   },
   {
-    "name": "Komodo",
-    "category": "Developer tools",
-    "summary": "Controlled Docker and Compose management, with automatic updates disabled during initial onboarding.",
-    "url": "apps/komodo/"
-  },
-  {
     "name": "KOReader Sync",
     "category": "Knowledge",
     "summary": "Private reading-position synchronization for KOReader devices using the official koreader-sync-server. It stores account authentication keys and document hashes/positions, rather than books, highlights or annotations. Redis persistence is included in the image.",
