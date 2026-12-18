@@ -57,6 +57,16 @@ hairpinned LAN clients, and never the Pangolin proxy's container address. The
 relay reports every peer as the NetBird proxy's container address, both before
 and after cutover, because that proxy terminates relay connections.
 
+## Large registry upload (CR-002)
+
+From the workstation, with the registry hostname pinned to the public address
+so the request crossed the router and Pangolin, a 157,296,640-byte layer was
+uploaded in a single request. The registry accepted it with HTTP 201 in about
+21 seconds, and accepted the config and manifest. Pulling the layer back
+through the same path returned the full size with a matching digest. The
+throwaway test repository was then deleted; its blobs are released by the
+registry's next garbage collection.
+
 ## Validation
 
 Strict changed-file validation passed: 262 Compose renders and stack and
@@ -66,5 +76,5 @@ reproduces without this change and does not affect the exit status.
 
 ## Not verified
 
-CR-002 (a large push from outside the home network) remains open, as do the
-Gitea and Audiobookshelf deliveries to the repointed callback.
+The Gitea and Audiobookshelf deliveries to the repointed callback have not been
+observed yet.

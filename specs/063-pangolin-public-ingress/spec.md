@@ -129,7 +129,7 @@ retired services and paths, and render the private callback overlays.
 - **CR-001** (resolved 2026-12-18): Cover the live Pangolin `config/` directory
   (SQLite database, `config.yml`, keys and `acme.json`) on the ingress host with
   a verified backup and restore.
-- **CR-002**: Verify a push larger than 100 MB from outside the home network.
+- **CR-002** (resolved 2026-12-18): Verify a push larger than 100 MB from outside the home network.
 - **CR-003** (resolved 2026-12-18): Verify that the NetBird proxy records real client addresses through
   PROXY protocol.
 
