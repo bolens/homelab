@@ -1,6 +1,17 @@
-# tailscale-exporter
+# tailscale-exporter: retired tailnet exporter
 
-tailscale-exporter is a Prometheus exporter that exposes Headscale node and network metrics.
+Retired monitoring example, retained for historical reference. It reported on a
+Tailscale tailnet, which current private access replaces with NetBird.
+
+See [NetBird](../netbird/README.md) for new installations; NetBird peer health is
+covered by that stack's own monitoring.
+
+Before retiring a running instance, remove its Prometheus job, stop the container,
+and revoke its Tailscale API key in the Tailscale admin console.
+
+## Legacy deployment reference
+
+tailscale-exporter is a Prometheus exporter that exposes tailnet device and network metrics.
 
 **GitHub:** https://github.com/davidsbond/tailscale-exporter
 

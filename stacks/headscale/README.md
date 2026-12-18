@@ -1,4 +1,17 @@
-# Headscale
+# Headscale: retired mesh VPN control server
+
+Retired mesh VPN example, retained for historical reference and rollback. Current
+private access uses NetBird.
+
+See [NetBird](../netbird/README.md) for new installations.
+
+Before retiring a running instance, confirm that no nodes remain registered
+(`headscale nodes list`) and that each client has a working NetBird path. Stop the
+container only after acceptance, and keep its configuration and data volume until
+rollback is no longer needed. Remove its Prometheus jobs, blackbox probes, Caddy
+snippet and public DNS record in the same change.
+
+## Legacy deployment reference
 
 Self-hosted implementation of the Tailscale control server. Lets you run your own Tailscale-style mesh VPN and use Tailscale clients (or headscale-specific options) to connect.
 

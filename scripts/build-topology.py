@@ -43,7 +43,7 @@ def build_prose(data: dict) -> str:
     stacks_detail = "\n".join(stack_detail_lines)
 
     main = f"""- **Traffic:** All HTTP(S) to apps and to web UIs (e.g. Uptime Kuma, Grafana) goes through Caddy. Clients reach Caddy directly (local DNS) or via Cloudflare Tunnel; Caddy routes by hostname.
-- **VPN & remote access:** **Headscale** – mesh VPN (Tailscale); mesh clients reach Caddy and apps. **WireGuard** – remote-access VPN (UDP 51820); VPN clients connect from outside. **Gluetun** – outbound VPN for containers; media acquisition stacks (e.g. qbittorrent) send traffic through Gluetun to a VPN provider.
+- **VPN & remote access:** **NetBird** – self-hosted WireGuard mesh VPN; peers reach Caddy and apps over private DNS. **WireGuard** – remote-access VPN (UDP 51820); VPN clients connect from outside. **Gluetun** – outbound VPN for containers; media acquisition stacks (e.g. qbittorrent) send traffic through Gluetun to a VPN provider.
 - **Application categories:** {categories_para}
 - **Application stacks (detail):** Each category and what it does:
 {stacks_detail}

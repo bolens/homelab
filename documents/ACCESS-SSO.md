@@ -95,6 +95,8 @@ To protect only part of a hostname (e.g. `/admin`):
 
 ## 3b. Special case: Headscale (keep domain accessible for Tailscale clients)
 
+Headscale is a retired example; NetBird replaces it. This guidance applies only to existing Headscale deployments.
+
 **Headscale's hostname must stay reachable** by Tailscale clients (phones, laptops, servers) for login and registration. Those clients talk to the server over HTTPS but are not browsers, if you put Cloudflare Access on the **entire** hostname, they would get an HTML login page instead of the API response and **client login would break**.
 
 **Ways to protect Headscale while keeping the domain usable for clients:**

@@ -48,9 +48,9 @@ placement:
   preferred_node: null
   colocation_group: null
 lifecycle:
-  status: stable
+  status: deprecated
   replacement_for: null
-  notes: ''
+  notes: Retired with the Tailscale tailnet in favour of NetBird; retained only as a historical example.
 runtime_security:
   privileged_services: []
   host_network_services: []

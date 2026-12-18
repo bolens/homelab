@@ -63,17 +63,6 @@ scrape_configs:
       - targets: ["loki:3100"]
     metrics_path: /metrics
 
-  - job_name: tailscale-exporter
-    static_configs:
-      - targets: ["tailscale-exporter:9250"]
-    metrics_path: /metrics
-
-  # Headscale metrics (set metrics_listen_addr: 0.0.0.0:9090 in Headscale config)
-  - job_name: headscale
-    static_configs:
-      - targets: ["headscale:9090"]
-    metrics_path: /metrics
-
   # Optional: enable API in Vector config (e.g. address = "0.0.0.0:9598") and expose 9598 on telemetry network
   # - job_name: vector
   #   static_configs:
@@ -259,7 +248,6 @@ scrape_configs:
           - https://grocy.example.com
           - https://guac.example.com
           - https://harbor.example.com
-          - https://headscale.example.com
           - https://hedgedoc.example.com
           - https://heyform.example.com
           - https://holehe.example.com
@@ -419,7 +407,6 @@ scrape_configs:
           - https://flaresolverr.example.com/health
           - https://grafana.example.com/api/health
           - https://grist.example.com/status
-          - https://headscale.example.com/health
           - https://influxdb.example.com/health
           - https://jellystat.example.com/auth/isConfigured
           - https://judge0.example.com/about

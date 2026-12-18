@@ -602,16 +602,6 @@ infisical.home, infisical.local {
 	}
 }
 
-# VPN
-headscale.home, headscale.local {
-	tls internal
-	reverse_proxy headscale:8080 {
-		transport http {
-			versions 1.1
-		}
-	}
-}
-
 # Harbor proxy attaches to ingress-admin network via docker-compose.override.yml
 # Required for docker push/pull: X-Forwarded headers + disable buffering
 # Allow large image pushes (no request body limit)
@@ -1064,17 +1054,6 @@ grafana.yourdomain.com {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 	}
 	reverse_proxy grafana:3000 {
-		transport http {
-			versions 1.1
-		}
-	}
-}
-
-headscale.yourdomain.com {
-	tls {
-		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-	}
-	reverse_proxy headscale:8080 {
 		transport http {
 			versions 1.1
 		}
