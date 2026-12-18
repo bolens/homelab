@@ -54,5 +54,4 @@ runtime_security:
   privileged_services: []
   host_network_services: []
   docker_socket_services: []
-  floating_image_services:
-  - snowflake-relay
+  floating_image_services: []
