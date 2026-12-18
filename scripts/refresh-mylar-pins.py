@@ -47,9 +47,11 @@ class PinError(Exception):
 def tracked():
     # Hooks export GIT_DIR/GIT_INDEX_FILE, which would override -C.
     env = {k: v for k, v in os.environ.items() if k not in GIT_LOCATION}
-    out = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-z', SCOPE],
+    # New files count before they are staged, so results never depend on the index.
+    out = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-z', '--cached', '--others',
+                          '--exclude-standard', SCOPE],
                          capture_output=True, check=True, env=env).stdout
-    return sorted(p for p in out.decode().split('\0') if p and (ROOT / p).is_file())
+    return sorted({p for p in out.decode().split('\0') if p and (ROOT / p).is_file()})
 
 
 def digest(rel):
@@ -96,42 +98,75 @@ def save_map(pins):
                                'pins': pins}, indent=1) + '\n')
 
 
-def current(entry):
-    values = {digest(t) for t in entry['targets'] if (ROOT / t).is_file()}
+def current(entry, pending=None):
+    """The hash a pin should hold, counting edits not yet written (``pending``)."""
+    pending = pending or {}
+
+    def hashed(target):
+        if target in pending:
+            return hashlib.sha256(pending[target].encode()).hexdigest()
+        return digest(target)
+
+    present = [t for t in entry['targets'] if t in pending or (ROOT / t).is_file()]
+    values = {hashed(t) for t in present}
     if not values:
         raise PinError(f"{entry['container']}: pinned file {entry['targets'][0]} no longer exists")
     if len(values) > 1:
         # Fixture snapshots copy a real source; a pin outside fixtures means the source.
-        real = [t for t in entry['targets'] if not FIXTURE.search('/' + t) and (ROOT / t).is_file()]
+        real = [t for t in present if not FIXTURE.search('/' + t)]
         if len(real) == 1:
-            return digest(real[0])
+            return hashed(real[0])
         raise PinError(f"{entry['container']}: identical files {entry['targets']} have diverged; "
                        'decide which one it pins and rescan')
     return values.pop()
 
 
+def live(pins):
+    """Drop pins whose target was deleted and whose container no longer holds them."""
+    kept = []
+    for entry in pins:
+        if not any((ROOT / t).is_file() for t in entry['targets']):
+            path = ROOT / entry['container']
+            if path.is_file() and entry['sha256'] in path.read_text():
+                raise PinError(f"{entry['container']}: pinned file {entry['targets'][0]} no longer exists")
+            continue
+        kept.append(entry)
+    return kept
+
+
 def write(limit=50):
-    pins = load_map()
+    """Move every stale pin to a fixed point in memory, then write files once."""
+    pins = live(load_map())
+    texts = {}
+
+    def text(container):
+        if container not in texts:
+            texts[container] = (ROOT / container).read_bytes().decode()
+        return texts[container]
+
     for _ in range(limit):
         changed = False
         for entry in pins:
-            new = current(entry)
+            new = current(entry, texts)
             if new == entry['sha256']:
                 continue
-            path = ROOT / entry['container']
-            text = path.read_text()
-            if entry['sha256'] not in text:
+            body = text(entry['container'])
+            if entry['sha256'] not in body:
                 raise PinError(f"{entry['container']}: recorded pin {entry['sha256'][:12]} not found")
-            path.write_text(text.replace(entry['sha256'], new))
+            old = entry['sha256']
+            texts[entry['container']] = body.replace(old, new)
             # Other entries in this container pinning the same old value move too.
             for other in pins:
-                if other['container'] == entry['container'] and other['sha256'] == entry['sha256']:
+                if other['container'] == entry['container'] and other['sha256'] == old:
                     other['sha256'] = new
             changed = True
         if not changed:
             break
     else:
         raise PinError('pins did not reach a fixed point; check for a pin cycle')
+    for container, body in texts.items():
+        if (ROOT / container).read_bytes() != body.encode():
+            (ROOT / container).write_bytes(body.encode())
     files = tracked()
     SOURCES.write_bytes(sources_document(files))
     save_map(scan(files))
@@ -139,7 +174,7 @@ def write(limit=50):
 
 
 def check():
-    pins = load_map()
+    pins = live(load_map())
     stale = [e for e in pins if current(e) != e['sha256']]
     for entry in stale:
         print(f"stale pin: {entry['container']} -> {entry['targets'][0]}", file=sys.stderr)

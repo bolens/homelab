@@ -247,7 +247,7 @@
   },
   {
    "path": "import_api_control_sources.json",
-   "sha256": "8d48bfbedc9e0f65e6093957e0fa3c0b4d44e5786fcac95d4f97266d36841fb5"
+   "sha256": "5c7b4a4c432a4bc162fdaded527fa3aa70f5680f744ca10cb9e7dc1cde0e0443"
   },
   {
    "path": "import_api_fixtures/api_predecessor.py",
@@ -899,7 +899,7 @@
   },
   {
    "path": "reader_recovery/CONTRACT-appdata-restic.md",
-   "sha256": "1ffffe5e35fbb16ab7213437cea8651762acb6caa388a07198c1967552214e70"
+   "sha256": "dad508069536f87539203a24586efbb3e7cf170b44afd84a1229b586a749d70e"
   },
   {
    "path": "reader_recovery/CONTRACT-archive-parent.md",
@@ -1423,23 +1423,19 @@
   },
   {
    "path": "reader_recovery/comic_archive_backup_action.py",
-   "sha256": "a816dfb9b18b2edcf5fe9cd8fcae5bff2b95c957212e533aa8ce890e13fa4bf2"
+   "sha256": "52cb01196ee8fbd2a876b0df2642f1064d95ab26f8f1d619b46753bab552726d"
   },
   {
    "path": "reader_recovery/comic_archive_evidence_adapter.py",
-   "sha256": "08be1e586e8594995162035ff6e83060f7f8d0180d9673b5c747e8daa2388206"
-  },
-  {
-   "path": "reader_recovery/comic_archive_native_pause_events.py",
-   "sha256": "8ace44f5dd9049583fbc60b7c7f6f09d75e8c65c4adc2e8feceed724127f47ed"
+   "sha256": "f60c0c41d1d6087cfe3dd991ce0ea5c1a732c31d76c80ab7e083634077016e2d"
   },
   {
    "path": "reader_recovery/comic_archive_proof_producer.py",
-   "sha256": "125fb35bd4b089ff78721f8832012951d439de9b5feaf789561fbdf200f8c975"
+   "sha256": "c89d78830241027e6f220323bc1a625d75b00e948a7df09ce2497498b2912417"
   },
   {
    "path": "reader_recovery/comic_archive_repair_action.py",
-   "sha256": "9c0c011b2d5e5825c52fb06106970597d4745de7549d965ef3741bdf399f4122"
+   "sha256": "a690bf07d5231faf4e65c0c052e233f9ba2c0bc1f43d7e4d936a60eaf90f33e7"
   },
   {
    "path": "reader_recovery/comic_archive_repair_protocol.py",
@@ -1535,7 +1531,7 @@
   },
   {
    "path": "reader_recovery/comic_reader_lifecycle_parent.py",
-   "sha256": "ba9c9b08dc6df96fdfd09a2ff33c287cd42450cc7b42850da297e1c9b2af737f"
+   "sha256": "30184a931e584f78364817d8a60007f334238af8a388b9d193455608f575473b"
   },
   {
    "path": "reader_recovery/comic_reader_proof_producer.py",
@@ -1631,7 +1627,7 @@
   },
   {
    "path": "reader_recovery/genuine_current_roles.py",
-   "sha256": "d3122ed10cbe8f031ef4898badb149c29ea55a918b0621839f824140bc315efa"
+   "sha256": "1feb1e46f51b00cee938b239dca857b50d34297ccd94a811e68c8a5d9e67b36e"
   },
   {
    "path": "reader_recovery/genuine_native_catalog.py",
@@ -1663,7 +1659,7 @@
   },
   {
    "path": "reader_recovery/install_configured_reader_parent.py",
-   "sha256": "2120174a793e9c2e10947e32d73f23cec524d05db183f0ae64b93c5c562bd8cd"
+   "sha256": "e78bc0e3570ca2b2b29c69f6b93e99655b6ed706850f697ceae9e96f8b185d5b"
   },
   {
    "path": "reader_recovery/lease_interface_child_fixture.py",
@@ -1691,7 +1687,7 @@
   },
   {
    "path": "reader_recovery/source-manifest.json",
-   "sha256": "2da354ecb557d0e6c0d8d17423b51a1731596b4624e8052ba6bef89bfd18846b"
+   "sha256": "6be9d9b4a24635d3647132be1b6308cdcfe8b5fe1b570ffa79918d2e264e7722"
   },
   {
    "path": "reader_recovery/test_appdata_configuration.py",
@@ -1726,8 +1722,8 @@
    "sha256": "ffb85996a2d9318e3731a51152fc80f4e92ad1d2767e5bd3c061f7fda88c35c3"
   },
   {
-   "path": "reader_recovery/test_archive_native_pause_events.py",
-   "sha256": "8116e135073f7554d887f332f0f4813b4245e7e5c0371bf94a29ec1023dbbcf0"
+   "path": "reader_recovery/test_archive_native_owned_pause.py",
+   "sha256": "04942bb182977b98387275c5d4813db02b50eaf5d6c97015b11d3a1238d38769"
   },
   {
    "path": "reader_recovery/test_archive_nfs_readiness.py",
@@ -2147,7 +2143,7 @@
   },
   {
    "path": "run_reader_recovery_controls.py",
-   "sha256": "7396ed91ce7560170747fc1be83bfce4d82f10dbc364fb1ff7e1eae79f8aa26f"
+   "sha256": "4388cb3a5fc17a04da32c077eefee699a4a81a24e76772637805cd85feb8607e"
   },
   {
    "path": "run_standalone_controls.py",
@@ -2163,7 +2159,7 @@
   },
   {
    "path": "standalone_control_sources.json",
-   "sha256": "1699c8ab6827812eaeb933b0e54869921ec120bb4ceef328a59554046285a8ce"
+   "sha256": "7077aa707a8ff63c1e9b402ca6a101d8b06c33a5d6f4f89f37c6c65b611c74cb"
   },
   {
    "path": "standalone_launch_auth/private_crypto.py",

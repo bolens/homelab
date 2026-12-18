@@ -24,10 +24,15 @@ uses the exact fourth-file scope, including its original reference checks.
 The Reader restore projection borrows only the genuine restored database and
 present WAL/SHM descriptors. It exposes those exact leaves through read-only
 binds over an empty, separately owned skeleton outside writable scopes. It does
-not expose Native state, Worker configuration or the repository. The Native
-event observer uses a bounded poll-based stream that supports high descriptor
-numbers. These components provide no pause commands, Parent integration or
-live acceptance. Their tests do not release the configured archive hold.
+not expose Native state, Worker configuration or the repository.
+
+The archive Parent owns the Native pause itself. `native_pause()` and
+`native_release()` record each command's time window before issuing it through
+the Parent's scoped engine, so a pause whose ACK is lost can still be released.
+While the pause is held, `continuous()` expects the original incarnation in its
+paused state, and `events()` accepts Native `pause` and `unpause` only inside
+those owned windows, in order and with matching counts. Any other Native
+transition holds the operation.
 
 ## Source coverage
 

@@ -65,6 +65,14 @@ class RefreshMylarPinsTest(unittest.TestCase):
         with self.assertRaises(self.tool.PinError):
             self.tool.write()
 
+    def test_removed_target_and_its_pin_drop_out(self):
+        self.leaf.unlink()
+        self.copy.unlink()
+        self.middle.write_text('PINS = {}\n')
+        self.tool.write()
+        self.assertEqual(self.tool.check(), 0)
+        self.assertNotIn('leaf.py', self.tool.MAP.read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

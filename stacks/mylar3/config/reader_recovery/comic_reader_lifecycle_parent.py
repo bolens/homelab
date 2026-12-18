@@ -128,6 +128,8 @@ def none_network_exited_static(running, current, cid):
 _CORES = weakref.WeakKeyDictionary()
 _GENERATED = weakref.WeakKeyDictionary()
 _PHASES = weakref.WeakKeyDictionary()
+# Owned Native pause windows: [[action, start_ns, end_ns or None], ...].
+_NATIVE_PAUSES = weakref.WeakKeyDictionary()
 _PROJECTORS = weakref.WeakKeyDictionary()
 _OUTPUT_NODES = weakref.WeakKeyDictionary()
 _ARCHIVE_TERMINAL_ROUNDS = weakref.WeakKeyDictionary()
@@ -1778,6 +1780,13 @@ def lifecycle_state(row):
     return tuple(value[k] for k in names)
 
 
+def paused_lifecycle(row):
+    """The owned-pause variant of an original running incarnation."""
+    value = lifecycle_state(row)
+    need(value[0] == 'running' and value[1] is True and value[2] is False, 'native-pause-original-running')
+    return ('paused', True, True, *value[3:])
+
+
 def same_runtime(first, second):
     names = {'Id','Name','Image','Path','Args','Config','HostConfig','Mounts','NetworkSettings','State'}
     need(type(first) is dict and type(second) is dict and names <= set(first) and names <= set(second),
@@ -1926,6 +1935,7 @@ class ScopedDocker:
  def run(self,args,seconds):
   nfs_remote_guard(self)
   need(type(args) is list and bool(args) and (args[0] in ('inspect','stop','start','create','events')
+       or len(args)==2 and args[0] in ('pause','unpause') and digest(args[1])
        or len(args)==3 and args[:2]==['volume','inspect'] and type(args[2]) is str
        and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]*',args[2]) is not None),'engine-command')
   try:r=subprocess.run([*DOCKER,*args],capture_output=True,timeout=seconds,env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'})
@@ -3833,7 +3843,10 @@ class LifecycleParent:
             accepted=(checked_reader_stopped_static(static(self.baselines[key]),static(value),value['Id'])
                       if key=='reader' else static(value)==static(self.baselines[key]))
             need(accepted, 'continuous-profile')
-        need(lifecycle_state(values['held_native']) == lifecycle_state(self.baselines['held_native'])
+        pauses = _NATIVE_PAUSES.get(self, ())
+        native = (paused_lifecycle(self.baselines['held_native']) if pauses and pauses[-1][0] == 'pause'
+                  else lifecycle_state(self.baselines['held_native']))
+        need(lifecycle_state(values['held_native']) == native
              and lifecycle_state(values['held_worker']) == lifecycle_state(self.baselines['held_worker']),
              'other-writer-incarnation')
         if hasattr(self, 'stop_state'):
@@ -3867,13 +3880,43 @@ class LifecycleParent:
         need(type(self.event_start) is str and self.event_start == since, 'event-original-history')
         need(type(self.phase) is str and self.phase == phase, 'event-original-phase')
         by_id = dict(roles)
+        windows = [tuple(row) for row in _NATIVE_PAUSES.get(self, ())]; owned = []
         for line in raw.splitlines():
             event = decode(line);actor = event.get('Actor', {})
             need(type(actor) is dict and type(actor.get('ID')) is str and actor['ID'] in by_id, 'event-scope')
             key = by_id[actor['ID']]
+            if key == 'held_native' and event.get('Action') in ('pause', 'unpause'):
+                # Only this Parent's own pause/release commands, in order, each
+                # inside the window recorded around its engine command.
+                need(len(owned) < len(windows), 'native-unowned-pause-event')
+                action, start, end = windows[len(owned)]; stamp = event.get('timeNano')
+                need(event['Action'] == action and type(stamp) is int and start <= stamp
+                     and (end is None or stamp <= end), 'native-pause-event-window')
+                owned.append(action); continue
             need(event.get('Action') not in ('start', 'restart', 'unpause', 'destroy', 'kill', 'die')
                  or key == 'reader' and event.get('Action') in ('kill', 'die')
                  and phase == 'stopping', 'continuous-quiescence-event')
+        need(len(owned) == len(windows) or len(owned) == len(windows) - 1 and windows[-1][2] is None,
+             'native-owned-pause-event-missing')
+
+    def native_pause(self):
+        """Pause the held Native writer once; the window is recorded before the command."""
+        cid = self.plan['held_native']['id']
+        need(self not in _NATIVE_PAUSES and lifecycle_state(self.inspect(cid)) == lifecycle_state(self.baselines['held_native']),
+             'native-pause-once-from-original')
+        window = ['pause', time.time_ns(), None]; _NATIVE_PAUSES[self] = [window]
+        ack = self.engine.run(['pause', cid], self.left()); window[2] = time.time_ns()
+        need(ack == (cid + '\n').encode(), 'native-exact-pause-ACK')
+        need(lifecycle_state(self.inspect(cid)) == paused_lifecycle(self.baselines['held_native']), 'native-owned-paused-state')
+
+    def native_release(self):
+        """Release only this Parent's own pause, including one whose ACK was lost."""
+        cid = self.plan['held_native']['id']; windows = _NATIVE_PAUSES.get(self)
+        need(type(windows) is list and len(windows) == 1 and windows[0][0] == 'pause', 'native-owned-pause-required')
+        window = ['unpause', time.time_ns(), None]; windows.append(window)
+        ack = self.engine.run(['unpause', cid], self.left()); window[2] = time.time_ns()
+        need(ack == (cid + '\n').encode(), 'native-exact-unpause-ACK')
+        need(lifecycle_state(self.inspect(cid)) == lifecycle_state(self.baselines['held_native']), 'native-owned-release-state')
 
     def produce(self, phase, context):
         need(phase in ('native-observation', 'backup-controls', 'phase-custody',
