@@ -54,12 +54,6 @@ scrape_configs:
       - targets: ["loki:3100"]
     metrics_path: /metrics
 
-  # Optional: enable API in Vector config (e.g. address = "0.0.0.0:9598") and expose 9598 on telemetry network
-  # - job_name: vector
-  #   static_configs:
-  #     - targets: ["vector:9598"]
-  #   metrics_path: /metrics
-
   # Optional: Grafana Alloy (stacks/grafana-alloy) — service hostname is `alloy` on the telemetry network.
   - job_name: alloy
     scrape_interval: 30s
