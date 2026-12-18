@@ -114,7 +114,6 @@ Common monitoring endpoints include:
 | [Alertmanager](../stacks/alertmanager/README.md) | `/-/healthy` |
 | [cAdvisor](../stacks/cadvisor/README.md) | `/healthz` |
 | [Grafana](../stacks/grafana/README.md) | `/api/health` |
-| [Headscale](../stacks/headscale/README.md) | `/health` |
 | [Loki](../stacks/loki/README.md) | `/ready` on internal port `3100` |
 | [n8n](../stacks/n8n/README.md) | `/healthz` |
 | [Prometheus](../stacks/prometheus/README.md) | `/-/healthy` |

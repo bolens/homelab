@@ -51,9 +51,9 @@ placement:
   preferred_node: null
   colocation_group: null
 lifecycle:
-  status: stable
+  status: deprecated
   replacement_for: null
-  notes: ''
+  notes: Replaced by NetBird; retained only as a historical example and for rollback.
 runtime_security:
   privileged_services: []
   host_network_services: []

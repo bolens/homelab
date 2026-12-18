@@ -1313,9 +1313,14 @@ operator-maintained aliases use persistent key authentication over NetBird.
 Use `docker --host ssh://grove` for ordinary remote Docker work. Do not continue
 using an initial setup address merely because an older task used it.
 
-The explicit `grove-tailscale` and `bamboo-tailscale` aliases remain recovery
-paths. Use them when NetBird is unavailable or when the operation intentionally
-stops NetBird. The verified NetBird backup uses the independent `grove-backup-lan` SSH
+The explicit `grove-lan` alias is the recovery path when NetBird is unavailable
+or when the operation intentionally stops NetBird. It uses a dedicated key over
+the direct bamboo-grove LAN link and is accepted only from bamboo's end of that
+link. Tailscale and Cloudflare Mesh are retired on both hosts. Bamboo-grove
+service traffic (metrics, log shipping, relays, agents) prefers the LAN link and
+binds the NetBird address as well; each host's LAN-to-NetBird fallback watcher
+redirects the peer's LAN address to its NetBird address only while the cable is
+down. The verified NetBird backup uses the independent `grove-backup-lan` SSH
 alias over the dedicated LAN link so it can resume the stopped native clients
 and control plane. Its backup-specific key is owned by the NetBird production
 project in Infisical, refreshed before each job, and kept in a validated private
