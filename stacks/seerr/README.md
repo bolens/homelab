@@ -36,7 +36,7 @@ docker compose --env-file stack.env restart seerr
    ```bash
    docker compose --env-file stack.env up -d
    ```
-5. Open the app via Caddy and complete the setup wizard. Prefer public HTTPS or Tailscale URLs for media and *arr integrations; attach a dedicated media-service network if internal Docker names are required.
+5. Open the app via Caddy and complete the setup wizard. Prefer public HTTPS or NetBird URLs for media and *arr integrations; attach a dedicated media-service network if internal Docker names are required.
    - Jellyfin: `http://jellyfin:8096`
    - Plex: `http://plex:32400` (see Plex stack docs for token/claim)
    - Radarr: `http://radarr:7878`
@@ -63,7 +63,7 @@ See `caddy_snippet.conf.example` (placeholder `seerr.example.com`). The main Cad
 ## Dependencies
 
 - **Caddy** stack for HTTPS and hostname routing.
-- Optional but typical: **Jellyfin**, **Plex**, or **Emby**; **Radarr** / **Sonarr** via public HTTPS, Tailscale, or an explicitly shared media-service network.
+- Optional but typical: **Jellyfin**, **Plex**, or **Emby**; **Radarr** / **Sonarr** via public HTTPS, NetBird, or an explicitly shared media-service network.
 
 For outbound email notifications, point Seerr at Postfix `smtp-relay:587` on `mail-clients` from the Seerr UI.
 
