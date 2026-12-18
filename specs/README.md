@@ -86,3 +86,5 @@ Installation validation alone does not establish feature completion.
 - [P2P container migration](061-p2p-container-migration/spec.md): [plan](061-p2p-container-migration/plan.md), [tasks](061-p2p-container-migration/tasks.md).
 
 - [Additional P2P services](062-p2p-network-additions/spec.md): [plan](062-p2p-network-additions/plan.md), [tasks](062-p2p-network-additions/tasks.md), [evidence](062-p2p-network-additions/evidence.md).
+
+- [Pangolin public ingress after the Tailscale retirement](063-pangolin-public-ingress/spec.md): retrospective baseline with [plan](063-pangolin-public-ingress/plan.md), [tasks](063-pangolin-public-ingress/tasks.md), [evidence](063-pangolin-public-ingress/evidence.md). Pangolin state backup, a large off-network push and NetBird client addresses remain unverified.

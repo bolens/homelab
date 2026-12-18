@@ -82,8 +82,9 @@ these rules ahead of the default authentication:
 
 | Priority | Action | Match | Value |
 | --- | --- | --- | --- |
-| 1 | Bypass Auth | Path | `/v2/*` |
-| 2 | Bypass Auth | Path | `/service/token` |
+| 1 | Bypass Auth | Path | `/v2` |
+| 2 | Bypass Auth | Path | `/v2/*` |
+| 3 | Bypass Auth | Path | `/service/token` |
 
 The registry enforces its own authentication on those paths. The web UI stays
 behind Pangolin login.
