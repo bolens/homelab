@@ -88,6 +88,27 @@ these rules ahead of the default authentication:
 The registry enforces its own authentication on those paths. The web UI stays
 behind Pangolin login.
 
+## Single sign-on (Authentik)
+
+1. In Authentik, create an OAuth2/OpenID provider (confidential client, the
+   `openid`, `email` and `profile` scope mappings) and an application, and bind
+   only the users who should reach Pangolin.
+2. In Pangolin, open **Server Admin → Identity Providers**, add an OAuth2/OIDC
+   provider, and copy the redirect URL it shows
+   (`https://pangolin.yourdomain.com/auth/idp/<id>/oidc/callback`) into the
+   Authentik provider as a strict redirect URI.
+3. Enter the client ID, client secret, and the authorize and token URLs from
+   `https://authentik.yourdomain.com/application/o/<slug>/.well-known/openid-configuration`.
+   Keep the identifier path `sub`.
+4. Keep **Manual** provisioning and add each user to the organization with
+   identity provider Authentik and the username set to their `sub` claim.
+   Keep the internal admin account for break-glass access.
+
+If you create the provider outside the Authentik admin UI (blueprint, API or
+`ak shell`), set `grant_types` to `authorization_code` and the authentication
+flow explicitly. Otherwise Authentik rejects the login with "Invalid
+grant_type for provider".
+
 ## Backup
 
 Back up `config/` (Pangolin's SQLite database, `config.yml`, `key` files and
