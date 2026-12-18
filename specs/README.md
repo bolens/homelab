@@ -82,3 +82,7 @@ Installation validation alone does not establish feature completion.
 - [Navidrome migration](044-navidrome-migration/spec.md): [plan](044-navidrome-migration/plan.md), [tasks](044-navidrome-migration/tasks.md), [evidence](044-navidrome-migration/evidence.md).
 
 - [MobSF migration](045-mobsf-migration/spec.md) with its [plan](045-mobsf-migration/plan.md) and [tasks](045-mobsf-migration/tasks.md).
+
+- [P2P container migration](061-p2p-container-migration/spec.md): [plan](061-p2p-container-migration/plan.md), [tasks](061-p2p-container-migration/tasks.md).
+
+- [Additional P2P services](062-p2p-network-additions/spec.md): [plan](062-p2p-network-additions/plan.md), [tasks](062-p2p-network-additions/tasks.md), [evidence](062-p2p-network-additions/evidence.md).
