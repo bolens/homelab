@@ -93,22 +93,6 @@ To protect only part of a hostname (e.g. `/admin`):
 
 ---
 
-## 3b. Special case: Headscale (keep domain accessible for Tailscale clients)
-
-Headscale is a retired example; NetBird replaces it. This guidance applies only to existing Headscale deployments.
-
-**Headscale's hostname must stay reachable** by Tailscale clients (phones, laptops, servers) for login and registration. Those clients talk to the server over HTTPS but are not browsers, if you put Cloudflare Access on the **entire** hostname, they would get an HTML login page instead of the API response and **client login would break**.
-
-**Ways to protect Headscale while keeping the domain usable for clients:**
-
-1. **Don't put Access on the Headscale hostname.** Rely on Headscale's own auth (pre-auth keys, OIDC if you use it) and exposure only via your tunnel. The hostname is "protected" by not being widely advertised and by requiring a valid key to join the tailnet.
-2. **Protect only a path (if you run an admin UI on the same host).** Headscale has no built-in web UI. If you run a separate admin UI (e.g. Headplane, headscale-admin) on the **same** hostname under a path (e.g. `headscale.yourdomain.com/admin`), create an Access application **only for that path** (`headscale.yourdomain.com/admin`). Then only `/admin` requires SSO; Tailscale client traffic to `/register`, `/key`, `/ts`, etc. is unchanged and clients can log in.
-3. **Separate hostname for admin.** Run the admin UI on a different hostname (e.g. `headscale-admin.yourdomain.com`) and put Access on that hostname only. Leave `headscale.yourdomain.com` without an Access application so clients can reach it.
-
-**Summary:** Do **not** add an Access application for the full `headscale.yourdomain.com` if Tailscale clients need to reach it. Use path-based Access only for an admin path, or a separate admin hostname, or no Access and rely on Headscale auth + exposure control.
-
----
-
 ## 4. No Caddy or tunnel config changes
 
 - **Tunnel:** Keep your existing Public Hostnames (e.g. `portainer.yourdomain.com` → `localhost:80`). No change.
@@ -158,7 +142,6 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **freshrss**                              | Yes            | Protect hostname.                                                  |
 | **grafana**                               | Yes            | Protect Grafana hostname; set `GF_SERVER_ROOT_URL` to that URL.    |
 | **guacamole**                             | Yes            | Protect Guacamole hostname; app has its own login, Access adds an extra SSO/OTP gate. |
-| **headscale**                             | Path or none   | See [§3b Headscale](#3b-special-case-headscale-keep-domain-accessible-for-tailscale-clients): do not protect full hostname or client login breaks. Protect only an admin path or separate admin hostname. |
 | **home-assistant**                        | Yes            | Protect hostname (e.g. home-assistant.yourdomain.com or home.yourdomain.com). |
 | **homarr**                                | Yes            | Protect hostname (dashboard).                                       |
 | **immich**                                | Yes            | Protect Immich hostname; OAuth redirect URIs must use that URL.    |

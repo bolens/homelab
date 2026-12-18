@@ -14,8 +14,6 @@ ingress:
     label: "caddy<br>Reverse proxy<br>:80 / :443"
 
 vpn:
-  - id: headscale
-    label: "headscale<br>Mesh VPN (Tailscale)"
   - id: wireguard
     label: "wireguard<br>Remote access VPN"
   - id: gluetun
@@ -357,8 +355,8 @@ relations:
     to: wireguard
     description: "Clients connect via WireGuard for remote access."
   - from: users
-    to: headscale
-    description: "Clients join mesh via Headscale (Tailscale)."
+    to: netbird
+    description: "Clients join the mesh through NetBird."
   - from: caddy
     to: apps
     description: "Caddy routes HTTP(S) to all application stacks by hostname."
@@ -369,7 +367,7 @@ relations:
     to: caddy
     label: VPN
     description: "VPN clients reach Caddy and apps."
-  - from: headscale
+  - from: netbird
     to: caddy
     label: mesh
     description: "Mesh clients reach Caddy and apps."

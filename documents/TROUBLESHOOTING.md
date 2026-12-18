@@ -8,10 +8,9 @@ Healthchecks must use the **port and path** the app actually listens on. Known f
 
 | Stack    | Issue | Fix |
 |----------|--------|-----|
-| **Promtail** | Checked port 3100 but config uses `http_listen_port: 9080` | Healthcheck updated to `http://127.0.0.1:9080/ready` |
 | **YOURLS**   | Checked port 80 but official image listens on 8080 | Healthcheck updated to `http://127.0.0.1:8080/` |
 
-If a container is **unhealthy** or keeps restarting, check its healthcheck: ensure the port matches the app (and any config like `promtail-config.yml` or `vhost.conf`). Run `docker inspect <container> --format '{{json .State.Health}}'` to see health status and last output.
+If a container is **unhealthy** or keeps restarting, check its healthcheck: ensure the port matches the app (and any config like `vhost.conf`). Run `docker inspect <container> --format '{{json .State.Health}}'` to see health status and last output.
 
 ## Exited containers and restarts
 
@@ -35,7 +34,6 @@ Stacks that are typically long‑running and proxied by Caddy (restart these if 
 | torbot      | Depends on tor; `docker compose up -d` restarts both. |
 | kasm        | Exit 137 or failure to start: if the host has **no NVIDIA GPU** or no nvidia-container-toolkit, use the CPU-only override so Kasm doesn't require GPU: `cp stacks/kasm/docker-compose.override.yml.example stacks/kasm/docker-compose.override.yml` then `docker compose up -d`. Otherwise ensure enough memory (stack limits to 64G). |
 | cadvisor    | Exit 137: stack now sets a 512M memory limit to reduce OOM. On **cgroup v2** hosts you may see cgroup warnings in logs; cadvisor often still works. Restart with `docker compose up -d` in `stacks/cadvisor`. |
-| promtail    | Exit 2 can be Loki unavailable at startup; healthcheck now uses port 9080 (matches config). Restart after Loki is up. |
 
 One-off / job-style stacks (ghunt, blackbird, acquire, docker-gc, reconftw, sublist3r, etc.) often **exit 0** by design after the task; no need to "fix" unless you want to run them again.
 
@@ -67,10 +65,6 @@ The web client (browser) calls the Shlink API at the **public URL** you configur
 If the stack is not in this repo, ensure its env has the public base URL set and attach its HTTP service to the appropriate Caddy zone (`ingress-public`, `ingress-admin`, or `ingress-sensitive`).
 
 **Web client "Edit server" form:** Set **Name** (e.g. Shlink), **URL** to your public base URL (e.g. `https://short.yourdomain.com`), and **API key** from your Shlink server (generate via the server CLI if needed). Leave **Forward credentials to this server on every request** unchecked unless you use Shlink v4.5.0+ and need cookies/TLS client certs or auth headers sent with every request; enabling it can make requests fail on Shlink older than v4.5.0.
-
-## Promtail healthcheck
-
-Promtail's compose healthcheck must use the same port as `server.http_listen_port` in your Promtail config (default **9080** in `promtail-config.yml.example`). If it was set to 3100, the healthcheck failed and the container could restart or exit; the stack is updated to use 9080.
 
 ## authentik-worker: unhealthy after Redis restart
 

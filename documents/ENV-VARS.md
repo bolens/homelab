@@ -101,7 +101,7 @@ Quick reference, find a stack:
 | cloudflare-tunnel | TZ/locale via shared.env only. |
 | code-server | PUID, PGID, PASSWORD required; PROXY_DOMAIN. |
 | convertx | JWT_SECRET recommended; ACCOUNT_REGISTRATION. |
-| cowrie | Honeypot; no web UI; logs via Loki/Promtail. |
+| cowrie | Honeypot; no web UI; logs via Loki and Grafana Alloy. |
 | crowdsec | GID, COLLECTIONS; config via acquisitions file. |
 | cryptpad | CPAD_MAIN_DOMAIN optional; shared.env for locale. |
 | cups | CUPSADMIN, CUPSPASSWORD required; named volume for /etc/cups. |
@@ -136,7 +136,6 @@ Quick reference, find a stack:
 | handbrake | USER_ID, GROUP_ID, UMASK for file ownership; placeholder stack. |
 | harbor | Deployed via upstream installer (harbor.yml), not a standard compose stack. |
 | hashcat | No env required; CLI only; optional HASHCAT_WORDLIST_DIR. |
-| headscale | HEADSCALE_CONFIG_B64 (base64-encoded config.yaml). |
 | hedgedoc | POSTGRES_DB/USER/PASSWORD, CMD_DOMAIN required. |
 | holehe | OSINT web UI; no env required. |
 | home-assistant | TZ/locale via shared.env; Zigbee2MQTT + Mosquitto optional. |
@@ -224,7 +223,6 @@ Quick reference, find a stack:
 | privatebin | See stack README; config file-based. |
 | privotron | CLI only; PRIVOTRON_VERSION build arg. |
 | prometheus | Config file-based (prometheus.yml); no env secrets. |
-| promtail | Config file-based (promtail-config.yml); ships logs to Loki. |
 | prowlarr | TZ, PUID, PGID; indexer manager. |
 | pwntools-gdb | CLI only; exploit dev toolkit. |
 | qbittorrent | TZ, PUID, PGID; Gluetun VPN_* vars if using VPN. |
@@ -258,7 +256,6 @@ Quick reference, find a stack:
 | sublist3r | CLI only; subdomain enumeration. |
 | super-productivity | TZ/locale via shared.env; browser-based productivity UI. |
 | syncthing | TZ optional. |
-| tailscale-exporter | See stack README; TAILSCALE_API_KEY and TAILNET required. |
 | tautulli | See stack README; TZ and Plex server connection configured in UI. |
 | terminus | Multi-service stack; see stack README for service-specific env. |
 | theharvester | OSINT; no env required. |

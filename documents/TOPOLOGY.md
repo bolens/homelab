@@ -35,11 +35,11 @@ and connections.
   - **users → caddy**: Clients reach Caddy directly (local DNS or tunnel).
   - **tunnel → caddy**: Tunnel forwards to Caddy by hostname.
   - **users → wireguard**: Clients connect via WireGuard for remote access.
-  - **users → headscale**: Clients join mesh via Headscale (Tailscale).
+  - **users → netbird**: Clients join the mesh through NetBird.
   - **caddy → apps**: Caddy routes HTTP(S) to all application stacks by hostname.
   - **caddy → infra**: Caddy is managed and monitored by infra services.
   - **wireguard → caddy** (VPN): VPN clients reach Caddy and apps.
-  - **headscale → caddy** (mesh): Mesh clients reach Caddy and apps.
+  - **netbird → caddy** (mesh): Mesh clients reach Caddy and apps.
   - **apps_acquisition → gluetun** (VPN egress): Media acquisition stacks send traffic through Gluetun (VPN).
   - **gluetun → outbound** (egress): Gluetun egresses via VPN provider to internet.
   - **apps_privacy → postfix** (mail): Privacy/opt-out apps send mail via Postfix.
