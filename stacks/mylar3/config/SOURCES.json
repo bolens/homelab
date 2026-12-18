@@ -11,7 +11,7 @@
   },
   {
    "path": "SOURCE-TRUST.md",
-   "sha256": "4b4bd3fdc56c9beefa93ada44ac9fec6c2a9895546e5ea3a18a22f691688f082"
+   "sha256": "f115c59f688b701a2b36a3466ed6982bb7b084271ec0ad0b5dd422a187bc54e4"
   },
   {
    "path": "apply_patches.py",
@@ -247,7 +247,7 @@
   },
   {
    "path": "import_api_control_sources.json",
-   "sha256": "7e9357be618af67304f6cb26720d53eb87db1301d1a162d68be66ce2b28e2212"
+   "sha256": "3fec88c44731a32493f072bac4962c0d4ab7bf9a5118ecfd9992e4fea71411d1"
   },
   {
    "path": "import_api_fixtures/api_predecessor.py",
@@ -899,7 +899,7 @@
   },
   {
    "path": "reader_recovery/CONTRACT-appdata-restic.md",
-   "sha256": "0a31f321dc2b522875e4dc0ff7234ac8b0772e7d2efdea46644ae6e0ec8130b8"
+   "sha256": "4a509393a8528c24a49eda63982afcd76018750259dba99a7d0439db6191108a"
   },
   {
    "path": "reader_recovery/CONTRACT-archive-parent.md",
@@ -1423,19 +1423,19 @@
   },
   {
    "path": "reader_recovery/comic_archive_backup_action.py",
-   "sha256": "c2820bdc4c589a701514b5a439d9093b68239e6f92b899a8e01bfb5a7e91ff9a"
+   "sha256": "c2b7957981c8696d4b06ffdfbec199af6b586b818d583bc216498dd8a503a105"
   },
   {
    "path": "reader_recovery/comic_archive_evidence_adapter.py",
-   "sha256": "ce843bc7bdc5124edc34ab47da4ba311ea7a22bbbf0592f5098d7eec369c3f62"
+   "sha256": "242f9b5b914d423007eb7a014fbf38dd0f28003299f081fd04420c646cc43a68"
   },
   {
    "path": "reader_recovery/comic_archive_proof_producer.py",
-   "sha256": "f8c05f0bc154e1991c9328bb22dd759b1e1f39f6f2c57600e92fdbbc7c30ec14"
+   "sha256": "1c95d9aca345964772fbd4761f348cfddbf26cf29a514b39f964b48b394d3c4a"
   },
   {
    "path": "reader_recovery/comic_archive_repair_action.py",
-   "sha256": "4f7f3bbcc8c43b334d84ec3b6c2472a79ef8f201143c9226dea57aa95639b3a5"
+   "sha256": "b6f2d4891d1b28c5d783e6dd2661281918b397a1481747c0901293b0f46f69d5"
   },
   {
    "path": "reader_recovery/comic_archive_repair_protocol.py",
@@ -1531,7 +1531,7 @@
   },
   {
    "path": "reader_recovery/comic_reader_lifecycle_parent.py",
-   "sha256": "8301cc4cea47430779153f751512bfb427d5ccfc6574d0e60d28d4b845de276e"
+   "sha256": "735d6e680a1c995e4a4be96cd41533b7c184c58c6480c5751bb2b03c2d19e95c"
   },
   {
    "path": "reader_recovery/comic_reader_proof_producer.py",
@@ -1591,7 +1591,7 @@
   },
   {
    "path": "reader_recovery/configured_plan13_producer.py",
-   "sha256": "8588cb27c998db12344fae2d7ec525094ff6dc802347f52c6b59ca385cc24b94"
+   "sha256": "10785501e85b1e255e2259e807d29b46a409e5a1ac5dd14ce8ec538f01a06840"
   },
   {
    "path": "reader_recovery/configured_reader_parent_base_sources.json",
@@ -1627,7 +1627,7 @@
   },
   {
    "path": "reader_recovery/genuine_current_roles.py",
-   "sha256": "a2d9017e06be109fda75fb843dfac8d8b0944278df42f60a7015f9f7e797d93b"
+   "sha256": "2e3312317d7d203202082a2f58e0a1fa4509c269423c2bb65a7e15ca421f7cb7"
   },
   {
    "path": "reader_recovery/genuine_native_catalog.py",
@@ -1659,7 +1659,7 @@
   },
   {
    "path": "reader_recovery/install_configured_reader_parent.py",
-   "sha256": "3788f681634f0e0ec945977f5a2ca555a2061da26515a9a85096dc18ec304c32"
+   "sha256": "08050681923584ad319c221d1c2c0bae3e9f46d25729d3938140c79c32a40a59"
   },
   {
    "path": "reader_recovery/lease_interface_child_fixture.py",
@@ -1687,7 +1687,7 @@
   },
   {
    "path": "reader_recovery/source-manifest.json",
-   "sha256": "80bc03d82aa5cc630d777c192eff56bc9469d101fb473b6b214113691c2f4b73"
+   "sha256": "18d428583e66c548b76e438d8716e1ea7f2f751cbd7ce68a28704f2c350ed0d1"
   },
   {
    "path": "reader_recovery/test_appdata_configuration.py",
@@ -1707,7 +1707,7 @@
   },
   {
    "path": "reader_recovery/test_archive_appdata_root_backup.py",
-   "sha256": "014483fac50b9acc57e51fb2f0dee58ca80e7d01c5e3a114964c5abe14cf7971"
+   "sha256": "1cfa2e166e0641b66b8dc5178072d55664fe68035fa1f4ad8f0c58cee480bbea"
   },
   {
    "path": "reader_recovery/test_archive_backup_action.py",
@@ -1727,7 +1727,7 @@
   },
   {
    "path": "reader_recovery/test_archive_native_owned_pause.py",
-   "sha256": "04942bb182977b98387275c5d4813db02b50eaf5d6c97015b11d3a1238d38769"
+   "sha256": "33a5a5a8e7e34cb49ae63bf50cf18cd360f67d5e21c1c0fe5a73e3c19a9205e5"
   },
   {
    "path": "reader_recovery/test_archive_nfs_readiness.py",
@@ -1747,7 +1747,7 @@
   },
   {
    "path": "reader_recovery/test_archive_proof_producer.py",
-   "sha256": "b22f984110dcae3954d4d36b28e747fb78db91dd3b332285c6e9045ed70b9455"
+   "sha256": "6d1ec3f6561a2d479d0343069a27a83504f5acb26383d1a0529c8751b5ff5a34"
   },
   {
    "path": "reader_recovery/test_archive_repair_flow.py",
@@ -1803,7 +1803,7 @@
   },
   {
    "path": "reader_recovery/test_configured_plan13_producer.py",
-   "sha256": "d67116fa4af76a59839169c6ac53265541c6f0f3c9864e52fc81af5e2b0a8ebc"
+   "sha256": "ea92e549efaf50d8c824a9da944b470968fae79bdb7c3892e826cf7a412396b2"
   },
   {
    "path": "reader_recovery/test_configured_worker_library_query.py",
@@ -2163,7 +2163,7 @@
   },
   {
    "path": "standalone_control_sources.json",
-   "sha256": "1408138667622439218ce6fb5bffd8ab1264b20df114f4d38bf28e557b95c2a7"
+   "sha256": "f088e213ad3819780b675455c27bd7b075950b79a59a084abfbec3f650735224"
   },
   {
    "path": "standalone_launch_auth/private_crypto.py",

@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -55,6 +56,9 @@ class OwnedPause(unittest.TestCase):
         owner.deadline = time.monotonic() + 30
         owner.left = lambda: 30
         owner.phase = 'backup'
+        owner.thread = threading.get_ident()
+        self.emitted = []
+        owner.emit = lambda name, document: self.emitted.append((name, document))
         owner.event_start = str(time.time_ns() // 10**9 - 1)
         self.owner = owner
         guard = patch.object(p, 'owner_root_guard', lambda: None)
@@ -69,6 +73,27 @@ class OwnedPause(unittest.TestCase):
         self.assertEqual(self.engine.native['State']['Status'], 'running')
         self.owner.events()
         self.assertEqual([c[0] for c in self.engine.calls if c[0] in ('pause', 'unpause')], ['pause', 'unpause'])
+
+    def test_pause_intent_is_durable_before_the_command(self):
+        def run(args, seconds, original=self.engine.run):
+            if args[0] == 'pause':self.assertEqual([name for name, _ in self.emitted], ['native-pause-intent.json'])
+            return original(args, seconds)
+        self.engine.run = run
+        self.owner.native_pause()
+        self.assertEqual(self.emitted[0][1]['container'], NATIVE)
+
+    def test_release_is_sent_after_the_operation_deadline(self):
+        self.owner.native_pause()
+        def expired():
+            raise p.Held('parent-lifetime')
+        self.owner.left = expired
+        timeouts = []
+        def run(args, seconds, original=self.engine.run):
+            timeouts.append((args[0], seconds)); return original(args, seconds)
+        self.engine.run = run
+        self.owner.native_release()
+        self.assertEqual(self.engine.native['State']['Status'], 'running')
+        self.assertIn(('unpause', p.NATIVE_RELEASE_SECONDS), timeouts)
 
     def test_paused_lifecycle_is_the_original_incarnation_paused(self):
         value = p.paused_lifecycle({'State': state()})

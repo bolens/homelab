@@ -12,7 +12,7 @@ import threading
 import comic_archive_repair_action as a
 
 HERE=Path(__file__).resolve().parent
-PINS={'comic_reader_backup.py': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'comic_reader_backup_primitives.py': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'comic_reader_schema.py': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'comic_archive_repair_action.py': '4f7f3bbcc8c43b334d84ec3b6c2472a79ef8f201143c9226dea57aa95639b3a5', 'publication_native_configured_scope.py': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770'}
+PINS={'comic_reader_backup.py': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'comic_reader_backup_primitives.py': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'comic_reader_schema.py': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'comic_archive_repair_action.py': 'b6f2d4891d1b28c5d783e6dd2661281918b397a1481747c0901293b0f46f69d5', 'publication_native_configured_scope.py': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770'}
 ROLES=a.ROLES
 Held=a.Held
 need=a.need
@@ -235,6 +235,10 @@ def copy_backup(request,ctx,watch):
  kinds=dict(snapshot='archive-full-reader-table-observation',acceptance='archive-neutral-full-backup-observation',ack='archive-neutral-copy-restore-ACK',restore_fact='complete_copy_restore_observed')
  return o,plan,scopes,source,config,restore,current,restored,expected,manifest['databases'],kinds
 
+# Exactly the facts comic_archive_appdata_observation.bind_reader_backup exports.
+FACT_KEYS=frozenset({'version','kind','source_root','restore_root','source_records','databases','current_pairs','restore_pairs',
+                     'snapshot_binding_sha256','media_copies','backup_authority','lifecycle_authority','publication_acceptance'})
+
 def restic_backup(request,ctx,watch):
  """App-only Restic route: Root exported the genuine reader facts and restore leaves."""
  backup=ctx['backup'];need(type(backup) is dict and set(backup)=={'manifest','restore_root'},'archive-producer-restic-backup')
@@ -244,7 +248,8 @@ def restic_backup(request,ctx,watch):
  need('appdata_backup' in plan,'archive-producer-backup-route')
  expected=copy.deepcopy(ctx['observations']);private_scopes(o,scopes,expected,restore,mapping);runtime(watch,expected)
  facts=o.ref(backup['manifest'])
- need(type(facts) is dict and facts.get('version')==2 and type(facts['version']) is int and facts.get('kind')=='archive-reader-restic-facts-v2'
+ need(type(facts) is dict and set(facts)==FACT_KEYS and facts['version']==2 and type(facts['version']) is int and facts['kind']=='archive-reader-restic-facts-v2'
+      and type(facts['snapshot_binding_sha256']) is str and len(facts['snapshot_binding_sha256'])==64 and all(c in '0123456789abcdef' for c in facts['snapshot_binding_sha256'])
       and facts['source_root']==str(config) and facts['restore_root']==str(restore) and facts['media_copies']==0
       and all(facts[k] is False for k in ('backup_authority','lifecycle_authority','publication_acceptance')),'archive-producer-restic-facts')
  # The genuine factory exported these pairs; the current kernel must still match them.
@@ -270,7 +275,7 @@ def backup_controls(request,*,watch):
    values[name]=schema.schema(db,request['deadline_monotonic'])
  o.files[Path(scopes['scratch'])]=tuple(a.nine(o.stat(scopes['scratch'])))
  schema_ref=emit(o,out,'schema.json',{'version':1,'kind':'archive-full-reader-schema','producer_sha256':source,'schema_source_sha256':PINS['comic_reader_schema.py'],'databases':values,'mutation_authority':False})
- snapshot=emit(o,out,'reader-snapshot.json',{'version':1,'kind':kinds['snapshot'],'producer_sha256':source,'databases':databases,'schema_sha256':schema_ref['sha256'],'current_pairs':current,'restore_pairs':restored,'reader_sql_mutation':False,'publication_acceptance':False})
+ snapshot=emit(o,out,'reader-snapshot.json',{'version':1,'kind':kinds['snapshot'],**binding,'producer_sha256':source,'databases':databases,'schema_sha256':schema_ref['sha256'],'current_pairs':current,'restore_pairs':restored,'reader_sql_mutation':False,'publication_acceptance':False})
  custody=emit(o,out,'custody.json',{'restore_root':str(restore),'pairs':restored,'reader_root':str(config),'current_pairs':current})
  stopped_ref=emit(o,out,'stopped-runtime.json',{'version':1,'kind':'root-owned-reader-stopped-observation','nonce':request['nonce'],'observed':int(time.time()),'container':expected['reader']})
  acceptance=emit(o,out,'acceptance.json',{'version':1,'kind':kinds['acceptance'],**binding,'producer_sha256':source,'backup_manifest_sha256':backup['manifest']['sha256'],'reader_snapshot_sha256':snapshot['sha256'],'schema_sha256':schema_ref['sha256'],'backup_verified':False,'final_ack_required':True,'mutation_authority':False,'publication_acceptance':False})

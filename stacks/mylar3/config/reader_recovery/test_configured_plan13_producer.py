@@ -90,7 +90,16 @@ class Controls(unittest.TestCase):
         worker=f.raw(f.state/'worker-config.json',b'{"mylar": {}}');worker['sha256']='0'*64
         value['appdata_backup']=dict(version=2,kind='archive-root-restic-appdata-v2',
                                      native_config_ref=copy.deepcopy(self.document['native_config']),worker_config_ref=worker)
-        with self.assertRaises(ValueError):self.compose(value)
+        with self.assertRaisesRegex(c.p.Held,'ref-hash'):self.compose(value)
+
+    def test_malformed_appdata_profile_refused_at_composition(self):
+        f=self.fixture
+        worker=f.raw(f.state/'worker-config.json',b'{"mylar": {}}')
+        good=dict(version=2,kind='archive-root-restic-appdata-v2',
+                  native_config_ref=copy.deepcopy(self.document['native_config']),worker_config_ref=worker)
+        for change in ({'bogus':True},{'version':1},{'kind':'other'}):
+            value=copy.deepcopy(self.document);value['appdata_backup']=dict(good,**change)
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'appdata-profile-schema'):self.compose(value)
 
     def test_embedded_lifecycle_state_cannot_replace_static_profile(self):
         current=json.loads(Path(self.document['current_roles']['path']).read_bytes())

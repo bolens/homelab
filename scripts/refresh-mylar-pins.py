@@ -13,7 +13,9 @@ cascade:
   --check  fail if any recorded pin is stale or the map is out of date
 
 A pin is any 64-hex string in a tracked .py or .json file under stacks/mylar3
-that equals the SHA-256 of a tracked file there. Historical records keep the
+that equals the SHA-256 of a tracked file there. "Tracked" includes new,
+not-yet-staged source files (UNSTAGED_SUFFIXES) that Git does not ignore, so
+results do not depend on what is staged; other untracked files are left out. Historical records keep the
 hashes of earlier versions on purpose and are never rewritten.
 """
 import argparse
@@ -44,14 +46,21 @@ class PinError(Exception):
     pass
 
 
+UNSTAGED_SUFFIXES = ('.py', '.json', '.md')
+
+
 def tracked():
     # Hooks export GIT_DIR/GIT_INDEX_FILE, which would override -C.
     env = {k: v for k, v in os.environ.items() if k not in GIT_LOCATION}
-    # New files count before they are staged, so results never depend on the index.
-    out = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-z', '--cached', '--others',
-                          '--exclude-standard', SCOPE],
-                         capture_output=True, check=True, env=env).stdout
-    return sorted({p for p in out.decode().split('\0') if p and (ROOT / p).is_file()})
+
+    def listed(*options):
+        out = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-z', *options, SCOPE],
+                             capture_output=True, check=True, env=env).stdout
+        return {p for p in out.decode().split('\0') if p and (ROOT / p).is_file()}
+    # New source files count before they are staged; stray scratch (*.orig,
+    # *.rej, editor files) never enters SOURCES.json or the pin scan.
+    new = {p for p in listed('--others', '--exclude-standard') if p.endswith(UNSTAGED_SUFFIXES)}
+    return sorted(listed('--cached') | new)
 
 
 def digest(rel):
@@ -174,7 +183,11 @@ def write(limit=50):
 
 
 def check():
-    pins = live(load_map())
+    recorded = load_map()
+    pins = live(recorded)
+    if len(pins) != len(recorded):
+        print('PIN-MAP.json lists pins to deleted files: run scripts/refresh-mylar-pins.py --write', file=sys.stderr)
+        return 1
     stale = [e for e in pins if current(e) != e['sha256']]
     for entry in stale:
         print(f"stale pin: {entry['container']} -> {entry['targets'][0]}", file=sys.stderr)

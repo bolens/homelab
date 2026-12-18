@@ -74,5 +74,22 @@ class RefreshMylarPinsTest(unittest.TestCase):
         self.assertNotIn('leaf.py', self.tool.MAP.read_text())
 
 
+    def test_check_refuses_a_map_that_still_lists_deleted_targets(self):
+        self.tool.write()
+        self.leaf.unlink()
+        self.copy.unlink()
+        self.middle.write_text('PINS = {}\n')
+        self.assertEqual(self.tool.check(), 1)
+        self.tool.write()
+        self.assertEqual(self.tool.check(), 0)
+
+    def test_new_sources_count_before_staging_but_scratch_does_not(self):
+        config = self.root / 'stacks/mylar3/config'
+        (config / 'new_helper.py').write_text('NEW = 1\n')
+        (config / 'middle.py.orig').write_text('stale merge copy\n')
+        listed = self.tool.tracked()
+        self.assertIn('stacks/mylar3/config/new_helper.py', listed)
+        self.assertNotIn('stacks/mylar3/config/middle.py.orig', listed)
+
 if __name__ == '__main__':
     unittest.main()

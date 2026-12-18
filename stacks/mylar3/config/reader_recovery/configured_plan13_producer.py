@@ -190,8 +190,8 @@ def _compose(document, originals, installation):
         publication_geometry=copy.deepcopy(geometry), configured_original=copy.deepcopy(original))
     if 'appdata_backup' in document:
         appdata = copy.deepcopy(document['appdata_backup'])
-        need(type(appdata) is dict and all(type(appdata.get(key)) is dict for key in ('native_config_ref', 'worker_config_ref')),
-             'configured-producer-appdata-profile')
+        # The installed profile admits its own exact schema at composition, as the Parent will.
+        p.pinned_module(refs['comic_archive_appdata_profile.py']).admit(appdata)
         for key in ('native_config_ref', 'worker_config_ref'):originals.read(appdata[key], private=False)
         need(set(p.APPDATA_HOST_SOURCE_PINS) < set(shared.installer.EXPECTED_HOST)
              and all(shared.installer.EXPECTED_HOST[name] == pin for name, pin in p.APPDATA_HOST_SOURCE_PINS.items()),

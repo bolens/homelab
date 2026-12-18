@@ -151,22 +151,28 @@ copies of the five Root helpers: profile, retained-pack transport, Restic
 primitives, Reader restore projection and Reader binder. The installer ships
 them as host-only sources beside the Parent. The Parent accepts only the
 reviewed hashes in `APPDATA_HOST_SOURCE_PINS` and loads each from its
-descriptor-checked bytes. Without `appdata_backup` the full-copy child backup
-runs unchanged.
+descriptor-checked bytes. The plan may run at most the transport's
+`BACKUP_SECONDS` (1800), because the backup's custody, which path mapping and
+final closure recheck, lasts that long. Without `appdata_backup` the full-copy
+child backup runs unchanged.
 
 1. Before the Reader stops, the Parent derives the three app scopes and any
    external Worker configuration file. It checks both configuration references
    against their current files and the actual classifier, and binds the
    existing Restic owner.
-2. After the Reader stops, the Parent pauses Native, runs the transport and
-   checks that the Restic owner is unchanged. It checks both configuration
-   references against the backup's own source frame, then releases the pause
-   even when the backup fails.
+2. After the Reader stops, the Parent writes `native-pause-intent.json`, pauses
+   Native, runs the transport and checks that the Restic owner is unchanged. It
+   checks both configuration references against the backup's own source frame,
+   then releases the pause even when the backup fails. The unpause uses its own
+   bounded timeout, so a backup that fails at the operation deadline still
+   releases Native.
 3. The restore projection exposes only the restored Reader databases and their
    present WAL/SHM leaves, read-only at `/_reader_restored_v2`. Children receive
    these extra mounts, and no writable child mount may alias the backup or the
-   projection. The Parent's path mapping resolves the genuine restore directory
-   through the projection.
+   projection, judged by each mount's effective write flag. The Parent's path
+   mapping resolves the genuine restore directory through frozen projection
+   paths; the projection itself is rechecked when child mounts are built and at
+   final closure.
 4. The Reader binder exports `archive-reader-restic-facts-v2`. The Parent
    writes the facts as the `backup_manifest` control. The producer checks the
    current and restored database pairs against them on disk, computes the schema
@@ -176,13 +182,15 @@ runs unchanged.
    `media_copies: 0`. The producer refuses facts on a full-copy plan and a
    full-copy backup on a Restic plan.
 5. Before resuming the Reader, final closure rechecks the binder, which rechecks
-   the snapshot and restore witnesses. Their descriptors and namespaces join the
-   final file and census vectors.
-6. After completion, the Parent writes `appdata-receipt.json` with the snapshot
+   the snapshot and restore witnesses. Their file stamps, directory stamps and
+   namespaces join the final file, directory and census vectors.
+6. After `complete.json`, the Parent writes `appdata-receipt.json` with the snapshot
    ID, artifact hash and facts hash. It then releases the projection and removes
    the disposable restore and skeleton. A cleanup failure is recorded in
-   `appdata-cleanup-held.json` and leaves the files for review. Cleanup never
-   runs `forget` or `prune`.
+   `appdata-cleanup-held.json` when it can be, and leaves the files for review;
+   it never changes the completed outcome. Cleanup never runs `forget` or
+   `prune`. If the Restic owner forgets the snapshot before final closure, the
+   operation holds.
 
 The live route still needs the qualification above: the real filesystem, the
 Restic repository and a fresh owning operation.
