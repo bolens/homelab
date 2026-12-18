@@ -1,4 +1,4 @@
-FROM docker.io/python:3.13-slim-bookworm@sha256:ed86c82274b3c69b52fb5820f358f0bd7df0b603332063cb5c6e32bd220c3e6e
+FROM docker.io/python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
 WORKDIR /app
 ADD --checksum=sha256:60fa8f18c5257147936fe50338ca6828c3cda11aa381e36a9d8e8f9465b176b8 https://packages.veilid.net/apt/pool/stable/main/veilid-server-0.5.8_amd64.deb /tmp/veilid.deb
 RUN dpkg-deb -x /tmp/veilid.deb /tmp/veilid \
