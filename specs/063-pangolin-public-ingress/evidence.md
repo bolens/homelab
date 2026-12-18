@@ -46,6 +46,17 @@ Pangolin image on the restored configuration with no network. It answered
 healthy, with the expected users, resource and identity provider. The drill copy
 was then deleted.
 
+## Client addresses (CR-003)
+
+The ingress host's connection table showed a phone on a cellular network
+connecting to the Pangolin entry point from its carrier address. NetBird
+Management then recorded that same carrier address as the phone peer's
+connection address, replacing the home address. The NetBird proxy's error log
+shows the same pattern before and after cutover: the router's address for
+hairpinned LAN clients, and never the Pangolin proxy's container address. The
+relay reports every peer as the NetBird proxy's container address, both before
+and after cutover, because that proxy terminates relay connections.
+
 ## Validation
 
 Strict changed-file validation passed: 262 Compose renders and stack and
@@ -55,6 +66,5 @@ reproduces without this change and does not affect the exit status.
 
 ## Not verified
 
-CR-002 (a large push from outside the home
-network) and CR-003 (client addresses at the NetBird proxy) remain open, as do
-the Gitea and Audiobookshelf deliveries to the repointed callback.
+CR-002 (a large push from outside the home network) remains open, as do the
+Gitea and Audiobookshelf deliveries to the repointed callback.
