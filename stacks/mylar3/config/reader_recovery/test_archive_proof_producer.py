@@ -247,6 +247,80 @@ class Controls(unittest.TestCase):
   snapshot=json.loads(Path(result['controls']['reader_snapshot']['path']).read_bytes());self.assertEqual(snapshot['databases']['config:database.sqlite']['tables']['BOOK']['rows'],2);self.assertFalse(snapshot['reader_sql_mutation'])
  def test_coherent_WAL_full_table_observation(self):
   result=self.go()['evidence'];snapshot=json.loads(Path(result['controls']['reader_snapshot']['path']).read_bytes());self.assertEqual(set(snapshot['current_pairs']['database.sqlite']),{'','-wal','-shm'});self.assertEqual(snapshot['databases']['config:database.sqlite']['tables']['opaque']['rows'],2)
+ def plan_with(self,**extra):
+  path=Path(self.plan['path']);value=json.loads(path.read_bytes());value.update(extra);raw=a.encoded(value);path.write_bytes(raw);self.plan.update(sha256=hashlib.sha256(raw).hexdigest(),signature9=a.nine(path.stat()))
+ def restic(self,*,plan=True,**change):
+  """Root exported facts over the same restored leaves (app-only Restic route)."""
+  def pairs(root):
+   value={}
+   for name in ('database.sqlite','tasks.sqlite'):
+    value[name]={suffix:{'path':str(q),'sha256':hashlib.sha256(q.read_bytes()).hexdigest(),'signature9':a.nine(q.stat())}
+                 for suffix in ('','-wal','-shm') for q in (Path(str(Path(root)/name)+suffix),) if q.exists()}
+   return value
+  manifest=json.loads(Path(self.backup['manifest']['path']).read_bytes());restore=self.backup['restore_root']
+  facts={'version':2,'kind':'archive-reader-restic-facts-v2','source_root':str(self.config),'restore_root':restore,'source_records':[],
+         'databases':manifest['databases'],'current_pairs':pairs(self.config),'restore_pairs':pairs(restore),'snapshot_binding_sha256':'9'*64,
+         'media_copies':0,'backup_authority':False,'lifecycle_authority':False,'publication_acceptance':False}
+  facts.update(change)
+  if plan and 'appdata_backup' not in json.loads(Path(self.plan['path']).read_bytes()):self.plan_with(appdata_backup={'version':2})
+  facts_path=self.root/'appdata-reader-facts.json'
+  if facts_path.exists():facts_path.unlink()
+  self.request['context']['backup']={'manifest':a.write(facts_path,facts),'restore_root':restore}
+ def test_restic_route_eight_roles_name_the_app_restore(self):
+  self.restic();result=self.go()['evidence'];controls=result['controls'];self.assertEqual(set(controls),a.ROLES)
+  read=lambda role:json.loads(Path(controls[role]['path']).read_bytes())
+  self.assertEqual(read('reader_snapshot')['kind'],'archive-restic-reader-table-observation')
+  self.assertEqual(read('reader_snapshot')['databases']['config:database.sqlite']['tables']['BOOK']['rows'],2)
+  acceptance=read('backup_acceptance');ack=read('backup_ack')
+  self.assertEqual((acceptance['kind'],acceptance['snapshot_binding_sha256'],acceptance['media_copies']),('archive-restic-appdata-observation','9'*64,0))
+  self.assertEqual((ack['kind'],ack['independent_app_restore_observed'],ack['snapshot_binding_sha256']),('archive-restic-restore-ACK',True,'9'*64))
+  self.assertNotIn('complete_copy_restore_observed',ack)
+  self.assertEqual(controls['backup_manifest'],self.request['context']['backup']['manifest'])
+  self.assertEqual(read('custody')['restore_root'],self.backup['restore_root'])
+ def test_restic_facts_need_the_restic_plan(self):
+  self.restic(plan=False)
+  with self.assertRaisesRegex(p.Held,'archive-producer-backup-route'):self.go()
+ def test_full_copy_refused_on_the_restic_plan(self):
+  self.plan_with(appdata_backup={'version':2})
+  with self.assertRaisesRegex(p.Held,'archive-producer-backup-route'):self.go()
+ def test_restic_restored_leaf_change_refused(self):
+  self.restic();target=Path(self.backup['restore_root'])/'tasks.sqlite';raw=target.read_bytes();target.write_bytes(raw+b'\0')
+  with self.assertRaisesRegex(p.Held,'archive-producer-restic-pair-CAS'):self.go()
+ def test_restic_facts_must_name_this_restore_and_grant_nothing(self):
+  for change in ({'restore_root':str(self.root/'elsewhere')},{'media_copies':1},{'backup_authority':True},{'kind':'archive-reader-restic-facts-v1'}):
+   with self.subTest(change=change):
+    self.restic(**change)
+    with self.assertRaisesRegex(p.Held,'archive-producer-restic-facts'):self.go()
+ def test_restic_snapshot_carries_the_binding(self):
+  self.restic();controls=self.go()['evidence']['controls']
+  snapshot=json.loads(Path(controls['reader_snapshot']['path']).read_bytes())
+  self.assertEqual((snapshot['snapshot_binding_sha256'],snapshot['media_copies']),('9'*64,0))
+ def test_restic_source_root_and_current_pairs_must_match(self):
+  self.restic(source_root=str(self.root/'other-reader'))
+  with self.assertRaisesRegex(p.Held,'archive-producer-restic-facts'):self.go()
+  self.restic();path=Path(self.request['context']['backup']['manifest']['path'])
+  facts=json.loads(path.read_bytes());facts['current_pairs']['tasks.sqlite']['']['sha256']='0'*64;path.unlink()
+  self.request['context']['backup']['manifest']=a.write(path,facts)
+  with self.assertRaisesRegex(p.Held,'archive-producer-restic-pair-CAS'):self.go()
+ def test_restic_malformed_facts_are_named_refusals(self):
+  for change in ({'snapshot_binding_sha256':'Z'*64},{'snapshot_binding_sha256':'9'*63},{'extra':True}):
+   with self.subTest(change=change):
+    self.restic(**change)
+    with self.assertRaisesRegex(p.Held,'archive-producer-restic-facts'):self.go()
+  self.restic();path=Path(self.request['context']['backup']['manifest']['path'])
+  facts=json.loads(path.read_bytes());del facts['source_root'];path.unlink()
+  self.request['context']['backup']['manifest']=a.write(path,facts)
+  with self.assertRaisesRegex(p.Held,'archive-producer-restic-facts'):self.go()
+ def test_restic_fact_keys_are_the_real_binder_export(self):
+  import ast
+  tree=ast.parse((HERE/'comic_archive_appdata_observation.py').read_text())
+  calls=[n for n in ast.walk(tree) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='facts' for t in n.targets) and isinstance(n.value,ast.Call)]
+  self.assertEqual(len(calls),1);self.assertEqual({k.arg for k in calls[0].value.keywords},set(p.FACT_KEYS))
+ def test_restic_phase_custody_maps_the_app_restore(self):
+  self.restic();backup=copy.deepcopy(self.request['context']['backup']);request=self.phase();request['context']['backup']=backup
+  result=p.produce('phase-custody',request,watch=self.parent.continuous)['evidence']
+  self.assertEqual(result['reader']['restore_pairs'],json.loads(Path(backup['manifest']['path']).read_bytes())['restore_pairs'])
+  self.assertEqual(set(result['proofs']),set(a.ROLES)|{'archive_scopes','archive_sdk_map'})
  def test_original_source_attributes_not_relabelled(self):
   (self.config/'database.sqlite').chmod(0o640)
   with self.assertRaises(ValueError):self.go()

@@ -69,7 +69,7 @@ class Fixture:
             raw=g.p.encode(value)
         elif argv[-1]=='/checks/verify_publication_reader_cohort.py':raw=g.VERIFY_LINE
         elif argv[-1]=='/checks/run_reader_recovery_controls.py':
-            value=dict(kind='private-build-only-reader-recovery-controls',tests=sum(n for _,n in self.inventory),suites=[dict(suite=n,count=c,skips=0,stdout_sha256='3'*64,stderr_sha256='4'*64)for n,c in self.inventory],original_source_unchanged=True,installed_factory_verified=False,publication_acceptance=False,reader_resume_authority=False)
+            value=dict(kind='private-build-only-reader-recovery-controls',tests=7*len(self.inventory),suites=[dict(suite=n,count=7,skips=0,stdout_sha256='3'*64,stderr_sha256='4'*64)for n in self.inventory],original_source_unchanged=True,installed_factory_verified=False,publication_acceptance=False,reader_resume_authority=False)
             if self.callback:self.callback()
             if self.fault=='timeout':raise subprocess.TimeoutExpired(argv,kwargs['timeout'],output=b'partial original output',stderr=b'partial error')
             if self.fault=='exit':rc=7;err=b'actual fixture failure';raw=b'partial result'
@@ -178,7 +178,7 @@ class Controls(unittest.TestCase):
         emitted,receipt=self.fixture_payload();cohort=active.SourceCohort(emitted);cohort.close()
         self.assertEqual((self.f.output/'controls.stderr').read_bytes(),b'')
         self.assertEqual(receipt['stderr']['sha256'],g.sha(b''))
-        self.assertTrue(all(receipt[k]is False for k in g.RIGHTS));self.assertEqual(receipt['count'],sum(n for _,n in self.f.inventory))
+        self.assertTrue(all(receipt[k]is False for k in g.RIGHTS));self.assertEqual(receipt['count'],7*len(self.f.inventory))
         self.assertEqual(len(self.f.calls),7);self.assertEqual([a[-1]for a in self.f.calls if a[3]!='inspect'].count('/checks/run_reader_recovery_controls.py'),1)
     def test_missing_causal_request_and_disabled_entry_refuse(self):
         with self.assertRaises(g.p.Held):g.run(None,None)
@@ -248,7 +248,7 @@ class Controls(unittest.TestCase):
         out,_=self.fixture_payload();path=self.f.output/'controls.stdout';path.write_bytes(b'foreign')
         with self.assertRaises(active.Held):active.SourceCohort(out)
     def test_empty_or_partial_inventory_is_not_readiness(self):
-        for raw in (b'',b'SUITES=()\n',b'SUITES=(("test_x.py",True),)\n'):
+        for raw in (b'',b'SUITES=()\n',b'SUITES=(("test_x.py",1),)\n',b'SUITES=("test_x.py","test_x.py")\n'):
             with self.assertRaises((g.p.Held,SyntaxError)):g.suites(raw)
     def test_transport_argv_is_only_fixed_inspect_and_finite_exec(self):
         with self.assertRaisesRegex(g.p.Held,'original-transport-required'):self.f.owner().execute()

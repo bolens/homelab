@@ -184,10 +184,12 @@ class Tests(unittest.TestCase):
   x=self.setup_archive();self.codepatch.stop()
   with patch.object(p,'pinned_module',return_value=types.SimpleNamespace(PARENT_SOURCE_SHA=None)),self.assertRaises(p.Held):x.execute()
   self.assertEqual(self.calls,[])
- def test_source_parent_pin_stays_unset(self):
+ def test_source_parent_pin_is_the_reviewed_parent(self):
+  import hashlib
   import comic_archive_backup_action as backup
   import comic_archive_repair_action as action
-  self.assertIsNone(backup.PARENT_SOURCE_SHA);self.assertIsNone(action.PARENT_SOURCE_SHA)
+  parent=hashlib.sha256(Path(__file__).resolve().with_name('comic_reader_lifecycle_parent.py').read_bytes()).hexdigest()
+  self.assertEqual(backup.PARENT_SOURCE_SHA,parent);self.assertEqual(action.PARENT_SOURCE_SHA,parent)
 
  def test_resume_original_profile_new_endpoint_and_fresh_epoch(self):
   x=self.setup_archive();row=resumed_row(x.baselines['reader']);self.assertTrue(p.checked_reader_resumed_profile(x.baselines['reader'],row,x.plan['reader']['id']))

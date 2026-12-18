@@ -1,9 +1,8 @@
 # App-only Restic recovery
 
-This prospective contract replaces full-tree preservation in the configured
-Root recovery routes. The transport implementation alone grants no backup,
-reader-stop, publication, restart or cleanup authority. Keep those routes held
-until their owning factories and installed-source checks implement this contract.
+This contract replaces full-tree preservation in the configured Root recovery
+routes. The transport implementation alone grants no backup, reader-stop,
+publication, restart or cleanup authority; the owning route grants those.
 
 The fixed retained-pack policy v4 and standalone policy v3 implement the host
 transport. Standalone keeps its four original source roles but sends only Native
@@ -11,8 +10,28 @@ and reader app data to Restic. Its selected retained source and existing target
 remain in place. The original standalone observation type, complete SQL proof,
 snapshot and restored-node descriptors continue through terminal verification
 and body retirement. Legacy copy fixtures retain their default interface and
-provide no configured live backup proof. The configured archive route still
-requires its own Root-to-proof-child integration.
+provide no configured live backup proof. The configured archive route implements
+this contract as described in [Archive route](#archive-route) below.
+
+The pure scope profile derives
+the three app trees and exact effective configuration references from original
+inspections and bytes. Before backup, its caller must check both configuration
+references against the held original frame and actual pinned app-data classifier.
+Lexical tree membership does not establish selection. An external Worker file
+uses the exact fourth-file scope, including its original reference checks.
+
+The Reader restore projection borrows only the genuine restored database and
+present WAL/SHM descriptors. It exposes those exact leaves through read-only
+binds over an empty, separately owned skeleton outside writable scopes. It does
+not expose Native state, Worker configuration or the repository.
+
+The archive Parent owns the Native pause itself. `native_pause()` and
+`native_release()` record each command's time window before issuing it through
+the Parent's scoped engine, so a pause whose ACK is lost can still be released.
+While the pause is held, `continuous()` expects the original incarnation in its
+paused state, and `events()` accepts Native `pause` and `unpause` only inside
+those owned windows, in order and with matching counts. Any other Native
+transition holds the operation.
 
 ## Source coverage
 
@@ -95,6 +114,17 @@ an app-only restore as a full-media copy or a full isolated-service recovery dri
 
 ## Owning integration and completion
 
+The archive Reader binder accepts only the genuine app-data backup and its
+genuine Reader-only restore projection from the same operation. Its exported
+current and restored database pairs retain their original paths, full identities
+and hashes. The SQL observations contain schema fingerprints and complete table
+counts and row digests. They do not contain the detailed column, index and
+foreign-key schema model. Producers must name these facts accordingly.
+The binder retains Root-only snapshot, restore and skeleton descriptors through
+its final closure. Exported JSON cannot recreate that binding. Its facts grant
+no backup, lifecycle or publication authority and prove no Native or Worker
+successor preservation; the archive Parent and producer own those.
+
 Only the original source-backed factory may publish its existing typed,
 process-local backup observation after all checks pass. Seal the app selection,
 excluded-media census, snapshot and restore witnesses with the complete original
@@ -112,3 +142,55 @@ privately. Remove disposable app restores, SQL staging and obsolete operation
 backup copies. Preserve unresolved originals, durable failure histories and
 active source suppliers. The Restic owner retains its normal snapshot policy.
 Task cleanup never authorizes `forget` or `prune`.
+
+## Archive route
+
+A configured archive plan (version 13) selects this route with
+`appdata_backup` (the profile above) and `appdata_sources`, the installed
+copies of the five Root helpers: profile, retained-pack transport, Restic
+primitives, Reader restore projection and Reader binder. The installer ships
+them as host-only sources beside the Parent. The Parent accepts only the
+reviewed hashes in `APPDATA_HOST_SOURCE_PINS` and loads each from its
+descriptor-checked bytes. The plan may run at most the transport's
+`BACKUP_SECONDS` (1800), because the backup's custody, which path mapping and
+final closure recheck, lasts that long. Without `appdata_backup` the full-copy
+child backup runs unchanged.
+
+1. Before the Reader stops, the Parent derives the three app scopes and any
+   external Worker configuration file. It checks both configuration references
+   against their current files and the actual classifier, and binds the
+   existing Restic owner.
+2. After the Reader stops, the Parent writes `native-pause-intent.json`, pauses
+   Native, runs the transport and checks that the Restic owner is unchanged. It
+   checks both configuration references against the backup's own source frame,
+   then releases the pause even when the backup fails. The unpause uses its own
+   bounded timeout, so a backup that fails at the operation deadline still
+   releases Native.
+3. The restore projection exposes only the restored Reader databases and their
+   present WAL/SHM leaves, read-only at `/_reader_restored_v2`. Children receive
+   these extra mounts, and no writable child mount may alias the backup or the
+   projection, judged by each mount's effective write flag. The Parent's path
+   mapping resolves the genuine restore directory through frozen projection
+   paths; the projection itself is rechecked when child mounts are built and at
+   final closure.
+4. The Reader binder exports `archive-reader-restic-facts-v2`. The Parent
+   writes the facts as the `backup_manifest` control. The producer checks the
+   current and restored database pairs against them on disk, computes the schema
+   from restored copies, and emits the same eight control roles. Their kinds are
+   `archive-restic-reader-table-observation`, `archive-restic-appdata-observation`
+   and `archive-restic-restore-ACK`, each carrying the snapshot binding and
+   `media_copies: 0`. The producer refuses facts on a full-copy plan and a
+   full-copy backup on a Restic plan.
+5. Before resuming the Reader, final closure rechecks the binder, which rechecks
+   the snapshot and restore witnesses. Their file stamps, directory stamps and
+   namespaces join the final file, directory and census vectors.
+6. After `complete.json`, the Parent writes `appdata-receipt.json` with the snapshot
+   ID, artifact hash and facts hash. It then releases the projection and removes
+   the disposable restore and skeleton. A cleanup failure is recorded in
+   `appdata-cleanup-held.json` when it can be, and leaves the files for review;
+   it never changes the completed outcome. Cleanup never runs `forget` or
+   `prune`. If the Restic owner forgets the snapshot before final closure, the
+   operation holds.
+
+The live route still needs the qualification above: the real filesystem, the
+Restic repository and a fresh owning operation.

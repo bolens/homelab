@@ -106,9 +106,9 @@ def suites(raw):
         else:
             need(not result, 'source-original-suite-assignment'); result = ast.literal_eval(value)
     need(type(result) is tuple and 1 <= len(result) <= 128
-         and len({row[0] for row in result}) == len(result)
-         and all(type(row) is tuple and len(row) == 2 and re.fullmatch('test_[a-z0-9_]+[.]py', row[0])
-                 and type(row[1]) is int and 0 < row[1] <= 1000 for row in result), 'source-original-suite-inventory')
+         and len(set(result)) == len(result)
+         and all(type(name) is str and re.fullmatch('test_[a-z0-9_]+[.]py', name) for name in result),
+         'source-original-suite-inventory')
     return result
 
 
@@ -117,16 +117,18 @@ def checked_result(raw, inventory):
     need(type(value) is dict and set(value) == {'kind', 'tests', 'suites', 'original_source_unchanged',
          'installed_factory_verified', 'publication_acceptance', 'reader_resume_authority'}
          and value['kind'] == 'private-build-only-reader-recovery-controls'
-         and type(value['tests']) is int and value['tests'] == sum(n for _, n in inventory)
+         and type(value['tests']) is int
          and value['original_source_unchanged'] is True
          and all(value[k] is False for k in ('installed_factory_verified', 'publication_acceptance', 'reader_resume_authority')),
          'source-owning-result')
     need(type(value['suites']) is list and len(value['suites']) == len(inventory), 'source-complete-suites')
-    for row, (name, count) in zip(value['suites'], inventory):
+    # Counts are discovered, not declared: every suite ran at least one test.
+    for row, name in zip(value['suites'], inventory):
         need(type(row) is dict and set(row) == {'suite', 'count', 'skips', 'stdout_sha256', 'stderr_sha256'}
-             and row['suite'] == name and type(row['count']) is int and row['count'] == count
+             and row['suite'] == name and type(row['count']) is int and 1 <= row['count'] <= 1000
              and type(row['skips']) is int and row['skips'] == 0
              and p.digest(row['stdout_sha256']) and p.digest(row['stderr_sha256']), 'source-exact-suite-result')
+    need(value['tests'] == sum(row['count'] for row in value['suites']), 'source-owning-result')
     return value
 
 

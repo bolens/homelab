@@ -95,6 +95,11 @@ Independent test: one isolated owned repair completes with matching reader/nativ
   until genuine terminal evidence, selected-archive preservation, catalog/reader
   checks and import/ACK joins pass.
 
+  Its backup gate is feature 023 T034. The configured `archive-one` route now
+  takes the app-only Restic backup when its plan carries `appdata_backup`
+  (source progress 2026-12-17; see feature 023 T034). A fresh attempt still
+  needs that task's review, delivery and live qualification first.
+
 - [ ] T018 [US3] After T017 scoped repair/import acceptance, verify restart reconciliation and the supported rollback/lost-response refusal evidence, then complete the protected current-library archive/owner/catalog/reader comparisons shared with feature 023 T018 before experimental bulk resumption. Feature 022 T024 separately supplies final post-bulk/idempotence acceptance. Record results in `specs/024-verified-archive-repair/tasks.md`; ordinary Mylar stays available under existing per-operation checks. Prune only conclusively accepted operation-owned copies after these gates, retaining one independently verified current backup, every unresolved original and durable failure history; do not treat a healthy service or successful Parent return as whole-library acceptance.
 
 ## Dependencies and execution
