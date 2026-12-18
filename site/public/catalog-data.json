@@ -1008,6 +1008,12 @@
     "url": "apps/outline/"
   },
   {
+    "name": "Pangolin",
+    "category": "Networking",
+    "summary": "Self-hosted identity-aware reverse proxy. Publishes selected applications on your own public IP with Pangolin login (local accounts or an OIDC provider such as Authentik) in front, without Cloudflare's request-size limits. Use it for applications that the Cloudflare Tunnel cannot carry well, such as registry pushes or large uploads.",
+    "url": "apps/pangolin/"
+  },
+  {
     "name": "Paperclip",
     "category": "AI",
     "summary": "Orchestrate AI agents, assign work, and track budgets from a web dashboard. Paperclip includes email/password authentication through Better Auth.",

@@ -1,0 +1,63 @@
+# Traefik static configuration for Pangolin (Community Edition, no Gerbil tunnel).
+# Based on the Pangolin 1.28.3 installer template.
+api:
+  insecure: true
+  dashboard: true
+
+providers:
+  http:
+    endpoint: "http://pangolin:3001/api/v1/traefik-config"
+    pollInterval: "5s"
+  file:
+    filename: "/etc/traefik/dynamic_config.yml"
+
+experimental:
+  plugins:
+    badger:
+      moduleName: "github.com/fosrl/badger"
+      version: "v1.8.0"
+
+log:
+  level: "INFO"
+  format: "common"
+  filePath: "/var/log/traefik/traefik.log"
+  maxSize: 100
+  maxBackups: 3
+  maxAge: 3
+  compress: true
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      # TLS-ALPN-01 on the public TLS port: no port 80 and no DNS API token.
+      tlsChallenge: {}
+      # Optional ACME account email for expiry notices.
+      email: ""
+      storage: "/letsencrypt/acme.json"
+      caServer: "https://acme-v02.api.letsencrypt.org/directory"
+
+entryPoints:
+  # Internal only: Pangolin's generated routers reference it. Compose does not publish it.
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+    # With tlsChallenge enabled, Traefik would otherwise answer every acme-tls/1
+    # handshake itself, breaking ACME for TLS passthrough backends.
+    allowACMEByPass: true
+    transport:
+      respondingTimeouts:
+        # Long registry blob uploads; Traefik sets no body-size limit.
+        readTimeout: "2h"
+    http:
+      tls:
+        certResolver: "letsencrypt"
+      encodedCharacters:
+        allowEncodedSlash: true
+        allowEncodedQuestionMark: true
+
+serversTransport:
+  insecureSkipVerify: true
+
+ping:
+  entryPoint: "web"
