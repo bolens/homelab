@@ -12,7 +12,7 @@ Lightweight server monitoring with Docker/Podman stats, historical metrics, and 
 1. Run `./prepare-stack.sh` (creates `stack.env` if missing, ensures `BESZEL_DATA_DIR`, copies `stack.env` → `.env` for compose interpolation).
 2. Edit `stack.env`: set **`BESZEL_APP_URL`** to the same URL you will use in the browser (e.g. `https://beszel.example.com`), matching your Caddy hostname.
 3. Copy `caddy_snippet.conf.example` → `caddy_snippet.conf`, replace `beszel.example.com` with your domain, reload Caddy.
-4. Start: `docker compose up -d` from this directory (or deploy as a stack in Portainer).
+4. Start: `docker compose up -d` from this directory (or deploy it as an Arcane project).
 5. Open the hub URL, create an admin user, then add systems from the UI. For agents on **other** hosts, install the agent per [Agent installation](https://beszel.dev/guide/agent-installation) and point `HUB_URL` at your public hub URL.
 
 ## Hub + agent on the same Docker host

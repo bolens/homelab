@@ -17,6 +17,7 @@ and keep its volumes until the replacement has been verified.
 | `ddns-updater` | [NetBird](../stacks/netbird/README.md#dynamic-public-dns) | NetBird's DNS updater keeps the public record current. |
 | `ombi` | [Seerr](../stacks/seerr/README.md) | Media requests go through Seerr. |
 | `asking` | [asking-ng](../stacks/asking-ng/README.md) | asking-ng is the maintained successor. |
+| `portainer` | [Arcane](../stacks/arcane/README.md) | Arcane manages Compose projects on both hosts through a local manager and outbound agents. This example lived at the top-level `portainer/` path. |
 
 ## Recovering a retired example
 
@@ -30,3 +31,14 @@ git restore --source=b3e97e8c -- stacks/ntfy
 
 Restored files are historical examples. Do not deploy them for new
 installations.
+
+## Removing Portainer's Caddy import
+
+The Caddy stack no longer mounts `portainer/` into the proxy. An existing
+private `Caddyfile` may still contain
+`import /etc/caddy/import/portainer/caddy_snippet.conf`. Remove that import, and
+validate the configuration, before you recreate Caddy from the updated Compose
+file. Otherwise Caddy cannot load the missing snippet and does not start. Follow
+the [Arcane retirement sequence](../stacks/arcane/README.md#retire-portainer-and-verify)
+for the manager itself, and keep the old `portainer_data` volume until Arcane has
+been verified.

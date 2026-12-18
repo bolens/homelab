@@ -14,7 +14,7 @@ Self-hosted bookmark manager and link aggregator: save links, archive pages, org
    - Copy `stack.env.example` to `stack.env`.
    - Generate and set `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, and `MEILI_MASTER_KEY` (see **Generating keys and secrets** below).
    - If using Caddy or a public URL, set `NEXTAUTH_URL` to `https://your-domain.com/api/v1/auth`.
-2. **Deploy:** `docker compose --env-file stack.env up -d` (compose needs env vars for substitution; or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose --env-file stack.env up -d` (compose needs env vars for substitution; or deploy it as an Arcane project and set the same vars in the project environment).
 3. **First run:** Open Linkwarden via Caddy, register the first user (that user becomes admin).
 
 ## Generating keys and secrets
@@ -34,8 +34,8 @@ openssl rand -hex 24
 
 Set each variable to the corresponding output. See `stack.env.example` for variable names.
 
-**Portainer:** This definition requires its referenced `stack.env` file at the deployment location. Environment-panel values alone do not supply that file. Use the same reviewed interpolation inputs as the CLI deployment.
-The stack uses **named volumes** (`lw_pg18data`, `lw_data`, `lw_meili_151_data`) so it works when deployed from Portainer's web editor.
+**Arcane:** This definition requires its referenced `stack.env` file at the deployment location. Environment-panel values alone do not supply that file. Use the same reviewed interpolation inputs as the CLI deployment.
+The stack uses **named volumes** (`lw_pg18data`, `lw_data`, `lw_meili_151_data`) so it works when deployed from Arcane's Compose editor.
 
 ## Configuration
 

@@ -302,8 +302,8 @@ infra:
     label: "nut-server<br>UPS monitor"
   - id: ntopng
     label: "ntopng<br>Traffic analytics"
-  - id: portainer
-    label: "portainer<br>Docker UI"
+  - id: arcane
+    label: "arcane<br>Docker manager"
   - id: postfix
     label: "postfix<br>SMTP relay"
   - id: prometheus
@@ -400,7 +400,7 @@ relations:
     to: users
     label: notify
     description: "Diun notifies users of new image tags."
-  - from: portainer
+  - from: arcane
     to: apps
     label: manage
-    description: "Portainer manages Docker stacks and containers."
+    description: "Arcane manages Compose projects and containers."

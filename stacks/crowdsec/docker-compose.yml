@@ -65,7 +65,7 @@ services:
       - crowdsec-data:/var/lib/crowdsec/data
       # Acquis: path to acquis.yaml on the host (default: ~/.config/crowdsec/acquis.yaml).
       # Copy acquis.yaml.example to that path; override with CROWDSEC_ACQUIS_PATH in stack.env.
-      # Required when deploying from Portainer: set CROWDSEC_ACQUIS_PATH to the absolute path to the file.
+      # Required when deploying from Arcane: set CROWDSEC_ACQUIS_PATH to the absolute path to the file.
       - ${CROWDSEC_ACQUIS_PATH:-${HOME}/.config/crowdsec/acquis.yaml}:/etc/crowdsec/acquis.yaml:ro
     depends_on:
       crowdsec-docker-socket-proxy:

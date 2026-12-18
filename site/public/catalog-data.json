@@ -50,7 +50,7 @@
   {
     "name": "AppFlowy",
     "category": "Utilities",
-    "summary": "AppFlowy self-hosting stack scaffold for Caddy/Portainer deployment.",
+    "summary": "AppFlowy self-hosting stack scaffold for Caddy/Arcane deployment.",
     "url": "apps/appflowy/"
   },
   {

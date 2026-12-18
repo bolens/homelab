@@ -131,9 +131,9 @@ repository. Keep the repository password separately backed up. Restoring the
 original Compose deployment returns the scheduler to S3, provided that backend
 is available. Neither direction removes either repository.
 
-## Portainer deployment
+## Arcane deployment
 
-Stacks → Add stack → **Repository** → set your repo URL and Compose path (e.g. `stacks/restic/docker-compose.yml`). In **Environment**, set all required vars including `RESTIC_PATH_DOCKER` and `RESTIC_PATH_MEDIA` to absolute host paths (e.g. `/srv/docker`, `/srv/media`). Ensure MinIO is deployed and the `restic` bucket exists.
+Create an Arcane project from Git with your repo URL and Compose path (e.g. `stacks/restic/docker-compose.yml`). In the project environment, set all required vars including `RESTIC_PATH_DOCKER` and `RESTIC_PATH_MEDIA` to absolute host paths (e.g. `/srv/docker`, `/srv/media`). Ensure MinIO is deployed and the `restic` bucket exists.
 
 ## Configuration
 
