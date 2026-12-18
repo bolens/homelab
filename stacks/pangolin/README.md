@@ -112,9 +112,21 @@ grant_type for provider".
 
 ## Backup
 
-Back up `config/` (Pangolin's SQLite database, `config.yml`, `key` files and
-Traefik's `letsencrypt/acme.json`). Stop the `pangolin` service or use an
-application-consistent copy of `config/db/db.sqlite` before snapshotting.
+Back up the stack directory, including `config/` (`config.yml`, Traefik's
+`letsencrypt/acme.json`, and any `key` files), with a consistent copy of
+`config/db/db.sqlite`. Pangolin can keep running: copy the database with
+SQLite's online backup API inside the container, for example with the bundled
+`better-sqlite3` module:
+
+```bash
+docker exec pangolin mkdir -p /app/config/.backup
+docker exec pangolin node -e "const D=require('better-sqlite3');new D('/app/config/db/db.sqlite',{readonly:true}).backup('/app/config/.backup/db.sqlite')"
+```
+
+Back up `.backup/db.sqlite` in place of the live file, leave out Traefik access
+logs, then delete `.backup`. Verify a restore by comparing file hashes, running
+`pragma integrity_check` and starting the same image on the restored
+`config/` with `--network none`.
 
 ## Troubleshooting
 

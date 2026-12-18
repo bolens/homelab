@@ -51,4 +51,5 @@ requires it.
 The previous router forward, Cloudflare DNS records and tunnel ingress list were
 recorded before cutover. The tunnel configuration copy and the NetBird proxy's
 previous Caddyfile were kept so the public 443 path can be restored to the NetBird
-proxy. Pangolin's own state has no verified backup yet (CR-001).
+proxy. Pangolin's state is covered by a daily Restic snapshot with an online
+SQLite copy and a restore check on every run (CR-001, resolved).

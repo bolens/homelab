@@ -31,6 +31,21 @@ receipts stay outside this public source.
 - The registry hostname resolves to the local proxy on the workstation, so local
   pushes never cross Pangolin or Cloudflare.
 
+## Backup and recovery (CR-001)
+
+A daily job on the workstation streams the Pangolin stack directory from the
+ingress host into the existing Restic repository as its own tagged snapshot.
+The database is captured with SQLite's online backup API, so Pangolin keeps
+running. Every run dumps the snapshot back and compares the stream hash. It then
+extracts into private scratch space and compares every file with a source hash
+manifest. Only after that does it check SQLite integrity and per-table row
+counts, and it confirms that the ACME store contains certificates. A metric and
+a staleness alert report the last success. The first run on 2026-12-18 verified
+13 files, 157 tables and both certificates. A separate drill started the pinned
+Pangolin image on the restored configuration with no network. It answered
+healthy, with the expected users, resource and identity provider. The drill copy
+was then deleted.
+
 ## Validation
 
 Strict changed-file validation passed: 262 Compose renders and stack and
@@ -40,6 +55,6 @@ reproduces without this change and does not affect the exit status.
 
 ## Not verified
 
-CR-001 (Pangolin state backup), CR-002 (a large push from outside the home
+CR-002 (a large push from outside the home
 network) and CR-003 (client addresses at the NetBird proxy) remain open, as do
 the Gitea and Audiobookshelf deliveries to the repointed callback.

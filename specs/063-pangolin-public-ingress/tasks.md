@@ -23,7 +23,7 @@ Retrospective. Checked items were verified as described in
 - [x] Add the optional Gotify fallback callback overlay and verify the redirected
   path.
 - [x] Run strict changed-file validation.
-- [ ] Back up and restore-verify the live Pangolin `config/` directory (CR-001).
+- [x] Back up and restore-verify the live Pangolin `config/` directory (CR-001).
 - [ ] Push an image layer larger than 100 MB from outside the home network
   (CR-002).
 - [ ] Confirm real client addresses at the NetBird proxy (CR-003).
