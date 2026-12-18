@@ -162,7 +162,11 @@ Gitea webhook endpoint, `/gitea`. It publishes port 18081 only on the explicitly
 chosen `GOTIFY_EVENTS_BIND_IP`. Use a private VPN IPv4 address reachable from the
 Gitea host. Never use a wildcard, LAN-wide or public bind address. There is no
 Caddy route or IPv6 publication. Verify reachability from Gitea and rejection on
-other host addresses. Gitea authenticates every payload using HMAC-SHA256 with
+other host addresses. When the Gitea host reaches this host over a dedicated private link and
+falls back to a VPN, add `docker-compose.forge-fallback.yml` after the forge
+file. It publishes the same port on `GOTIFY_EVENTS_FALLBACK_BIND_IP` as well, so
+the webhook keeps working when traffic to the link address is redirected to the
+VPN address. Both addresses follow the same rules. Gitea authenticates every payload using HMAC-SHA256 with
 `GOTIFY_GITEA_SECRET`, a random secret of at least 32 characters. Unsigned,
 incorrectly signed and oversized requests are rejected. Request paths, headers,
 PR bodies, commit messages and CI logs are not logged or forwarded.
@@ -179,6 +183,9 @@ docker compose --env-file stack.env -f docker-compose.yml \
   -f docker-compose.events.yml -f docker-compose.forge.yml \
   up -d --no-deps gotify-events gotify-woodpecker
 ```
+
+Append `-f docker-compose.forge-fallback.yml` after the forge file to add the
+fallback address.
 
 Create exactly one active Gitea **system** webhook of type Gitea. Its URL is
 `http://PRIVATE_VPN_IPV4:18081/gitea`, content type JSON, with the same signing
