@@ -82,7 +82,7 @@ RUN python3 -c "import hashlib,urllib.request; data=urllib.request.urlopen('http
 FROM lscr.io/linuxserver/mylar3:latest@sha256:2aecfd36a677b596ff2ab41ffc508ee344ef04689828f1a385fcf2f9efe5ed71 AS pdf-runtime
 # hadolint ignore=DL3008
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends poppler-utils libarchive13=3.6.0-1ubuntu1.9 \
+    && apt-get install -y --no-install-recommends poppler-utils libarchive13=3.6.0-1ubuntu1.10 \
         libssl3=3.0.2-0ubuntu1.31 libffi8=3.4.2-4 libsqlite3-0=3.37.2-2ubuntu0.10 \
         zlib1g=1:1.2.11.dfsg-2ubuntu9.2 libbz2-1.0=1.0.8-5ubuntu0.1 \
         liblzma5=5.2.5-2ubuntu1.2 libzstd1=1.4.8+dfsg-3build1 \
