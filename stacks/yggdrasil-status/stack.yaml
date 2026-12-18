@@ -1,0 +1,60 @@
+name: yggdrasil-status
+default_port: 8787
+databases: []
+health:
+  endpoint: /webui/
+  internal_only: true
+monitoring:
+  prometheus: false
+  uptime_kuma:
+    external: true
+    internal: true
+  blackbox_exporter: true
+  grafana_dashboard: false
+shared_resources: []
+type: web_app
+category: infrastructure
+exposure:
+  behind_caddy: true
+  public_by_default: false
+  recommended_hostname: yggdrasil.yourdomain.com
+data_profile:
+  contains_pii: true
+  contains_logs_only: false
+  recommended_backup: true
+host_requirements:
+  needs_gpu: false
+  needs_privileged: false
+  uses_host_network: false
+links:
+  homepage: https://yggdrasil-network.github.io
+  docs: https://yggdrasil-network.github.io/admin.html
+  repo: https://github.com/yggdrasil-network/yggdrasil-go
+backup:
+  priority: high
+  schedule_hint: daily and before upgrades
+volumes:
+- name: yggdrasil_admin_socket
+  role: config
+  critical: true
+auth:
+  mode: external
+  sso_provider: operator-managed
+  access_policy: owner_only
+resources:
+  cpu_profile: small
+  memory_profile: small
+  storage_profile: small
+  gpu_profile: none
+placement:
+  preferred_node: null
+  colocation_group: null
+lifecycle:
+  status: stable
+  replacement_for: null
+  notes: Read-only status frontend; the native overlay router retains its TUN interface.
+runtime_security:
+  privileged_services: []
+  host_network_services: []
+  docker_socket_services: []
+  floating_image_services: []

@@ -1,0 +1,51 @@
+services:
+  reticulum:
+    image: ${RETICULUM_IMAGE:-homelab-local/reticulum:1.6.0-lxmf1.3.0}
+    build:
+      context: .
+    container_name: reticulum
+    restart: unless-stopped
+    init: true
+    user: 65534:65534
+    read_only: true
+    tmpfs:
+    - /tmp:rw,nosuid,nodev,size=64m
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    stop_grace_period: 60s
+    cpu_shares: 128
+    blkio_config:
+      weight: 100
+    mem_limit: 384m
+    pids_limit: 128
+    volumes:
+    - reticulum-data:/data
+    ports:
+    - 127.0.0.1:8788:8788
+    networks:
+    - p2p-services
+    logging:
+      driver: local
+      options:
+        max-size: 5m
+        max-file: '3'
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8788/api/status',timeout=10).read(1)
+      interval: 60s
+      timeout: 15s
+      start_period: 120s
+      retries: 3
+volumes:
+  reticulum-data:
+    name: reticulum-data
+    external: true
+networks:
+  p2p-services:
+    name: p2p-services
+    external: true

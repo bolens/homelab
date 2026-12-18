@@ -110,7 +110,7 @@
   {
     "name": "authentik – identity provider / SSO",
     "category": "Monitoring",
-    "summary": "authentik is an open-source identity provider and access management platform. It can act as an OIDC/OAuth2/SAML IdP for your other stacks (e.g. Outline, Grafana, Immich, Linkwarden) and integrates well with reverse proxies and Kubernetes/containers.",
+    "summary": "authentik provides OIDC, OAuth2 and SAML for self-hosted applications.",
     "url": "apps/authentik/"
   },
   {
@@ -390,6 +390,12 @@
     "url": "apps/flood/"
   },
   {
+    "name": "freenet",
+    "category": "Infrastructure",
+    "summary": "Persistent freenet node using the upstream image, pinned to an immutable Linux amd64 manifest. Select and verify a matching platform digest before deploying on another architecture.",
+    "url": "apps/freenet/"
+  },
+  {
     "name": "RSS reader (FreshRSS)",
     "category": "Utilities",
     "summary": "Self-hosted RSS feed aggregator: subscribe to feeds, categories, star articles, and use extensions. Feedly-like experience with no account limits.",
@@ -534,6 +540,24 @@
     "url": "apps/homepage/"
   },
   {
+    "name": "Hyphanet",
+    "category": "Infrastructure",
+    "summary": "Hyphanet 0.7.5 build 1507 with native FProxy; distinct from modern Freenet.",
+    "url": "apps/hyphanet/"
+  },
+  {
+    "name": "i2p",
+    "category": "Infrastructure",
+    "summary": "Persistent i2p node using the upstream image, pinned to an immutable Linux amd64 manifest. Select and verify a matching platform digest before deploying on another architecture.",
+    "url": "apps/i2p/"
+  },
+  {
+    "name": "i2pd",
+    "category": "Infrastructure",
+    "summary": "Persistent i2pd node using the upstream image, pinned to an immutable Linux amd64 manifest. Select and verify a matching platform digest before deploying on another architecture.",
+    "url": "apps/i2pd/"
+  },
+  {
     "name": "Immich",
     "category": "Media",
     "summary": "Self-hosted photo and video backup: upload from phones and the web, face detection, search, and albums.",
@@ -556,6 +580,12 @@
     "category": "Monitoring",
     "summary": "InfluxDB is an open-source time-series database optimized for storing metrics, events, and analytics data.",
     "url": "apps/influxdb/"
+  },
+  {
+    "name": "ipfs",
+    "category": "Infrastructure",
+    "summary": "Persistent ipfs node using the upstream image, pinned to an immutable Linux amd64 manifest. Select and verify a matching platform digest before deploying on another architecture.",
+    "url": "apps/ipfs/"
   },
   {
     "name": "IT Tools",
@@ -1134,6 +1164,12 @@
     "url": "apps/radarr/"
   },
   {
+    "name": "Radicle",
+    "category": "Infrastructure",
+    "summary": "Public allowlisted repositories only; private imports disabled pending upstream protocol fix.",
+    "url": "apps/radicle/"
+  },
+  {
     "name": "Bookshelf (Hardcover)",
     "category": "Media",
     "summary": "Bookshelf is a Readarr revival for managing ebook or audiobook collections with Usenet and torrents. This stack uses its Hardcover-backed image for higher-quality metadata.",
@@ -1174,6 +1210,12 @@
     "category": "Backup",
     "summary": "Automated backups using restic running on a schedule, typically targeting an S3-compatible object store such as the minio stack in this repo.",
     "url": "apps/restic/"
+  },
+  {
+    "name": "Reticulum",
+    "category": "Infrastructure",
+    "summary": "Reticulum routing and LXMF propagation with a read-only status page.",
+    "url": "apps/reticulum/"
   },
   {
     "name": "RomM",
@@ -1452,6 +1494,12 @@
     "url": "apps/vector/"
   },
   {
+    "name": "Veilid",
+    "category": "Infrastructure",
+    "summary": "Veilid headless node with a fixed read-only status page.",
+    "url": "apps/veilid/"
+  },
+  {
     "name": "Vikunja – tasks and lists",
     "category": "Utilities",
     "summary": "Vikunja is a self-hosted task and project manager (lists, kanban, Gantt, CalDAV). This stack runs Vikunja with SQLite behind Caddy. No host ports; access via Caddy.",
@@ -1504,6 +1552,12 @@
     "category": "Developer tools",
     "summary": "Woodpecker CI is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server and agent with Postgres, designed to integrate with your gitea stack as the Git provider.",
     "url": "apps/woodpecker-ci/"
+  },
+  {
+    "name": "Yggdrasil status",
+    "category": "Infrastructure",
+    "summary": "A small read-only web view for an existing native Yggdrasil router. The router remains native because it provides the host TUN interface and routes. Moving that router to Docker would require host networking, /dev/net/tun and NETADMIN, with little isolation benefit.",
+    "url": "apps/yggdrasil-status/"
   },
   {
     "name": "YOURLS (Your Own URL Shortener)",

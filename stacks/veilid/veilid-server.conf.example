@@ -1,0 +1,29 @@
+---
+daemon:
+  enabled: false
+client_api:
+  network_enabled: true
+  listen_address: '127.0.0.1:5959'
+  ipc_enabled: false
+logging:
+  system:
+    enabled: false
+  terminal:
+    enabled: true
+    level: warn
+core:
+  protected_store:
+    directory: /data/protected_store
+    always_use_insecure_storage: true
+  table_store:
+    directory: /data/table_store
+  block_store:
+    directory: /data/block_store
+  network:
+    protocol:
+      udp:
+        listen_address: ':5150'
+      tcp:
+        listen_address: ':5150'
+      ws:
+        listen_address: ':5150'
