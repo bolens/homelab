@@ -53,3 +53,23 @@ Ensure the stack is on `ingress-public` so Caddy can reach `convertx:3000`.
 
 From this directory: `docker compose up -d`.
 In Portainer: Stacks → Add stack → paste the compose and set `JWT_SECRET` (and optional vars) in **Environment**.
+
+## Optional Infisical pilot
+
+See the [one-app pilot](../infisical/PILOT.md) for a staged, read-only fetch of
+`JWT_SECRET`. Opt in with `docker-compose.infisical.yml` after creating the private
+`infisical.env` file. Requires Docker Compose 2.30 or later for raw env-file values.
+Preparation and ordinary startup do not contact Infisical.
+
+```bash
+docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.infisical.yml config --quiet
+# After backup/restore verification and effective-environment comparison:
+docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.infisical.yml up -d --no-deps --pull never convertx
+```
+
+Keep using both Compose files after adoption. A regular startup without the override
+uses the original `stack.env` value. An explicit `environment: JWT_SECRET` also takes
+precedence over the fetched file and must be removed from a managed deployment
+before adoption. Preserve the existing secret during the pilot to retain sessions.
+The raw secret file is plaintext, mode 0600, and remains available during an
+Infisical outage. Updating the file alone does not change a running container.

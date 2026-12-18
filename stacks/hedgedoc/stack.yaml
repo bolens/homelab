@@ -1,5 +1,5 @@
 name: hedgedoc
-default_port: null
+default_port: 3000
 databases:
 - postgres
 health:
@@ -30,7 +30,7 @@ host_requirements:
 links:
   homepage: https://hedgedoc.org/
   docs: https://docs.hedgedoc.org/
-  repo: null
+  repo: https://github.com/hedgedoc/hedgedoc
 backup:
   priority: high
   schedule_hint: weekly

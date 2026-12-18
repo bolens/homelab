@@ -1,0 +1,16 @@
+# Optional internal SMTP TLS trust. See README before opting in.
+# Map the certificate's DNS identity to the relay only inside this container.
+services:
+  infisical:
+    environment:
+      SMTP_HOST: ${SMTP_CERT_HOST:?Set the relay certificate DNS name}
+      NODE_EXTRA_CA_CERTS: /run/smtp-ca/relay.crt
+    extra_hosts:
+      - "${SMTP_CERT_HOST:?Set the relay certificate DNS name}:${SMTP_RELAY_ADDRESS:?Set the current relay address}"
+    volumes:
+      - type: bind
+        source: ${SMTP_CA_CERT_PATH:?Set an absolute path to the verified relay certificate}
+        target: /run/smtp-ca/relay.crt
+        read_only: true
+        bind:
+          create_host_path: false

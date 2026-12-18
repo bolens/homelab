@@ -36,7 +36,7 @@ docker compose --env-file stack.env restart seerr
    ```bash
    docker compose --env-file stack.env up -d
    ```
-5. Open the app via Caddy and complete the setup wizard. Prefer public HTTPS or Tailscale URLs for media and *arr integrations; attach a dedicated media-service network if internal Docker names are required.
+5. Open the app via Caddy and complete the setup wizard. The shared `media-automation` network lets Seerr reach local *arr backends and trusted dashboards such as Homarr reach `http://seerr:5055`. Use public HTTPS or Tailscale URLs across hosts unless you have an explicit service relay. Playback servers need their own shared media-service network if you use their Docker names.
    - Jellyfin: `http://jellyfin:8096`
    - Plex: `http://plex:32400` (see Plex stack docs for token/claim)
    - Radarr: `http://radarr:7878`
@@ -49,7 +49,7 @@ docker compose --env-file stack.env restart seerr
 | Item | Details |
 |------|---------|
 | **Access** | Via Caddy only (no host ports; reverse-proxy to `seerr:5055`) |
-| **Network** | `ingress-public` for Caddy; `mail-clients` for SMTP; `media-automation` for Sonarr/Radarr |
+| **Network** | `ingress-public` for Caddy; `mail-clients` for SMTP; `media-automation` for trusted request/automation clients and *arr backends |
 | **Image** | `ghcr.io/seerr-team/seerr:v3.5.1`, pinned by digest in `docker-compose.yml` |
 | **Storage** | `SEERR_CONFIG_PATH` (default `${HOME}/.config/seerr`) → `/app/config` (SQLite by default; see [database options](https://docs.seerr.dev/extending-seerr/database-config)) |
 | **Process user** | Runs as UID **1000** (`node`). If you bind-mount config instead of the named volume, `chown -R 1000:1000` that path. |
@@ -165,3 +165,21 @@ compare original records again. If verification fails, stop the target, restore
 the original ingress and resume the verified source. Remove only temporary
 copies created for the migration after successful verification. Do not delete
 unrelated backups, source data or shared networks.
+
+## Outbound email verification
+
+Configure outbound email in Seerr's notification settings. Use a verified SMTP
+sender and keep certificate verification enabled. For an external provider, port
+465 uses implicit TLS; port 587 uses STARTTLS. The internal Postfix relay is
+available on `mail-clients`; choose its configured submission port and TLS policy
+explicitly. Do not copy a different application's TLS flags without checking
+which transport it uses.
+
+Save the settings and send one native test to the existing administrator's email
+address. Confirm actual inbox delivery as well as the application's success
+response. Preserve other notification agents and user preferences.
+
+Back up the full config directory and verify SQLite before operational changes.
+On normal startup, Seerr's config migrator can rewrite `settings.old.json` with
+the same bytes, advancing its modification time. Check its contents and remaining
+metadata rather than treating that timestamp alone as lost configuration.

@@ -13,7 +13,7 @@ services:
     environment:
       - POSTGRES_DB=${PG_DB:-authentik}
       - POSTGRES_USER=${PG_USER:-authentik}
-      - POSTGRES_PASSWORD=${PG_PASS}
+      - POSTGRES_PASSWORD=${PG_PASS:?Set PG_PASS}
       - PGDATA=/var/lib/postgresql/data
     volumes:
       - authentik_pg18_data:/var/lib/postgresql/data
@@ -27,25 +27,10 @@ services:
       start_period: 30s
       start_interval: 5s
 
-  redis:
-    labels:
-      logging: "true"
-    image: redis:alpine
-    container_name: authentik-redis
-    restart: unless-stopped
-    cpus: 0.5
-    mem_limit: 512m
-    memswap_limit: 768m
-    pids_limit: 256
-    cpu_shares: 256
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
-    networks:
-      - authentik
-
   server:
     labels:
       logging: "true"
-    image: ghcr.io/goauthentik/server:latest@sha256:36233579415aa2e2e52a6b0c45736cb871fe71460bfe0cf95d83f67528fb1182
+    image: ghcr.io/goauthentik/server:2026.8.5@sha256:602227a86455d6772e3d16b7d852713c4f864f40df5df894abd1285bb53979a5
     container_name: authentik-server
     restart: unless-stopped
     cpus: 2.0
@@ -54,20 +39,20 @@ services:
     pids_limit: 512
     cpu_shares: 384
     command: ["server"]
+    shm_size: 512m
     env_file:
       - stack.env
     environment:
       - AUTHENTIK_POSTGRESQL__NAME=${PG_DB:-authentik}
       - AUTHENTIK_POSTGRESQL__USER=${PG_USER:-authentik}
-      - AUTHENTIK_POSTGRESQL__PASSWORD=${PG_PASS}
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${PG_PASS:?Set PG_PASS}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?Set AUTHENTIK_SECRET_KEY}
       - TZ=${TZ:-America/Denver}
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_started
     volumes:
-      - authentik_media:/media
+      - authentik_data:/data
       - authentik_templates:/templates
     networks:
       - authentik
@@ -77,7 +62,7 @@ services:
   worker:
     labels:
       logging: "true"
-    image: ghcr.io/goauthentik/server:latest@sha256:36233579415aa2e2e52a6b0c45736cb871fe71460bfe0cf95d83f67528fb1182
+    image: ghcr.io/goauthentik/server:2026.8.5@sha256:602227a86455d6772e3d16b7d852713c4f864f40df5df894abd1285bb53979a5
     container_name: authentik-worker
     restart: unless-stopped
     cpus: 2.0
@@ -86,21 +71,21 @@ services:
     pids_limit: 512
     cpu_shares: 256
     command: ["worker"]
+    shm_size: 512m
     env_file:
       - stack.env
     environment:
       - AUTHENTIK_POSTGRESQL__NAME=${PG_DB:-authentik}
       - AUTHENTIK_POSTGRESQL__USER=${PG_USER:-authentik}
-      - AUTHENTIK_POSTGRESQL__PASSWORD=${PG_PASS}
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${PG_PASS:?Set PG_PASS}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY:?Set AUTHENTIK_SECRET_KEY}
       - TZ=${TZ:-America/Denver}
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_started
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - authentik_media:/media
+      - authentik_data:/data
       - authentik_templates:/templates
     networks:
       - authentik
@@ -118,5 +103,5 @@ networks:
 
 volumes:
   authentik_pg18_data:
-  authentik_media:
+  authentik_data:
   authentik_templates:
