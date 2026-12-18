@@ -1,0 +1,18 @@
+services:
+  mealie:
+    env_file:
+      - path: ${MEALIE_SECRETS_DIR:?Stage the private Mealie cache first}/oauth.env
+        format: raw
+    volumes:
+      - type: bind
+        source: ${MEALIE_SECRETS_DIR:?Stage the private Mealie cache first}/.secret
+        target: /app/data/.secret
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MEALIE_SECRETS_DIR:?Stage the private Mealie cache first}/.session_secret
+        target: /app/data/.session_secret
+        read_only: true
+        bind:
+          create_host_path: false

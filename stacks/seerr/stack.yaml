@@ -11,7 +11,10 @@ monitoring:
     internal: true
   blackbox_exporter: true
   grafana_dashboard: false
-shared_resources: []
+shared_resources:
+- ingress-public
+- mail-clients
+- media-automation
 type: web_app
 category: media
 exposure:

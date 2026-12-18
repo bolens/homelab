@@ -1,3 +1,5 @@
+# Whole-site proxy includes /files and OIDC endpoints; do not restrict to the old /media path.
+# Verify this direct Caddy network is in AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS.
 # authentik — split-horizon + public TLS: authentik.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
 
 authentik.home, authentik.local {

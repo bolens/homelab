@@ -2,7 +2,7 @@ services:
   infisical:
     labels:
       logging: "true"
-    image: infisical/infisical:latest@sha256:373b80fd9fc34e813b569c5150968e0f30af691d8106855a33805cfbf321698b
+    image: ${INFISICAL_IMAGE:-infisical/infisical:latest@sha256:373b80fd9fc34e813b569c5150968e0f30af691d8106855a33805cfbf321698b}
     container_name: infisical
     restart: unless-stopped
     cpus: 2.0
@@ -18,6 +18,20 @@ services:
     # No host port: access via Caddy on ingress-sensitive.
     env_file:
       - stack.env
+    # --env-file supplies interpolation; env_file also passes optional app settings.
+    environment:
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+      DB_CONNECTION_URI: ${DB_CONNECTION_URI:?Set DB_CONNECTION_URI}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      SITE_URL: ${SITE_URL:?Set SITE_URL}
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/status').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     networks:
       - infisical
       - ingress-sensitive
@@ -34,8 +48,7 @@ services:
     memswap_limit: 768m
     pids_limit: 256
     cpu_shares: 256
-    environment:
-      - ALLOW_EMPTY_PASSWORD=yes
+    # Redis is reachable only on the dedicated stack network.
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 30s
@@ -59,16 +72,18 @@ services:
     memswap_limit: 3g
     pids_limit: 512
     cpu_shares: 384
-    env_file:
-      - stack.env
+    # Do not give PostgreSQL the app encryption/signing keys or SMTP credentials.
     environment:
+      POSTGRES_USER: ${POSTGRES_USER:-infisical}
+      POSTGRES_DB: ${POSTGRES_DB:-infisical}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       PGDATA: /var/lib/postgresql/data
     volumes:
       - infisical_pg18_data:/var/lib/postgresql/data
     networks:
       - infisical
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-infisical} -d ${POSTGRES_DB:-infisical}"]
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 30s
       timeout: 10s
       retries: 10

@@ -87,4 +87,12 @@ Installation validation alone does not establish feature completion.
 
 - [Additional P2P services](062-p2p-network-additions/spec.md): [plan](062-p2p-network-additions/plan.md), [tasks](062-p2p-network-additions/tasks.md), [evidence](062-p2p-network-additions/evidence.md).
 
-- [Pangolin public ingress after the Tailscale retirement](063-pangolin-public-ingress/spec.md): retrospective baseline with [plan](063-pangolin-public-ingress/plan.md), [tasks](063-pangolin-public-ingress/tasks.md), [evidence](063-pangolin-public-ingress/evidence.md). An Audiobookshelf delivery to the repointed callback remains unobserved.
+- [Infisical one-app pilot](063-infisical-pilot/spec.md): [plan](063-infisical-pilot/plan.md), [tasks](063-infisical-pilot/tasks.md), [validation](063-infisical-pilot/validation.md). The ConvertX live pilot remains open.
+
+- [Private Infisical SSO image](064-infisical-private-sso/spec.md): [plan](064-infisical-private-sso/plan.md), [tasks](064-infisical-private-sso/tasks.md). Deployed; provider review and cleanup remain.
+
+- [Identity stack upgrades](065-identity-stack-upgrades/spec.md): [plan](065-identity-stack-upgrades/plan.md), [tasks](065-identity-stack-upgrades/tasks.md). Authentik and Infisical upgraded live; cleanup remains.
+
+- [Mealie and Linkding SSO and secrets](066-app-sso-secrets/spec.md): [plan](066-app-sso-secrets/plan.md), [tasks](066-app-sso-secrets/tasks.md), [acceptance](066-app-sso-secrets/acceptance.md). Deployed; one household-member login check is deferred.
+
+- [Pangolin public ingress after the Tailscale retirement](067-pangolin-public-ingress/spec.md): retrospective baseline with [plan](067-pangolin-public-ingress/plan.md), [tasks](067-pangolin-public-ingress/tasks.md), [evidence](067-pangolin-public-ingress/evidence.md). An Audiobookshelf delivery to the repointed callback remains unobserved.
