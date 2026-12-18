@@ -142,6 +142,79 @@ class ComposeInputGuardTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(report["projects"][0]["owner_hash"], "drift")
 
+    def bind_args(self, fstab_points=(), mounted=()):
+        fstab = self.root / "fstab"
+        fstab.write_text("".join(f"share:/x {p} nfs defaults 0 0\n" for p in fstab_points))
+        mountinfo = self.root / "mountinfo"
+        mountinfo.write_text("".join(f"1 2 0:1 / {p} rw - nfs share:/x rw\n" for p in mounted))
+        return ("--fstab", str(fstab), "--mountinfo", str(mountinfo))
+
+    @staticmethod
+    def bind(source, target="/app/secret"):
+        return {"Type": "bind", "Source": str(source), "Destination": target}
+
+    def test_present_bind_source_passes(self):
+        app = container("a", "app", "web", str(self.present), mounts=[self.bind(self.present)])
+        code, report, _ = self.run_guard([app], *self.bind_args())
+        self.assertEqual(code, 0, report)
+        self.assertNotIn("binds", report["projects"][0])
+
+    def test_missing_bind_source_fails_even_with_owner(self):
+        owner = self.arcane_data / "projects" / "app"
+        owner.mkdir()
+        (owner / "compose.yaml").write_text("services: {}\n")
+        gone = self.root / "op-20261106" / ".secret"
+        stale = container("a", "app", "web", str(self.root / "old.json"), mounts=[self.bind(gone)])
+        code, report, _ = self.run_guard([self.arcane_manager(), stale], *self.bind_args())
+        self.assertEqual(code, 1)
+        entry = [p for p in report["projects"] if p["project"] == "app"][0]
+        self.assertEqual(entry["binds"], [{"source": str(gone), "target": "/app/secret", "status": "missing"}])
+
+    def test_missing_source_under_unmounted_share_is_reported_as_unmounted(self):
+        share = self.root / "nas"
+        share.mkdir()
+        media = share / "media" / "library"
+        app = container("a", "app", "web", str(self.present), mounts=[self.bind(media, "/data")])
+        code, report, _ = self.run_guard([app], *self.bind_args(fstab_points=[share]))
+        self.assertEqual(code, 1)
+        self.assertEqual(report["projects"][0]["binds"][0]["status"], "unmounted")
+        code, report, _ = self.run_guard([app], *self.bind_args(fstab_points=[share], mounted=[share]))
+        self.assertEqual(report["projects"][0]["binds"][0]["status"], "missing")
+
+    def test_dated_operation_folders_warn_and_fail_only_when_strict(self):
+        dated = self.root / "infisical-rollout-20261106"
+        dated.mkdir()
+        (dated / "app.env").write_text("A=1\n")
+        (dated / ".secret").write_text("x")
+        app = container("a", "app", "web", str(self.present), env_files=str(dated / "app.env"),
+                        mounts=[self.bind(dated / ".secret")])
+        code, report, _ = self.run_guard([app], *self.bind_args())
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["warnings"], 1)
+        self.assertEqual({d["kind"] for d in report["projects"][0]["dated"]}, {"env", "bind"})
+        code, report, _ = self.run_guard([app], "--strict", *self.bind_args())
+        self.assertEqual(code, 1)
+
+    def test_owned_project_stale_labels_are_not_dated_warnings(self):
+        owner = self.arcane_data / "projects" / "app"
+        owner.mkdir()
+        (owner / "compose.yaml").write_text("services: {}\n")
+        dated = self.root / "old-20261106"
+        dated.mkdir()
+        (dated / "compose.json").write_text("{}")
+        (self.root / "old-20261106" / "x.yml").write_text("")
+        stale = container("a", "app", "web", f"{dated / 'compose.json'},{self.root / 'gone.yml'}")
+        code, report, _ = self.run_guard([self.arcane_manager(), stale], *self.bind_args())
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["warnings"], 0)
+        current = container("a", "app", "web", str(dated / "compose.json"))
+        code, report, _ = self.run_guard([self.arcane_manager(), current], *self.bind_args())
+        self.assertEqual(report["warnings"], 0, report)
+
+    def test_skip_binds_checks_only_compose_inputs(self):
+        app = container("a", "app", "web", str(self.present), mounts=[self.bind(self.root / "gone")])
+        self.assertEqual(self.run_guard([app], "--skip-binds")[0], 0)
+
     def test_ignore_skips_project(self):
         missing = str(self.root / "gone.yml")
         code, report, _ = self.run_guard([container("a", "minio", "minio", missing)], "--ignore", "minio")

@@ -20,6 +20,20 @@ that owner file with `docker compose config --hash` and requires every
 container's `com.docker.compose.config-hash` to match, so a later recreate
 through the owner is a no-op.
 
+Bind-mount sources are checked too: a running container keeps its old mount,
+but the next recreate would make Docker create an empty directory in place of a
+deleted file. A missing source under a mount point listed in `/etc/fstab` that
+is not currently mounted is reported as `unmounted` instead of `missing`: the
+remote share is down, the files may be fine, and nobody should create the path.
+An owner directory does not cover missing bind sources, because the owner file
+names the same paths. Use `--skip-binds` to check only Compose inputs.
+
+Inputs that still exist but live in a dated operation folder (a path component
+ending in `-YYYYMMDD`) are listed as warnings: the next cleanup of that folder
+breaks the recreate. They do not change the exit status unless `--strict` is
+given. Labels of a project that has an owner directory are not warned about,
+because the owner file replaces them; bind sources always are.
+
 Run it with permission to read private project folders (root on a host whose
 Arcane projects are 0700). Unreadable paths are reported separately from
 missing ones. Only `--verify-hash` reads file contents, through Compose, and
@@ -34,6 +48,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -47,6 +62,8 @@ AUTO_MAP_DESTINATION = "/app/data"
 AUTO_MAP_IMAGE = "arcane"  # matches ghcr.io/getarcaneapp/manager and arcane images
 
 
+DATED_FOLDER = re.compile(r"/[^/]*-20\d{6}(?:[-/][^/]*)?/")
+
 OWNER_FILES = ("compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml")
 
 
@@ -56,6 +73,7 @@ class Project:
     states: set[str] = field(default_factory=set)
     inputs: dict[str, str] = field(default_factory=dict)  # recorded path -> kind
     hashes: dict[str, str] = field(default_factory=dict)  # container name -> config hash
+    binds: dict[str, str] = field(default_factory=dict)  # host source -> container destination
 
 
 def run_docker(docker: list[str], args: list[str]) -> str:
@@ -107,7 +125,45 @@ def collect(containers: list[dict]) -> dict[str, Project]:
         for label, kind in ((CONFIG_LABEL, "config"), (ENV_LABEL, "env")):
             for path in filter(None, (labels.get(label) or "").split(",")):
                 project.inputs.setdefault(path, kind)
+        for mount in container.get("Mounts") or []:
+            if mount.get("Type") == "bind" and mount.get("Source"):
+                project.binds.setdefault(mount["Source"], mount.get("Destination", ""))
     return projects
+
+
+def unescape_mount(field_: str) -> str:
+    return field_.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\")
+
+
+def read_mounted(mountinfo: str) -> set[str]:
+    try:
+        with open(mountinfo, encoding="utf-8") as handle:
+            return {unescape_mount(line.split()[4]) for line in handle if len(line.split()) > 4}
+    except OSError:
+        return set()
+
+
+def read_fstab(fstab: str) -> set[str]:
+    points: set[str] = set()
+    try:
+        with open(fstab, encoding="utf-8") as handle:
+            for line in handle:
+                fields = line.split()
+                if len(fields) >= 2 and not fields[0].startswith("#") and fields[1].startswith("/"):
+                    points.add(unescape_mount(fields[1]).rstrip("/") or "/")
+    except OSError:
+        pass
+    return points
+
+
+def bind_status(path: str, expected: set[str], mounted: set[str]) -> str:
+    status = path_status(path)
+    if status != "missing":
+        return status
+    under = [point for point in expected if point != "/" and (path == point or path.startswith(point + "/"))]
+    if under and max(under, key=len) not in mounted:
+        return "unmounted"
+    return "missing"
 
 
 def host_path(path: str, maps: list[tuple[str, str]]) -> str:
@@ -166,6 +222,7 @@ def build_report(
     ignore: set[str],
     owner_roots: list[str] | None = None,
     verify=None,
+    bind_check=None,
 ) -> list[dict]:
     report = []
     for name in sorted(projects):
@@ -196,6 +253,26 @@ def build_report(
                 item["owner"] = owner
                 item["owner_hash"] = verify(project, owner) if verify else "unchecked"
                 item["ok"] = item["owner_hash"] in ("ok", "unchecked")
+        has_owner = "owner" in item or find_owner(name, owner_roots or []) is not None
+        dated = [] if has_owner else [
+            {"kind": e["kind"], "path": e["host"]} for e in entries
+            if e["status"] == "ok" and DATED_FOLDER.search(e["host"])
+        ]
+        dated += [
+            {"kind": "bind", "path": source} for source in sorted(project.binds)
+            if DATED_FOLDER.search(source) and path_status(source) == "ok"
+        ] if bind_check else []
+        if dated:
+            item["dated"] = dated
+        if bind_check:
+            binds = [
+                {"source": source, "target": target, "status": bind_check(source)}
+                for source, target in sorted(project.binds.items())
+            ]
+            bad = [b for b in binds if b["status"] != "ok"]
+            if bad:
+                item["binds"] = bad
+                item["ok"] = False
         report.append(item)
     return report
 
@@ -233,6 +310,10 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="require an owner's rendered config hashes to match its containers",
     )
+    parser.add_argument("--strict", action="store_true", help="fail on inputs kept in dated operation folders")
+    parser.add_argument("--skip-binds", action="store_true", help="do not check bind-mount sources")
+    parser.add_argument("--mountinfo", default="/proc/self/mountinfo", help=argparse.SUPPRESS)
+    parser.add_argument("--fstab", default="/etc/fstab", help=argparse.SUPPRESS)
     parser.add_argument("--ignore", action="append", default=[], help="project to skip; repeatable")
     parser.add_argument("--json", action="store_true", help="print a JSON report")
     parser.add_argument("--verbose", action="store_true", help="also list healthy projects")
@@ -255,20 +336,33 @@ def main(argv: list[str] | None = None) -> int:
         )
     docker = args.docker.split()
     verify = (lambda project, owner: verify_owner(docker, project, owner)) if args.verify_hash else None
-    report = build_report(collect(containers), maps, set(args.ignore), owner_roots, verify)
+    bind_check = None
+    if not args.skip_binds:
+        expected, mounted = read_fstab(args.fstab), read_mounted(args.mountinfo)
+        bind_check = lambda source: bind_status(source, expected, mounted)  # noqa: E731
+    report = build_report(collect(containers), maps, set(args.ignore), owner_roots, verify, bind_check)
     problems = sum(not item["ok"] for item in report)
+    warnings = sum(bool(item.get("dated")) for item in report)
+    if args.strict:
+        problems = sum(not item["ok"] or bool(item.get("dated")) for item in report)
 
     if args.json:
-        json.dump({"maps": maps, "projects": report, "problems": problems}, sys.stdout, indent=2)
+        json.dump({"maps": maps, "projects": report, "problems": problems, "warnings": warnings}, sys.stdout, indent=2)
         print()
     else:
         for item in report:
-            if item["ok"] and not args.verbose:
+            if item["ok"] and not item.get("dated") and not args.verbose:
                 continue
             if "owner" in item:
                 label = f"owned by {item['owner']} (hash {item['owner_hash']})"
+            elif item["ok"]:
+                label = "ok"
             else:
-                label = "ok" if item["ok"] else "MISSING INPUTS"
+                label = "MISSING INPUTS" if any(e["status"] != "ok" for e in item["inputs"]) else "inputs ok"
+            if item.get("binds"):
+                label += "; MISSING BIND SOURCES"
+            if item.get("dated"):
+                label += "; inputs in dated operation folders"
             print(f"{item['project']} [{','.join(item['states'])}]: {label}")
             for entry in item["inputs"]:
                 if (entry["status"] == "ok" or "owner" in item) and not args.verbose:
@@ -277,10 +371,14 @@ def main(argv: list[str] | None = None) -> int:
                 if entry["host"] != entry["recorded"]:
                     shown += f" -> {entry['host']}"
                 print(f"  {entry['status']:<10} {entry['kind']:<6} {shown}")
+            for bind in item.get("binds", []):
+                print(f"  {bind['status']:<10} bind   {bind['source']} -> {bind['target']}")
+            for entry in item.get("dated", []):
+                print(f"  {'dated':<10} {entry['kind']:<6} {entry['path']}")
         owned = sum("owner" in item and item["ok"] for item in report)
         print(
             f"{problems} of {len(report)} Compose projects cannot be recreated from recorded inputs or an owner"
-            f" ({owned} owned with stale labels)."
+            f" ({owned} owned with stale labels); {warnings} keep inputs in dated operation folders."
         )
     return 1 if problems else 0
 

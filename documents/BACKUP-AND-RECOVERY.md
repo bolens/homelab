@@ -121,6 +121,15 @@ standalone owners) renders the same per-service config hashes as the running
 containers. Rebuild an uncovered project in its owner before deleting the
 folder, as in the [Arcane runtime-cache guidance](../stacks/arcane/README.md).
 
+The guard also checks bind-mount sources, because an owner file names the same
+paths: a deleted secret file there makes the next recreate mount an empty
+directory instead. It reports a missing source under an unmounted `/etc/fstab`
+share as `unmounted`; restore the share rather than creating the path. Inputs
+that still exist inside a dated operation folder (`*-YYYYMMDD`) are listed as
+warnings, since that folder's cleanup would break them; `--strict` makes them
+fail. Move such caches to a durable private path or into the owner project
+before the cleanup.
+
 Restic snapshot retention and pruning remain with the existing backup owner and
 its configured policy. Cleaning task artifacts does not authorize manually
 forgetting encrypted recovery points. Record removed paths and reclaimed space,
