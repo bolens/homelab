@@ -7,8 +7,9 @@ import ast
 import hashlib
 from pathlib import Path
 
-EXPECTED={'admission': '8affc2931fe8dc624bad587b282b3000b64d2bf670e9927d0392344366713816', 'archive_action': 'a690bf07d5231faf4e65c0c052e233f9ba2c0bc1f43d7e4d936a60eaf90f33e7', 'archive_adapter': 'f60c0c41d1d6087cfe3dd991ce0ea5c1a732c31d76c80ab7e083634077016e2d', 'backup_action': '52cb01196ee8fbd2a876b0df2642f1064d95ab26f8f1d619b46753bab552726d', 'parent': '30184a931e584f78364817d8a60007f334238af8a388b9d193455608f575473b', 'producer': 'c89d78830241027e6f220323bc1a625d75b00e948a7df09ce2497498b2912417', 'projection': '878a8f48089a468e424a1ceb7152bb7ed905c80305efa13d3967fd6e1dcdc224', 'worker_vectors': '3fa569e80a8812de545ef71c31ea81f12518fb31454a5249f2605d099dd310d2', 'reader_backup': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'backup_primitives': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'reader_schema': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'native_scope': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770', 'native_probe': '41f5f3bec73769f2ca782f3759fd52323e68f3f0270a0032a6745e4e65ff8861'}
-EXPECTED_NFS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': '7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_negative_nfs_active_parent.py': '04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61', 'comic_nfs_factual_successor.py': 'fb941ca03e9a7b2df23fa70d51ca1c98a4d2cfa3e20f58a66ba46cf333e9cfb5'}
+EXPECTED={'admission': '8affc2931fe8dc624bad587b282b3000b64d2bf670e9927d0392344366713816', 'archive_action': '4f7f3bbcc8c43b334d84ec3b6c2472a79ef8f201143c9226dea57aa95639b3a5', 'archive_adapter': 'ce843bc7bdc5124edc34ab47da4ba311ea7a22bbbf0592f5098d7eec369c3f62', 'backup_action': 'c2820bdc4c589a701514b5a439d9093b68239e6f92b899a8e01bfb5a7e91ff9a', 'parent': '8301cc4cea47430779153f751512bfb427d5ccfc6574d0e60d28d4b845de276e', 'producer': 'f8c05f0bc154e1991c9328bb22dd759b1e1f39f6f2c57600e92fdbbc7c30ec14', 'projection': '878a8f48089a468e424a1ceb7152bb7ed905c80305efa13d3967fd6e1dcdc224', 'worker_vectors': '3fa569e80a8812de545ef71c31ea81f12518fb31454a5249f2605d099dd310d2', 'reader_backup': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'backup_primitives': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'reader_schema': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'native_scope': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770', 'native_probe': '41f5f3bec73769f2ca782f3759fd52323e68f3f0270a0032a6745e4e65ff8861'}
+# Host-only Root helpers (NFS lease/engine and app-only Restic), installed beside the Parent.
+EXPECTED_HOST={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': '7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_negative_nfs_active_parent.py': '04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61', 'comic_nfs_factual_successor.py': 'fb941ca03e9a7b2df23fa70d51ca1c98a4d2cfa3e20f58a66ba46cf333e9cfb5', 'comic_archive_appdata_profile.py': 'e2e76c0f5f0671ec540f9eb15b27b5bc38f25ba8d32a5810111fb42989f823b6', 'comic_retained_pack_backup.py': '8e89ad2d30f06374382070f3bd78fdcd2f108865d2db921fe4116cbd4b51148a', 'comic_appdata_restic_primitives.py': 'e485905718d52e232b49c3cf45b11e6634df2dce6c72528969b1046537ddffa6', 'comic_reader_restore_projection.py': 'a04f811798b22b495ee4296ed5d09c59cc697ebd40b015904657d432c0898c87', 'comic_archive_appdata_observation.py': '9ec6b984fe27b1331c9889a16430f1ae6c66acad7104b155c3449f43f61d6959'}
 WORKER_OBSERVER_SOURCE_SHA = '9ec29a5b08dc83bb4097fd2a8fcffd6a19b43f1ece97a52eb629e1e0ad1cad19'
 CHILD_OPERATION = Path('/_operation')
 BASE_SOURCE_MANIFEST_SHA='416df080cda2c0b2c1fe2707229ac13f45955c06505c3df23bfeee976684e568'
@@ -122,13 +123,13 @@ def build(sources, parent_original_path, *, worker_observation=None, worker_imag
     artifacts={'comic_reader_lifecycle_parent.py':parent,'comic_child_control_projection.py':sources['projection'],'publication_reader_admission.py':admission,'comic_archive_repair_action.py':sources['archive_action'],'comic_archive_backup_action.py':sources['backup_action'],'comic_archive_proof_producer.py':sources['producer'],'comic_archive_evidence_adapter.py':sources['archive_adapter'],'comic_archive_worker_vectors.py':sources['worker_vectors'],'INSTALL-CONFIG.json':install_config_bytes(config),**{name:sources[role] for role,name in {'reader_backup':'comic_reader_backup.py','backup_primitives':'comic_reader_backup_primitives.py','reader_schema':'comic_reader_schema.py','native_scope':'publication_native_configured_scope.py','native_probe':'comic_native_process_probe.py'}.items()}}
     return artifacts,dict(parent_sha256=parent_sha,child_parent_source=child_parent,base_sources=dict(EXPECTED),effective_sources={name:sha(raw) for name,raw in artifacts.items()},installation_authority=False,lifecycle_authority=False,base_image_parity=False)
 
-def build_nfs(sources):
-    """Finite host-only helpers; no SDK/cohort or installed-admission grant."""
-    need(type(sources) is dict and set(sources)==set(EXPECTED_NFS),'configured-nfs-exact-source-roles')
-    for name,raw in sources.items():need(type(raw) is bytes and sha(raw)==EXPECTED_NFS[name],'configured-nfs-reviewed-source-pin')
+def build_host(sources):
+    """Finite host-only NFS and Restic helpers; no SDK/cohort or installed-admission grant."""
+    need(type(sources) is dict and set(sources)==set(EXPECTED_HOST),'configured-host-exact-source-roles')
+    for name,raw in sources.items():need(type(raw) is bytes and sha(raw)==EXPECTED_HOST[name],'configured-host-reviewed-source-pin')
     return dict(sources)
 
-def install(source_paths, output, *, sdk_ref=None, base_manifest_path=None, nfs_source_paths=None, worker_observation=None):
+def install(source_paths, output, *, sdk_ref=None, base_manifest_path=None, host_source_paths=None, worker_observation=None):
     """Create one exclusive root-private configured artifact set; never deploy.
 
     Root caller supplies reviewed public source paths, not digests or code edits.
@@ -146,16 +147,16 @@ def install(source_paths, output, *, sdk_ref=None, base_manifest_path=None, nfs_
     worker_tape=None if worker_observation is None else json.dumps(worker_observation,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)
     worker_observation=None if worker_tape is None else worker_profile(json.loads(worker_tape))
     original_paths=source_paths;original_sdk=sdk_ref
-    original_nfs=nfs_source_paths
-    need(nfs_source_paths is None or type(nfs_source_paths) is dict and set(nfs_source_paths)==set(EXPECTED_NFS),'configured-install-exact-nfs-roles')
-    nfs_tape=None if nfs_source_paths is None else tuple(sorted(nfs_source_paths.items()))
-    if nfs_tape is not None:need(all(type(k) is str and type(v) is str for k,v in nfs_tape),'configured-install-nfs-path-types')
+    original_host=host_source_paths
+    need(host_source_paths is None or type(host_source_paths) is dict and set(host_source_paths)==set(EXPECTED_HOST),'configured-install-exact-host-roles')
+    host_tape=None if host_source_paths is None else tuple(sorted(host_source_paths.items()))
+    if host_tape is not None:need(all(type(k) is str and type(v) is str for k,v in host_tape),'configured-install-host-path-types')
     paths_tape=tuple(sorted(source_paths.items()));sdk_tape=(sdk_ref['path'],sdk_ref['sha256'],tuple(sdk_ref['signature9']))
     need(all(type(k) is str and type(v) is str for k,v in paths_tape) and type(sdk_tape[0]) is str and type(sdk_tape[1]) is str,'configured-install-original-input-types')
     source_paths=dict(paths_tape)
     combined_paths=dict(source_paths)
-    if nfs_tape is not None:combined_paths.update(dict(nfs_tape))
-    expected_pins={**EXPECTED,**(EXPECTED_NFS if nfs_tape is not None else {})}
+    if host_tape is not None:combined_paths.update(dict(host_tape))
+    expected_pins={**EXPECTED,**(EXPECTED_HOST if host_tape is not None else {})}
     sdk_ref={'path':sdk_tape[0],'sha256':sdk_tape[1],'signature9':sdk_tape[2]}
     output=Path(output)
     need(output.is_absolute() and all(x not in ('','.','..') for x in str(output).split('/')[1:]),'configured-install-output')
@@ -203,9 +204,9 @@ def install(source_paths, output, *, sdk_ref=None, base_manifest_path=None, nfs_
         # Overlay leaf is independently child-readable; root originals never chowned.
         overlay='publication_reader_admission.overlay.py'
         blobs={**artifacts,overlay:artifacts['publication_reader_admission.py'],'configured-sdk-map.json':(json.dumps(sdk,sort_keys=True,indent=2)+'\n').encode(),'configured-cohort.json':(json.dumps(cohort,sort_keys=True,indent=2)+'\n').encode()}
-        if nfs_tape is not None:
-            blobs.update(build_nfs({name:sources[name] for name in EXPECTED_NFS}))
-            receipt['nfs_host_only_sources']={name:EXPECTED_NFS[name] for name in EXPECTED_NFS}
+        if host_tape is not None:
+            blobs.update(build_host({name:sources[name] for name in EXPECTED_HOST}))
+            receipt['host_only_sources']={name:EXPECTED_HOST[name] for name in EXPECTED_HOST}
             receipt['nfs_session_admission_proven']=False
         if worker_observation is not None:
             receipt['worker_observation_profile']=copy.deepcopy(worker_observation)
@@ -236,7 +237,7 @@ def install(source_paths, output, *, sdk_ref=None, base_manifest_path=None, nfs_
         for fd in reversed(fds):os.close(fd)
     # All serializers, writes, chown/fsync, callbacks and FD cleanup are finished.
     if worker_tape is not None and json.dumps(original_worker,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)!=worker_tape:raise Held('configured-worker-original-input-final')
-    if nfs_tape is not None and tuple(sorted(original_nfs.items()))!=nfs_tape:raise Held('configured-install-original-nfs-inputs-final')
+    if host_tape is not None and tuple(sorted(original_host.items()))!=host_tape:raise Held('configured-install-original-host-inputs-final')
     if tuple(sorted(original_paths.items()))!=paths_tape or (original_sdk['path'],original_sdk['sha256'],tuple(original_sdk['signature9']))!=sdk_tape:raise Held('configured-install-original-inputs-final')
     if tuple(sorted(os.listdir(output)))!=tuple(sorted(blobs)):raise Held('configured-install-output-namespace')
     for path,expected in nodes.items():

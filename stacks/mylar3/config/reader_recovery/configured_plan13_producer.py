@@ -54,7 +54,9 @@ class Originals(shared.Originals):
 
 
 def _admit_document(document):
-    keys = {'version', 'kind', 'nonce', 'observed', 'seconds', 'installation',
+    # `appdata_backup` selects the app-only Restic backup (CONTRACT-appdata-restic.md).
+    optional = {'appdata_backup'} & set(document) if type(document) is dict else set()
+    keys = optional | {'version', 'kind', 'nonce', 'observed', 'seconds', 'installation',
             'base_manifest', 'current_roles', 'publication_geometry', 'native',
             'native_config', 'mounts', 'bounds', 'operation', 'archive_request',
             'archive_scopes', 'archive_original', 'nfs_active_input', 'nfs_intents',
@@ -186,11 +188,20 @@ def _compose(document, originals, installation):
                  active_input=copy.deepcopy(document['nfs_active_input'])),
         worker_observation={key: copy.deepcopy(installation['worker'][key]) for key in ('mode', 'source', 'image_sources')},
         publication_geometry=copy.deepcopy(geometry), configured_original=copy.deepcopy(original))
+    if 'appdata_backup' in document:
+        appdata = copy.deepcopy(document['appdata_backup'])
+        need(type(appdata) is dict and all(type(appdata.get(key)) is dict for key in ('native_config_ref', 'worker_config_ref')),
+             'configured-producer-appdata-profile')
+        for key in ('native_config_ref', 'worker_config_ref'):originals.read(appdata[key], private=False)
+        need(set(p.APPDATA_HOST_SOURCE_PINS) < set(shared.installer.EXPECTED_HOST)
+             and all(shared.installer.EXPECTED_HOST[name] == pin for name, pin in p.APPDATA_HOST_SOURCE_PINS.items()),
+             'configured-producer-appdata-host-selection')
+        plan.update(appdata_backup=appdata, appdata_sources={name: copy.deepcopy(refs[name]) for name in p.APPDATA_HOST_SOURCE_PINS})
     configured = dict(base_admission=copy.deepcopy(document['base_admission']),
         admission=refs['publication_reader_admission.py'], cohort=refs['configured-cohort.json'],
         image_metadata=copy.deepcopy(document['selected_image_metadata']))
-    need(set(p.NFS_HOST_SOURCE_PINS) < set(shared.installer.EXPECTED_NFS)
-         and all(shared.installer.EXPECTED_NFS[name] == pin for name, pin in p.NFS_HOST_SOURCE_PINS.items()),
+    need(set(p.NFS_HOST_SOURCE_PINS) < set(shared.installer.EXPECTED_HOST)
+         and all(shared.installer.EXPECTED_HOST[name] == pin for name, pin in p.NFS_HOST_SOURCE_PINS.items()),
          'configured-producer-nfs-host-selection')
     originals.close()
     return plan, refs['comic_reader_lifecycle_parent.py'], configured, {name: refs[name] for name in p.NFS_HOST_SOURCE_PINS}

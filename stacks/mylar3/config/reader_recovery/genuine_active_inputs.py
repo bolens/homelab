@@ -22,7 +22,7 @@ p = composer.p
 need = p.need
 HERE = Path(__file__).absolute().parent
 PINS = {
-    'genuine_plan13_producer.py': '05526367075d8203be6a1fdd254001ce85551c600288fd298d4373c937e457fe',
+    'genuine_plan13_producer.py': 'cf72fbe608f5b7f65a4eb58e2e2cdc7d7f28659bd0fcd027a09b2b62a2d170f9',
     'comic_negative_nfs_active_parent.py': '04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61',
     'genuine_source_cohort.py': '09d9304a4a96e1a6cfb4cdc50300d7309d712e86f6ee82539d319b389ce9d406',
 }

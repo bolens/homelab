@@ -25,8 +25,8 @@ need = p.need
 HERE = Path(__file__).absolute().parent
 SOURCE_PINS = {
     'genuine_application_bootstrap.py': '4f540c2db48feefa6fe2891e0bedadc78b175d2adfc105535e13f6d2bfa95a40',
-    'genuine_plan13_producer.py': '05526367075d8203be6a1fdd254001ce85551c600288fd298d4373c937e457fe',
-    'comic_reader_lifecycle_parent.py': '30184a931e584f78364817d8a60007f334238af8a388b9d193455608f575473b',
+    'genuine_plan13_producer.py': 'cf72fbe608f5b7f65a4eb58e2e2cdc7d7f28659bd0fcd027a09b2b62a2d170f9',
+    'comic_reader_lifecycle_parent.py': '8301cc4cea47430779153f751512bfb427d5ccfc6574d0e60d28d4b845de276e',
     'publication_native_configured_scope.py': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770',
 }
 PROBE_SHA = '41f5f3bec73769f2ca782f3759fd52323e68f3f0270a0032a6745e4e65ff8861'

@@ -86,7 +86,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
     need(list(p.five(os.lstat(root))) == root5 and stat.S_ISDIR(root5[2])
          and stat.S_IMODE(root5[2]) == 0o700 and root5[3] == os.geteuid(), 'producer-installation-root')
     refs = result['output_refs']
-    names = set(installer.EXPECTED_NFS) | {
+    names = set(installer.EXPECTED_HOST) | {
         'comic_reader_lifecycle_parent.py', 'comic_child_control_projection.py',
         'publication_reader_admission.py', 'comic_archive_repair_action.py',
         'comic_archive_backup_action.py', 'comic_archive_proof_producer.py',
@@ -104,7 +104,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
         return copy.deepcopy(value)
     receipt = originals.json(ref('configured-source-observation.json'))
     sources = receipt['original_source_refs']
-    need(set(sources) == set(installer.EXPECTED) | set(installer.EXPECTED_NFS), 'producer-installation-source-roles')
+    need(set(sources) == set(installer.EXPECTED) | set(installer.EXPECTED_HOST), 'producer-installation-source-roles')
     raws = {role: originals.read(value, private=False) for role, value in sources.items()}
     profile = installer.worker_profile(receipt['worker_observation_profile'])
     for role in ('source', 'image_sources', 'image_metadata'):originals.read(profile[role])
@@ -113,7 +113,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
         str(root / 'comic_reader_lifecycle_parent.py'), worker_observation=profile, worker_image=worker_image)
     base_sdk = originals.json(receipt['base_sdk_ref'])
     sdk, cohort = installer.configured_maps(base_sdk, originals.read(base_manifest_ref, private=False), artifacts, derived)
-    expected = {**artifacts, **installer.build_nfs({name: raws[name] for name in installer.EXPECTED_NFS}),
+    expected = {**artifacts, **installer.build_host({name: raws[name] for name in installer.EXPECTED_HOST}),
         'publication_reader_admission.overlay.py': artifacts['publication_reader_admission.py'],
         'configured-sdk-map.json': installer_json(sdk), 'configured-cohort.json': installer_json(cohort)}
     for name, raw in expected.items():
@@ -331,8 +331,10 @@ def _compose(document, originals, installation):
     originals.close()
     # Parent's eight engine/session originals exclude active Parent and adapter,
     # which already have their distinct original plan.nfs roles.
-    need(set(p.NFS_HOST_SOURCE_PINS) < set(installer.EXPECTED_NFS)
-         and all(installer.EXPECTED_NFS[name] == pin for name, pin in p.NFS_HOST_SOURCE_PINS.items()), 'producer-nfs-host-source-selection')
+    need(set(p.NFS_HOST_SOURCE_PINS) < set(installer.EXPECTED_HOST)
+         and all(installer.EXPECTED_HOST[name] == pin for name, pin in p.NFS_HOST_SOURCE_PINS.items()), 'producer-nfs-host-source-selection')
+    need(set(p.APPDATA_HOST_SOURCE_PINS) < set(installer.EXPECTED_HOST)
+         and all(installer.EXPECTED_HOST[name] == pin for name, pin in p.APPDATA_HOST_SOURCE_PINS.items()), 'producer-appdata-host-source-selection')
     return plan, source, configured, {name: refs[name] for name in p.NFS_HOST_SOURCE_PINS}
 
 

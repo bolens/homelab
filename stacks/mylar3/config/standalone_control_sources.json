@@ -871,7 +871,7 @@
   },
   {
     "path": "run_reader_recovery_controls.py",
-    "sha256": "4388cb3a5fc17a04da32c077eefee699a4a81a24e76772637805cd85feb8607e",
+    "sha256": "18fbc4c1e2415c200ccc655f37dbe53c59de2f599d24563f51da59986bd45c1b",
     "target": "run_reader_recovery_controls.py"
   },
   {
@@ -1731,7 +1731,7 @@
   },
   {
     "path": "test_publication_reader_recovery_controls.py",
-    "sha256": "420bd2bb3e4d7737a0e5bbee724edf93aa94821f1c4d2223fe3af805eee90f5c",
+    "sha256": "10ce6a5d67d76d1ce88e48aee592818f1dddabe861b440a2bb611d8ac0df5201",
     "target": "test_publication_reader_recovery_controls.py"
   },
   {
@@ -2216,7 +2216,7 @@
   },
   {
     "path": "reader_recovery/CONTRACT-appdata-restic.md",
-    "sha256": "dad508069536f87539203a24586efbb3e7cf170b44afd84a1229b586a749d70e",
+    "sha256": "0a31f321dc2b522875e4dc0ff7234ac8b0772e7d2efdea46644ae6e0ec8130b8",
     "target": "reader_recovery/CONTRACT-appdata-restic.md"
   },
   {

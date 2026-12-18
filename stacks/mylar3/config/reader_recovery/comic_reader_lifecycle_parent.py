@@ -14,6 +14,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import select
+import shutil
 import stat
 import fcntl
 import subprocess
@@ -130,6 +131,8 @@ _GENERATED = weakref.WeakKeyDictionary()
 _PHASES = weakref.WeakKeyDictionary()
 # Owned Native pause windows: [[action, start_ns, end_ns or None], ...].
 _NATIVE_PAUSES = weakref.WeakKeyDictionary()
+# Owner -> Root-only app-data Restic state (CONTRACT-appdata-restic.md).
+_APPDATA = weakref.WeakKeyDictionary()
 _PROJECTORS = weakref.WeakKeyDictionary()
 _OUTPUT_NODES = weakref.WeakKeyDictionary()
 _ARCHIVE_TERMINAL_ROUNDS = weakref.WeakKeyDictionary()
@@ -1309,6 +1312,12 @@ def retention_original(path,library,device):
     return (str(path),original,str(library),source,nodes)
 
 
+def appdata_view(owner):
+    """The Reader-only restore projection of an owner's Restic backup, once bound."""
+    state = _APPDATA.get(owner) if owner is not None else None
+    return None if state is None else state.get('view')
+
+
 class Paths:
     def __init__(self, mounts):
         need(type(mounts) is list and 1 <= len(mounts) <= 64, 'mount-bound')
@@ -1326,6 +1335,10 @@ class Paths:
         if not self.plan13() and self.owner in _NFS_OUTPUT_PAIRS:
             original,physical,virtual,_=_NFS_OUTPUT_PAIRS[self.owner];path=Path(host)
             if path==Path(original) or Path(original) in path.parents:return str(Path(virtual)/path.relative_to(original))
+        view = appdata_view(self.owner)
+        if view is not None:
+            result = view.child(host)
+            if result is not None:return result
         if self.owner is not None:
             tree = _CHILD_TREES.get(self.owner)
             need(tree is not None,'owning-child-tree')
@@ -1351,6 +1364,10 @@ class Paths:
         if not self.plan13() and self.owner in _NFS_OUTPUT_PAIRS:
             original,physical,virtual,_=_NFS_OUTPUT_PAIRS[self.owner];path=Path(child)
             if path==Path(virtual) or Path(virtual) in path.parents:return str(Path(physical)/path.relative_to(virtual))
+        view = appdata_view(self.owner)
+        if view is not None:
+            result = view.host(child)
+            if result is not None:return result
         if self.owner is not None:
             tree = _CHILD_TREES.get(self.owner)
             path = Path(child)
@@ -1700,6 +1717,8 @@ class Paths:
         return dict(value,path=self.host(value['path']))
 
     def original_host(self, path):
+        view = appdata_view(self.owner)
+        if view is not None and view.original_host(path) != str(path):return view.original_host(path)
         if self.owner is not None:return _CHILD_TREES[self.owner].original_host(path)
         return str(path)
 
@@ -1816,6 +1835,9 @@ _NFS_LIVE_SESSIONS=weakref.WeakKeyDictionary()
 _NFS_EMPTY_ROWS=weakref.WeakKeyDictionary()
 _NFS_PROBE_ROWS=weakref.WeakKeyDictionary()
 NFS_HOST_SOURCE_PINS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': '7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02'}
+# App-only Restic backup sources, loaded by the Root Parent for plans with
+# `appdata_backup`. Generated pins: `make mylar-pins` keeps them current.
+APPDATA_HOST_SOURCE_PINS={'comic_archive_appdata_profile.py': 'e2e76c0f5f0671ec540f9eb15b27b5bc38f25ba8d32a5810111fb42989f823b6', 'comic_retained_pack_backup.py': '8e89ad2d30f06374382070f3bd78fdcd2f108865d2db921fe4116cbd4b51148a', 'comic_appdata_restic_primitives.py': 'e485905718d52e232b49c3cf45b11e6634df2dce6c72528969b1046537ddffa6', 'comic_reader_restore_projection.py': 'a04f811798b22b495ee4296ed5d09c59cc697ebd40b015904657d432c0898c87', 'comic_archive_appdata_observation.py': '9ec6b984fe27b1331c9889a16430f1ae6c66acad7104b155c3449f43f61d6959'}
 NFS_ACTIVE_SOURCE_SHA='04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61'
 
 
@@ -2433,6 +2455,7 @@ class LifecycleParent:
             base_keys.add('publication_geometry')
             need(type(plan.get('publication_geometry')) is dict,'archive-publication-geometry')
             if plan.get('publication_geometry',{}).get('version')==3:base_keys.add('configured_original')
+            if 'appdata_backup' in plan:base_keys|={'appdata_backup','appdata_sources'}
         need(type(plan) is dict and set(plan)==base_keys,'plan-schema')
         need(plan['version'] in ((10,11,12,13) if archive else (9,)) and type(plan['version']) is int
              and plan['kind'] == ('reviewed-archive-one-lifecycle-protocol' if archive else 'reviewed-negative-five-lifecycle-protocol')
@@ -2470,6 +2493,7 @@ class LifecycleParent:
             read(value); self.files[value['path']] = tuple(value['signature9'])
             for node,value in parents(Path(value['path'])).items():
                 need(node not in self.nodes or self.nodes[node]==value,'parent-original-ancestor-conflict');self.nodes[node]=value
+        if 'appdata_backup' in plan:self.admit_appdata_sources(plan)
         need(plan['producer'] is not None, 'fresh-proof-producer-required')
         read(plan['producer']); self.files[plan['producer']['path']] = tuple(plan['producer']['signature9'])
         for node,value in parents(Path(plan['producer']['path'])).items():
@@ -3899,6 +3923,126 @@ class LifecycleParent:
         need(len(owned) == len(windows) or len(owned) == len(windows) - 1 and windows[-1][2] is None,
              'native-owned-pause-event-missing')
 
+    def admit_appdata_sources(self, plan):
+        """Load the reviewed Restic sources named by the plan; the profile admits its own schema."""
+        sources = plan['appdata_sources']
+        need(os.geteuid() == 0 and type(sources) is dict and set(sources) == set(APPDATA_HOST_SOURCE_PINS),
+             'appdata-finite-sources')
+        refs = {}; modules = {}
+        for name, expected in APPDATA_HOST_SOURCE_PINS.items():
+            ref = copy.deepcopy(sources[name])
+            need(type(ref) is dict and set(ref) == {'path', 'sha256', 'signature9'} and ref['sha256'] == expected
+                 and Path(ref['path']).name == name, 'appdata-reviewed-source')
+            for node, value in parents(Path(ref['path'])).items():
+                need(node not in self.nodes or self.nodes[node] == value, 'appdata-original-source-node'); self.nodes[node] = value
+            need(ref['path'] not in self.files or self.files[ref['path']] == tuple(ref['signature9']), 'appdata-original-source-file')
+            self.files[ref['path']] = tuple(ref['signature9'])
+            refs[name] = ref; modules[name] = pinned_module(ref)
+        modules['comic_archive_appdata_profile.py'].admit(plan['appdata_backup'])
+        _APPDATA[self] = dict(refs=refs, modules=modules)
+
+    def appdata_configurations(self):
+        refs = self.plan['appdata_backup']
+        return read(refs['native_config_ref'], False), read(refs['worker_config_ref'], False)
+
+    def appdata_preflight(self):
+        """Before the Reader stops: derive the app scopes, check selection, bind the Restic owner."""
+        state = _APPDATA[self]; modules = state['modules']; need('binding' not in state, 'appdata-preflight-once')
+        profile = modules['comic_archive_appdata_profile.py']; primitive = modules['comic_appdata_restic_primitives.py']
+        native, worker = self.appdata_configurations(); refs = self.plan['appdata_backup']
+        derived = profile.derive(self.plan, self.baselines, native, worker)
+        frame = (tuple((ref['path'], tuple(nine(os.lstat(ref['path']))))
+                       for ref in (refs['native_config_ref'], refs['worker_config_ref'])), (), ())
+        profile.require_selected_configurations(self.plan, derived, frame, primitive, native, worker, deadline=self.deadline)
+        state['derived'] = copy.deepcopy(derived)
+        state['binding'] = primitive.appdata_restic_profile(deadline=self.deadline)
+
+    def appdata_backup(self):
+        """Root-owned app-only Restic backup while Native is paused; the Reader stays stopped.
+
+        Returns the backup context the producer joins: the exported Reader facts
+        and the genuine restore directory the projection exposes to children.
+        """
+        state = _APPDATA[self]; modules = state['modules']
+        need('binding' in state and 'backup' not in state, 'appdata-backup-once-after-preflight')
+        pack = modules['comic_retained_pack_backup.py']; profile = modules['comic_archive_appdata_profile.py']
+        projection = modules['comic_reader_restore_projection.py']; observation = modules['comic_archive_appdata_observation.py']
+        primitive = state['refs']['comic_appdata_restic_primitives.py']
+        out = self.op.parent / (self.op.name + '-appdata'); skeleton = self.op.parent / (self.op.name + '-reader-restore')
+        primary = None
+        try:
+            self.native_pause()
+            backup = pack.copy_and_verify(copy.deepcopy(state['derived']['scopes']), out, primitive['path'], primitive['sha256'],
+                                          deadline=self.deadline, restic_appdata=True,
+                                          external_configuration=copy.deepcopy(state['derived']['external_configuration']))
+            original = pack._OBS[backup]
+            need(original['restic']['binding'] == state['binding'], 'appdata-original-Restic-binding')
+            # The configuration references must be the ones in the backup's own source frame.
+            native, worker = self.appdata_configurations()
+            profile.require_selected_configurations(self.plan, state['derived'], original['source'],
+                                                    modules['comic_appdata_restic_primitives.py'], native, worker,
+                                                    deadline=self.deadline)
+            self.continuous()
+        except BaseException as error:
+            primary = error; raise
+        finally:
+            try:self.native_release()
+            except BaseException:
+                if primary is None:raise
+        view = projection.bind_reader_restore(pack, backup, skeleton, mounts=self.appdata_writable_mounts(),
+                                              uid=1000, gid=1000)
+        reader = observation.bind_reader_backup(pack, backup, projection, view)
+        state.update(backup=backup, view=view, reader=reader, out=out, skeleton=skeleton)
+        facts = reader.reader_facts()
+        return dict(manifest=self.emit('appdata-reader-facts.json', facts), restore_root=facts['restore_root'])
+
+    def appdata_writable_mounts(self):
+        rows = [dict(row) for row in self.plan['mounts'] if row['write']]
+        tree = _CHILD_TREES.get(self)
+        if tree is not None:
+            rows.append(dict(host=str(tree.root), child=str(tree.child_root), write=True))
+            rows.extend(dict(host=host, child=tree.child(host), write=True) for _, _, host, _, _, _ in tree.scopes)
+        return rows
+
+    def appdata_child_mounts(self, mounts):
+        """Children see only the projected Reader leaves; no writable row may alias the backup."""
+        state = _APPDATA.get(self); view = None if state is None else state.get('view')
+        if view is None:return mounts
+        for row in mounts:
+            if not row['write']:continue
+            for protected in (state['out'], state['skeleton']):
+                need(not Path(row['host']).is_relative_to(protected) and not protected.is_relative_to(Path(row['host'])),
+                     'appdata-no-writable-child-alias')
+        return [*mounts, *view.mounts()]
+
+    def appdata_final(self, files, names):
+        """Recheck the snapshot and restore witnesses; return census rows joined into final closure."""
+        state = _APPDATA[self]; reader = state['reader']
+        reader.close(); descriptors, namespaces = reader.immutable_vectors()
+        for path, _, value in descriptors:
+            value = tuple(value); need(path not in files or files[path] == value, 'appdata-final-vector-conflict'); files[path] = value
+        return (*names, *((path, tuple(sorted(entries))) for path, entries in namespaces))
+
+    def appdata_cleanup(self):
+        """After verified completion: keep a compact receipt, then remove the disposable restores.
+
+        The Restic owner keeps its snapshot under its normal policy. Cleanup
+        never forgets or prunes, and a failure here leaves the files for review.
+        """
+        state = _APPDATA[self]; pack = state['modules']['comic_retained_pack_backup.py']
+        try:
+            witness = pack._OBS[state['backup']]['restic']
+            self.emit('appdata-receipt.json', dict(version=1, kind='archive-restic-appdata-receipt',
+                      snapshot_id=witness['snapshot_id'], artifact_sha256=witness['artifact_sha256'],
+                      reader_facts_sha256=self.generated[str(self.op / 'appdata-reader-facts.json')]['sha256'],
+                      retention='restic-owner-policy'))
+            state['view'].release(); state.pop('view')
+            for path in (state['skeleton'], state['out']):
+                need(path.parent == self.op.parent and not path.is_symlink(), 'appdata-cleanup-own-output')
+                shutil.rmtree(path)
+        except Exception as error:
+            self.emit('appdata-cleanup-held.json', dict(version=1, reason=type(error).__name__ + ': ' + str(error)[:200]))
+
     def native_pause(self):
         """Pause the held Native writer once; the window is recorded before the command."""
         cid = self.plan['held_native']['id']
@@ -4154,6 +4298,7 @@ class LifecycleParent:
             overlay=tree.project(dict(path=path,sha256=sha,signature9=list(stamp)))
             mounts.append(dict(host=overlay['path'],child='/app/mylar3/mylar/publication_reader_admission.py',write=False))
             for original,_,host,_,_,_ in tree.scopes:mounts.append(dict(host=host,child=tree.child(host),write=True))
+        mounts=self.appdata_child_mounts(mounts)
         args = ['create', '--pull', 'never', '--name', name, '--label', 'com.homelab.reader.lifecycle=' + name,
                 '--interactive', '--read-only', '--network', 'none', '--ipc', 'private', '--user', '1000:1000',
                 '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--pids-limit', '32',
@@ -5016,12 +5161,16 @@ class LifecycleParent:
             if self in _NFS_SOURCE_CONTEXTS:nfs.run_active_retained(self)
             else:nfs.run_active(self)
             self.reader_backup_preflight(projected=self.plan.get('publication_geometry',{}).get('version')==3)
+            restic='appdata_backup' in self.plan
+            if restic:self.appdata_preflight()
             observed=nfs.stop_owned(self)
             runtime=copy.deepcopy(observed['reader'])
             for mount in runtime['Mounts']:
                 if mount['Type'] in ('bind','volume') and self.plan.get('publication_geometry',{}).get('version')!=3:need(self.mapping.child(mount['Source'])==mount['Source'],'archive-backup-host-canonical-bind')
-            inp,cmd=self.phase_input('backup',dict(runtime=runtime));backup=self.child_phase('backup',inp,cmd)
-            backup=dict(backup,manifest=self.child_control(backup['manifest'],self.mapping.child(self.op/'backup'/'reader-backup'/'manifest.json')),restore_root=self.mapping.host(backup['restore_root']))
+            if restic:backup=self.appdata_backup()
+            else:
+                inp,cmd=self.phase_input('backup',dict(runtime=runtime));backup=self.child_phase('backup',inp,cmd)
+                backup=dict(backup,manifest=self.child_control(backup['manifest'],self.mapping.child(self.op/'backup'/'reader-backup'/'manifest.json')),restore_root=self.mapping.host(backup['restore_root']))
             # Child backup control refs use canonical HOST mount spelling. No
             # copied HOST inode is asserted as a CHILD inode at birth.
             controls=self.produce('backup-controls',dict(backup=backup,observations=observed))
@@ -5077,6 +5226,7 @@ class LifecycleParent:
             need(str(self.op) not in nodes or nodes[str(self.op)]==self.op_fact,'archive-operation-original-conflict');nodes[str(self.op)]=self.op_fact
             intent=self.emit('resume-intent.json',dict(reader=self.plan['reader']['id'],outcome=verified['outcome'],child_image_vectors=dict(files=vectors['child_image_files'],nodes=vectors['child_image_nodes'],claims=vectors['child_image_claims']),reader_index_acceptance=False,publication_acceptance=False,automatic_replay=False))
             files[intent['path']]=tuple(intent['signature9'])
+            if restic:names=self.appdata_final(files,names)
             self.continuous();seconds=self.left()
             # Last semantic, source, engine and mapping callbacks have finished.
             for path,expected_names in names:
@@ -5128,6 +5278,7 @@ class LifecycleParent:
             need(_definitions.__code__ is _definition_code and _definitions.__defaults__ is _definition_defaults,'archive-completion-original-definition-check');_definitions()
             archive_completion_guard(self,completion_slot[0])
             self.phase='complete'
+            if restic:self.appdata_cleanup()
             return self.emit('complete.json',dict(version=1,action='archive-one',outcome='parent-complete',reader_index_acceptance=False,ordinary_import_grant=False,publication_acceptance=False,automatic_replay=False))
         except BaseException:
             self.phase='uncertain';raise Held('archive-parent-uncertain-hold-no-replay-or-resume') from None

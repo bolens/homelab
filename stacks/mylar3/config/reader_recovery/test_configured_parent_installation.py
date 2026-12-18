@@ -17,6 +17,12 @@ CONSTRUCTOR_PROGRAM = '"""Real generated Parent constructor; fixtures are privat
 
 ARCHIVE_GRAPH_PROGRAM = "import hashlib,json,sys,tempfile,types\nfrom pathlib import Path\npublic=Path(sys.argv[1]);mode=sys.argv[2];sys.path.insert(0,str(public));import install_configured_reader_parent as installer\n\ndef load(path):\n m=types.ModuleType(path.stem);m.__file__=str(path);exec(compile(path.read_bytes(),str(path),'exec'),m.__dict__);return m\n\ndef put(path,raw):path.write_bytes(raw);path.chmod(0o600)\ndef ref(path):\n z=path.stat();return dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),signature9=[z.st_dev,z.st_ino,z.st_size,z.st_mtime_ns,z.st_ctime_ns,z.st_mode,z.st_uid,z.st_gid,z.st_nlink])\ndef held(cls,fn):\n try:fn()\n except cls:return\n raise AssertionError('Expected original-bound refusal')\ndef all_loads(folder):\n backup=load(folder/'comic_archive_backup_action.py');o=backup.p.Originals([])\n for name,pin in backup.p.PINS.items():\n  assert hashlib.sha256((folder/name).read_bytes()).hexdigest()==pin\n  backup.p.module(name,o)\n reader=backup.p.module('comic_reader_backup.py',o)\n assert reader.PRIMITIVES==folder/'comic_reader_backup_primitives.py'\n assert hashlib.sha256(reader.PRIMITIVES.read_bytes()).hexdigest()==reader.PRIMITIVES_SHA\n reader.load(reader.PRIMITIVES.read_bytes())\n adapter=load(folder/'comic_archive_evidence_adapter.py');reads=adapter.Reads()\n reads.module('publication_native_configured_scope.py',adapter.SCOPE_SHA)\n reads.module('comic_native_process_probe.py',adapter.PROBE_SHA)\n reads.module('comic_archive_repair_action.py',adapter.ACTION_SHA)\n reads.module('comic_archive_proof_producer.py',adapter.PRODUCER_SHA)\n assert adapter.PRODUCER_SHA==adapter.TERMINAL_PRODUCER_SHA\n return backup\nwith tempfile.TemporaryDirectory()as d:\n root=Path(d);out=root/'output';out.mkdir(mode=0o700)\n loc=json.loads((public/'INSTALLER-SOURCE-LOCATORS.json').read_text());sources={n:(public/p).read_bytes()for n,p in loc.items()}\n artifacts,_=installer.build(sources,str(out/'comic_reader_lifecycle_parent.py'))\n for n,raw in artifacts.items():put(out/n,raw)\n assert len(artifacts)==14\n if mode=='host':all_loads(out)\n else:\n  backup=all_loads(out);projection=load(public/'comic_child_control_projection.py')\n  names={'comic_archive_backup_action.py','comic_archive_repair_action.py','comic_archive_evidence_adapter.py','comic_archive_proof_producer.py',*backup.p.PINS,'comic_native_process_probe.py'}\n  assert len(names)==9;refs={n:ref(out/n)for n in names};old={n:r.copy()for n,r in refs.items()}\n  original=root/'operation';original.mkdir(mode=0o700)\n  def tree(name):return projection.Tree(root/name,Path('/_operation'),original,lambda r:backup.a.checked(r)[0])\n  if mode=='projection':\n   t=tree('child');projected=t.archive_sources(refs);folder=Path(next(iter(projected.values()))['path']).parent\n   assert all(Path(r['path']).parent==folder for r in projected.values())\n   all_loads(folder);assert t.archive_sources(refs)==projected\n   assert t.project(refs['comic_archive_backup_action.py'])==projected['comic_archive_backup_action.py']\n   for n,r in refs.items():assert ref(Path(r['path']))==old[n]\n   assert len(t.readonly_files())==9\n   for host,child in t.readonly_files():assert t.host(child)==host\n   # Unrelated files retain the old individual per-file control directory.\n   other=root/'other.json';put(other,b'{}');pr=t.project(ref(other))\n   assert Path(pr['path']).parent.name=='control-'+hashlib.sha256(str(other).encode()).hexdigest()[:24]\n   t.check()\n  elif mode=='refusals':\n   t=tree('missing');bad=dict(refs);bad.pop('comic_reader_schema.py');held(projection.Held,lambda:t.archive_sources(bad));assert not t.pairs\n   bad=dict(refs,foreign=refs['comic_reader_schema.py']);held(projection.Held,lambda:t.archive_sources(bad))\n   bad=dict(refs);bad['comic_reader_schema.py']=refs['comic_reader_backup.py'];held(projection.Held,lambda:t.archive_sources(bad))\n   t=tree('partial');t.project(refs['comic_reader_schema.py']);held(projection.Held,lambda:t.archive_sources(refs))\n   t=tree('collision');prefix=t.root/('control-archive-'+hashlib.sha256(str(out).encode()).hexdigest()[:24]);prefix.mkdir();held(projection.Held,lambda:t.archive_sources(refs))\n   t=tree('foreign');rows=t.archive_sources(refs);folder=Path(next(iter(rows.values()))['path']).parent;put(folder/'foreign.py',b'x');held(projection.Held,t.check)\n   t=tree('changed');rows=t.archive_sources(refs);put(Path(rows['comic_reader_schema.py']['path']),b'foreign');held(projection.Held,t.check)\n   t=tree('old-original');put(out/'comic_reader_schema.py',(out/'comic_reader_schema.py').read_bytes()+b'\\n');held(backup.a.Held,lambda:t.archive_sources(refs))\n  else:raise AssertionError(mode)\n print(json.dumps(dict(mode=mode,passed=True,Parent_admission=False,Birth=False,operations=False),sort_keys=True))\n"
 
+
+def host_source(name):
+    """Host-only helpers live beside this suite, except the shared Restic primitives."""
+    here = Path(__file__).resolve().parent
+    return here / name if (here / name).exists() else here.parent / 'standalone_launch_host' / name
+
 class Installation(unittest.TestCase):
     def setUp(self):
         refs=json.loads(Path(__file__).with_name('INSTALLER-SOURCE-LOCATORS.json').read_text())
@@ -173,16 +179,17 @@ class Installation(unittest.TestCase):
         self.assertEqual(r['child_parent_source'],expected)
         _,other=m.build(self.sources,'/other/public-operation/comic_reader_lifecycle_parent.py')
         self.assertNotEqual(r['child_parent_source'],other['child_parent_source'])
-    def test_nfs_helpers_are_exact_host_only_sources(self):
-        sources={name:Path(__file__).with_name(name).read_bytes() for name in m.EXPECTED_NFS}
-        self.assertEqual(m.build_nfs(sources),sources)
+    def test_host_helpers_are_exact_host_only_sources(self):
+        sources={name:host_source(name).read_bytes() for name in m.EXPECTED_HOST}
+        self.assertEqual(m.build_host(sources),sources)
+        self.assertIn('comic_retained_pack_backup.py',sources)
         self.assertNotIn('publication_reader_admission.py',sources)
         self.assertNotIn('native_writers.py',sources)
-    def test_nfs_unknown_and_changed_sources_refuse(self):
-        sources={name:Path(__file__).with_name(name).read_bytes() for name in m.EXPECTED_NFS}
-        with self.assertRaisesRegex(m.Held,'exact-source-roles'):m.build_nfs(dict(sources,unknown=b'public'))
+    def test_host_unknown_and_changed_sources_refuse(self):
+        sources={name:host_source(name).read_bytes() for name in m.EXPECTED_HOST}
+        with self.assertRaisesRegex(m.Held,'exact-source-roles'):m.build_host(dict(sources,unknown=b'public'))
         key=next(iter(sources));sources[key]+=b'\n'
-        with self.assertRaisesRegex(m.Held,'reviewed-source-pin'):m.build_nfs(sources)
+        with self.assertRaisesRegex(m.Held,'reviewed-source-pin'):m.build_host(sources)
 
 
 class CurrentBase(unittest.TestCase):

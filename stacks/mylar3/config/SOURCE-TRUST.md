@@ -34,9 +34,13 @@ a caller holds), and serves:
 - Generated pins (`make mylar-pins`) replace hand-edited hashes everywhere.
 - The configured archive route installs reviewed bytes unmodified and keeps
   install-time facts in `INSTALL-CONFIG.json` (below).
-- `source_trust.Sources` is the loader for new Root code, starting with the
-  T034 Root backup step. Existing loaders keep their descriptor checks and
-  generated pins; they move to `Sources` when they are next rewritten.
+- The T034 Root backup helpers are host-only sources, installed beside the
+  Parent with the NFS helpers (`EXPECTED_HOST` in the installer) and checked
+  against the Parent's generated `APPDATA_HOST_SOURCE_PINS`. This reuses the
+  installation the Parent already verifies.
+- `source_trust.Sources` is ready for Root code that reads from a repository
+  checkout rather than an installation. Existing loaders keep their descriptor
+  checks and generated pins until they are next rewritten.
 
 ### Admission overlay (deliberately kept)
 

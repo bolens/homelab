@@ -113,7 +113,7 @@ class Controls(unittest.TestCase):
     self.assertEqual(pin,digest(source),(file,name))
   expected=literal('install_configured_reader_parent.py','EXPECTED')
   self.assertEqual(expected['parent'],digest(root/'comic_reader_lifecycle_parent.py'))
-  nfs=literal('install_configured_reader_parent.py','EXPECTED_NFS')
+  nfs=literal('install_configured_reader_parent.py','EXPECTED_HOST')
   self.assertEqual(nfs['comic_negative_nfs_active_parent.py'],digest(root/'comic_negative_nfs_active_parent.py'))
   self.assertEqual(literal('comic_reader_lifecycle_parent.py','NFS_ACTIVE_SOURCE_SHA'),digest(root/'comic_negative_nfs_active_parent.py'))
  def test_public644_copy_private600_bytes_same(self):
