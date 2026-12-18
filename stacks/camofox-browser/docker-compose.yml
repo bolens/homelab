@@ -2,7 +2,7 @@
 # Repo: https://github.com/jo-inc/camofox-browser
 # Image: ghcr.io/jo-inc/camofox-browser:latest (public GHCR)
 # REST API on port 9377. Element refs, accessibility snapshots, session isolation.
-# Portainer-friendly: named volumes, env from stack.env, external ingress-admin network for Caddy.
+# Arcane-friendly: named volumes, env from stack.env, external ingress-admin network for Caddy.
 
 name: camofox-browser
 

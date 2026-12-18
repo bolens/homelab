@@ -25,7 +25,7 @@
     { "id": "gluetun", "type": "security", "label": "Gluetun", "sublabel": "Selected container egress", "pos": [930, 120], "size": [160, 68], "sources": [{ "path": "documents/topology.yaml", "line": 327, "end_line": 328, "label": "selected VPN egress" }] },
     { "id": "internet", "type": "external", "label": "Internet", "sublabel": "Outbound providers", "pos": [1160, 120], "size": [150, 64], "sources": [{ "path": "documents/topology.yaml", "line": 359, "end_line": 366, "label": "provider egress relation" }] },
     { "id": "telemetry", "type": "backend", "label": "Observability", "sublabel": "Prometheus / Loki / Grafana", "pos": [700, 500], "size": [190, 72], "sources": [{ "path": "documents/topology.yaml", "line": 277, "end_line": 312, "label": "observability inventory" }] },
-    { "id": "operations", "type": "backend", "label": "Operations", "sublabel": "Portainer / updates / backup", "pos": [960, 500], "size": [190, 72], "sources": [{ "path": "documents/topology.yaml", "line": 285, "end_line": 316, "label": "operations inventory" }] }
+    { "id": "operations", "type": "backend", "label": "Operations", "sublabel": "Arcane / updates / backup", "pos": [960, 500], "size": [190, 72], "sources": [{ "path": "documents/topology.yaml", "line": 285, "end_line": 316, "label": "operations inventory" }] }
   ],
   "boundaries": [
     { "kind": "region", "label": "Docker host", "wraps": ["caddy", "apps", "shared", "gluetun", "telemetry", "operations"], "pad": 28 },

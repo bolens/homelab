@@ -14,7 +14,7 @@ Access via Caddy at **https://lanraragi.yourdomain.com** (or your configured hos
 2. From the stack directory: `docker compose up -d`.
 3. Open the web UI; upload archives or place files in the content volume. Use the tag system and plugins (Settings → Plugins) to fetch metadata.
 
-**Portainer:** Add stack → paste `docker-compose.yml` → set env vars → deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml` → set env vars → deploy.
 
 ## Configuration
 

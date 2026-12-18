@@ -38,9 +38,9 @@ Steam card idling and automation. ASF runs in the background, optionally exposin
 - **latest** – Stable + in-container auto-updates (different image layout).
 - **A.B.C.D** – Frozen version, e.g. `6.2.0.0`.
 
-## Portainer
+## Arcane
 
-Add stack → paste the contents of `docker-compose.yml` → set env vars from `stack.env` (or mount `stack.env`). Ensure the `config` directory exists and contains `ASF.json` (and optionally bot configs) before starting.
+Create an Arcane project → paste the contents of `docker-compose.yml` → set env vars from `stack.env` (or mount `stack.env`). Ensure the `config` directory exists and contains `ASF.json` (and optionally bot configs) before starting.
 
 ## Health / monitoring
 

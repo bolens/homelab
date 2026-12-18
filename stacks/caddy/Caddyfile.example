@@ -52,19 +52,6 @@ router.local {
 	}
 }
 
-# Infrastructure (Portainer attaches to ingress-admin network)
-portainer.home, portainer.local {
-	tls internal
-	reverse_proxy https://portainer:9443 {
-		header_up X-Forwarded-Proto https
-		header_up X-Forwarded-Ssl on
-		transport http {
-			tls
-			tls_insecure_skip_verify
-		}
-	}
-}
-
 kuma.home, kuma.local {
 	tls internal
 	reverse_proxy uptime-kuma:3001 {
@@ -1541,21 +1528,6 @@ plex.yourdomain.com {
 	reverse_proxy plex:32400 {
 		transport http {
 			versions 1.1
-		}
-	}
-}
-
-# Portainer attaches to ingress-admin network
-portainer.yourdomain.com {
-	tls {
-		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-	}
-	reverse_proxy https://portainer:9443 {
-		header_up X-Forwarded-Proto https
-		header_up X-Forwarded-Ssl on
-		transport http {
-			tls
-			tls_insecure_skip_verify
 		}
 	}
 }

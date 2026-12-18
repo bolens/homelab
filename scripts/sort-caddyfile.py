@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def hostname_sort_key(first_line: str) -> str:
-    """First host label from a block start line (e.g. 'portainer' from 'portainer.domain.tld {')."""
+    """First host label from a block start line (e.g. 'arcane' from 'arcane.domain.tld {')."""
     first = first_line.split("{")[0].strip().split(",")[0].strip().split()[0].strip()
     # Use first label only so we never need to reference any real domain
     return (first.split(".")[0] if "." in first else first).lower()

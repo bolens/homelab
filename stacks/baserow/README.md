@@ -36,9 +36,9 @@
 
 For Postgres, Redis, and scaling options, see the [official installation guide](https://baserow.io/docs/installation/install-with-docker-compose).
 
-## Portainer
+## Arcane
 
-Add stack from this directory; set `BASEROW_PUBLIC_URL` in stack env. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; set `BASEROW_PUBLIC_URL` in stack env. No host ports; use Caddy to expose the service.
 
 ## Updates and backups
 

@@ -19,7 +19,7 @@ Apps send mail to this container; it then relays via your real mail provider (SE
      - `ALLOWED_SENDER_DOMAINS` (e.g. `yourdomain.com`).
      - `RELAYHOST` (e.g. `smtp.sendgrid.net:587` or `email-smtp.us-west-2.amazonaws.com:587`).
      - Optionally `RELAYHOST_USERNAME` / `RELAYHOST_PASSWORD` if your provider requires auth.
-2. **Deploy:** `docker compose up -d` (from this directory), or add as a stack in Portainer and set the same vars in the stack **Environment**.
+2. **Deploy:** `docker compose up -d` (from this directory), or deploy it as an Arcane project and set the same vars in the project **environment**.
 3. **Use from apps:**
    - Inside Docker (same `mail-clients` network): `smtp-relay:587`.
    - From outside / other hosts: `smtp.yourdomain.com:587` (see **Public access** below).
@@ -61,7 +61,7 @@ send test mail to external recipients as an update check.
 
 ### Example: Password Pusher
 
-In `stacks/password-pusher/stack.env` (or Portainer stack Environment), point Password Pusher at the relay:
+In `stacks/password-pusher/stack.env` (or the Arcane project environment), point Password Pusher at the relay:
 
 - For apps on the same Docker host (recommended):
   - `PWP__MAIL__SMTP_ADDRESS=smtp-relay`
@@ -74,7 +74,7 @@ In `stacks/password-pusher/stack.env` (or Portainer stack Environment), point Pa
 
 ### Example: Infisical
 
-In `stacks/infisical/stack.env` (or Portainer Environment):
+In `stacks/infisical/stack.env` (or Arcane's project environment):
 
 - `SMTP_HOST=smtp-relay` (or `smtp.yourdomain.com` if you prefer the public hostname)
 - `SMTP_PORT=587`

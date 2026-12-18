@@ -130,7 +130,7 @@ Quick reference, find a stack:
 | gluetun | VPN_SERVICE_PROVIDER, VPN_TYPE + provider-specific vars. |
 | gotenberg | Placeholder; stateless PDF service; no env required for basic use. |
 | grafana | GF_SERVER_ROOT_URL optional; GF_SECURITY_* optional. |
-| grafana-alloy | ALLOY_CONFIG_PATH required (Portainer). |
+| grafana-alloy | ALLOY_CONFIG_PATH required (Arcane). |
 | guacamole | POSTGRES_DB/USER/PASSWORD required. |
 | handbrake | USER_ID, GROUP_ID, UMASK for file ownership; placeholder stack. |
 | harbor | Deployed via upstream installer (harbor.yml), not a standard compose stack. |

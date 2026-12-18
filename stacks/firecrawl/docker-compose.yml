@@ -2,7 +2,7 @@
 # Self-hosting docs: https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md
 # Pre-built images: ghcr.io/mendableai/firecrawl (api + worker)
 #                   ghcr.io/firecrawl/playwright-service
-# Portainer-friendly: named volumes, env from stack.env, external ingress-public network for Caddy.
+# Arcane-friendly: named volumes, env from stack.env, external ingress-public network for Caddy.
 
 name: firecrawl
 

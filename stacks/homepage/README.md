@@ -13,7 +13,7 @@ Static **landing page** (e.g. "under construction") for your root domain or a de
    Edit `www/index.html` if you want to change the default "Under construction" message.
 
 3. **Deploy**
-   From this directory: `docker compose up -d` (or add the stack in Portainer).
+   From this directory: `docker compose up -d` (or deploy it as an Arcane project).
 
 4. **Caddy**
    Add the Caddy site block(s) from [Caddy](#caddy) below to your Caddyfile (copy from `stacks/caddy/Caddyfile.example`). Use your real hostname in the Caddyfile (e.g. `yourdomain.com, www.yourdomain.com` or `homepage.yourdomain.com`). No host ports; access only via Caddy at `homepage:80` on the `ingress-admin` network.
@@ -69,10 +69,10 @@ Replace `yourdomain.com` with your actual domain in the Caddyfile (the real Cadd
 
 This stack serves a public static page. It is typically **not** protected by Cloudflare Access; if you do protect it, configure the hostname in [documents/ACCESS-SSO.md](../../documents/ACCESS-SSO.md) as needed.
 
-## Portainer
+## Arcane
 
 1. Ensure the `ingress-admin` network exists (e.g. create it from Networks or deploy Caddy first).
-2. Stacks → Add stack → paste this compose (or pull from repo). Set **Web editor** path to this stack's `docker-compose.yml`.
+2. Create an Arcane project → paste this compose (or deploy from Git). Use this stack's `docker-compose.yml`.
 3. Optionally set environment variables (e.g. `TZ`); defaults work.
 4. Add the Caddy site block(s) above to your Caddyfile and reload Caddy.
 

@@ -10,7 +10,7 @@ Prometheus Blackbox Exporter for probing endpoints over HTTP, TCP, and other pro
 ## Quick start
 
 1. From this directory, copy `stack.env.example` → `stack.env` and adjust if needed.
-2. Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml` (create the directory if needed). Edit that file to customize probe modules; defaults include `http_2xx` and `tcp_connect`. When deploying from Portainer, set `BLACKBOX_CONFIG_PATH` to the absolute path of that file.
+2. Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml` (create the directory if needed). Edit that file to customize probe modules; defaults include `http_2xx` and `tcp_connect`. When deploying from Arcane, set `BLACKBOX_CONFIG_PATH` to the absolute path of that file.
 3. Start the stack:
 
    ```bash
@@ -24,7 +24,7 @@ Prometheus Blackbox Exporter for probing endpoints over HTTP, TCP, and other pro
 | Item        | Details                                                                 |
 | ----------- | ----------------------------------------------------------------------- |
 | **Access**  | Internal only; Prometheus scrapes `blackbox-exporter:9115` on `telemetry` |
-| **Config**  | Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml`; override with `BLACKBOX_CONFIG_PATH` (e.g. in Portainer) |
+| **Config**  | Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml`; override with `BLACKBOX_CONFIG_PATH` (e.g. in Arcane) |
 | **Network** | Internal `telemetry` for scrapes and a stack-owned `probe-egress` bridge for outbound DNS and probes. No host ports are published. |
 | **Env**     | See `stack.env.example` and `documents/ENV-VARS.md` for TZ/locale.     |
 

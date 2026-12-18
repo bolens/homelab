@@ -29,7 +29,7 @@ and connections.
 - **Security & identity:** passwords, secrets, aliases, remote desktop, secure sharing, IdP (Keycloak, authentik, Enclosed, RustDesk) Stacks: authentik, enclosed, guacamole, infisical, keycloak, password-pusher, privatebin, rustdesk, simplelogin, vaultwarden.
 - **Tor / dark web:** OnionScan, OnionProbe, TorBot Stacks: onionprobe, onionscan, torbot.
 - **Workflow automation:** n8n, Node-RED, Cal.com Stacks: calcom, n8n, node-red.
-- **Infrastructure:** Portainer manages stacks; Docker GC cleans up; Diun notifies on image changes; Uptime Kuma monitors Caddy and app health; Grafana/Prometheus/cAdvisor provide metrics; CrowdSec consumes Caddy logs. **MinIO** provides S3-compatible object storage, often used as a backend for apps and backups; **Restic** handles scheduled backups to object storage; **Scrutiny** monitors disk SMART health. **Postfix** – SMTP relay for outbound mail from apps (e.g. Naisho, n8n). Dozzle (behind Caddy) is a log viewer.
+- **Infrastructure:** Arcane manages stacks; Docker GC cleans up; Diun notifies on image changes; Uptime Kuma monitors Caddy and app health; Grafana/Prometheus/cAdvisor provide metrics; CrowdSec consumes Caddy logs. **MinIO** provides S3-compatible object storage, often used as a backend for apps and backups; **Restic** handles scheduled backups to object storage; **Scrutiny** monitors disk SMART health. **Postfix** – SMTP relay for outbound mail from apps (e.g. Naisho, n8n). Dozzle (behind Caddy) is a log viewer.
 - **Relations:**
   - **users → tunnel**: Clients use optional Cloudflare Tunnel to reach Caddy.
   - **users → caddy**: Clients reach Caddy directly (local DNS or tunnel).
@@ -49,5 +49,5 @@ and connections.
   - **grafana → prometheus** (queries): Grafana queries Prometheus for dashboards.
   - **dockergc → apps** (cleanup): Docker GC cleans stopped containers and unused images.
   - **diun → users** (notify): Diun notifies users of new image tags.
-  - **portainer → apps** (manage): Portainer manages Docker stacks and containers.
+  - **arcane → apps** (manage): Arcane manages Compose projects and containers.
 <!-- TOPOLOGY_GENERATED_END -->

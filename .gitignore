@@ -4,7 +4,7 @@
 !.env.example
 !.env.*.example
 
-# Per-stack env files (Portainer / docker compose --env-file)
+# Per-stack env files (Arcane / docker compose --env-file)
 stack.env
 stack.env.*
 !stack.env.example

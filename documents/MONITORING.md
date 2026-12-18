@@ -85,7 +85,7 @@ uses `telemetry` to query Prometheus, while its web UI is reached through
 
 The Prometheus example configuration includes the repository's baseline scrape
 and alerting structure. Follow the Prometheus README when copying it because
-its host path may need to be supplied explicitly for Portainer deployments.
+its host path may need to be supplied explicitly for Arcane deployments.
 
 ## Logging flow
 

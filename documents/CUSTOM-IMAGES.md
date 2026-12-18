@@ -16,7 +16,7 @@ provenance and an SBOM to each published image.
 
 Most listed stacks use GHCR by default. Their Compose images have a stack-specific
 `*_IMAGE` override. Set that variable to
-`harbor.bolens.dev/homelab/<name>:latest` in `stack.env` or Portainer when
+`harbor.bolens.dev/homelab/<name>:latest` in `stack.env` or Arcane when
 GHCR is unavailable. Compose cannot automatically try a second registry.
 
 Nodepad CI runs `stacks/nodepad/clone-repo.sh` before building. That script

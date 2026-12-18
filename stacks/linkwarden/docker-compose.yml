@@ -1,5 +1,5 @@
 # Linkwarden – self-hosted bookmark manager / link aggregator. See https://linkwarden.app/
-# Portainer-friendly: named volumes, external ingress-public network for Caddy.
+# Arcane-friendly: named volumes, external ingress-public network for Caddy.
 # Official example: https://github.com/linkwarden/linkwarden/blob/main/docker-compose.yml
 
 name: linkwarden

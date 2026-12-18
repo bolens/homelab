@@ -69,7 +69,7 @@ For scheduled runs, create a cron job or systemd timer on the host that periodic
 
 **Systemd timer:** Create a oneshot service and timer (e.g. `~/.config/systemd/user/docker-gc.service` and `docker-gc.timer`) that run `docker compose run --rm docker-gc` from the stack directory on a schedule (e.g. weekly). Use `WorkingDirectory=` and ensure the user can run Docker.
 
-**Portainer:** The stack has no built-in schedule. Use host cron or a systemd timer as above to invoke the one-off job; or in Portainer **Stack** → your docker-gc stack → **Editor**, then trigger **Redeploy** / run the service manually when you want a cleanup.
+**Arcane:** The stack has no built-in schedule. Use host cron or a systemd timer as above to invoke the one-off job; or open the docker-gc project in Arcane and redeploy it when you want a cleanup.
 
 ## Configuration
 
@@ -127,9 +127,9 @@ For scheduled cleanups, add a cron entry on the host similar to:
 
 Adjust the path and schedule for your environment. Do not commit real cron paths or logs to git.
 
-## Deploy in Portainer
+## Deploy in Arcane
 
-1. **Add stack** → **Web editor** or **Git repository**.
+1. Create an Arcane project from Git or by pasting the compose.
 2. **Before first deploy:** Ensure `stack.env` exists. On the host, in the stack directory, run `./prepare-stack.sh` or `cp stack.env.example stack.env`. If using **Git**: set the compose path to `stacks/docker-gc/docker-compose.yml`.
 3. **Environment variables** (optional): add `DRY_RUN`, `EXCLUDE_CONTAINERS`, `EXCLUDE_IMAGES` to override defaults. Example: `DRY_RUN=false` to actually remove resources (after testing with `true`).
 4. **Deploy.** The container will run once and exit (restart: no). For periodic cleanup, create a cron job or systemd timer on the host that runs `docker compose run --rm docker-gc` from this stack's directory.

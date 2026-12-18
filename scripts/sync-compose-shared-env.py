@@ -153,7 +153,7 @@ def process_compose(path: Path) -> bool:
 
 
 def main() -> int:
-    """Only top-level stack compose files + portainer (no vendor trees)."""
+    """Only top-level stack compose files (no vendor trees)."""
     files: list[Path] = []
     stacks_root = REPO / "stacks"
     if stacks_root.is_dir():
@@ -163,9 +163,6 @@ def main() -> int:
             top = child / "docker-compose.yml"
             if top.is_file():
                 files.append(top)
-    portainer_compose = REPO / "portainer" / "docker-compose.yml"
-    if portainer_compose.is_file():
-        files.append(portainer_compose)
 
     seen: set[Path] = set()
     unique = []

@@ -15,7 +15,7 @@ Self-hosted web archive: save full copies of web pages (HTML, screenshots, PDFs,
    - Set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `SEARCH_BACKEND_PASSWORD` (see **Secrets** below).
    - Set `BASE_URL` to the exact browser origin, including `https://`, such as `https://archivebox.example.com`.
    - Optionally set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` to match your Caddy hostnames.
-2. **Deploy:** `docker compose --env-file stack.env up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose --env-file stack.env up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **Access:** Open via Caddy (e.g. `https://archivebox.home` or `https://archivebox.yourdomain.com`).
 4. **Add URLs:** Use the UI, or run CLI commands such as:
    - `docker compose run archivebox add 'https://example.com'`
@@ -55,7 +55,7 @@ openssl rand -base64 32
 openssl rand -hex 24
 ```
 
-Set the outputs in `stack.env` or in the Portainer stack Environment.
+Set the outputs in `stack.env` or in the Arcane project environment.
 
 ## Configuration
 
@@ -107,4 +107,4 @@ security mode rather than enabling an unsafe replay mode to bypass the warning.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SEARCH_BACKEND_PASSWORD` (and optional vars) in **Environment**.
+Create an Arcane project → paste the compose and set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SEARCH_BACKEND_PASSWORD` (and optional vars) in the project environment.
