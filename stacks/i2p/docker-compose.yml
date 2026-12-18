@@ -1,0 +1,56 @@
+services:
+  i2p:
+    image: docker.io/geti2p/i2p:i2p-2.14.1@sha256:8aea0ce8b0ad2f4b6afe1816dc492f40c6c384247075eb4dba174773517756e5
+    container_name: i2p
+    restart: unless-stopped
+    stop_grace_period: 120s
+    cpu_shares: 128
+    blkio_config:
+      weight: 100
+    mem_limit: 1536m
+    security_opt:
+    - no-new-privileges:true
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      I2P_UID: ${I2P_UID}
+      I2P_GID: ${I2P_GID}
+      JVM_XMX: 512m
+      JAVA_TOOL_OPTIONS: -Xms128m
+      EXT_PORT: ${I2P_PEER_PORT}
+      IP_ADDR: 0.0.0.0
+    volumes:
+    - type: bind
+      source: ${I2P_DATA}
+      target: /i2p/.i2p
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${I2P_SNARK_DATA}
+      target: /i2psnark
+      bind:
+        create_host_path: false
+    ports:
+    - 127.0.0.1:7657:7657
+    - 127.0.0.1:4444:4444
+    - 127.0.0.1:4445:4445
+    - 127.0.0.1:7654:7654
+    - 127.0.0.1:7656:7656
+    - ${I2P_PEER_PORT}:${I2P_PEER_PORT}/tcp
+    - 127.0.0.1:6668:6668
+    - 127.0.0.1:7659:7659
+    - 127.0.0.1:7660:7660
+    - ${I2P_PEER_PORT}:${I2P_PEER_PORT}/udp
+    networks:
+    - p2p-services
+networks:
+  p2p-services:
+    name: p2p-services
+    external: true

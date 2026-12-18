@@ -84,6 +84,9 @@ deployment and operation.
 
 ## Operations
 
+For application-data recovery points, isolated restores and task cleanup, follow
+[Backup and recovery](BACKUP-AND-RECOVERY.md).
+
 | Guide | Use it for |
 |---|---|
 | [Backup and recovery](BACKUP-AND-RECOVERY.md) | Restic app-data backups, restore verification and completed-operation cleanup |

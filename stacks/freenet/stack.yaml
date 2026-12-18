@@ -1,0 +1,63 @@
+name: freenet
+default_port: 7509
+databases: []
+health:
+  endpoint: /
+  internal_only: true
+monitoring:
+  prometheus: false
+  uptime_kuma:
+    external: true
+    internal: true
+  blackbox_exporter: true
+  grafana_dashboard: false
+shared_resources: []
+type: service
+category: infrastructure
+exposure:
+  behind_caddy: true
+  public_by_default: false
+  recommended_hostname: freenet.yourdomain.com
+data_profile:
+  contains_pii: true
+  contains_logs_only: false
+  recommended_backup: true
+host_requirements:
+  needs_gpu: false
+  needs_privileged: false
+  uses_host_network: true
+links:
+  homepage: https://freenet.org
+  docs: https://freenet.org/quickstart/docker/
+  repo: https://github.com/freenet/freenet-core
+backup:
+  priority: high
+  schedule_hint: daily and before upgrades
+volumes:
+- name: freenet_data
+  role: app_data
+  critical: true
+auth:
+  mode: external
+  sso_provider: operator-managed
+  access_policy: owner_only
+resources:
+  cpu_profile: medium
+  memory_profile: medium
+  storage_profile: medium
+  gpu_profile: none
+placement:
+  preferred_node: null
+  colocation_group: null
+lifecycle:
+  status: stable
+  replacement_for: null
+  notes: Native migration requires verified cold app-data recovery and in-place payload
+    hashes.
+runtime_security:
+  privileged_services: []
+  host_network_services:
+  - freenet
+  - freenet-dashboard
+  docker_socket_services: []
+  floating_image_services: []

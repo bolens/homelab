@@ -83,6 +83,10 @@ Installation validation alone does not establish feature completion.
 
 - [MobSF migration](045-mobsf-migration/spec.md) with its [plan](045-mobsf-migration/plan.md) and [tasks](045-mobsf-migration/tasks.md).
 
+- [P2P container migration](061-p2p-container-migration/spec.md): [plan](061-p2p-container-migration/plan.md), [tasks](061-p2p-container-migration/tasks.md).
+
+- [Additional P2P services](062-p2p-network-additions/spec.md): [plan](062-p2p-network-additions/plan.md), [tasks](062-p2p-network-additions/tasks.md), [evidence](062-p2p-network-additions/evidence.md).
+
 - [Infisical one-app pilot](063-infisical-pilot/spec.md): [plan](063-infisical-pilot/plan.md), [tasks](063-infisical-pilot/tasks.md), [validation](063-infisical-pilot/validation.md). The ConvertX live pilot remains open.
 
 - [Private Infisical SSO image](064-infisical-private-sso/spec.md): [plan](064-infisical-private-sso/plan.md), [tasks](064-infisical-private-sso/tasks.md). Deployed; provider review and cleanup remain.
