@@ -18,6 +18,7 @@ and keep its volumes until the replacement has been verified.
 | `ombi` | [Seerr](../stacks/seerr/README.md) | Media requests go through Seerr. |
 | `asking` | [asking-ng](../stacks/asking-ng/README.md) | asking-ng is the maintained successor. |
 | `portainer` | [Arcane](../stacks/arcane/README.md) | Arcane manages Compose projects on both hosts through a local manager and outbound agents. This example lived at the top-level `portainer/` path. |
+| `komodo` | [Arcane](../stacks/arcane/README.md) | Arcane manages both hosts. Komodo was onboarded in observe-only mode and never managed a stack, deployment or build. |
 
 ## Recovering a retired example
 
