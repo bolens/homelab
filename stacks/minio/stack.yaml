@@ -50,9 +50,9 @@ placement:
   preferred_node: null
   colocation_group: null
 lifecycle:
-  status: stable
+  status: deprecated
   replacement_for: null
-  notes: ''
+  notes: Replaced by RustFS. Retained for rollback and for the archived restic bucket.
 runtime_security:
   privileged_services: []
   host_network_services: []

@@ -1,7 +1,7 @@
 # Outline: team knowledge base and wiki
 
 [Outline](https://www.getoutline.com/) is a collaborative knowledge base. This
-stack runs Outline with Postgres, Redis, S3-compatible storage such as MinIO,
+stack runs Outline with Postgres, Redis, S3-compatible storage such as RustFS,
 and Caddy. Authentication uses an external identity provider such as Keycloak
 or Authentik.
 
@@ -17,20 +17,23 @@ or Authentik.
      - `POSTGRES_PASSWORD` – DB password,
      - `URL` – public URL behind Caddy (e.g. `https://outline.yourdomain.com`),
      - `SECRET_KEY` and `UTILS_SECRET`,
-     - `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` and bucket settings (if using MinIO or another S3 backend).
-2. **Configure S3 (MinIO example)**
+     - `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` and bucket settings (if using RustFS or another S3 backend).
+2. **Configure S3 (RustFS example)**
    - In `stack.env`, set:
 
      ```bash
-     AWS_ACCESS_KEY_ID=MINIO_ACCESS_KEY
-     AWS_SECRET_ACCESS_KEY=MINIO_SECRET_KEY
+     AWS_ACCESS_KEY_ID=OUTLINE_SERVICE_ACCOUNT_KEY
+     AWS_SECRET_ACCESS_KEY=OUTLINE_SERVICE_ACCOUNT_SECRET
      AWS_REGION=us-east-1
-     AWS_S3_UPLOAD_BUCKET_URL=http://minio:9000/outline
+     AWS_S3_UPLOAD_BUCKET_URL=https://s3.example.com
      AWS_S3_UPLOAD_BUCKET_NAME=outline
      ```
 
-   - Create the `outline` bucket in MinIO.
-   - For shared MinIO setup and one-time checklist, see [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md).
+   - Browsers load attachments from `AWS_S3_UPLOAD_BUCKET_URL`, so use the public
+     S3 origin, not an internal container address.
+   - Create the `outline` bucket and a service account limited to it. See
+     [stacks/rustfs/README.md](../rustfs/README.md#credentials) and
+     [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md).
 3. **Deploy**
 
    ```bash
@@ -77,5 +80,5 @@ Ensure both Outline and Postfix are on `mail-clients`. For **internal-only** (Ma
 
 ## Notes
 
-- This stack assumes an S3-compatible backend for file uploads; for MinIO, keep traffic internal and terminate TLS at Caddy.
+- This stack assumes an S3-compatible backend for file uploads; for RustFS, terminate TLS at Caddy.
 - For advanced configuration (OIDC, more granular S3 settings), see the official Outline self-hosting docs.
