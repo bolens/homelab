@@ -17,7 +17,8 @@ Portable stack examples, shared standards, and operator deployment boundaries.
 Each stack is independently owned. Its Compose file, environment example, metadata, preparation,
 ingress example, and README form one contract. [Stack metadata](STACK-METADATA.md) and [preparation
 standards](PREPARATION-STANDARDS.md) define shared rules. [Catalog](STACK-CATALOG.md) and
-[topology](TOPOLOGY.md) are generated views of those sources.
+[topology](TOPOLOGY.md) are generated views of those sources. [Retired stacks](RETIRED-STACKS.md)
+lists removed examples and their replacements.
 
 ## Deployment and recovery
 

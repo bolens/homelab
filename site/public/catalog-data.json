@@ -498,12 +498,6 @@
     "url": "apps/hashcat/"
   },
   {
-    "name": "Headscale: retired mesh VPN control server",
-    "category": "Networking",
-    "summary": "Retired mesh VPN example, retained for historical reference and rollback. Current private access uses NetBird.",
-    "url": "apps/headscale/"
-  },
-  {
     "name": "HedgeDoc – collaborative markdown editor",
     "category": "Documents",
     "summary": "HedgeDoc is a collaborative markdown editor for real-time note taking and documentation, similar to HackMD. This stack runs HedgeDoc with Postgres behind Caddy.",
@@ -906,12 +900,6 @@
     "url": "apps/nodepad/"
   },
   {
-    "name": "ntfy: retired notification stack",
-    "category": "Utilities",
-    "summary": "Retired notification example, retained for historical access and rollback. Current notification producers use Gotify.",
-    "url": "apps/ntfy/"
-  },
-  {
     "name": "ntopng",
     "category": "Analytics",
     "summary": "Network traffic analytics and flow monitoring. This stack runs ntopng with host networking so it can observe traffic on the Docker host's interfaces.",
@@ -1132,12 +1120,6 @@
     "category": "Monitoring",
     "summary": "Metrics collection and storage. Scrapes cAdvisor (container metrics), optional Watchtower /v1/metrics, and itself. Grafana uses Prometheus as a datasource for dashboards.",
     "url": "apps/prometheus/"
-  },
-  {
-    "name": "Promtail",
-    "category": "Monitoring",
-    "summary": "Promtail is the log-shipping agent for Loki. It tails log files on the host and pushes them to a Loki instance. Deploy this stack after the Loki stack so logs are available in Grafana (Explore → Loki).",
-    "url": "apps/promtail/"
   },
   {
     "name": "Prowlarr",
@@ -1390,12 +1372,6 @@
     "category": "Productivity",
     "summary": "Syncthing is a continuous file synchronization tool that keeps folders in sync across devices without a central server.",
     "url": "apps/syncthing/"
-  },
-  {
-    "name": "tailscale-exporter: retired tailnet exporter",
-    "category": "Monitoring",
-    "summary": "Retired monitoring example, retained for historical reference. It reported on a Tailscale tailnet, which current private access replaces with NetBird.",
-    "url": "apps/tailscale-exporter/"
   },
   {
     "name": "Tautulli",

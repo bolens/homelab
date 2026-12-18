@@ -26,7 +26,7 @@ README before configuring or starting it.
 
 Do not run multiple agents against the same log source unless duplicate events
 are intentional. In the repository's baseline, Alloy handles Docker container
-logs, host files and journald. Promtail is a legacy collector pending cursor-preserving migration. Vector is an alternative to
+logs, host files and journald. Promtail is [retired](RETIRED-STACKS.md). Vector is an alternative to
 that arrangement.
 
 ## Shared networks

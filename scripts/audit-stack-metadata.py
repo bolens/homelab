@@ -87,7 +87,7 @@ CATEGORIES = {
     "presidio": "security", "pwntools-gdb": "security", "rackula": "utility",
     "resilio": "storage", "responder-mitm6": "security", "rtorrent": "downloads",
     "rustfs": "storage", "rutorrent": "downloads", "scrypted": "homeautomation",
-    "tailscale-exporter": "monitoring", "tautulli": "media",
+    "tautulli": "media",
     "thelounge": "productivity", "tika": "documents",
 }
 

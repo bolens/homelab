@@ -87,7 +87,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/handbrake/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/harbor/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/hashcat/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/headscale/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/hedgedoc/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/holehe/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/homarr/</loc></url>
@@ -155,7 +154,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/node-exporter/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/node-red/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nodepad/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/ntfy/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/ntopng/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nut-server/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nzbget/</loc></url>
@@ -193,7 +191,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/privatebin/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/privotron/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/prometheus/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/promtail/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/prowlarr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/pwntools-gdb/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/qbittorrent/</loc></url>
@@ -236,7 +233,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/super-productivity/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/syncclipboard/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/syncthing/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/tailscale-exporter/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/tautulli/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/terminus/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/termix/</loc></url>

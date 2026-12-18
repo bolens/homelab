@@ -29,7 +29,7 @@ Images are pinned by version and digest in Compose. Configure timezone through `
 
 ## Notification migration
 
-Gotify replaces ntfy. Its application tokens and message API are different. Old ntfy users, subscriptions, cache, and tokens are not imported. Keep the original ntfy volumes for historical access and rollback.
+Gotify replaces the [retired](../../documents/RETIRED-STACKS.md) ntfy stack. Its application tokens and message API are different. Old ntfy users, subscriptions, cache, and tokens are not imported. Keep the original ntfy volumes for historical access and rollback.
 
 - Uptime Kuma: change the existing notification to type `gotify`, set `gotifyserverurl=http://gotify:80`, `gotifyapplicationToken` to its dedicated application token, and `gotifyPriority=5`. Keep its row ID and monitor bindings. Keep the existing SMTP fallback. Kuma must share `telemetry`.
 - Diun: set `DIUN_NOTIF_GOTIFY_ENDPOINT=http://gotify:80` and `DIUN_NOTIF_GOTIFY_TOKEN` to its token. Remove only the old ntfy notifier variables.
