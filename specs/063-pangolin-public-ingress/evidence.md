@@ -67,6 +67,12 @@ through the same path returned the full size with a matching digest. The
 throwaway test repository was then deleted; its blobs are released by the
 registry's next garbage collection.
 
+## Repointed callback
+
+A Gitea test delivery to the system webhook's new private address returned HTTP
+204, which the receiver sends only after the signature check passes. The
+receiver then drops test events by design, so no Gotify message was expected.
+
 ## Validation
 
 Strict changed-file validation passed: 262 Compose renders and stack and
@@ -76,5 +82,4 @@ reproduces without this change and does not affect the exit status.
 
 ## Not verified
 
-The Gitea and Audiobookshelf deliveries to the repointed callback have not been
-observed yet.
+An Audiobookshelf delivery to the repointed callback has not been observed yet.

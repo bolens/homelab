@@ -27,5 +27,5 @@ Retrospective. Checked items were verified as described in
 - [x] Push an image layer larger than 100 MB from outside the home network
   (CR-002).
 - [x] Confirm real client addresses at the NetBird proxy (CR-003).
-- [ ] Manual: confirm Gitea and Audiobookshelf deliveries to the repointed Gotify
-  callback.
+- [x] Confirm a signed Gitea delivery to the repointed Gotify callback.
+- [ ] Manual: confirm an Audiobookshelf delivery to the repointed callback.
