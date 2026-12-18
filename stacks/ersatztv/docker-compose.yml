@@ -2,7 +2,7 @@ services:
   ersatztv:
     labels:
       logging: "true"
-    image: ghcr.io/ersatztv/legacy:v26.12.0@sha256:cfe78ee1148f90d96582dcc58196f4b2153f9e6f70c1bcf6baab3b375d675a47
+    image: ghcr.io/ersatztv/legacy:v26.16.0@sha256:6e998cc23a343ae51c79310901f08b87b87dc92bb499331ddc2820530a6b575f
     container_name: ersatztv
     restart: unless-stopped
     security_opt:
