@@ -90,7 +90,7 @@ Set these in `stack.env`:
 - `DRY_RUN_NETWORKS` – Optional override for network prune (when `REMOVE_NETWORKS=true`).
 - `DRY_RUN_BUILD_CACHE` – Optional override for build cache prune (when `REMOVE_BUILD_CACHE=true`).
 - `EXCLUDE_IMAGES` – Space-separated list of image names or IDs to protect from GC (e.g. `alpine busybox`).
-- `EXCLUDE_CONTAINERS` – Space-separated list of container names to protect from GC (e.g. `portainer watchtower`).
+- `EXCLUDE_CONTAINERS` – Space-separated list of container names to protect from GC (e.g. `arcane diun`).
 - `EXCLUDE_VOLUMES` – Space-separated list of volume names/IDs to protect when `REMOVE_VOLUMES=true`.
 - `GRACE_PERIOD` – Human-readable grace period before removal (e.g. `24h`, `1d`, `48h`). Alternative: `GRACE_PERIOD_SECONDS`. Per-resource overrides: `GRACE_PERIOD_CONTAINERS`, `GRACE_PERIOD_IMAGES`, `GRACE_PERIOD_VOLUMES`, `GRACE_PERIOD_NETWORKS`, `GRACE_PERIOD_BUILD_CACHE`.
 - `MINIMUM_IMAGES_TO_SAVE` – Minimum image tags to keep per repository (default: 0).

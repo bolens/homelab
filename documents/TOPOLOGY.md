@@ -11,7 +11,7 @@ theme switching, pan and zoom, relationship tracing, and export. The checked
 and connections.
 
 - **Traffic:** All HTTP(S) to apps and to web UIs (e.g. Uptime Kuma, Grafana) goes through Caddy. Clients reach Caddy directly (local DNS) or via Cloudflare Tunnel; Caddy routes by hostname.
-- **VPN & remote access:** **NetBird** – self-hosted WireGuard mesh VPN; peers reach Caddy and apps over private DNS. **WireGuard** – remote-access VPN (UDP 51820); VPN clients connect from outside. **Gluetun** – outbound VPN for containers; media acquisition stacks (e.g. qbittorrent) send traffic through Gluetun to a VPN provider.
+- **VPN & remote access:** **NetBird** – self-hosted WireGuard mesh VPN; peers reach Caddy and apps over private DNS. **Gluetun** – outbound VPN for containers; media acquisition stacks (e.g. qbittorrent) send traffic through Gluetun to a VPN provider.
 - **Application categories:** **Media acquisition & *arr** – download clients and *arr automation (torrents, Usenet, Sonarr/Radarr/Lidarr/Readarr, Bazarr, Explo, Librarr, MeTube, Mylar3, Soulseek). **AI & LLM** – local models and chat UIs (Ollama, Open WebUI, LibreChat, Open Notebook, Paperclip, Vane, Anything LLM, LiteLLM, Kokoro TTS, Whisper ASR). **Developer & IT utilities** – it-tools, ConvertX, CUPS print server, Dozzle, Gitea, Harbor, Woodpecker CI, Homarr dashboard, Baserow, Stirling-PDF, Gotify, Changedetection.io, NetBox, PostHog, Snipe-IT, code-server, Beszel, Mattermost, Terminus, NodePad, Asking-NG. **Gaming** – Steam automation (ArchiSteamFarm), ROM manager and in-browser emulation (RomM), Twitch drops mining. **Home automation & IoT** – Home Assistant, Mosquitto (MQTT), Zigbee2MQTT. **Links, shorteners & presence** – YOURLS, Shlink, Linkstack, Stoat, Glance, static homepage/landing. **Media & personal data** – consumption and personal content (photos, docs, music, tagging/organization, recipes, bookmarks, RSS, comics, eBooks, tasks, wiki, notes, budgeting, Affine, Appflowy, CryptPad, Trilium, Oasis, Paperless AI). **OSINT & recon** – homelab-user/email/phone recon, breach lookups, subdomain enumeration, AIL. **P2P networks** – persistent P2P nodes, public repository replication, Reticulum/LXMF messaging, and read-only status for Veilid and a native Yggdrasil router. **Privacy & opt-out** – data broker deletion (Naisho, Privotron). **Search** – SearXNG, Meilisearch. **Security & compliance tooling** – SBOM/vuln tracking (Dependency-Track), threat modeling (Threat Dragon), web scanner (ZAP/ZAP GUI), digital forensics (Acquire, Plaso, Docker Forensics Toolkit). **Security & identity** – passwords, secrets, aliases, remote desktop, secure sharing, IdP (Keycloak, authentik, Enclosed, RustDesk). **Tor / dark web** – OnionScan, OnionProbe, TorBot. **Workflow automation** – n8n, Node-RED, Cal.com
 - **Application stacks (detail):** Each category and what it does:
 - **Media acquisition & *arr:** download clients and *arr automation (torrents, Usenet, Sonarr/Radarr/Lidarr/Readarr, Bazarr, Explo, Librarr, MeTube, Mylar3, Soulseek) Stacks: bazarr, explo, flaresolverr, librarr, lidarr, metube, mylar3, nzbget, nzbhydra2, qbittorrent, prowlarr, radarr, readarr, rtorrent-flood, seerr, sonarr, soulseek, whisparr.
@@ -29,16 +29,14 @@ and connections.
 - **Security & identity:** passwords, secrets, aliases, remote desktop, secure sharing, IdP (Keycloak, authentik, Enclosed, RustDesk) Stacks: authentik, enclosed, guacamole, infisical, keycloak, password-pusher, privatebin, rustdesk, simplelogin, vaultwarden.
 - **Tor / dark web:** OnionScan, OnionProbe, TorBot Stacks: onionprobe, onionscan, torbot.
 - **Workflow automation:** n8n, Node-RED, Cal.com Stacks: calcom, n8n, node-red.
-- **Infrastructure:** Portainer manages stacks; Watchtower updates images; Docker GC cleans up; Diun notifies on image changes; Uptime Kuma monitors Caddy and app health; Grafana/Prometheus/cAdvisor provide metrics; CrowdSec consumes Caddy logs. **MinIO** provides S3-compatible object storage, often used as a backend for apps and backups; **Restic** handles scheduled backups to object storage; **Scrutiny** monitors disk SMART health. **Postfix** – SMTP relay for outbound mail from apps (e.g. Naisho, n8n). Dozzle (behind Caddy) is a log viewer.
+- **Infrastructure:** Portainer manages stacks; Docker GC cleans up; Diun notifies on image changes; Uptime Kuma monitors Caddy and app health; Grafana/Prometheus/cAdvisor provide metrics; CrowdSec consumes Caddy logs. **MinIO** provides S3-compatible object storage, often used as a backend for apps and backups; **Restic** handles scheduled backups to object storage; **Scrutiny** monitors disk SMART health. **Postfix** – SMTP relay for outbound mail from apps (e.g. Naisho, n8n). Dozzle (behind Caddy) is a log viewer.
 - **Relations:**
   - **users → tunnel**: Clients use optional Cloudflare Tunnel to reach Caddy.
   - **users → caddy**: Clients reach Caddy directly (local DNS or tunnel).
   - **tunnel → caddy**: Tunnel forwards to Caddy by hostname.
-  - **users → wireguard**: Clients connect via WireGuard for remote access.
   - **users → netbird**: Clients join the mesh through NetBird.
   - **caddy → apps**: Caddy routes HTTP(S) to all application stacks by hostname.
   - **caddy → infra**: Caddy is managed and monitored by infra services.
-  - **wireguard → caddy** (VPN): VPN clients reach Caddy and apps.
   - **netbird → caddy** (mesh): Mesh clients reach Caddy and apps.
   - **apps_acquisition → gluetun** (VPN egress): Media acquisition stacks send traffic through Gluetun (VPN).
   - **gluetun → outbound** (egress): Gluetun egresses via VPN provider to internet.
@@ -49,7 +47,6 @@ and connections.
   - **kuma → caddy** (health): Uptime Kuma monitors Caddy and app health.
   - **prometheus → cadvisor** (scrapes): Prometheus scrapes cAdvisor for container metrics.
   - **grafana → prometheus** (queries): Grafana queries Prometheus for dashboards.
-  - **watchtower → apps** (updates): Watchtower updates container images for app stacks.
   - **dockergc → apps** (cleanup): Docker GC cleans stopped containers and unused images.
   - **diun → users** (notify): Diun notifies users of new image tags.
   - **portainer → apps** (manage): Portainer manages Docker stacks and containers.

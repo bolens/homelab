@@ -14,8 +14,6 @@ ingress:
     label: "caddy<br>Reverse proxy<br>:80 / :443"
 
 vpn:
-  - id: wireguard
-    label: "wireguard<br>Remote access VPN"
   - id: gluetun
     label: "gluetun<br>Container egress VPN"
   - id: netbird
@@ -284,8 +282,6 @@ infra:
     label: "cAdvisor<br>Container metrics"
   - id: crowdsec
     label: "crowdsec<br>Security engine"
-  - id: ddns-updater
-    label: "ddns-updater<br>Dynamic DNS"
   - id: diun
     label: "diun<br>Image update notifier"
   - id: dockergc
@@ -306,8 +302,6 @@ infra:
     label: "nut-server<br>UPS monitor"
   - id: ntopng
     label: "ntopng<br>Traffic analytics"
-  - id: pihole
-    label: "pihole<br>DNS sinkhole"
   - id: portainer
     label: "portainer<br>Docker UI"
   - id: postfix
@@ -328,8 +322,6 @@ infra:
     label: "unbound<br>DNS resolver"
   - id: vector
     label: "vector<br>Log shipper"
-  - id: watchtower
-    label: "watchtower<br>Auto-updates"
 
 # App category IDs that use Gluetun for egress (dashed edge to gluetun).
 gluetun_egress:
@@ -352,9 +344,6 @@ relations:
     to: caddy
     description: "Tunnel forwards to Caddy by hostname."
   - from: users
-    to: wireguard
-    description: "Clients connect via WireGuard for remote access."
-  - from: users
     to: netbird
     description: "Clients join the mesh through NetBird."
   - from: caddy
@@ -363,10 +352,6 @@ relations:
   - from: caddy
     to: infra
     description: "Caddy is managed and monitored by infra services."
-  - from: wireguard
-    to: caddy
-    label: VPN
-    description: "VPN clients reach Caddy and apps."
   - from: netbird
     to: caddy
     label: mesh
@@ -407,10 +392,6 @@ relations:
     to: prometheus
     label: queries
     description: "Grafana queries Prometheus for dashboards."
-  - from: watchtower
-    to: apps
-    label: updates
-    description: "Watchtower updates container images for app stacks."
   - from: dockergc
     to: apps
     label: cleanup

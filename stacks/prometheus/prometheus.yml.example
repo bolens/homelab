@@ -48,15 +48,6 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
-  # Watchtower (stacks/watchtower on telemetry): Bearer matches WATCHTOWER_HTTP_API_TOKEN; secret file in rules dir.
-  - job_name: watchtower
-    scrape_interval: 30s
-    scrape_timeout: 10s
-    static_configs:
-      - targets: ["watchtower:80"]
-    metrics_path: /v1/metrics
-    bearer_token_file: /etc/prometheus/rules/watchtower_bearer_token
-
   - job_name: loki
     scrape_interval: 30s
     static_configs:
@@ -208,7 +199,6 @@ scrape_configs:
           - https://ail.example.com
           - https://archivebox.example.com
           - https://asf.example.com
-          - https://asking.example.com
           - https://audiobookshelf.example.com
           - https://autoredact.example.com
           - https://baserow.example.com
@@ -226,7 +216,6 @@ scrape_configs:
           - https://code.example.com
           - https://commento.example.com
           - https://convertx.example.com
-          - https://ddns-updater.example.com
           - https://defectdojo.example.com
           - https://diagrams-net.example.com
           - https://discourse.example.com
