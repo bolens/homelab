@@ -78,15 +78,9 @@
     "url": "apps/artex/"
   },
   {
-    "name": "Asking",
-    "category": "AI",
-    "summary": "Lightweight self-hosted strawpoll-style polling app with a Next.js frontend and Node.js API backed by PostgreSQL.",
-    "url": "apps/asking/"
-  },
-  {
     "name": "Asking-NG",
     "category": "AI",
-    "summary": "Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL. It is a separate next-generation implementation of the asking stack.",
+    "summary": "Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL. It replaces the retired asking stack.",
     "url": "apps/asking-ng/"
   },
   {
@@ -274,12 +268,6 @@
     "category": "Developer tools",
     "summary": "DbGate is an open-source database manager supporting MySQL, PostgreSQL, SQLite, MongoDB, and more via a web or desktop UI.",
     "url": "apps/dbgate/"
-  },
-  {
-    "name": "DDNS Updater",
-    "category": "Networking",
-    "summary": "Lightweight DDNS client that keeps A and AAAA records updated across many DNS providers. Includes a small web UI on port 8000, optional Shoutrrr notifications, and a built-in Docker healthcheck (DNS verification of your records).",
-    "url": "apps/ddns-updater/"
   },
   {
     "name": "Deemix",
@@ -942,12 +930,6 @@
     "url": "apps/ollama/"
   },
   {
-    "name": "Ombi",
-    "category": "Media",
-    "summary": "Ombi is a self-hosted media request and user management tool for Plex, Jellyfin, and Emby.",
-    "url": "apps/ombi/"
-  },
-  {
     "name": "Onionprobe",
     "category": "Monitoring",
     "summary": "Tor Onion Services monitoring: continuously probes a set of onion endpoints, exports metrics to Prometheus, and provides Grafana dashboards and Alertmanager alerts. Uses the official Tor Project Onionprobe stack with service names prefixed so it does not clash with your existing Prometheus/Grafana.",
@@ -1056,12 +1038,6 @@
     "url": "apps/picard/"
   },
   {
-    "name": "Pi-hole Stack",
-    "category": "Networking",
-    "summary": "This stack runs Pi-hole for network-wide ad blocking and DNS filtering in Docker.",
-    "url": "apps/pihole/"
-  },
-  {
     "name": "Plaso (log2timeline)",
     "category": "Utilities",
     "summary": "Digital forensics timeline tool. Plaso (log2timeline) extracts timestamps from disk images, directories, and evidence files into a single timeline; psort writes that to CSV, JSON, or other formats. Use for incident response, artifact analysis, and timeline reconstruction.",
@@ -1118,7 +1094,7 @@
   {
     "name": "Prometheus",
     "category": "Monitoring",
-    "summary": "Metrics collection and storage. Scrapes cAdvisor (container metrics), optional Watchtower /v1/metrics, and itself. Grafana uses Prometheus as a datasource for dashboards.",
+    "summary": "Metrics collection and storage. Scrapes cAdvisor (container metrics) and itself. Grafana uses Prometheus as a datasource for dashboards.",
     "url": "apps/prometheus/"
   },
   {
@@ -1500,12 +1476,6 @@
     "url": "apps/wallos/"
   },
   {
-    "name": "Watchtower",
-    "category": "Utilities",
-    "summary": "Automatically updates running containers when new images are available. Uses the Docker socket on the host.",
-    "url": "apps/watchtower/"
-  },
-  {
     "name": "Web-Check",
     "category": "Osint",
     "summary": "Web-Check collects DNS, TLS, hosting, performance, and security information for a supplied website.",
@@ -1522,12 +1492,6 @@
     "category": "Utilities",
     "summary": "Transcription HTTP API (audio → text) using Whisper, faster-whisper, or WhisperX. The native endpoint is /asr.",
     "url": "apps/whisper-asr/"
-  },
-  {
-    "name": "WireGuard server (LinuxServer.io)",
-    "category": "Networking",
-    "summary": "Remote access VPN server so you can connect laptops and phones into your homelab over WireGuard. This stack runs the LinuxServer.io WireGuard image and exposes UDP 51820 on the host. No HTTP UI; peer configs and QR codes are generated under the wireguardconfig volume.",
-    "url": "apps/wireguard/"
   },
   {
     "name": "Woodpecker CI – lightweight CI/CD",

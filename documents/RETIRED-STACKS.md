@@ -11,11 +11,17 @@ and keep its volumes until the replacement has been verified.
 | `tailscale-exporter` | [NetBird](../stacks/netbird/README.md) | It only reported on a Tailscale tailnet. NetBird peer health is covered by that stack's own monitoring. |
 | `ntfy` | [Gotify](../stacks/gotify/README.md#notification-migration) | Notification producers moved to Gotify. ntfy users, tokens and subscriptions do not transfer. |
 | `promtail` | [Grafana Alloy](../stacks/grafana-alloy/README.md#host-files-and-journal-migration) | Promtail reached end of life on March 2, 2026. Alloy collects Docker logs, host files and journald. |
+| `watchtower` | [Diun](../stacks/diun/README.md) | Unattended image updates skipped the backup-first update workflow. Diun reports new images, and updates go through that workflow. |
+| `pihole` | [AdGuard Home](../stacks/adguard-home/README.md) | AdGuard Home serves the network's DNS filtering, with Unbound upstream. |
+| `wireguard` | [NetBird](../stacks/netbird/README.md) | NetBird provides WireGuard-based remote access with identity and per-peer policy. |
+| `ddns-updater` | [NetBird](../stacks/netbird/README.md#dynamic-public-dns) | NetBird's DNS updater keeps the public record current. |
+| `ombi` | [Seerr](../stacks/seerr/README.md) | Media requests go through Seerr. |
+| `asking` | [asking-ng](../stacks/asking-ng/README.md) | asking-ng is the maintained successor. |
 
 ## Recovering a retired example
 
-The last revision of `main` that contains all four stacks is `b3e97e8c`. To read
-or restore one, for example to plan a migration from an existing installation:
+Every stack above is still present at `main` revision `b3e97e8c`. To read or
+restore one, for example to plan a migration from an existing installation:
 
 ```bash
 git show b3e97e8c:stacks/ntfy/README.md

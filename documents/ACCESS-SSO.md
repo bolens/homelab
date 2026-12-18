@@ -136,7 +136,7 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **convertx**                              | Yes            | Protect hostname; app has accounts (JWT); set `ACCOUNT_REGISTRATION=false` after first user. |
 | **cryptpad**                              | Yes            | Protect hostname; keep CryptPad domain settings aligned with the Access-protected URL. |
 | **cups**                                  | Yes            | Protect hostname; CUPS web UI is full admin (`CUPSADMIN` / `CUPSPASSWORD` in `stack.env`). |
-| **diun** / **watchtower**                 | Yes            | Protect if exposed via tunnel.                                     |
+| **diun**                                  | Yes            | Protect if exposed via tunnel.                                     |
 | **docuseal**                              | Yes            | Protect hostname; set `HOST` / `FORCE_SSL` to match; signing flows and PII. |
 | **dozzle**                                | Yes            | Protect Dozzle hostname; optional `users.yaml` auth in app.        |
 | **freshrss**                              | Yes            | Protect hostname.                                                  |

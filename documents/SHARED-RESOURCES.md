@@ -33,7 +33,7 @@ Stacks use **external** Docker networks so Caddy and apps can talk without bindi
 | `document-services` | Paperless-ngx and trusted API clients | `docker network create --internal document-services` |
 | `media-services` | Playback/library plane: media servers and trusted playback, metadata, and statistics clients | `docker network create media-services` |
 | `media-automation` | Control/download plane: *arr apps, indexers, downloaders, subtitle tools, and related dashboards | `docker network create media-automation` |
-| `dns-services` | Pi-hole and AdGuard Home to Unbound | `docker network create dns-services` |
+| `dns-services` | AdGuard Home to Unbound | `docker network create dns-services` |
 | `backup` | MinIO and trusted backup clients | `docker network create --internal backup` |
 | `monitoring-push` | Dead-man callbacks from scheduled jobs to Uptime Kuma | `docker network create --internal monitoring-push` |
 | `security-research` | OSINT, recon, scanning, and trusted research-tool APIs | `docker network create security-research` |

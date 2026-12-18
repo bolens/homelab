@@ -33,7 +33,6 @@ Gotify replaces the [retired](../../documents/RETIRED-STACKS.md) ntfy stack. Its
 
 - Uptime Kuma: change the existing notification to type `gotify`, set `gotifyserverurl=http://gotify:80`, `gotifyapplicationToken` to its dedicated application token, and `gotifyPriority=5`. Keep its row ID and monitor bindings. Keep the existing SMTP fallback. Kuma must share `telemetry`.
 - Diun: set `DIUN_NOTIF_GOTIFY_ENDPOINT=http://gotify:80` and `DIUN_NOTIF_GOTIFY_TOKEN` to its token. Remove only the old ntfy notifier variables.
-- Watchtower: use `gotify://gotify:80/APPLICATION_TOKEN?disabletls=yes`. Keep a stopped Watchtower stopped.
 - n8n: use the migrated restart approval template with an HTTP Header Auth credential named `Gotify Application`, header `X-Gotify-Key`. Approval and dismissal are Markdown links to the expiring Wait URL. No workflow is automatically activated.
 - Changedetection.io: configure the Apprise notification URL `gotify://gotify/APPLICATION_TOKEN`. Use `gotifys://notify.example.com/APPLICATION_TOKEN` for a TLS route. Keep tokens out of exported watches.
 
