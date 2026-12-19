@@ -20,7 +20,7 @@ README before configuring or starting it.
 | Log storage | [Loki](../stacks/loki/README.md) | Store and query logs |
 | Container log shipping | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Discover Docker containers and send their logs to Loki |
 | Host log shipping | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Send host files and journald logs to Loki |
-| Availability monitoring | [Uptime Kuma](../stacks/uptime-kuma/README.md) | Run active service checks and publish status pages |
+| Availability monitoring | [Prometheus uptime checks](../stacks/prometheus/uptime/README.md) | Tracked HTTP, TCP, container and heartbeat checks routed through Alertmanager |
 | Disk health | [Scrutiny](../stacks/scrutiny/README.md) | Monitor SMART data for physical disks |
 
 Do not run multiple agents against the same log source unless duplicate events
@@ -63,8 +63,8 @@ probe fails. Check `probe_success` as well as `up`.
    notification receiver such as [Gotify](../stacks/gotify/README.md).
 6. For centralized logs, deploy [Loki](../stacks/loki/README.md), followed by
    the selected log shipper or shippers.
-7. Add [Uptime Kuma](../stacks/uptime-kuma/README.md) when active endpoint
-   checks or a status page are useful.
+7. Add the [uptime checks](../stacks/prometheus/uptime/README.md) for active
+   endpoint, container and scheduled-job checks.
 
 This is dependency order, not a requirement to install the entire suite.
 
@@ -141,4 +141,4 @@ details.
 For container failures and restart behavior, continue with
 [Troubleshooting](TROUBLESHOOTING.md).
 
-Reader monitoring should pair container checks with internal HTTP checks for Ladder, Marreta, Readeck and Wallabag. Keep Authentik and edge authentication checks separate, since an authentication redirect does not prove reader health. Add scoped monitors using the existing Docker host and notification bindings. Back up and verify the Kuma database before live edits, preserve history, and avoid reapplying the full baseline to add a few readers. The browser sidecar needs CDP discovery plus periodic real navigation validation.
+Reader monitoring should pair container checks with internal HTTP checks for Ladder, Marreta, Readeck and Wallabag. Keep Authentik and edge authentication checks separate, since an authentication redirect does not prove reader health. Add the targets to the tracked uptime target file and the container list, then reload Prometheus. The browser sidecar needs CDP discovery plus periodic real navigation validation.

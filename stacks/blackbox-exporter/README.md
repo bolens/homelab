@@ -62,6 +62,25 @@ scrape_configs:
         replacement: blackbox-exporter:9115
 ```
 
+### Uptime checks
+
+The `uptime_*` modules back the [Prometheus uptime checks](../prometheus/uptime/README.md)
+that replace Uptime Kuma. Merge them into an existing `blackbox.yml`, run
+`--config.check`, then reload the exporter. They cover no-redirect status
+rules, login redirects and JSON health bodies.
+
+Some uptime targets are internal readiness endpoints with no public route.
+`docker-compose.internal-probes.yml` is an opt-in override that attaches the
+exporter to `ingress-public`, `ingress-sensitive`, `ingress-admin`,
+`dns-services` and `mail-clients`. Each attachment lets the exporter open
+connections to every container on that network. This is a security-relevant
+choice: attach only the networks your internal targets need, and keep the
+exporter's ports unpublished. Without the override, those targets fail with
+DNS errors while public probes keep working.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.internal-probes.yml up -d
+```
 
 ## Updating
 

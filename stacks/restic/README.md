@@ -4,8 +4,8 @@ Automated backups using [restic](https://restic.readthedocs.io/) running on a sc
 
 The container uses the dedicated external `backup` network instead of the
 shared application network. Attach the backup target, such as MinIO, to the
-same network. A second internal `monitoring-push` network provides only the
-dead-man callback path to Uptime Kuma.
+same network. Run results reach Prometheus as a Node Exporter textfile heartbeat;
+the container needs no monitoring network.
 
 **Website (restic):** https://restic.net
 **Docs (restic):** https://restic.readthedocs.io/
@@ -26,7 +26,7 @@ dead-man callback path to Uptime Kuma.
    - `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (S3 credentials),
    - `RESTIC_PATH_DOCKER`, `RESTIC_PATH_APPDATA`, and `RESTIC_PATH_MEDIA`
      (host paths to back up),
-   - `UPTIME_KUMA_RESTIC_PUSH_TOKEN`, matching the Restic push monitor token,
+   - `RESTIC_METRICS_DIR`, an existing host directory for the run heartbeat,
    - and adjust `BACKUP_CRON` if needed.
 
 2. **Initialize the repo (first run)**:
@@ -50,9 +50,9 @@ dead-man callback path to Uptime Kuma.
      docker compose logs -f restic
      ```
 
-   Successful, incomplete, and failed backup runs update the `Restic Backup`
-   push monitor in Uptime Kuma. The default daily schedule uses a 26-hour
-   heartbeat grace period.
+   Successful, incomplete, and failed backup runs update the run heartbeat.
+   See [Run heartbeat](#run-heartbeat). The default daily schedule uses a
+   26-hour grace period before `ResticBackupStale` fires.
 
 ## Application maintenance backups
 
@@ -116,7 +116,7 @@ Local mode clears `RESTIC_REPOSITORY_FILE` and forces
 
 Unused backup data is pruned at most weekly, after a complete backup, with at
 most 1 GiB of pack data selected for repacking per run. Retention failures report
-a failed heartbeat to Uptime Kuma. `LOCAL_KEEP_LAST`, `LOCAL_KEEP_DAILY`,
+a failed run heartbeat. `LOCAL_KEEP_LAST`, `LOCAL_KEEP_DAILY`,
 `LOCAL_KEEP_WEEKLY`, and `LOCAL_KEEP_MONTHLY` override the positive retention
 counts. `LOCAL_ONE_OFF_KEEP_WITHIN` sets the one-off window in whole days. These settings apply only to the new local repository. The old S3
 repository is preserved.
@@ -197,8 +197,8 @@ Create an Arcane project from Git with your repo URL and Compose path (e.g. `sta
 | ----------- | ----------------------------------------------------------------------- |
 | **Type**    | CLI / cron-only stack (no web UI, no Caddy, no host ports)             |
 | **Image**   | `mazzolino/restic:latest`                                              |
-| **Network** | Isolated `backup` network plus internal `monitoring-push` callbacks   |
-| **Storage** | Read-only backup sources at `/data/{docker,appdata,media}`; persistent cache at `/cache`; backup data in the remote repository |
+| **Network** | Isolated `backup` network only                                          |
+| **Storage** | Read-only backup sources at `/data/{docker,appdata,media}`; persistent cache at `/cache`; writable run heartbeat at `/metrics`; backup data in the remote repository |
 
 ## Key environment variables
 
@@ -213,8 +213,29 @@ Set these in `stack.env` (see `stack.env.example` for comments and examples):
   `/srv/docker-volumes`.
 - `RESTIC_PATH_MEDIA` – Shared media tree; defaults to `/srv/media`.
 - `BACKUP_CRON` – Cron schedule, default `0 3 * * *` (daily at 03:00).
-- `UPTIME_KUMA_RESTIC_PUSH_TOKEN` – Dead-man token shared with Uptime Kuma.
+- `RESTIC_METRICS_DIR` – Host directory for `restic_backup.prom`; defaults to
+  `/var/lib/restic-metrics`. It must exist; Compose does not create it.
 - `TZ` – Optional timezone for logs and cron.
+
+## Run heartbeat
+
+`write-metrics.sh` runs after every backup and writes `restic_backup.prom` to
+`RESTIC_METRICS_DIR`: the last status, the last run time and the last success
+time, which survives failed runs. It holds no credentials. Point Node Exporter
+at it with a relative link inside the textfile collector directory, so the
+container never gets write access to other metrics:
+
+```bash
+sudo install -d -m 0755 /var/lib/restic-metrics
+sudo ln -s ../../restic-metrics/restic_backup.prom \
+  /var/lib/node_exporter/textfile_collector/restic_backup.prom
+```
+
+The [Prometheus uptime rules](../prometheus/uptime/README.md) alert with
+`ResticBackupFailed` after a failed or incomplete run, and with
+`ResticBackupStale` when no run has succeeded for 26 hours. Former deployments
+that pushed to Uptime Kuma can delete the `UPTIME_KUMA_RESTIC_PUSH_TOKEN`
+assignment and its Infisical key, and detach the `monitoring-push` network.
 
 ## Notes
 
@@ -238,6 +259,6 @@ With no backup running and `RUN_ON_STARTUP=false`, record the current image, env
 
 ## Secrets manager delivery
 
-Stage the existing `RESTIC_PASSWORD`, storage access credentials, and `UPTIME_KUMA_RESTIC_PUSH_TOKEN` from Infisical in a mode-0600 local cache before deployment. Verify exact read-back and the complete effective Compose model before removing old env assignments. Keep the owning local-repository overrides, source mounts, schedule, and retention settings. Existing root-only overrides retain their permissions, so configuration rendering may require the same privilege as deployment. Preparation does not retrieve or rotate credentials.
+Stage the existing `RESTIC_PASSWORD` and storage access credentials from Infisical in a mode-0600 local cache before deployment. Verify exact read-back and the complete effective Compose model before removing old env assignments. Keep the owning local-repository overrides, source mounts, schedule, and retention settings. Existing root-only overrides retain their permissions, so configuration rendering may require the same privilege as deployment. Preparation does not retrieve or rotate credentials.
 
 Retain an independent recovery copy of the repository encryption password. Do not make recovery depend on starting Infisical or reading the encrypted repository first. Startup uses the staged cache locally. Verify repository access and a bounded restore after delivery changes. Credential extraction does not authorize a new backup, retention run, prune, repository migration, or snapshot deletion.

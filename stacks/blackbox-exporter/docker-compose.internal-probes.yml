@@ -1,0 +1,30 @@
+# Opt-in: let Blackbox reach internal readiness endpoints that have no public
+# route, such as the uptime targets in ../prometheus/uptime. Each network gives
+# the exporter the same lateral reach the retired Uptime Kuma container had.
+# Attach only the networks your internal targets use, and remove unused ones.
+#   docker compose -f docker-compose.yml -f docker-compose.internal-probes.yml up -d
+services:
+  blackbox-exporter:
+    networks:
+      - ingress-public
+      - ingress-sensitive
+      - ingress-admin
+      - dns-services
+      - mail-clients
+
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+  ingress-sensitive:
+    name: ingress-sensitive
+    external: true
+  ingress-admin:
+    name: ingress-admin
+    external: true
+  dns-services:
+    name: dns-services
+    external: true
+  mail-clients:
+    name: mail-clients
+    external: true

@@ -12,10 +12,10 @@ Keep the non-secret Recyclarr settings and their state under `config/` in the ap
 
 ## Scheduled previews
 
-Place the staged Infisical environment at `.env.infisical/stack.env` beside the Compose file. Configure a Kuma push monitor with a heartbeat interval longer than the schedule and its expected runtime. For two previews 12 hours apart, a 14-hour interval allows for daylight saving changes and a delayed run. Use zero retries to alert on the first missed heartbeat. Attach the desired notifications.
+Place the staged Infisical environment at `.env.infisical/stack.env` beside the Compose file. Schedule `run-preview.sh STATE_DIR METRICS_DIR` with the host scheduler. `STATE_DIR` is a private directory for the job log and lock. `METRICS_DIR` is the directory read by Node Exporter's textfile collector. Pass an absolute path to a standalone Compose binary as a third argument if Docker Compose is unavailable as a plugin.
 
-Store the push token in the Recyclarr Infisical project's `prod:/monitoring` as `RECYCLARR_KUMA_PUSH_TOKEN`. Render the push endpoint into an owner-only curl config whose `url` is the Kuma push URL. Keep that file in a private directory for the job log and lock. Schedule `run-preview.sh /private/recyclarr/kuma.curl` using the host scheduler. Pass an absolute path to a standalone Compose binary as a second argument if Docker Compose is unavailable as a plugin.
+The wrapper explicitly runs `sync --preview` with the locally available pinned image, with a 15-minute timeout. It writes `recyclarr_preview.prom` with the last status, last run time and last success time. The file holds no credentials. The [Prometheus uptime rules](../prometheus/uptime/README.md) raise `RecyclarrPreviewFailed` after a nonzero exit, and `RecyclarrPreviewStale` when no preview has succeeded for 14 hours. For two previews 12 hours apart, that allows for daylight saving changes and one delayed run. The private `preview.log` holds the most recent run.
 
-The wrapper explicitly runs `sync --preview` with the locally available pinned image. It reports success or a nonzero exit to Kuma, including a timeout after 15 minutes. Kuma detects missing runs by the absence of a heartbeat. The private `preview.log` holds the most recent run.
+Former deployments that pushed to Uptime Kuma can delete the `kuma.curl` file and the `RECYCLARR_KUMA_PUSH_TOKEN` key in the Recyclarr Infisical project's `prod:/monitoring` after the new alert is verified.
 
 [Recyclarr Docker guide](https://recyclarr.dev/guide/installation/docker/) · [Preview command](https://recyclarr.dev/cli/sync/)

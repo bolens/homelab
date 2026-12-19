@@ -1,0 +1,3 @@
+# Hosts without systemd timers (for example Unraid's dynamix cron files).
+# Replace the paths; add MARKER_NAME=PATH arguments for failure markers.
+* * * * * /usr/local/libexec/homelab/container-health.sh /etc/homelab/container-health.list /var/lib/node_exporter/textfile_collector >/dev/null 2>&1

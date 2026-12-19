@@ -15,9 +15,9 @@ services:
       # Run retention only after a complete backup, never after a failed run.
       POST_COMMANDS_SUCCESS: >-
         if sh /etc/restic/local-retention.sh; then
-        curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=up&msg=Backup%20and%20retention%20completed";
+        sh /etc/restic/write-metrics.sh success;
         else
-        curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=down&msg=Backup%20completed%20but%20maintenance%20needs%20attention";
+        sh /etc/restic/write-metrics.sh failure;
         fi
       LOCAL_KEEP_LAST: ${LOCAL_KEEP_LAST:-3}
       LOCAL_KEEP_DAILY: ${LOCAL_KEEP_DAILY:-7}
@@ -51,6 +51,17 @@ services:
       - type: bind
         source: ./local-excludes.txt
         target: /etc/restic/local-excludes.txt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RESTIC_METRICS_DIR:-/var/lib/restic-metrics}
+        target: /metrics
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./write-metrics.sh
+        target: /etc/restic/write-metrics.sh
         read_only: true
         bind:
           create_host_path: false

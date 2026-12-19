@@ -1,0 +1,56 @@
+# Uptime jobs that replace Uptime Kuma HTTP, JSON and port monitors.
+# Append both jobs to scrape_configs in prometheus.yml, then validate with
+# promtool check config and reload. Copy the two target files beside the
+# rules (the rules directory is already mounted at /etc/prometheus/rules).
+#
+# Target files keep the private domain out of Git: every example.com host is
+# rewritten to YOUR real domain by the first relabel rule. Edit only the
+# replacement in your private prometheus.yml.
+- job_name: uptime_http
+  metrics_path: /probe
+  scrape_timeout: 20s
+  sample_limit: 50
+  file_sd_configs:
+  - files:
+    - /etc/prometheus/rules/uptime-http-targets.yml
+  relabel_configs:
+  - source_labels: [__address__]
+    regex: (https?://(?:[^/]+\.)?)example\.com(.*)
+    target_label: __address__
+    replacement: ${1}yourdomain.com${2}
+  - source_labels: [__address__]
+    target_label: __param_target
+  - source_labels: [__param_target]
+    target_label: instance
+  - source_labels: [__param_module]
+    target_label: module
+  - target_label: category
+    replacement: uptime
+  - target_label: __address__
+    replacement: blackbox-exporter:9115
+  metric_relabel_configs:
+  - source_labels: [__name__]
+    regex: probe_success|probe_http_status_code|probe_duration_seconds|probe_ssl_earliest_cert_expiry
+    action: keep
+- job_name: uptime_tcp
+  metrics_path: /probe
+  scrape_timeout: 20s
+  sample_limit: 50
+  file_sd_configs:
+  - files:
+    - /etc/prometheus/rules/uptime-tcp-targets.yml
+  relabel_configs:
+  - source_labels: [__address__]
+    target_label: __param_target
+  - source_labels: [__param_target]
+    target_label: instance
+  - source_labels: [__param_module]
+    target_label: module
+  - target_label: category
+    replacement: uptime
+  - target_label: __address__
+    replacement: blackbox-exporter:9115
+  metric_relabel_configs:
+  - source_labels: [__name__]
+    regex: probe_success|probe_duration_seconds
+    action: keep
