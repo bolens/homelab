@@ -61,19 +61,19 @@ TYPE_OVERRIDES = {
     "cowrie": "service", "databasus": "web_app", "dbgate": "web_app",
     "dionaea-conpot": "service", "dispatcharr": "web_app", "ersatztv": "web_app",
     "gitlab": "web_app", "gitlab-runners": "service", "gotenberg": "api",
-    "netboot.xyz": "web_app", "netbox": "web_app", "ombi": "web_app",
+    "netboot.xyz": "web_app", "netbox": "web_app",
     "openspeedtest": "web_app", "peanut": "web_app", "postiz": "web_app",
     "rustfs": "api", "scrypted": "web_app", "tika": "api",
     "rtorrent": "service", "rutorrent": "web_app",
 }
 PORT_OVERRIDES = {
     "cowrie": 2222, "dbgate": 3000, "ersatztv": 8409, "flood": 3000,
-    "gotenberg": 3000, "netboot.xyz": 3000, "netbox": 8080, "ombi": 3579,
+    "gotenberg": 3000, "netboot.xyz": 3000, "netbox": 8080,
     "openspeedtest": 3000, "peanut": 3000, "rtorrent": None, "rutorrent": 80,
     "scrypted": 10443, "tika": 9998,
 }
 CATEGORIES = {
-    "afl-libfuzzer": "security", "asking": "ai", "atomic-red-team": "security",
+    "afl-libfuzzer": "security", "atomic-red-team": "security",
     "auth-fuzz": "security", "cowrie": "security", "databasus": "backup",
     "dbgate": "dev", "dionaea-conpot": "security", "dispatcharr": "media",
     "ersatztv": "media", "flood": "downloads", "gitlab": "dev",
@@ -81,13 +81,13 @@ CATEGORIES = {
     "handbrake": "media", "harbor": "dev", "hashcat": "security",
     "influxdb": "monitoring", "kali": "security", "kometa": "media",
     "maloja": "media", "matomo": "analytics", "netboot.xyz": "networking",
-    "netbox": "networking", "netexec": "security", "ombi": "media",
+    "netbox": "networking", "netexec": "security",
     "opengist": "dev", "openspeedtest": "networking", "peanut": "infrastructure",
     "pgadmin": "dev", "pocketbase": "dev", "postiz": "productivity",
     "presidio": "security", "pwntools-gdb": "security", "rackula": "utility",
     "resilio": "storage", "responder-mitm6": "security", "rtorrent": "downloads",
     "rustfs": "storage", "rutorrent": "downloads", "scrypted": "homeautomation",
-    "tailscale-exporter": "monitoring", "tautulli": "media",
+    "tautulli": "media",
     "thelounge": "productivity", "tika": "documents",
 }
 

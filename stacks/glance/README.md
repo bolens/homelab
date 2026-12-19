@@ -36,6 +36,6 @@
 - **Dark Reader:** Can break some widgets; disable for your Glance hostname if layout looks wrong.
 - **Backups:** Copy `./config` (and optional `./assets`) if you care about your layout and CSS.
 
-## Portainer
+## Arcane
 
-Add stack from this directory; ensure `stack.env` exists and `config/glance.yml` is present (run `./prepare-stack.sh` on the host first, or bind-mount a config directory). No published ports; terminate TLS and route traffic with Caddy.
+Create an Arcane project from this directory; ensure `stack.env` exists and `config/glance.yml` is present (run `./prepare-stack.sh` on the host first, or bind-mount a config directory). No published ports; terminate TLS and route traffic with Caddy.

@@ -9,7 +9,7 @@ Self-hosted **file server** with user authentication, upload/download, search, p
 
 1. Run `./prepare-stack.sh` (or copy `stack.env.example` → `stack.env` and `caddy_snippet.conf.example` → `caddy_snippet.conf`, then set your hostname in the Caddy snippet).
 2. **Storage:** By default, files live in the named Docker volume `oasis-storage` (`/home/storage` in the container). To use a host directory, bind-mount it in `docker-compose.yml` instead of the `oasis-storage` volume (see `stack.env.example`).
-3. Deploy: `docker compose up -d` from this directory (or add the stack in Portainer with the same compose).
+3. Deploy: `docker compose up -d` from this directory (or deploy it as an Arcane project with the same compose).
 4. Open the app via Caddy (e.g. `https://oasis.home` or `https://oasis.example.com`). Create the first user in the UI.
 
 The upstream image listens on **port 8000** inside the container (`/opt/oasis/data` for app state, `/home/storage` for file library).
@@ -30,6 +30,6 @@ If the container **health check** stays unhealthy (image may lack `wget`), adjus
 
 This stack ships `caddy_snippet.conf.example` (placeholder `oasis.example.com`). After copying to `caddy_snippet.conf` and reloading Caddy, traffic routes to `oasis:8000`.
 
-## Portainer
+## Arcane
 
-Stacks → Add stack → paste `docker-compose.yml`, set **env file** or duplicate `stack.env.example` into the stack environment, deploy. Ensure the stack attaches to the external network `ingress-public`.
+Create an Arcane project → paste `docker-compose.yml`, set **env file** or duplicate `stack.env.example` into the stack environment, deploy. Ensure the stack attaches to the external network `ingress-public`.

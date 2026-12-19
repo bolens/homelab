@@ -77,9 +77,9 @@ onionscan() {
 
 Then: `onionscan --verbose example.onion`
 
-## Portainer
+## Arcane
 
-Stacks → Add stack → **Repository** → set your repo URL and Compose path (e.g.
+Create an Arcane project from Git with your repo URL and Compose path (e.g.
 `stacks/onionscan/docker-compose.yml`). The stack pulls the current homelab
 image from GHCR, or the Harbor fallback selected with `ONIONSCAN_IMAGE`.
 

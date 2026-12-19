@@ -20,14 +20,12 @@ README before configuring or starting it.
 | Log storage | [Loki](../stacks/loki/README.md) | Store and query logs |
 | Container log shipping | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Discover Docker containers and send their logs to Loki |
 | Host log shipping | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Send host files and journald logs to Loki |
-| Alternative log shipping | [Vector](../stacks/vector/README.md) | Replace the baseline shippers when Vector is preferred |
 | Availability monitoring | [Uptime Kuma](../stacks/uptime-kuma/README.md) | Run active service checks and publish status pages |
 | Disk health | [Scrutiny](../stacks/scrutiny/README.md) | Monitor SMART data for physical disks |
 
 Do not run multiple agents against the same log source unless duplicate events
 are intentional. In the repository's baseline, Alloy handles Docker container
-logs, host files and journald. Promtail is a legacy collector pending cursor-preserving migration. Vector is an alternative to
-that arrangement.
+logs, host files and journald. Promtail and Vector are [retired](RETIRED-STACKS.md).
 
 ## Shared networks
 
@@ -85,14 +83,14 @@ uses `telemetry` to query Prometheus, while its web UI is reached through
 
 The Prometheus example configuration includes the repository's baseline scrape
 and alerting structure. Follow the Prometheus README when copying it because
-its host path may need to be supplied explicitly for Portainer deployments.
+its host path may need to be supplied explicitly for Arcane deployments.
 
 ## Logging flow
 
 ```text
 Docker containers ──> Alloy ─────┐
-Host files/journald ─> Alloy    ──┼──> Loki ──> Grafana
-Alternative sources ─> Vector ────┘
+                                  ├──> Loki ──> Grafana
+Host files/journald ─> Alloy ─────┘
 ```
 
 Install Loki before its shippers, then verify Loki readiness before debugging a
@@ -114,7 +112,6 @@ Common monitoring endpoints include:
 | [Alertmanager](../stacks/alertmanager/README.md) | `/-/healthy` |
 | [cAdvisor](../stacks/cadvisor/README.md) | `/healthz` |
 | [Grafana](../stacks/grafana/README.md) | `/api/health` |
-| [Headscale](../stacks/headscale/README.md) | `/health` |
 | [Loki](../stacks/loki/README.md) | `/ready` on internal port `3100` |
 | [n8n](../stacks/n8n/README.md) | `/healthz` |
 | [Prometheus](../stacks/prometheus/README.md) | `/-/healthy` |

@@ -71,17 +71,17 @@ This stack **vendors the upstream compose files** next to this README and adds a
 | 6 | Caddy snippet → **`proxy:80`**, reload Caddy |
 | 7 | **`docker compose up -d --pull always`**, wait, **`/_health`** |
 
-## Portainer
+## Arcane
 
-1. Run **clone + prepare** on a host with Git (not inside Portainer's "Web editor" alone).
+1. Run **clone + prepare** on a host with Git (not inside Arcane's Compose editor alone).
 2. From this directory, export a **single merged** compose file for pasting or review:
 
    ```bash
    docker compose -f docker-compose.yml config >posthog.merged.compose.yml
    ```
 
-   Portainer's editor has size limits; prefer **"Upload"** / **stack path on host** pointing at this prepared directory so Portainer runs `docker compose` from disk.
-3. **Environment:** mirror every variable from your `.env` into Portainer's stack **Environment** UI (same names as `stack.env.example`). PostHog's hobby file interpolates **`$DOMAIN`**, **`$POSTHOG_SECRET`**, etc., from the project environment.
+   Prefer a project that uses this prepared directory over pasting the large merged file, so Arcane runs `docker compose` from disk.
+3. **Environment:** mirror every variable from your `.env` into the Arcane project **environment** (same names as `stack.env.example`). PostHog's hobby file interpolates **`$DOMAIN`**, **`$POSTHOG_SECRET`**, etc., from the project environment.
 4. Ensure the **`ingress-public`** network exists on the same Docker endpoint before deploy.
 
 ## Upgrades

@@ -1,5 +1,5 @@
 # Paperless-ngx with PostgreSQL. See https://docs.paperless-ngx.com/setup/
-# Portainer-friendly: named volumes, private backend network, and proxy-only ingress.
+# Arcane-friendly: named volumes, private backend network, and proxy-only ingress.
 services:
   broker:
     labels:

@@ -94,3 +94,5 @@ Installation validation alone does not establish feature completion.
 - [Identity stack upgrades](065-identity-stack-upgrades/spec.md): [plan](065-identity-stack-upgrades/plan.md), [tasks](065-identity-stack-upgrades/tasks.md). Authentik and Infisical upgraded live; cleanup remains.
 
 - [Mealie and Linkding SSO and secrets](066-app-sso-secrets/spec.md): [plan](066-app-sso-secrets/plan.md), [tasks](066-app-sso-secrets/tasks.md), [acceptance](066-app-sso-secrets/acceptance.md). Deployed; one household-member login check is deferred.
+
+- [Pangolin public ingress after the Tailscale retirement](067-pangolin-public-ingress/spec.md): retrospective baseline with [plan](067-pangolin-public-ingress/plan.md), [tasks](067-pangolin-public-ingress/tasks.md), [evidence](067-pangolin-public-ingress/evidence.md). An Audiobookshelf delivery to the repointed callback remains unobserved.

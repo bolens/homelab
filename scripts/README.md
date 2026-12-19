@@ -66,6 +66,7 @@ changing `stack.env`.
 |---|---|
 | `apply-running-resource-limits.sh` | Previews fallback runtime limits. Applying requires both `--container NAME` and `--apply`; prefer persistent per-stack Compose limits. |
 | `calibre-kavita-sync.sh` | Exports Calibre metadata and EPUB/PDF copies into Kavita's scanner layout, converts AZW3/MOBI copies to EPUB, removes stale exports, and requests a Kavita scan. Install with the matching systemd units for daily runs. |
+| `check-compose-inputs.py` | Lists running Compose projects that cannot be recreated as recorded: their labelled Compose or env files are missing and no owner project covers them, or a bind-mount source is gone (`unmounted` when its share is down). Warns about inputs kept in dated operation folders. Read-only; `--verify-hash` compares an owner's `config --hash` with each container's label. Exits 1 when any project is uncovered, or with `--strict` when any warning remains. |
 | `find-apache2-containers.sh` | Maps running host Apache processes to Docker containers. |
 | `list-layout.sh` | Summarizes the repository layout. |
 | `router-capture.sh` | Records one device's traffic on an SSH-reachable router (`capture`) by uploading a checksum-verified static `tcpdump` built for the router to a private temporary directory, streaming a filtered, time- and packet-limited pcap back, and deleting the binary. `conntrack` follows one source address's tracked connections read-only. Takes the router, interface and filter as arguments; nothing host-specific is stored here. |
@@ -82,7 +83,7 @@ changing `stack.env`.
 
 | Helper | Purpose |
 |---|---|
-| `validate-monitoring-config.sh` | Validates Prometheus, Alertmanager, Loki, Promtail, Alloy, Blackbox Exporter, and related configuration. |
+| `validate-monitoring-config.sh` | Validates Prometheus, Alertmanager, Loki, Alloy, Blackbox Exporter, and related configuration. |
 | `monitoring-smoke-check.sh` | Checks Prometheus jobs and rules, Alertmanager readiness, and Loki queries from Prometheus on the telemetry network. Set `LOKI_CONTAINER` if Loki has a different DNS name on that network. |
 | `sync-blackbox-targets-from-monitoring.py` | Rebuilds non-alerting Blackbox target groups from the monitoring target inventory. |
 

@@ -4,7 +4,7 @@
 !.env.example
 !.env.*.example
 
-# Per-stack env files (Portainer / docker compose --env-file)
+# Per-stack env files (Arcane / docker compose --env-file)
 stack.env
 stack.env.*
 !stack.env.example
@@ -35,7 +35,6 @@ config.yaml
 **/config.yml
 **/config.yaml
 **/loki-config.yml
-**/promtail-config.yml
 Caddyfile
 **/Caddyfile
 !**/*.example
@@ -89,8 +88,6 @@ backups/
 # ASF config (ASF.json and bot configs may contain IPC password and Steam credentials)
 stacks/archisteamfarm/config/
 
-# VPN / WireGuard (configs contain private keys)
-**/wireguard/**/*.conf
 **/vpn/**/*.conf
 wg*.conf
 

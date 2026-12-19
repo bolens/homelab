@@ -1,6 +1,6 @@
 # Woodpecker CI – lightweight CI/CD
 
-[Woodpecker CI](https://woodpecker-ci.org/) is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server and agent with Postgres, designed to integrate with your `gitea` stack as the Git provider.
+[Woodpecker CI](https://woodpecker-ci.org/) is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server with Postgres, designed to integrate with your `gitea` stack as the Git provider.
 
 **Website:** https://woodpecker-ci.org/
 **Docs:** https://woodpecker-ci.org/docs/
@@ -51,9 +51,9 @@
 | Item        | Details                                                                              |
 | ----------- | ------------------------------------------------------------------------------------ |
 | **Access**  | Via Caddy (reverse-proxy to `woodpecker-server:8000`)                                |
-| **Network** | `ingress-admin` for Caddy + default internal network for Postgres and agent          |
+| **Network** | `ingress-admin` for Caddy + default internal network for Postgres          |
 | **Images**  | `woodpeckerci/woodpecker-server:v3.21.0`, `woodpeckerci/woodpecker-agent:v3.21.0`, `postgres:18.7-alpine`, pinned by digest |
-| **Storage** | `woodpecker_pg18_data` (DB), `woodpecker_agent_data` (agent identity)                     |
+| **Storage** | `woodpecker_pg18_data` (DB); agent identities live in the libvirt guests           |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `woodpecker-ci.yourdomain.com` or `ci.yourdomain.com` → `woodpecker-server:8000` |
 
 ## Gitea integration
@@ -66,23 +66,20 @@
 
 The server stack starts without a local agent. Use the
 [VM agent example](agent-vm/README.md) to run the agents and their workflow
-networks inside their guests. The `legacy-host-agent` profile is available for
-an explicit rollback after draining and stopping the guest agent. It runs
-builds through the server host's Docker socket.
+networks inside their guests. CI runs only in those libvirt guests: there is no host
+agent, and nothing runs builds through the server host's Docker socket.
 
 ## Agent identity and backups
 
-The named `woodpecker_agent_data` volume persists `/etc/woodpecker`, with
-`WOODPECKER_AGENT_CONFIG_FILE=/etc/woodpecker/agent.conf` fixed in Compose. The
-agent stores its server-assigned ID there and reuses it after container recreation.
-Losing this state can register a replacement agent and leave an offline record.
-Keep a separate state volume for each agent; never share or clone agent identities.
+Each guest keeps its agent's server-assigned ID in its own
+`/etc/woodpecker/agent.conf`. Losing this state can register a replacement agent
+and leave an offline record. Never share or clone agent identities: an agent
+running elsewhere under a guest's ID makes the on-demand controller treat that
+guest as busy and leave it shut off while work waits.
 
-Preparation leaves this Docker-managed volume to Compose and does not create a
-host directory or register an agent. Back up the agent state with the server
-database and configuration before an update. Verify the restored file is readable
-and retains the expected `agent_id`, then confirm that the same agent ID reconnects
-and executes a build after recreation. Container health alone is insufficient.
+Back up the server database and configuration before an update. After
+recreating a guest, confirm that its agent reconnects under the same ID and
+executes a build. Container health alone is insufficient.
 
 For an existing installation without a persistent mount, preserve and verify its
 current `/etc/woodpecker/agent.conf` before recreating the agent, and seed its own

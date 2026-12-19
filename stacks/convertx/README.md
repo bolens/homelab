@@ -13,10 +13,10 @@ Self-hosted online file converter supporting **1000+ formats**: documents (Libre
 1. **Environment**
    - Copy `stack.env.example` to `stack.env`.
    - Set `JWT_SECRET` (recommended). Generate with `openssl rand -base64 32`; if unset, the app uses a random UUID (sessions may reset on restart).
-2. **Deploy:** `docker compose --env-file stack.env up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose --env-file stack.env up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **Access:** Open via Caddy (e.g. https://convertx.home or https://convertx.yourdomain.com). Create your account on first visit; then set `ACCOUNT_REGISTRATION=false` in `stack.env` to prevent others from registering.
 
-The stack uses a **named volume** for app data (SQLite, converted files), so it works when deployed from Portainer.
+The stack uses a **named volume** for app data (SQLite, converted files), so it works when deployed from Arcane.
 
 ## Configuration
 
@@ -52,7 +52,7 @@ Ensure the stack is on `ingress-public` so Caddy can reach `convertx:3000`.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `JWT_SECRET` (and optional vars) in **Environment**.
+Create an Arcane project → paste the compose and set `JWT_SECRET` (and optional vars) in the project environment.
 
 ## Optional Infisical pilot
 

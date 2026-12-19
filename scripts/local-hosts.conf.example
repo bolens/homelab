@@ -23,7 +23,6 @@ freshrss
 gitea
 grafana
 harbor
-headscale
 hedgedoc
 homarr
 home-assistant
@@ -62,7 +61,7 @@ paperless-ngx
 pdf
 vane
 plex
-portainer
+arcane
 privatebin
 prometheus
 prowlarr

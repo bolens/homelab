@@ -32,6 +32,6 @@ The [Enclosed CLI](https://docs.enclosed.cc/cli/installation) can target your in
 enclosed config set instance-url https://enclosed.example.com
 ```
 
-## Portainer
+## Arcane
 
-**Stacks → Add stack** → paste `docker-compose.yml`, set **Environment variables** from `stack.env.example`, or upload a prepared `stack.env`. Ensure the `ingress-sensitive` network exists and Caddy can reach `enclosed:8787`.
+Create an Arcane project → paste `docker-compose.yml`, set **Environment variables** from `stack.env.example`, or upload a prepared `stack.env`. Ensure the `ingress-sensitive` network exists and Caddy can reach `enclosed:8787`.

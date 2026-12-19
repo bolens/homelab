@@ -1,13 +1,10 @@
-# Optional Komodo operation notifications. No published ports or ingress route.
+# Optional shared event adapter for the forge and Audiobookshelf overlays. No published ports or ingress route.
 services:
   gotify-events:
     image: python:3.13.13-alpine3.22@sha256:e81548ac35b07a3bd4805f275107592ef458b1e893c0e04d45aedaa19416cca5
     container_name: gotify-events
     restart: unless-stopped
     command: [python, -B, /app/komodo_bridge.py]
-    environment:
-      GOTIFY_TOKEN_KOMODO: ${GOTIFY_TOKEN_KOMODO:?set the Komodo application token}
-      GOTIFY_EVENTS_TOKEN: ${GOTIFY_EVENTS_TOKEN:?set a random adapter capability token}
     volumes:
       - ./komodo_bridge.py:/app/komodo_bridge.py:ro
       - ./forge_events.py:/app/forge_events.py:ro

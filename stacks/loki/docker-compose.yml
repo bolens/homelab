@@ -1,5 +1,5 @@
 # Config: copy loki-config.yml.example to ~/.config/loki/loki-config.yml
-# (create the directory if needed). Override with LOKI_CONFIG_PATH if desired (e.g. in Portainer).
+# (create the directory if needed). Override with LOKI_CONFIG_PATH if desired (e.g. in Arcane).
 # For log shipping, deploy Grafana Alloy (stacks/grafana-alloy) separately.
 services:
   loki:

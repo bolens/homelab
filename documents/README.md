@@ -17,7 +17,8 @@ Portable stack examples, shared standards, and operator deployment boundaries.
 Each stack is independently owned. Its Compose file, environment example, metadata, preparation,
 ingress example, and README form one contract. [Stack metadata](STACK-METADATA.md) and [preparation
 standards](PREPARATION-STANDARDS.md) define shared rules. [Catalog](STACK-CATALOG.md) and
-[topology](TOPOLOGY.md) are generated views of those sources.
+[topology](TOPOLOGY.md) are generated views of those sources. [Retired stacks](RETIRED-STACKS.md)
+lists removed examples and their replacements.
 
 ## Deployment and recovery
 
@@ -93,7 +94,6 @@ For application-data recovery points, isolated restores and task cleanup, follow
 | [Infisical secret delivery](INFISICAL-DELIVERY.md) | Canonical values, native consumers, offline caches and coordinated rotation |
 | [Troubleshooting](TROUBLESHOOTING.md) | Health checks, exited containers, restart behavior, and common failures |
 | [Arcane](../stacks/arcane/README.md) | Managing Docker hosts and connecting outbound agents |
-| [Portainer recovery](../portainer/README.md) | Retained former manager definition and rollback |
 | [Scripts reference](../scripts/README.md) | Validation, preparation, maintenance, and monitoring helpers |
 
 For an application-specific failure, start with its stack README before using the cross-stack

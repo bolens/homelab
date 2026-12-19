@@ -36,13 +36,13 @@ docker compose --env-file stack.env restart seerr
    ```bash
    docker compose --env-file stack.env up -d
    ```
-5. Open the app via Caddy and complete the setup wizard. The shared `media-automation` network lets Seerr reach local *arr backends and trusted dashboards such as Homarr reach `http://seerr:5055`. Use public HTTPS or Tailscale URLs across hosts unless you have an explicit service relay. Playback servers need their own shared media-service network if you use their Docker names.
+5. Open the app via Caddy and complete the setup wizard. The shared `media-automation` network lets Seerr reach local *arr backends and trusted dashboards such as Homarr reach `http://seerr:5055`. Use public HTTPS or NetBird URLs across hosts unless you have an explicit service relay. Playback servers need their own shared media-service network if you use their Docker names.
    - Jellyfin: `http://jellyfin:8096`
    - Plex: `http://plex:32400` (see Plex stack docs for token/claim)
    - Radarr: `http://radarr:7878`
    - Sonarr: `http://sonarr:8989`
 
-**Portainer:** Stacks → Add stack → paste `docker-compose.yml`, set env from `stack.env.example` (use **absolute** `SEERR_CONFIG_PATH`), attach to `ingress-public`, `mail-clients` and `media-automation`, deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml`, set env from `stack.env.example` (use **absolute** `SEERR_CONFIG_PATH`), attach to `ingress-public`, `mail-clients` and `media-automation`, deploy.
 
 ## Configuration
 
@@ -63,7 +63,7 @@ See `caddy_snippet.conf.example` (placeholder `seerr.example.com`). The main Cad
 ## Dependencies
 
 - **Caddy** stack for HTTPS and hostname routing.
-- Optional but typical: **Jellyfin**, **Plex**, or **Emby**; **Radarr** / **Sonarr** via public HTTPS, Tailscale, or an explicitly shared media-service network.
+- Optional but typical: **Jellyfin**, **Plex**, or **Emby**; **Radarr** / **Sonarr** via public HTTPS, NetBird, or an explicitly shared media-service network.
 
 For outbound email notifications, point Seerr at Postfix `smtp-relay:587` on `mail-clients` from the Seerr UI.
 

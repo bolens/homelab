@@ -52,19 +52,6 @@ router.local {
 	}
 }
 
-# Infrastructure (Portainer attaches to ingress-admin network)
-portainer.home, portainer.local {
-	tls internal
-	reverse_proxy https://portainer:9443 {
-		header_up X-Forwarded-Proto https
-		header_up X-Forwarded-Ssl on
-		transport http {
-			tls
-			tls_insecure_skip_verify
-		}
-	}
-}
-
 kuma.home, kuma.local {
 	tls internal
 	reverse_proxy uptime-kuma:3001 {
@@ -557,7 +544,7 @@ nzbhydra.home, nzbhydra.local {
 
 rtorrent.home, rtorrent.local {
 	tls internal
-	reverse_proxy rtorrent-flood:3000 {
+	reverse_proxy flood:3000 {
 		transport http {
 			versions 1.1
 		}
@@ -596,16 +583,6 @@ vaultwarden.home, vaultwarden.local {
 infisical.home, infisical.local {
 	tls internal
 	reverse_proxy infisical:8080 {
-		transport http {
-			versions 1.1
-		}
-	}
-}
-
-# VPN
-headscale.home, headscale.local {
-	tls internal
-	reverse_proxy headscale:8080 {
 		transport http {
 			versions 1.1
 		}
@@ -1064,17 +1041,6 @@ grafana.yourdomain.com {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 	}
 	reverse_proxy grafana:3000 {
-		transport http {
-			versions 1.1
-		}
-	}
-}
-
-headscale.yourdomain.com {
-	tls {
-		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-	}
-	reverse_proxy headscale:8080 {
 		transport http {
 			versions 1.1
 		}
@@ -1566,21 +1532,6 @@ plex.yourdomain.com {
 	}
 }
 
-# Portainer attaches to ingress-admin network
-portainer.yourdomain.com {
-	tls {
-		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-	}
-	reverse_proxy https://portainer:9443 {
-		header_up X-Forwarded-Proto https
-		header_up X-Forwarded-Ssl on
-		transport http {
-			tls
-			tls_insecure_skip_verify
-		}
-	}
-}
-
 prometheus.yourdomain.com {
 	tls {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
@@ -1651,7 +1602,7 @@ rtorrent.yourdomain.com {
 	tls {
 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
 	}
-	reverse_proxy rtorrent-flood:3000 {
+	reverse_proxy flood:3000 {
 		transport http {
 			versions 1.1
 		}

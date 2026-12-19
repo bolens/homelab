@@ -22,7 +22,7 @@ Access via Caddy at **https://mylar3.yourdomain.com** (or your configured hostna
    `/data/downloads/usenet/completed/comics`. Enable the API and generate its key
    under Settings so the container can check worker health.
 
-**Portainer:** Set the environment variables and ensure the external networks
+**Arcane:** Set the environment variables and ensure the external networks
 exist. The published image includes the fixes and interface enhancements; no
 checkout or source-code bind mounts are needed on the Docker host.
 

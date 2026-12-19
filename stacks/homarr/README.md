@@ -35,9 +35,9 @@
 | **Storage** | `homarr_appdata`; Docker integration uses a scoped private proxy |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `homarr.yourdomain.com` → `homarr:7575` |
 
-## Portainer
+## Arcane
 
-Add stack from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
 
 The Docker widget connects to `homarr-docker-socket-proxy`. Container
 start/stop/restart operations remain enabled, while container creation,
