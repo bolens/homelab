@@ -10,7 +10,7 @@ theme switching, pan and zoom, relationship tracing, and export. The checked
 [Archify source](topology.architecture.json) records the diagram's components
 and connections.
 
-- **Traffic:** All HTTP(S) to apps and to web UIs (e.g. Uptime Kuma, Grafana) goes through Caddy. Clients reach Caddy directly (local DNS) or via Cloudflare Tunnel; Caddy routes by hostname.
+- **Traffic:** All HTTP(S) to apps and to web UIs (e.g. Grafana) goes through Caddy. Clients reach Caddy directly (local DNS) or via Cloudflare Tunnel; Caddy routes by hostname.
 - **VPN & remote access:** **NetBird** – self-hosted WireGuard mesh VPN; peers reach Caddy and apps over private DNS. **Gluetun** – outbound VPN for containers; media acquisition stacks (e.g. qbittorrent) send traffic through Gluetun to a VPN provider.
 - **Application categories:** **Media acquisition & *arr** – download clients and *arr automation (torrents, Usenet, Sonarr/Radarr/Lidarr/Readarr, Bazarr, Explo, Librarr, MeTube, Mylar3, Soulseek). **AI & LLM** – local models and chat UIs (Ollama, Open WebUI, LibreChat, Open Notebook, Paperclip, Vane, Anything LLM, LiteLLM, Kokoro TTS, Whisper ASR). **Developer & IT utilities** – it-tools, ConvertX, CUPS print server, Dozzle, Gitea, Harbor, Woodpecker CI, Homarr dashboard, Baserow, Stirling-PDF, Gotify, Changedetection.io, NetBox, PostHog, Snipe-IT, code-server, Beszel, Mattermost, Terminus, NodePad, Asking-NG. **Gaming** – Steam automation (ArchiSteamFarm), ROM manager and in-browser emulation (RomM), Twitch drops mining. **Home automation & IoT** – Home Assistant, Mosquitto (MQTT), Zigbee2MQTT. **Links, shorteners & presence** – YOURLS, Shlink, Linkstack, Stoat, Glance, static homepage/landing. **Media & personal data** – consumption and personal content (photos, docs, music, tagging/organization, recipes, bookmarks, RSS, comics, eBooks, tasks, wiki, notes, budgeting, Affine, Appflowy, CryptPad, Trilium, Oasis, Paperless AI). **OSINT & recon** – homelab-user/email/phone recon, breach lookups, subdomain enumeration, AIL. **P2P networks** – persistent P2P nodes, public repository replication, Reticulum/LXMF messaging, and read-only status for Veilid and a native Yggdrasil router. **Privacy & opt-out** – data broker deletion (Naisho, Privotron). **Search** – SearXNG, Meilisearch. **Security & compliance tooling** – SBOM/vuln tracking (Dependency-Track), threat modeling (Threat Dragon), web scanner (ZAP/ZAP GUI), digital forensics (Acquire, Plaso, Docker Forensics Toolkit). **Security & identity** – passwords, secrets, aliases, remote desktop, secure sharing, IdP (Keycloak, authentik, Enclosed, RustDesk). **Tor / dark web** – OnionScan, OnionProbe, TorBot. **Workflow automation** – n8n, Node-RED, Cal.com
 - **Application stacks (detail):** Each category and what it does:
@@ -29,7 +29,7 @@ and connections.
 - **Security & identity:** passwords, secrets, aliases, remote desktop, secure sharing, IdP (Keycloak, authentik, Enclosed, RustDesk) Stacks: authentik, enclosed, guacamole, infisical, keycloak, password-pusher, privatebin, rustdesk, simplelogin, vaultwarden.
 - **Tor / dark web:** OnionScan, OnionProbe, TorBot Stacks: onionprobe, onionscan, torbot.
 - **Workflow automation:** n8n, Node-RED, Cal.com Stacks: calcom, n8n, node-red.
-- **Infrastructure:** Arcane manages stacks; Diun notifies on image changes; Uptime Kuma monitors Caddy and app health; Grafana/Prometheus/cAdvisor provide metrics; CrowdSec consumes Caddy logs. **MinIO** provides S3-compatible object storage, often used as a backend for apps and backups; **Restic** handles scheduled backups to object storage; **Scrutiny** monitors disk SMART health. **Postfix** – SMTP relay for outbound mail from apps (e.g. Naisho, n8n). Dozzle (behind Caddy) is a log viewer.
+- **Infrastructure:** Arcane manages stacks; Diun notifies on image changes; Prometheus uptime checks (Blackbox exporter) probe Caddy and app health; Grafana/Prometheus/cAdvisor provide metrics; CrowdSec consumes Caddy logs. **MinIO** provides S3-compatible object storage, often used as a backend for apps and backups; **Restic** handles scheduled backups to object storage; **Scrutiny** monitors disk SMART health. **Postfix** – SMTP relay for outbound mail from apps (e.g. Naisho, n8n). Dozzle (behind Caddy) is a log viewer.
 - **Relations:**
   - **users → tunnel**: Clients use optional Cloudflare Tunnel to reach Caddy.
   - **users → caddy**: Clients reach Caddy directly (local DNS or tunnel).
@@ -44,7 +44,7 @@ and connections.
   - **apps_workflow → postfix** (mail): Workflow apps (e.g. n8n) send mail via Postfix.
   - **postfix → mailpit** (relay (internal-only)): When RELAYHOST=mailpit:1025, Postfix relays to Mailpit; no external delivery.
   - **caddy → crowdsec** (logs): Caddy logs feed CrowdSec security engine.
-  - **kuma → caddy** (health): Uptime Kuma monitors Caddy and app health.
+  - **blackbox-exporter → caddy** (health): Prometheus uptime checks probe Caddy and app health through the Blackbox exporter.
   - **prometheus → cadvisor** (scrapes): Prometheus scrapes cAdvisor for container metrics.
   - **grafana → prometheus** (queries): Grafana queries Prometheus for dashboards.
   - **diun → users** (notify): Diun notifies users of new image tags.

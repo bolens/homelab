@@ -50,9 +50,9 @@ placement:
   preferred_node: null
   colocation_group: monitoring
 lifecycle:
-  status: stable
+  status: deprecated
   replacement_for: null
-  notes: Internal app and identity probes deliberately join public and sensitive ingress bridges.
+  notes: Replaced by the Prometheus uptime checks (stacks/prometheus/uptime). Internal app and identity probes deliberately join public and sensitive ingress bridges.
 runtime_security:
   privileged_services: []
   host_network_services: []
