@@ -37,7 +37,7 @@ Stacks use **external** Docker networks so Caddy and apps can talk without bindi
 | `backup` | MinIO and trusted backup clients | `docker network create --internal backup` |
 | `monitoring-push` | Dead-man callbacks from scheduled jobs to Uptime Kuma | `docker network create --internal monitoring-push` |
 | `security-research` | OSINT, recon, scanning, and trusted research-tool APIs | `docker network create security-research` |
-| `torrents` | qBittorrent / rtorrent-flood ↔ *arr stacks (Sonarr, Radarr, etc.) | `docker network create torrents` |
+| `torrents` | qBittorrent / rTorrent with Flood ↔ *arr stacks (Sonarr, Radarr, etc.) | `docker network create torrents` |
 | `usenet`  | NZBGet ↔ *arr and NZBHydra2 | `docker network create usenet` |
 
 Create these once (e.g. from the docker repo root or any host where you run stacks). Stacks that need them declare `external: true` and attach the relevant service(s).

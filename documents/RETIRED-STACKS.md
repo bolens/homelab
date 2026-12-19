@@ -18,6 +18,10 @@ and keep its volumes until the replacement has been verified.
 | `ombi` | [Seerr](../stacks/seerr/README.md) | Media requests go through Seerr. |
 | `asking` | [asking-ng](../stacks/asking-ng/README.md) | asking-ng is the maintained successor. |
 | `portainer` | [Arcane](../stacks/arcane/README.md) | Arcane manages Compose projects on both hosts through a local manager and outbound agents. This example lived at the top-level `portainer/` path. |
+| `komodo` | [Arcane](../stacks/arcane/README.md) | Arcane manages both hosts. Komodo was onboarded in observe-only mode and never managed a stack, deployment or build. |
+| `docker-gc` | Host cleanup timer, [Arcane](../stacks/arcane/README.md) | It was never scheduled. A host systemd timer prunes unused images and bounded build cache, and Arcane can prune on demand. |
+| `rtorrent-flood` | [rTorrent](../stacks/rtorrent/README.md), [Flood](../stacks/flood/README.md), [ruTorrent](../stacks/rutorrent/README.md) | The daemon and each web UI are now separate stacks that share rTorrent's socket. |
+| `vector` | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Alloy collects Docker logs, host files and journald for Loki. Vector was an unused alternative. |
 
 ## Recovering a retired example
 

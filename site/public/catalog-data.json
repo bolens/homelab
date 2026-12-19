@@ -306,12 +306,6 @@
     "url": "apps/docker-forensics-toolkit/"
   },
   {
-    "name": "docker-gc",
-    "category": "Utilities",
-    "summary": "Garbage collector for Docker containers and images. Runs a one-shot cleanup against the Docker daemon on the host using the Docker socket.",
-    "url": "apps/docker-gc/"
-  },
-  {
     "name": "DocuSeal – self-hosted PDF e-signatures",
     "category": "Utilities",
     "summary": "DocuSeal is an open-source platform for building PDF forms, collecting signatures, and sending signing links. This stack runs the official DocuSeal image with PostgreSQL behind Caddy (no published ports on the host).",
@@ -374,7 +368,7 @@
   {
     "name": "Flood",
     "category": "Downloads",
-    "summary": "Flood provides a web interface for the bundled rTorrent service. Both services share the torrentsmanual download volume and rTorrent socket volume. rTorrent is built from Alpine's maintained package rather than the abandoned jesec/rtorrent image.",
+    "summary": "Flood is a web interface for the rTorrent daemon stack. It connects to that daemon's SCGI socket and shares the torrentsmanual download volume. Deploy rTorrent first, on the same Docker host. ruTorrent can run alongside Flood against the same torrents when you need its plugins.",
     "url": "apps/flood/"
   },
   {
@@ -634,12 +628,6 @@
     "category": "Dashboard",
     "summary": "Self-hosted comics and manga server: organize, browse, and read CBZ, CBR, PDF, and EPUB in the browser. OPDS support for apps like Tachiyomi; multi-user with reading progress and library-level permissions.",
     "url": "apps/komga/"
-  },
-  {
-    "name": "Komodo",
-    "category": "Developer tools",
-    "summary": "Controlled Docker and Compose management, with automatic updates disabled during initial onboarding.",
-    "url": "apps/komodo/"
   },
   {
     "name": "KOReader Sync",
@@ -1190,14 +1178,8 @@
   {
     "name": "rTorrent",
     "category": "Downloads",
-    "summary": "Standalone rTorrent service for manual torrent downloads. It stores session state in rtorrentdata and downloads in the shared external torrentsmanual volume.",
+    "summary": "rTorrent download daemon with no web interface. It stores session state and its SCGI socket in the rtorrentdata volume, and downloads in the shared external torrentsmanual volume. rTorrent is built from Alpine's maintained package rather than the abandoned jesec/rtorrent image.",
     "url": "apps/rtorrent/"
-  },
-  {
-    "name": "rTorrent + Flood (manual torrents)",
-    "category": "Downloads",
-    "summary": "Manual torrent stack for hand‑curated torrents from private trackers. Uses the LinuxServer.io rtorrent-flood image, which bundles the rTorrent daemon with the Flood web UI.",
-    "url": "apps/rtorrent-flood/"
   },
   {
     "name": "RustDesk Server OSS",
@@ -1214,7 +1196,7 @@
   {
     "name": "ruTorrent",
     "category": "Downloads",
-    "summary": "LinuxServer.io ruTorrent deployment with persistent configuration and the shared torrentsmanual download volume.",
+    "summary": "ruTorrent web interface for the rTorrent daemon stack. This image contains only the web UI. It bundles no rTorrent and publishes no peer port: it connects to the daemon's SCGI socket, so it controls the same torrents as Flood. Run both UIs together when you need ruTorrent's plugins and Flood's interface.",
     "url": "apps/rutorrent/"
   },
   {
@@ -1444,12 +1426,6 @@
     "category": "Security",
     "summary": "Lightweight, self-hosted password manager compatible with Bitwarden clients (browser extensions, mobile apps, CLI).",
     "url": "apps/vaultwarden/"
-  },
-  {
-    "name": "Vector (log shipper)",
-    "category": "Monitoring",
-    "summary": "Vector is a log collection and routing agent. This stack ships host and container logs to the existing Loki stack for centralized search and dashboards in Grafana. It is an alternative to Grafana Alloy; do not enable both Docker collectors at the same time or Loki will receive duplicate container logs.",
-    "url": "apps/vector/"
   },
   {
     "name": "Veilid",
