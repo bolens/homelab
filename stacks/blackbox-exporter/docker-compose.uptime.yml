@@ -1,0 +1,65 @@
+# Opt-in second exporter for the Prometheus uptime checks (../prometheus/uptime).
+# It resolves names through public DNS, so public hostnames are probed through
+# the same edge path users take, and it joins the ingress networks that
+# internal readiness targets use. The main exporter keeps its resolver and
+# networks. Attach only the networks your internal targets need.
+#   docker compose -f docker-compose.yml -f docker-compose.uptime.yml up -d
+services:
+  blackbox-uptime:
+    labels:
+      logging: "true"
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
+    container_name: blackbox-uptime
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command:
+      - --config.file=/etc/blackbox_exporter/config.yml
+      - --log.level=error
+      - --log.prober=error
+    volumes:
+      - ${BLACKBOX_CONFIG_PATH:-${HOME}/.config/blackbox-exporter/blackbox.yml}:/etc/blackbox_exporter/config.yml:ro
+    # Container names still resolve through Docker's embedded DNS; other names
+    # go to these public resolvers instead of a split-horizon LAN resolver.
+    dns:
+      - ${BLACKBOX_UPTIME_DNS_1:-1.1.1.1}
+      - ${BLACKBOX_UPTIME_DNS_2:-1.0.0.1}
+    networks:
+      - telemetry
+      - probe-egress
+      - ingress-public
+      - ingress-sensitive
+      - ingress-admin
+      - mail-clients
+    env_file:
+      - path: ../../shared.env
+        required: false
+      - stack.env
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9115/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    mem_limit: 256m
+    cpus: '0.25'
+    memswap_limit: 384m
+    pids_limit: 256
+    cpu_shares: 256
+
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+  ingress-sensitive:
+    name: ingress-sensitive
+    external: true
+  ingress-admin:
+    name: ingress-admin
+    external: true
+  mail-clients:
+    name: mail-clients
+    external: true

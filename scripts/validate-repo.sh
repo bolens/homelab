@@ -76,6 +76,8 @@ python3 -B -m unittest discover -s stacks/kavita/independent -p "test_*.py"
 python3 -B -m unittest discover -s scripts/tests -p test_library_artwork.py
 python3 -B -m unittest discover -s stacks/dispatcharr/helpers -p "test_*.py"
 python3 -B -m unittest discover -s stacks/dispatcharr/maintenance -p "test_*.py"
+python3 -B -m unittest discover -s stacks/prometheus/uptime -p "test_*.py"
+python3 -B -m unittest discover -s stacks/node-exporter/container-health -p "test_*.py"
 python3 -m unittest discover -s scripts/tests -p test_paperless_storage.py
 python3 -m unittest discover -s scripts/tests -p test_immich_storage.py
 python3 -m unittest discover -s scripts/tests -p test_paperclip_seccomp.py

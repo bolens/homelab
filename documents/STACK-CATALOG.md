@@ -240,7 +240,7 @@ Generated from every `stacks/<name>/README.md`. Do not edit the table directly; 
 | [**twitch-drops-miner**](../stacks/twitch-drops-miner/README.md) | This stack runs [TwitchDropsMiner](https://github.com/rangermix/TwitchDropsMiner) using Docker Compose. | None |
 | [**umami**](../stacks/umami/README.md) | [Umami](https://umami.is/) is a self-hosted, privacy-focused web analytics dashboard. You add websites in the UI, embed a small `script.js` on pages you want to measure, and view traffic in Umami. | None |
 | [**unbound**](../stacks/unbound/README.md) | Unbound is a validating, recursive, caching DNS resolver for private DNS resolution in your homelab. | None |
-| [**uptime-kuma**](../stacks/uptime-kuma/README.md) | Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and more; supports many notification channels (Telegram, email, Discord, etc.). | Docker socket: uptime-kuma-docker-socket-proxy |
+| [**uptime-kuma**](../stacks/uptime-kuma/README.md) | Uptime Kuma is deprecated here: its monitors live in a UI-edited SQLite database rather than in Git, and it runs a second alerting system beside Alertmanager. | Docker socket: uptime-kuma-docker-socket-proxy |
 | [**vane**](../stacks/vane/README.md) | Privacy-focused AI-powered answering engine that combines web search with AI models for cited answers. Vane uses `ingress-public` for Caddy and `ai-backend` for shared AI/search backends. | None |
 | [**vaultwarden**](../stacks/vaultwarden/README.md) | Lightweight, self-hosted password manager compatible with Bitwarden clients (browser extensions, mobile apps, CLI). | None |
 | [**veilid**](../stacks/veilid/README.md) | Veilid headless node with a fixed read-only status page. | None |

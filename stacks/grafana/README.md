@@ -46,6 +46,12 @@ If you deploy **stacks/loki**, the provisioned `datasources.yml` already include
 
 ## Dashboards
 
+**Public status pages:** `provisioning_dashboards.example/json/status-*.json`
+are generated from the Prometheus uptime checks and replace Uptime Kuma's
+status pages. Publishing them adds an optional public host, `status.<domain>`,
+whose Caddy site in `caddy_snippet.conf.example` serves only Grafana's shared
+dashboard paths. See [Status pages](../prometheus/uptime/README.md#status-pages).
+
 **Option A – Import by ID (needs egress):** Open **Import** (e.g. `https://grafana.yourdomain.com/dashboard/import`) and enter a dashboard ID. The Grafana container must reach grafana.com; the stack sets DNS (1.1.1.1, 8.8.8.8). If you get "Dashboard import failed", use Option B.
 
 **Option B – Provision from JSON (no egress):** When "Import by ID" fails, add dashboards by dropping JSON files into your provisioning folder. On your machine (browser can reach grafana.com), open a dashboard page (e.g. https://grafana.com/grafana/dashboards/1860), click **Download JSON**, save as e.g. `node-exporter.json` into `~/.config/grafana/provisioning_dashboards/json/`. Restart Grafana (`docker compose up -d`); the dashboard appears under **Dashboards**. Suggested downloads:

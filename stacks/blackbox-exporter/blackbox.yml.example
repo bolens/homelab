@@ -18,6 +18,71 @@ modules:
       follow_redirects: true
       preferred_ip_protocol: "ip4"
 
+  # Uptime modules used by stacks/prometheus/uptime targets. Each mirrors one
+  # former Uptime Kuma status/redirect rule; see that directory's README.
+  uptime_http_2xx_noredirect:
+    prober: http
+    timeout: 10s
+    http:
+      valid_status_codes: []
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+
+  # Edge-authenticated routes answer with a login redirect.
+  uptime_http_302_noredirect:
+    prober: http
+    timeout: 15s
+    http:
+      valid_status_codes: [302]
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+
+  uptime_http_2xx_302_303_noredirect:
+    prober: http
+    timeout: 10s
+    http:
+      valid_status_codes: [200, 201, 202, 203, 204, 205, 206, 302, 303]
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+
+  uptime_http_2xx_3xx_401:
+    prober: http
+    timeout: 15s
+    http:
+      valid_status_codes: [200, 201, 202, 203, 204, 205, 206, 300, 301, 302, 303, 304, 307, 308, 401]
+      follow_redirects: true
+      preferred_ip_protocol: "ip4"
+
+  uptime_json_status_up:
+    prober: http
+    timeout: 15s
+    http:
+      valid_status_codes: []
+      follow_redirects: true
+      preferred_ip_protocol: "ip4"
+      fail_if_body_not_matches_regexp:
+        - '"status"[[:space:]]*:[[:space:]]*"up"'
+
+  uptime_json_database_ok:
+    prober: http
+    timeout: 15s
+    http:
+      valid_status_codes: []
+      follow_redirects: true
+      preferred_ip_protocol: "ip4"
+      fail_if_body_not_matches_regexp:
+        - '"database"[[:space:]]*:[[:space:]]*"ok"'
+
+  uptime_json_res_pong:
+    prober: http
+    timeout: 15s
+    http:
+      valid_status_codes: []
+      follow_redirects: true
+      preferred_ip_protocol: "ip4"
+      fail_if_body_not_matches_regexp:
+        - '"res"[[:space:]]*:[[:space:]]*"pong"'
+
   tcp_connect:
     prober: tcp
     timeout: 10s

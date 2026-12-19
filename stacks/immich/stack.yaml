@@ -8,9 +8,6 @@ health:
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources:

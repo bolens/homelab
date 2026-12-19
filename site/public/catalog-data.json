@@ -1412,7 +1412,7 @@
   {
     "name": "Uptime Kuma",
     "category": "Monitoring",
-    "summary": "Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and more; supports many notification channels (Telegram, email, Discord, etc.).",
+    "summary": "Uptime Kuma is deprecated here: its monitors live in a UI-edited SQLite database rather than in Git, and it runs a second alerting system beside Alertmanager.",
     "url": "apps/uptime-kuma/"
   },
   {

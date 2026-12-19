@@ -1,0 +1,115 @@
+rule_files:
+- uptime-alerts.yml.example
+evaluation_interval: 30s
+tests:
+- name: healthy
+  interval: 30s
+  input_series:
+  - series: probe_success{job="uptime_http",instance="https://app.example.com",category="uptime",host="grove-host"}
+    values: 1x60
+  - series: homelab_container_up{container="app",host="grove-host"}
+    values: 1x60
+  - series: homelab_container_report_timestamp_seconds{host="grove-host"}
+    values: 0+30x60
+  - series: up{job="node",host="grove-host"}
+    values: 1x60
+  - series: homelab_marker_present{marker="nzbget_failure_digest",host="grove-host"}
+    values: 0x60
+  - series: restic_backup_last_status{host="bamboo-host"}
+    values: 1x60
+  - series: restic_backup_last_success_timestamp_seconds{host="bamboo-host"}
+    values: 0x60
+  - series: recyclarr_preview_last_status{host="grove-host"}
+    values: 1x60
+  - series: recyclarr_preview_last_success_timestamp_seconds{host="grove-host"}
+    values: 0x60
+  alert_rule_test:
+  - {eval_time: 20m, alertname: UptimeProbeFailed, exp_alerts: []}
+  - {eval_time: 20m, alertname: UptimeContainerDown, exp_alerts: []}
+  - {eval_time: 20m, alertname: UptimeContainerReportStale, exp_alerts: []}
+  - {eval_time: 20m, alertname: UptimeContainerReportMissing, exp_alerts: []}
+  - {eval_time: 20m, alertname: NzbgetFailureDigestUndelivered, exp_alerts: []}
+  - {eval_time: 20m, alertname: ResticBackupFailed, exp_alerts: []}
+  - {eval_time: 20m, alertname: ResticBackupStale, exp_alerts: []}
+  - {eval_time: 20m, alertname: RecyclarrPreviewFailed, exp_alerts: []}
+  - {eval_time: 20m, alertname: RecyclarrPreviewStale, exp_alerts: []}
+
+- name: probe-fails-after-one-minute
+  interval: 30s
+  input_series:
+  - series: probe_success{job="uptime_http",instance="https://app.example.com",category="uptime",host="grove-host",uptime_group="Media",module="http_2xx"}
+    values: 1x4 0x10
+  alert_rule_test:
+  - {eval_time: 2m30s, alertname: UptimeProbeFailed, exp_alerts: []}
+  - eval_time: 4m
+    alertname: UptimeProbeFailed
+    exp_alerts:
+    - exp_labels: {severity: critical, category: uptime, kind: probe, job: uptime_http, instance: "https://app.example.com", host: grove-host, uptime_group: Media, module: http_2xx}
+      exp_annotations:
+        summary: 'Uptime check failed: https://app.example.com'
+        description: 'Media check https://app.example.com (http_2xx) has failed for over a minute.'
+
+- name: container-down-stale-and-missing
+  interval: 30s
+  input_series:
+  - series: homelab_container_up{container="app",host="grove-host"}
+    values: 1x4 0x20
+  - series: homelab_container_report_timestamp_seconds{host="grove-host"}
+    values: 0+30x5 150x20
+  - series: up{job="node",host="bamboo-host"}
+    values: 1x30
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: UptimeContainerDown
+    exp_alerts:
+    - exp_labels: {severity: critical, category: uptime, kind: container, container: app, host: grove-host}
+      exp_annotations:
+        summary: Container app on grove-host is down or unhealthy
+        description: The container-health writer reports app as stopped, missing or unhealthy.
+  - eval_time: 8m
+    alertname: UptimeContainerReportStale
+    exp_alerts:
+    - exp_labels: {severity: critical, category: uptime, kind: container, host: grove-host}
+      exp_annotations:
+        summary: Container health report on grove-host is stale
+        description: The per-minute container-health writer has not updated its textfile for over three minutes.
+  - eval_time: 8m
+    alertname: UptimeContainerReportMissing
+    exp_alerts:
+    - exp_labels: {severity: critical, category: uptime, kind: container, host: bamboo-host}
+      exp_annotations:
+        summary: No container health report from bamboo-host
+        description: Node Exporter is scraped but exposes no container-health textfile.
+
+- name: heartbeats-fail-and-go-stale
+  interval: 1m
+  input_series:
+  - series: restic_backup_last_status{host="bamboo-host"}
+    values: 1x29 0x60
+  - series: restic_backup_last_success_timestamp_seconds{host="bamboo-host"}
+    values: 0x1700
+  - series: recyclarr_preview_last_status{host="grove-host"}
+    values: 1x60
+  alert_rule_test:
+  - eval_time: 31m
+    alertname: ResticBackupFailed
+    exp_alerts:
+    - exp_labels: {severity: critical, category: uptime, kind: heartbeat, host: bamboo-host}
+      exp_annotations:
+        summary: Restic backup or retention failed
+        description: The last scheduled Restic run did not complete backup and retention.
+  - {eval_time: 25h, alertname: ResticBackupStale, exp_alerts: []}
+  - eval_time: 27h
+    alertname: ResticBackupStale
+    exp_alerts:
+    - exp_labels: {severity: critical, category: uptime, kind: heartbeat, host: bamboo-host}
+      exp_annotations:
+        summary: No successful Restic backup in 26 hours
+        description: Inspect the Restic scheduler and its last run log.
+  - eval_time: 1h
+    alertname: RecyclarrPreviewStale
+    exp_alerts:
+    - exp_labels: {severity: warning, category: uptime, kind: heartbeat}
+      exp_annotations:
+        summary: No successful Recyclarr preview in 14 hours
+        description: Check the host scheduler entry for run-preview.sh.
