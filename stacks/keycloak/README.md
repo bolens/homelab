@@ -80,7 +80,7 @@ marking a credential active. Preserve current accounts during migration.
 Review the [Keycloak upgrading guide](https://www.keycloak.org/docs/latest/upgrading/index.html)
 before changing the pinned release. Rehearse against an isolated PostgreSQL
 restore and test existing OIDC/SAML clients and administrative automation.
-Keycloak 26.8.2 requires the `kc-admin-api` scope and matching audience for the
+Keycloak 26.8.3 requires the `kc-admin-api` scope and matching audience for the
 Admin REST API. Assign that scope to custom administrative clients instead of
 disabling the audience check. Preserve issuer URLs and signing identities.
 Rollback requires the matching verified database dump and prior compatible
