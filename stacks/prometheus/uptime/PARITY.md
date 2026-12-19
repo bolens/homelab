@@ -27,7 +27,7 @@ URLs are omitted; see the target files for scrubbed probe targets.
 | Admin & Observability | Kasm | http | not migrated | inactive in Kuma |
 | Admin & Observability | Mailpit | http | `uptime_http` uptime_http_302_noredirect | UptimeProbeFailed |
 | Admin & Observability | Matomo | http | `uptime_http` http_2xx | UptimeProbeFailed |
-| Admin & Observability | MinIO | http | `uptime_http` uptime_http_302_noredirect | UptimeProbeFailed |
+| Admin & Observability | MinIO | http | not migrated | MinIO was replaced by RustFS (#813) |
 | Admin & Observability | Node-RED | http | `uptime_http` uptime_http_302_noredirect | UptimeProbeFailed |
 | Admin & Observability | Portainer | http | not migrated | inactive in Kuma |
 | Admin & Observability | Prometheus | http | `uptime_http` uptime_http_302_noredirect | UptimeProbeFailed |
@@ -124,7 +124,7 @@ URLs are omitted; see the target files for scrubbed probe targets.
 | Productivity & Data | Pocketbase | http | `uptime_http` http_2xx | UptimeProbeFailed |
 | Productivity & Data | Readeck internal readiness | http | `uptime_http` uptime_http_2xx_302_303_noredirect | UptimeProbeFailed |
 | Productivity & Data | Resilio | http | `uptime_http` uptime_http_2xx_3xx_401 | UptimeProbeFailed |
-| Productivity & Data | Seafile | http | `uptime_http` http_2xx | UptimeProbeFailed |
+| Productivity & Data | Seafile | http | not migrated | Seafile no longer runs on grove |
 | Productivity & Data | Snipe-IT | http | `uptime_http` http_2xx | UptimeProbeFailed |
 | Productivity & Data | Syncthing | http | `uptime_http` http_2xx | UptimeProbeFailed |
 | Productivity & Data | The Lounge | http | `uptime_http` http_2xx | UptimeProbeFailed |
@@ -168,7 +168,7 @@ URLs are omitted; see the target files for scrubbed probe targets.
 | grove-host | grove-host: baserow | push | container-health `baserow` | UptimeContainerDown |
 | grove-host | grove-host: bazarr | push | container-health `bazarr` | UptimeContainerDown |
 | grove-host | grove-host: cadvisor-grove | push | container-health `cadvisor-grove` | UptimeContainerDown |
-| grove-host | grove-host: cloudflare-mesh | push | container-health `cloudflare-mesh` | UptimeContainerDown |
+| grove-host | grove-host: cloudflare-mesh | push | not migrated | The Cloudflare mesh was retired for NetBird (#804) |
 | grove-host | grove-host: cloudflared-grove-dev | push | container-health `cloudflared-grove-dev` | UptimeContainerDown |
 | grove-host | grove-host: collabora-online | push | container-health `collabora-online` | UptimeContainerDown |
 | grove-host | grove-host: convertx | push | container-health `convertx` | UptimeContainerDown |
@@ -202,12 +202,12 @@ URLs are omitted; see the target files for scrubbed probe targets.
 | grove-host | grove-host: radarr | push | container-health `radarr` | UptimeContainerDown |
 | grove-host | grove-host: rtorrent | push | container-health `rtorrent` | UptimeContainerDown |
 | grove-host | grove-host: scrutiny-collector | push | container-health `scrutiny-collector` | UptimeContainerDown |
-| grove-host | grove-host: seafile | push | container-health `seafile` | UptimeContainerDown |
-| grove-host | grove-host: seafile-mariadb | push | container-health `seafile-mariadb` | UptimeContainerDown |
-| grove-host | grove-host: seafile-memcached | push | container-health `seafile-memcached` | UptimeContainerDown |
+| grove-host | grove-host: seafile | push | not migrated | Seafile no longer runs on grove |
+| grove-host | grove-host: seafile-mariadb | push | not migrated | Seafile no longer runs on grove |
+| grove-host | grove-host: seafile-memcached | push | not migrated | Seafile no longer runs on grove |
 | grove-host | grove-host: sonarr | push | container-health `sonarr` | UptimeContainerDown |
 | grove-host | grove-host: soulseek | push | container-health `soulseek` | UptimeContainerDown |
 | grove-host | grove-host: stirling-pdf | push | container-health `stirling-pdf` | UptimeContainerDown |
 | grove-host | grove-host: unbound-grove | push | container-health `unbound-grove` | UptimeContainerDown |
 | grove-host | grove-host: whisparr | push | container-health `whisparr` | UptimeContainerDown |
-| grove-host | grove-host: woodpecker-ci02 | push | container-health `woodpecker-ci02` | UptimeContainerDown |
+| grove-host | grove-host: woodpecker-ci02 | push | not migrated | This Woodpecker agent no longer runs on grove |

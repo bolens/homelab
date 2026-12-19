@@ -58,7 +58,6 @@
   - "https://dozzle.example.com"  # Dozzle
   - "https://homarr.example.com"  # Homarr
   - "https://mailpit.example.com"  # Mailpit
-  - "https://minio-console.example.com/minio/health/live"  # MinIO
   - "https://nodered.example.com"  # Node-RED
   - "https://scrutiny.example.com"  # Scrutiny
 - labels:
@@ -277,7 +276,6 @@
   - "https://nextcloud.example.com/status.php"  # Nextcloud
   - "https://paperless-ai.example.com/"  # Paperless AI
   - "https://paperless-gpt.example.com/"  # Paperless GPT
-  - "https://seafile.example.com/api2/ping/"  # Seafile
 - labels:
     uptime_group: "Productivity & Data"
     host: grove-host

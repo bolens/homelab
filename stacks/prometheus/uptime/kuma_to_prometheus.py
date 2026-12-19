@@ -27,6 +27,13 @@ BAMBOO_HOST = "bamboo-host"
 RETIRED = {
     "Headscale": "Headscale was retired for NetBird (#804)",
     "Uptime Kuma": "Uptime Kuma itself is being retired",
+    "MinIO": "MinIO was replaced by RustFS (#813)",
+    "Seafile": "Seafile no longer runs on grove",
+    "grove-host: seafile": "Seafile no longer runs on grove",
+    "grove-host: seafile-mariadb": "Seafile no longer runs on grove",
+    "grove-host: seafile-memcached": "Seafile no longer runs on grove",
+    "grove-host: cloudflare-mesh": "The Cloudflare mesh was retired for NetBird (#804)",
+    "grove-host: woodpecker-ci02": "This Woodpecker agent no longer runs on grove",
 }
 
 JSON_MODULES = {

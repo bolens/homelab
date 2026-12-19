@@ -35,9 +35,10 @@ writer must report at least every three minutes. Restic must succeed within
 
 1. Merge the `uptime_*` modules from
    [`blackbox.yml.example`](../../blackbox-exporter/blackbox.yml.example) into
-   your Blackbox configuration, and reload it. Internal readiness targets need
-   the opt-in
-   [internal-probes override](../../blackbox-exporter/README.md#uptime-checks).
+   your Blackbox configuration, and reload it. Start the opt-in
+   [uptime exporter](../../blackbox-exporter/README.md#uptime-checks): it
+   resolves through public DNS, so checks follow the users' edge path, and it
+   reaches internal readiness targets.
 2. Copy both target files and `uptime-alerts.yml.example` into the Prometheus
    rules directory, which is already mounted at `/etc/prometheus/rules`. Drop
    the `.example` suffix. Add `/etc/prometheus/rules/uptime-alerts.yml` to

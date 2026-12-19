@@ -69,17 +69,25 @@ that replace Uptime Kuma. Merge them into an existing `blackbox.yml`, run
 `--config.check`, then reload the exporter. They cover no-redirect status
 rules, login redirects and JSON health bodies.
 
-Some uptime targets are internal readiness endpoints with no public route.
-`docker-compose.internal-probes.yml` is an opt-in override that attaches the
-exporter to `ingress-public`, `ingress-sensitive`, `ingress-admin` and
-`mail-clients`. Each attachment lets the exporter open
-connections to every container on that network. This is a security-relevant
-choice: attach only the networks your internal targets need, and keep the
-exporter's ports unpublished. Without the override, those targets fail with
-DNS errors while public probes keep working.
+`docker-compose.uptime.yml` is an opt-in override that adds a second exporter,
+`blackbox-uptime`, for those checks. It shares `blackbox.yml` with the main
+exporter but differs in two ways:
+
+- **Resolver.** It resolves names through public DNS (`BLACKBOX_UPTIME_DNS_1`
+  and `BLACKBOX_UPTIME_DNS_2`, default Cloudflare). Public hostnames are then
+  probed through the same edge path users take. A split-horizon LAN resolver
+  would send them straight to the reverse proxy and hide edge failures, and a
+  stopped backend can pass when the proxy answers for it. The main exporter
+  keeps its resolver, so LAN-only names still work there.
+- **Networks.** Some uptime targets are internal readiness endpoints with no
+  public route. The uptime exporter joins `ingress-public`,
+  `ingress-sensitive`, `ingress-admin` and `mail-clients` to reach them by
+  container name. Each attachment lets it open connections to every container
+  on that network. This is a security-relevant choice: attach only the
+  networks your internal targets need, and keep its ports unpublished.
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.internal-probes.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.uptime.yml up -d
 ```
 
 ## Updating

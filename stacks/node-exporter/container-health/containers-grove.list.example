@@ -10,7 +10,6 @@ bamboo-services-relay
 baserow
 bazarr
 cadvisor-grove
-cloudflare-mesh
 cloudflared-grove-dev
 collabora-online
 convertx
@@ -43,12 +42,8 @@ prowlarr
 radarr
 rtorrent
 scrutiny-collector
-seafile
-seafile-mariadb
-seafile-memcached
 sonarr
 soulseek
 stirling-pdf
 unbound-grove
 whisparr
-woodpecker-ci02
