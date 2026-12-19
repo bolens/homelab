@@ -5,7 +5,7 @@ services:
   terminus-init-certificates:
     labels:
       logging: "true"
-    image: ghcr.io/usetrmnl/terminus:latest@sha256:08420820e15c7a0a3f7165b49633f15a58a3980e8ccbbe2135a42c049a48dd7e
+    image: ghcr.io/usetrmnl/terminus:latest@sha256:7e89811567fa0658151455c5269234f961750b9b47056fed099e2fb488ad3b44
     container_name: terminus-init-certificates
     user: root
     restart: "no"
@@ -100,7 +100,7 @@ services:
     cpus: 0.5
 
   terminus-web:
-    image: ghcr.io/usetrmnl/terminus:latest@sha256:08420820e15c7a0a3f7165b49633f15a58a3980e8ccbbe2135a42c049a48dd7e
+    image: ghcr.io/usetrmnl/terminus:latest@sha256:7e89811567fa0658151455c5269234f961750b9b47056fed099e2fb488ad3b44
     container_name: terminus-web
     init: true
     restart: unless-stopped
@@ -150,7 +150,7 @@ services:
     cpus: 1.0
 
   terminus-worker:
-    image: ghcr.io/usetrmnl/terminus:latest@sha256:08420820e15c7a0a3f7165b49633f15a58a3980e8ccbbe2135a42c049a48dd7e
+    image: ghcr.io/usetrmnl/terminus:latest@sha256:7e89811567fa0658151455c5269234f961750b9b47056fed099e2fb488ad3b44
     container_name: terminus-worker
     init: true
     restart: unless-stopped

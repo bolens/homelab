@@ -29,7 +29,7 @@ services:
     cpus: 0.5
 
   netbird-server:
-    image: netbirdio/netbird-server:0.83.1@sha256:f6acc1a6dcb48d10b867ec7e6916c62ef5c8dc2bb198aec9cc637b2dd26c06c9
+    image: netbirdio/netbird-server:0.85.1@sha256:8d678300c3fce70c627a86e44b3878bfc1ed491be21cc2cfb397aaae231fb6d8
     container_name: netbird-server
     restart: unless-stopped
     labels:
