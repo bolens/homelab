@@ -30,6 +30,9 @@ for path in files:
     print(f"OK {path}")
 PY
 
+echo "==> status dashboards"
+python3 "$ROOT_DIR/stacks/prometheus/uptime/status_dashboards.py" --check
+
 echo "==> promtool rule checks"
 docker run --rm \
   --entrypoint promtool \

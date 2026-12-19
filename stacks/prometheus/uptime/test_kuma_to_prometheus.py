@@ -74,11 +74,18 @@ class ConvertTests(unittest.TestCase):
             w.writeheader()
             w.writerow(row(name="App", type="http", grp="G", url="https://app.private.test"))
             (tmp / "export.tsv").write_text(buf.getvalue())
-            rc = k.main([str(tmp / "export.tsv"), "--domain", "private.test",
+            pages = tmp / "status.json"
+            pages.write_text('{"pages": [{"slug": "s", "groups": [{"name": "G", "monitors": ["App"]}]}]}')
+            rc = k.main([str(tmp / "export.tsv"), "--domain", "private.test", "--status-pages", str(pages),
                          "--out", str(tmp), "--containers-out", str(tmp / "c")])
             self.assertEqual(rc, 0)
             text = (tmp / "uptime-http-targets.yml.example").read_text()
             self.assertIn('"https://app.example.com"', text)
+            self.assertIn('uptime_name: "App"', text)
+            pages.write_text('{"pages": [{"slug": "s", "groups": [{"name": "G", "monitors": ["Gone"]}]}]}')
+            rc = k.main([str(tmp / "export.tsv"), "--domain", "private.test", "--status-pages", str(pages),
+                         "--out", str(tmp), "--containers-out", str(tmp / "c")])
+            self.assertEqual(rc, 1)
             self.assertNotIn("private.test", text + (tmp / "PARITY.md").read_text())
 
 
