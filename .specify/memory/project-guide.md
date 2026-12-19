@@ -1246,8 +1246,8 @@ leave the checkpoint stale and block Restic through its freshness guard.
 
 Compare adopted environment assignments with the original image's defaults.
 Do not freeze an inherited image version or installation path as an operator
-override. Seafile startup fails if an adopted `SEAFILE_VERSION` names an older
-directory than the installed image contains. Remove only confirmed inherited
+override. An application can fail to start when an adopted version variable
+names an older directory than the installed image contains. Remove only confirmed inherited
 assignments after backup and isolated restore checks, preserve real overrides,
 and verify the same-image recreation and application data.
 

@@ -24,16 +24,31 @@ Status key: `[x]` verified, `[ ]` open, `[~]` skipped or partial (reason given).
 
 ## Live deployment
 
-- [ ] T101 Create the copyparty Infisical project and generated administrator
-  password; verify read-back by fingerprint only.
-- [ ] T102 Create the Arcane project on the primary host with an owner-only
+- [x] T101 Create the copyparty Infisical project and generated administrator
+  password; verify read-back by fingerprint only. The staged cache matches the
+  vault fingerprint.
+- [x] T102 Create the Arcane project on the primary host with an owner-only
   credential cache; verify the container is healthy and the command holds only
-  placeholders.
-- [ ] T103 Add the private Caddy snippet and reload Caddy after validation.
-- [ ] T104 Add the tunnel public hostname and proxied DNS record.
-- [ ] T105 Add the NetBird custom zone with the same distribution groups as
-  existing application zones.
-- [ ] T106 Verify sign-in, upload, WebDAV and anonymous denial over the public
-  and private paths.
-- [ ] T107 With the owner's approval, remove the Seafile and OASIS containers,
-  volumes, Caddy snippets, relay, tunnel routes and DNS records.
+  placeholders. The project uses an explicit version tag, the auto-update label
+  and `pull_policy: missing`. It serves the NAS media export as the export's
+  owner, with the database enabled but no startup scan, hashing or tag reads
+  (see the README's large-share settings).
+- [x] T103 Add the private Caddy snippet and reload Caddy after validation.
+  The retired Seafile and OASIS snippets were moved to private preimages.
+- [x] T104 Add the tunnel public hostname and proxied DNS record. The Seafile
+  hostname was removed from both host tunnels and its DNS record deleted; all
+  other ingress rules are unchanged against the saved preimages.
+- [x] T105 Add the NetBird custom zone with the same distribution groups as
+  existing application zones. The Seafile and OASIS zones were deleted. The
+  temporary operator token was discarded afterwards.
+- [x] T106 Verify sign-in, WebDAV and anonymous denial over the public and
+  private paths. Both serve publicly trusted certificates. Anonymous and
+  wrong-username requests get no permissions and WebDAV 401; the administrator
+  gets full permissions and WebDAV 207. copyparty logs the real client address
+  on both paths. Live checks were read-only against the media share; uploads
+  were verified in the disposable test (T002).
+- [x] T107 With the owner's approval, remove the Seafile and OASIS containers,
+  volumes, Caddy snippets, relay, tunnel routes and DNS records. Grove's
+  deployment keeps its other services; its Caddy was restarted to drop the
+  Seafile site. OASIS had no running containers, volumes, tunnel route or
+  public DNS record.

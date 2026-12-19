@@ -2,7 +2,7 @@
 
 **Feature branch**: `feat/copyparty`
 **Created**: 2026-12-19
-**Status**: Implemented; see [tasks](tasks.md) for verification state
+**Status**: Implemented and deployed; see [tasks](tasks.md) for verification
 **Base revision**: `294c27f8`
 **Input**: The owner asked whether copyparty should replace Seafile and other
 file stacks, then asked to set up copyparty in place of OASIS and Seafile, retire

@@ -71,6 +71,17 @@ copyparty uses its own accounts, so the hostname has no forward-auth guard. WebD
 
 Cloudflare limits a request body to 100 MB on most plans. copyparty's browser uploader splits files into smaller chunks, so the limit only affects WebDAV and plain `PUT` uploads of large files over the public hostname. Use the private hostname for those.
 
+## Large or network shares
+
+The example settings index every file on startup (`e2dsa`), hash file contents for deduplication and read media tags (`e2ts`). On a large library or a network mount, that reads every file. For an existing media library, replace those lines in `copyparty.conf` with:
+
+```text
+  e2d
+  no-hash: .
+```
+
+`e2d` keeps the database that share links need for expiry. `no-hash: .` records only names, sizes and timestamps for files copyparty does index. Existing files are not scanned, so search covers only what has been uploaded or indexed since. Set `PUID`/`PGID` to the share's owner, for example `99`/`100` on an Unraid NFS export.
+
 ## Share links
 
 `shr: /share` lets the administrator share a folder or selected files from the web UI, optionally with a password and an expiry time. Visitors need no account and see only the shared files. Shares are stored in `copyparty_state` and survive restarts.
