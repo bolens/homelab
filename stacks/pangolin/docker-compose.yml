@@ -35,7 +35,7 @@ services:
       - no-new-privileges:true
 
   traefik:
-    image: docker.io/library/traefik:v3.7.23@sha256:a403779c9b2fccbfb5f23155847e2d9ba316f452b695ca7652fb7598c442c502
+    image: docker.io/library/traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     container_name: pangolin-traefik
     restart: unless-stopped
     depends_on:
