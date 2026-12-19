@@ -44,7 +44,9 @@ externally stopped service before any lifecycle action.
    recursively cloning all app data or media into a parallel backup tree is not.
 3. Run a normal Restic backup in the existing repository with explicit,
    app-data-only sources. The local Restic stack selects `/data/docker` and
-   `/data/appdata`; additional configured sources must also be reviewed. Do not
+   `/data/appdata`; additional configured sources must also be reviewed. Where
+   the Btrfs source snapshot is enabled, `/data/appdata` is the last snapshot:
+   refresh it with `restic-source-snapshot.service` after quiescing writers. Do not
    select `/data`, `/data/media`, library roots or download roots. Run the image's
    `backup` wrapper only after checking its effective source list and hooks;
    otherwise use the existing Restic CLI with the exact app-data paths. Do not

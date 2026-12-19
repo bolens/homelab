@@ -1,0 +1,10 @@
+[Unit]
+Description=Read-only Btrfs snapshot of Docker volumes for Restic
+# Install the script as /usr/local/sbin/restic-source-snapshot. Set the paths
+# in /etc/default/restic-source-snapshot when they differ from the defaults.
+# The script itself refuses a missing or non-Btrfs source mount.
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/restic-source-snapshot
+ExecStart=/usr/local/sbin/restic-source-snapshot
