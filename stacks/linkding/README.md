@@ -36,9 +36,9 @@
 
 For optional env (e.g. `LD_HOST`, `LD_SERVER_PORT`, authentication), see [Linkding options](https://linkding.link/options/).
 
-## Portainer
+## Arcane
 
-Add stack from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
 
 ## Secrets and updates
 

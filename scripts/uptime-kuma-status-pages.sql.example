@@ -22,7 +22,7 @@ WHERE NOT EXISTS (
 UPDATE monitor
 SET parent = (SELECT id FROM monitor g WHERE g.type = 'group' AND g.name = 'Core & Identity')
 WHERE type != 'group' AND name IN (
-  'Authentik', 'Headscale', 'Infisical', 'Keycloak', 'Gotify', 'SimpleLogin',
+  'Authentik', 'NetBird', 'Infisical', 'Keycloak', 'Gotify', 'SimpleLogin',
   'Uptime Kuma', 'Vaultwarden'
 );
 
@@ -159,7 +159,7 @@ JOIN monitor ON (
     'Seerr', 'Sonarr', 'Tautulli'
   ))
   OR ("group".name = 'Edge & Identity' AND monitor.name IN (
-    'Authentik', 'Headscale', 'Infisical', 'Keycloak', 'Gotify', 'Uptime Kuma',
+    'Authentik', 'NetBird', 'Infisical', 'Keycloak', 'Gotify', 'Uptime Kuma',
     'Vaultwarden'
   ))
   OR ("group".name = 'Observability' AND monitor.name IN (

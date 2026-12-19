@@ -40,13 +40,6 @@ else
   prepare_stack_msg "${_cfg}/alerts.yml already exists (left unchanged)."
 fi
 
-if [[ ! -f "$_PREPDIR/watchtower_bearer_token" ]] && [[ -f "$_PREPDIR/watchtower_bearer_token.example" ]]; then
-  cp "$_PREPDIR/watchtower_bearer_token.example" "$_PREPDIR/watchtower_bearer_token"
-  prepare_stack_msg "created watchtower_bearer_token from example — set token to match Watchtower config."
-else
-  prepare_stack_msg "watchtower_bearer_token already exists (left unchanged)."
-fi
-
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "telemetry" "true"
 prepare_stack_msg "Producer-owned Infisical credential staging is explicit; see README."

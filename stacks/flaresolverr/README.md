@@ -16,7 +16,7 @@ Proxy server that solves Cloudflare and DDoS-GUARD browser challenges and return
    ```
 4. **Check:** `curl -sf http://flaresolverr:8191/health` from a container on `media-automation`.
 
-**Portainer:** Stacks → Add stack → paste `docker-compose.yml`, set env from `stack.env.example`, deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml`, set env from `stack.env.example`, deploy.
 
 ## Configuration
 

@@ -459,8 +459,8 @@ class HarborInstallerContractTests(unittest.TestCase):
         self.assertLess(first, fresh.index("sudo ./prepare"))
         self.assertLess(fresh.index("sudo ./prepare"), second)
         self.assertLess(second, fresh.index("sudo ./install.sh"))
-        portainer = readme.split("### Deploying via Portainer", 1)[1].split("## Harbor behind Caddy", 1)[0]
-        self.assertLess(portainer.index("Before any start"), portainer.index("./install.sh"))
+        arcane = readme.split("### Deploying via Arcane", 1)[1].split("## Harbor behind Caddy", 1)[0]
+        self.assertLess(arcane.index("Before any start"), arcane.index("./install.sh"))
 
     def test_fresh_preparation_copies_reference_without_starting_or_creating_install(self):
         for _ in range(2):

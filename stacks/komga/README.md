@@ -15,7 +15,7 @@ Access via Caddy at **https://komga.yourdomain.com** (or your configured hostnam
 2. From the stack directory: `docker compose up -d`.
 3. Open the web UI, create the first user, then add separate libraries rooted at `/data/comics` and `/data/manga`.
 
-**Portainer:** Add stack → paste `docker-compose.yml` → set env vars from `stack.env` if needed → deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml` → set env vars from `stack.env` if needed → deploy.
 
 ## Readable import notifications
 

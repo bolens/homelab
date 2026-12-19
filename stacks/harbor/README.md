@@ -69,9 +69,9 @@ This example targets the whole [Harbor v2.15.4 release](https://github.com/gohar
 
 7. **First login**: Default admin user is `admin`; use the password you set in `harbor_admin_password`. Change it after first login.
 
-### Deploying via Portainer
+### Deploying via Arcane
 
-1. **Download the official installer** on your Docker host (or a machine with Docker access where Portainer can deploy):
+1. **Download the official installer** on your Docker host (or a machine with Docker access where Arcane can deploy):
    - Follow the official Harbor installation docs to download the installer bundle (online or offline) on your Docker host.
 
 2. **Generate configuration**

@@ -1,4 +1,4 @@
-# n8n – workflow automation. Portainer-friendly with dedicated ingress and mail networks.
+# n8n – workflow automation. Arcane-friendly with dedicated ingress and mail networks.
 # Access via Caddy only (reverse_proxy n8n:5678). No host ports exposed.
 # Set N8N_HOST and WEBHOOK_URL in stack.env to your Caddy hostname (e.g. https://n8n.home or https://n8n.yourdomain.com).
 services:

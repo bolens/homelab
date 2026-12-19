@@ -165,7 +165,7 @@ repository-wide scan across all refs.
 
 Repository validation ShellChecks every tracked `*.sh` file, including
 stack-local entrypoints and preparation helpers. GitHub pull requests render
-only changed stacks when all changes are under `stacks/` or `portainer/`;
+only changed stacks when all changes are under `stacks/`;
 global configuration or tooling changes automatically trigger rendering of
 every stack. The equivalent local command is:
 

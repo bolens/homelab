@@ -15,6 +15,6 @@ Self-hosted team chat and collaboration with PostgreSQL backend, proxied by Cadd
 
 No host ports are exposed; Caddy proxies to `mattermost:8065`.
 
-## Portainer
+## Arcane
 
-Use this compose in Portainer Stacks, define env from `stack.env`, and ensure the external `ingress-public` network exists.
+Use this compose in an Arcane project, define env from `stack.env`, and ensure the external `ingress-public` network exists.

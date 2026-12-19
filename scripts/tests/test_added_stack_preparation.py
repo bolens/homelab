@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ('gotify', 'changedetection', 'music-assistant', 'lubelogger', 'dawarich', 'homebox', 'wallos', 'termix', 'komodo', 'backrest', 'openai-oauth', 'tubearchivist', 'zimi')
+NAMES = ('gotify', 'changedetection', 'music-assistant', 'lubelogger', 'dawarich', 'homebox', 'wallos', 'termix', 'backrest', 'openai-oauth', 'tubearchivist', 'zimi')
 
 
 class PreparationTests(unittest.TestCase):
@@ -30,9 +30,6 @@ class PreparationTests(unittest.TestCase):
                         source = ROOT / 'stacks' / name / file
                         if source.exists():
                             shutil.copy2(source, target / file)
-                    if name == 'komodo':
-                        example = target / 'stack.env.example'
-                        example.write_text(example.read_text().replace('/srv/komodo', str(target / 'managed')))
                     subprocess.run(['bash', str(target / 'prepare-stack.sh')], check=True, env=env, capture_output=True)
                     private_env = target / 'stack.env'
                     private_env.write_text(private_env.read_text() + 'OPERATOR_SETTING=preserve-fixture\n')

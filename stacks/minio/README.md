@@ -32,9 +32,9 @@ MinIO is deprecated here: it no longer publishes community container images.
      - Web console on port `9001`.
    - Put it behind Caddy on `ingress-admin`. Use path routing: `/console/` → `minio:9001`, `/` → `minio:9000`.
 
-## Deploying via Portainer
+## Deploying via Arcane
 
-1. **Stacks** → **Add stack** → paste the contents of `docker-compose.yml`.
+1. Create an Arcane project → paste the contents of `docker-compose.yml`.
 2. **Environment variables** (required):
    - `MINIO_IMAGE` for a fresh deployment: a reviewed source-built image reference,
    - `MINIO_ROOT_USER` – access key (e.g. `openssl rand -hex 16`)

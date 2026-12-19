@@ -1,0 +1,64 @@
+# Traefik dynamic configuration for Pangolin's own dashboard and API, plus
+# optional TLS passthrough for hostnames another proxy must terminate.
+http:
+  middlewares:
+    badger:
+      plugin:
+        badger:
+          disableForwardAuth: true
+
+  routers:
+    next-router:
+      rule: "Host(`pangolin.yourdomain.com`) && !PathPrefix(`/api/v1`)"
+      service: next-service
+      entryPoints: [websecure]
+      middlewares: [badger]
+      tls:
+        certResolver: letsencrypt
+    api-router:
+      rule: "Host(`pangolin.yourdomain.com`) && PathPrefix(`/api/v1`)"
+      service: api-service
+      entryPoints: [websecure]
+      middlewares: [badger]
+      tls:
+        certResolver: letsencrypt
+    ws-router:
+      rule: "Host(`pangolin.yourdomain.com`)"
+      service: api-service
+      entryPoints: [websecure]
+      middlewares: [badger]
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    next-service:
+      loadBalancer:
+        servers:
+          - url: "http://pangolin:3002"
+    api-service:
+      loadBalancer:
+        servers:
+          - url: "http://pangolin:3000"
+
+tcp:
+  serversTransports:
+    pp-transport-v2:
+      proxyProtocol:
+        version: 2
+  # TLS passthrough: Traefik routes by SNI without terminating TLS, so the
+  # backend keeps its own certificate, ALPN (HTTP/2, gRPC) and ACME challenge.
+  # The backend must accept PROXY protocol v2 from Traefik only.
+  # Remove this block if you have no passthrough hostname.
+  routers:
+    netbird-passthrough:
+      rule: "HostSNI(`netbird.yourdomain.com`)"
+      entryPoints: [websecure]
+      service: netbird-passthrough
+      tls:
+        passthrough: true
+  services:
+    netbird-passthrough:
+      loadBalancer:
+        serversTransport: pp-transport-v2
+        servers:
+          - address: "netbird-caddy:443"

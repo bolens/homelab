@@ -10,7 +10,7 @@ Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and 
 
 ## Quick start
 
-1. Start: `docker compose up -d` from this directory (or deploy as stack in Portainer).
+1. Start: `docker compose up -d` from this directory (or deploy it as an Arcane project).
 2. Open via Caddy (e.g. https://kuma.home or https://status.yourdomain.com) and create the admin account. No host port is exposed; Caddy reaches `uptime-kuma:3001` through `ingress-admin`.
 
 ## Upgrading from v1
