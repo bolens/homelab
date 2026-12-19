@@ -11,13 +11,14 @@ monitoring:
     internal: true
   blackbox_exporter: true
   grafana_dashboard: false
-shared_resources: []
+shared_resources:
+- ingress-admin
 type: api
 category: storage
 exposure:
   behind_caddy: true
   public_by_default: false
-  recommended_hostname: s3.yourdomain.com
+  recommended_hostname: s3.example.com
 data_profile:
   contains_pii: true
   contains_logs_only: false
@@ -41,8 +42,8 @@ volumes:
   role: logs
   critical: false
 auth:
-  mode: app_local
-  sso_provider: null
+  mode: proxy
+  sso_provider: authentik
   access_policy: access_full_site
 resources:
   cpu_profile: large
@@ -54,8 +55,8 @@ placement:
   colocation_group: null
 lifecycle:
   status: stable
-  replacement_for: null
-  notes: ''
+  replacement_for: minio
+  notes: Replaces the MinIO stack; MinIO no longer publishes community images.
 runtime_security:
   privileged_services: []
   host_network_services: []

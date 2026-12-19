@@ -207,6 +207,7 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **plex**                                  | Yes            | Protect Plex web hostname if exposed via tunnel; Plex also has its own account auth. |
 | **jellyfin**                              | Yes            | Protect Jellyfin hostname; app has its own accounts, Access adds an outer SSO/OTP layer. |
 | **rtorrent-flood**                        | Yes            | Protect Flood UI hostname; torrent and tracker details are sensitive and should sit behind SSO/OTP. |
+| **rustfs**                                | Yes            | Guard `/rustfs/console/` and `/rustfs/admin/*` on the S3 origin; leave the S3 API to SigV4. |
 | **soulseek**                              | Yes            | Protect slskd web UI hostname; transfer queue and search/download activity should stay behind SSO/OTP. |
 | **emby**                                  | Yes            | Protect Emby hostname; app has its own accounts, Access adds an outer SSO/OTP layer. |
 | **firefly-iii**                           | Yes            | Protect hostname; set `APP_URL` to that URL. |
@@ -216,7 +217,7 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **keycloak**                              | Yes            | Protect hostname; `KC_HOSTNAME` must match or OAuth/redirects break. |
 | **kokoro-tts**                            | Yes            | Protect hostname; TTS API and UI can process sensitive text/audio. |
 | **mailpit**                               | Yes            | Protect hostname; shows caught emails (internal-only SMTP).                          |
-| **minio**                                 | Yes            | Protect console hostname (e.g. minio.yourdomain.com); optional `MINIO_SERVER_URL`. |
+| **minio**                                 | Yes            | Deprecated; see rustfs. Protect console hostname (e.g. minio.yourdomain.com); optional `MINIO_SERVER_URL`. |
 | **nextcloud**                             | Yes            | Protect hostname; add hostname to `NEXTCLOUD_TRUSTED_DOMAINS`. |
 | **outline**                               | Yes            | Protect hostname; set `URL` to that URL; IdP redirect URIs use it. |
 | **scrutiny**                              | Yes            | Protect hostname. |
