@@ -33,6 +33,15 @@ For NVIDIA hosts with NVIDIA Container Toolkit, enable the reviewed optional
 and deploy with both Compose files. Alternatively, copy that override to the
 ignored `docker-compose.override.yml` after preserving any existing override.
 The override grants one NVIDIA GPU with video, compute and utility capabilities.
+It uses the NVIDIA Container Runtime registered with Docker as `nvidia`, like
+the Plex stack, so driver libraries are resolved at each container start
+rather than kept from an earlier driver version.
+
+If the host lends the GPU to a VM, treat ErsatzTV as a GPU user: stop it before
+the handoff and start it again only after the host driver and `nvidia-smi` are
+ready. A container started while the driver is unloaded stays stopped with an
+NVIDIA initialization error until it is started again. See the Plex stack's
+[VM handoff guidance](../plex/README.md#nvidia-runtime-and-vm-handoff).
 Select an NVENC FFmpeg profile in the application and apply it to each channel.
 Verify an actual hardware encode and channel playback; the health warning alone
 does not establish that acceleration works. Keep the bundled FFmpeg and Next
