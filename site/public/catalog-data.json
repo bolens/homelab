@@ -228,6 +228,12 @@
     "url": "apps/convertx/"
   },
   {
+    "name": "copyparty – file server",
+    "category": "Storage",
+    "summary": "copyparty shares a host directory through a web UI with resumable chunked uploads, thumbnails, media playback, search, WebDAV and expiring share links. This example runs the ac edition (thumbnails and audio transcoding) behind Caddy with one administrator account. It replaces the retired Seafile and OASIS examples.",
+    "url": "apps/copyparty/"
+  },
+  {
     "name": "Cowrie",
     "category": "Security",
     "summary": "Cowrie is a medium-to-high interaction SSH and Telnet honeypot that logs brute-force attacks and shell interaction.",
@@ -900,12 +906,6 @@
     "url": "apps/nzbhydra2/"
   },
   {
-    "name": "OASIS",
-    "category": "Utilities",
-    "summary": "Self-hosted file server with user authentication, upload/download, search, previews (text, images, audio, video, PDF), media playlists, and shareable external links. Stack: Svelte frontend, Rust (Rocket) backend.",
-    "url": "apps/oasis/"
-  },
-  {
     "name": "Obsidian vault sync",
     "category": "Productivity",
     "summary": "Obsidian vault files stay in an existing host directory and sync with clients through authenticated WebDAV. Apache serves the files. Caddy forwards WebDAV traffic from a private tunnel network.",
@@ -1216,12 +1216,6 @@
     "category": "Home automation",
     "summary": "Scrypted is a home automation and camera management platform with AI-powered plugins for smart home integration.",
     "url": "apps/scrypted/"
-  },
-  {
-    "name": "Seafile – file sync and sharing",
-    "category": "Storage",
-    "summary": "Seafile is a self-hosted file sync and sharing platform with desktop and mobile clients. This example runs Seafile 14 Community Edition with MariaDB and an authenticated Redis cache behind Caddy.",
-    "url": "apps/seafile/"
   },
   {
     "name": "SearXNG",

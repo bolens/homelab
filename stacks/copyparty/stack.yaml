@@ -1,5 +1,5 @@
-name: oasis
-default_port: 8000
+name: copyparty
+default_port: 3923
 databases: []
 health:
   endpoint: /
@@ -13,13 +13,13 @@ monitoring:
   grafana_dashboard: false
 shared_resources: []
 type: web_app
-category: utility
+category: storage
 exposure:
   behind_caddy: true
   public_by_default: false
-  recommended_hostname: oasis.yourdomain.com
+  recommended_hostname: files.yourdomain.com
 data_profile:
-  contains_pii: false
+  contains_pii: true
   contains_logs_only: false
   recommended_backup: true
 host_requirements:
@@ -27,17 +27,14 @@ host_requirements:
   needs_privileged: false
   uses_host_network: false
 links:
-  homepage: null
-  docs: null
-  repo: null
+  homepage: https://github.com/9001/copyparty
+  docs: https://github.com/9001/copyparty#readme
+  repo: https://github.com/9001/copyparty
 backup:
   priority: medium
   schedule_hint: weekly
 volumes:
-- name: oasis-data
-  role: app_data
-  critical: true
-- name: oasis-storage
+- name: copyparty_state
   role: app_data
   critical: true
 auth:
@@ -47,15 +44,15 @@ auth:
 resources:
   cpu_profile: small
   memory_profile: small
-  storage_profile: medium
+  storage_profile: large
   gpu_profile: none
 placement:
   preferred_node: null
   colocation_group: null
 lifecycle:
   status: stable
-  replacement_for: null
-  notes: ''
+  replacement_for: seafile
+  notes: 'Replaces the retired Seafile and OASIS examples. Files stay as plain files under COPYPARTY_DATA_PATH; copyparty_state holds login sessions, share links and the file index.'
 runtime_security:
   privileged_services: []
   host_network_services: []

@@ -28,6 +28,8 @@ scripts/sync-gitea-mirrors.local.sh
 
 # LiteLLM proxy model list (generated from litellm_config.yaml.example by prepare-stack.sh)
 stacks/litellm/litellm_config.yaml
+# copyparty settings (generated from copyparty.conf.example by prepare-stack.sh)
+stacks/copyparty/copyparty.conf
 
 # Config files that may contain secrets (keep .example templates)
 config.yml

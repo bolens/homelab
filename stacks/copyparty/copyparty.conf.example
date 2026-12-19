@@ -1,0 +1,21 @@
+# copyparty global settings. Copy to copyparty.conf (prepare-stack.sh does this).
+# Accounts and the shared volume come from the Compose command, so credentials
+# stay in the container environment instead of this file.
+# Reference: https://github.com/9001/copyparty#the-config-file
+
+[global]
+  # Require username and password; copyparty otherwise matches password alone.
+  usernames
+  # Index files and media tags. Keep the index under /cfg, not on the share.
+  e2dsa, e2ts
+  hist: /cfg/hists
+  # Allow the admin to create share links (optional password and expiry).
+  shr: /share
+  # Caddy sets X-Real-IP to the client address; trust it only from private
+  # (Docker/LAN) sources so brute-force bans apply to the real client.
+  xff-hdr: x-real-ip
+  xff-src: lan
+  rproxy: 1
+  no-robots
+  # Refuse uploads when the share has less than this many GiB free.
+  df: 16
