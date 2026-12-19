@@ -40,7 +40,7 @@ PROFILES = {"small", "medium", "large"}
 GPU_PROFILES = {"none", "required"}
 NESTED_REQUIRED = {
     "health": {"endpoint", "internal_only"},
-    "monitoring": {"prometheus", "uptime_kuma", "blackbox_exporter", "grafana_dashboard"},
+    "monitoring": {"prometheus", "blackbox_exporter", "grafana_dashboard"},
     "exposure": {"behind_caddy", "public_by_default", "recommended_hostname"},
     "data_profile": {"contains_pii", "contains_logs_only", "recommended_backup"},
     "host_requirements": {"needs_gpu", "needs_privileged", "uses_host_network"},
@@ -208,7 +208,6 @@ def infer_metadata(directory: Path) -> dict[str, Any]:
         "health": {"endpoint": "/", "internal_only": not monitored},
         "monitoring": {
             "prometheus": False,
-            "uptime_kuma": {"external": monitored, "internal": monitored},
             "blackbox_exporter": monitored,
             "grafana_dashboard": False,
         },
