@@ -770,7 +770,7 @@
   {
     "name": "MinIO – S3-compatible object storage",
     "category": "Backup",
-    "summary": "MinIO is a high-performance, S3-compatible object store. Use it as a backend for backups (e.g. the restic stack), application uploads, logs, and other large objects.",
+    "summary": "MinIO is deprecated here: it no longer publishes community container images.",
     "url": "apps/minio/"
   },
   {
@@ -962,7 +962,7 @@
   {
     "name": "Outline: team knowledge base and wiki",
     "category": "Security",
-    "summary": "Outline is a collaborative knowledge base. This stack runs Outline with Postgres, Redis, S3-compatible storage such as MinIO, and Caddy. Authentication uses an external identity provider such as Keycloak or Authentik.",
+    "summary": "Outline is a collaborative knowledge base. This stack runs Outline with Postgres, Redis, S3-compatible storage such as RustFS, and Caddy. Authentication uses an external identity provider such as Keycloak or Authentik.",
     "url": "apps/outline/"
   },
   {
@@ -1190,7 +1190,7 @@
   {
     "name": "RustFS",
     "category": "Storage",
-    "summary": "RustFS is a high-performance, S3-compatible object storage server written in Rust.",
+    "summary": "RustFS is an S3-compatible object store written in Rust. This stack replaces the deprecated MinIO stack, which no longer publishes community container images.",
     "url": "apps/rustfs/"
   },
   {

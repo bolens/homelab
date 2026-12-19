@@ -47,17 +47,21 @@ services with the same role. Multi-service stacks still use a private per-stack
 network for databases and caches. If pool limits are reached, adjust Docker's
 default address pools in `daemon.json`.
 
-### MinIO (S3-compatible storage)
+### RustFS (S3-compatible storage)
 
-The **minio** stack is the single object store for:
+The **rustfs** stack is the shared object store. It replaces the deprecated
+**minio** stack; see [stacks/rustfs/README.md](../stacks/rustfs/README.md#migrating-from-minio).
+Typical buckets:
 
 - **Outline** – uploads (bucket e.g. `outline`)
-- **Restic** – backup repository (e.g. `s3:http://minio:9000/restic`)
+- **CI evidence** – write-only upload buckets with lifecycle expiry
 - **Kasm** – S3-based persistent profiles (bucket e.g. `kasm`; see [stacks/kasm/README.md](../stacks/kasm/README.md#optional-minio-s3-persistent-profiles))
 - Other apps that support S3 (e.g. optional Firefly III file storage)
 
-Trusted S3 clients reach `http://minio:9000` on `backup`; Caddy reaches the
-console through `ingress-admin`. Create buckets per app in the MinIO console.
+Caddy reaches the API and console through `ingress-admin`. Browsers and
+external clients use the public S3 origin, such as `https://s3.example.com`.
+Give each application its own service account limited to its bucket. Use the
+root credentials for administration only.
 
 ### Postfix (SMTP relay)
 
@@ -353,7 +357,7 @@ To avoid "network/volume does not exist" when bringing up stacks:
      - `/mnt/unraid/media/{tv,movies,music,books,comics}`
      - `/mnt/unraid/media/downloads/usenet`
 
-3. **MinIO:** Deploy the minio stack and create buckets (e.g. `outline`, `restic`) and access keys; set the corresponding env in Outline, Restic, etc.
+3. **RustFS:** Deploy the rustfs stack, create buckets (e.g. `outline`) and one service account per application; set the corresponding env in Outline and other S3 clients.
 
 4. **Postfix:** Deploy once on internal `mail-clients` plus relay-only `mail-egress`; configure relay and allowed domains, then attach each mail client only to `mail-clients` and set SMTP host to `smtp-relay` (port `587`).
 
@@ -366,7 +370,7 @@ To avoid "network/volume does not exist" when bringing up stacks:
 | Resource      | Status        | Action |
 |---------------|---------------|--------|
 | Networks      | Shared        | Create the three `ingress-*` zones and each required internal service plane once |
-| MinIO         | Shared        | Deploy minio stack; create buckets; set env in Outline, Restic, etc. |
+| RustFS        | Shared        | Deploy rustfs stack; create buckets and per-app service accounts; set env in Outline, etc. |
 | Postfix       | Shared        | Deploy postfix stack; set SMTP in apps that send mail |
 | Ollama        | Shared        | Deploy ollama stack; set `OLLAMA_BASE_URL` in AI UIs |
 | External vols | Shared        | Create named volumes once when required by stacks |

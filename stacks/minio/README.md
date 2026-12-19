@@ -1,5 +1,10 @@
 # MinIO – S3-compatible object storage
 
+MinIO is deprecated here: it no longer publishes community container images.
+
+> Use [RustFS](../rustfs/README.md) for new deployments. Its README describes
+> the migration.
+
 [MinIO](https://min.io/) is a high-performance, S3-compatible object store. Use it as a backend for backups (e.g. the `restic` stack), application uploads, logs, and other large objects.
 
 **Website:** https://min.io/  
