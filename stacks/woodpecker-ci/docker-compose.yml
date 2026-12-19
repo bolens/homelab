@@ -61,41 +61,6 @@ services:
       - default
       - ingress-admin
 
-  agent:
-    profiles: [legacy-host-agent]
-    labels:
-      logging: "true"
-    image: woodpeckerci/woodpecker-agent:v3.21.0@sha256:9cf65859a977c20b44f27d4a1d69a5d1fcb2dfae21d2f6a08711f2b3cfac4e72
-    container_name: woodpecker-agent
-    restart: unless-stopped
-    cpus: 1.0
-    mem_limit: 512m
-    memswap_limit: 512m
-    pids_limit: 256
-    cpu_shares: 128
-    env_file:
-      - stack.env
-    # Builds are sibling containers: agent limits alone do not constrain them.
-    # Explicit policy overrides stale/unbounded values in an existing stack.env.
-    environment:
-      WOODPECKER_BACKEND: docker
-      WOODPECKER_AGENT_CONFIG_FILE: /etc/woodpecker/agent.conf
-      WOODPECKER_MAX_WORKFLOWS: "1"
-      WOODPECKER_BACKEND_DOCKER_LIMIT_CPU_QUOTA: "200000"
-      WOODPECKER_BACKEND_DOCKER_LIMIT_CPU_SHARES: "128"
-      WOODPECKER_BACKEND_DOCKER_LIMIT_MEM: "6442450944"
-      # Docker interprets MemorySwap as RAM + swap; equality disables swap.
-      WOODPECKER_BACKEND_DOCKER_LIMIT_MEM_SWAP: "6442450944"
-      WOODPECKER_BACKEND_DOCKER_LIMIT_SHM_SIZE: "67108864"
-    depends_on:
-      server:
-        condition: service_started
-    volumes:
-      - woodpecker_agent_data:/etc/woodpecker
-      - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - default
-
 networks:
   ingress-admin:
     name: ingress-admin
@@ -103,4 +68,3 @@ networks:
 
 volumes:
   woodpecker_pg18_data:
-  woodpecker_agent_data:
