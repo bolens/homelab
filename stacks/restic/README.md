@@ -140,6 +140,53 @@ repository. Keep the repository password separately backed up. Restoring the
 original Compose deployment returns the scheduler to S3, provided that backend
 is available. Neither direction removes either repository.
 
+## Consistent source snapshot (Btrfs)
+
+Restic reads `/data/appdata` for several minutes while databases keep writing,
+so a plain local backup can capture a database's files at different moments.
+Such a copy is not even crash-consistent and may not start after a restore.
+On a host whose Docker volumes are on Btrfs, layer
+`docker-compose.source-snapshot.yml` after the local-backup override. The
+scheduled backup then reads one atomic read-only snapshot. Restoring it is like
+recovering from a power loss, which PostgreSQL, MariaDB, MongoDB, SQLite (with
+its WAL files) and Redis/Valkey handle. Keep native dumps where an application
+offers them; they remain the better restore path across major versions.
+
+Install the host side as root. Set `RESTIC_SOURCE_SNAPSHOT_FS` (the mounted
+Btrfs filesystem), `RESTIC_SOURCE_SNAPSHOT_SUBPATH` (the volume directory inside
+it) and `RESTIC_SOURCE_SNAPSHOT_ROOT` in `/etc/default/restic-source-snapshot`
+when they differ from `/srv`, `docker-volumes` and `/srv/.restic-source`:
+
+```bash
+install -m 755 source-snapshot/restic-source-snapshot.sh /usr/local/sbin/restic-source-snapshot
+install -m 644 source-snapshot/restic-source-snapshot.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl start restic-source-snapshot.service
+systemctl enable --now restic-source-snapshot.timer
+```
+
+Run the service once before recreating the container, because Compose refuses
+the missing bind sources. The timer runs at 02:55, before the 03:00 schedule.
+Each run snapshots the whole filesystem, replaces the previous snapshot and
+bind-mounts its volume directory read-only at `RESTIC_SOURCE_SNAPSHOT_ROOT/appdata`.
+It then restarts the idle container named by `RESTIC_SOURCE_SNAPSHOT_CONTAINER`
+(default `restic`), because a container keeps the mount it started with, and
+checks that `/data/appdata` is the new snapshot before writing the stamp. It
+refuses to run while a backup holds the container's lock. Snapshot paths,
+exclusions and retention groups are unchanged. One snapshot is kept between runs. It holds
+the space of data deleted or rewritten since then, so keep a day of churn free.
+
+`source-snapshot-guard.sh` runs as `PRE_COMMANDS`. It fails the scheduled backup
+when the stamp is missing or older than `RESTIC_SOURCE_SNAPSHOT_MAX_AGE` seconds
+(default 6 hours), when `/data/appdata` is not the recorded snapshot, or when it
+is empty. After a reboot, `/data/appdata` stays empty until the next snapshot.
+
+`/data/appdata` no longer shows live data. Before a manual maintenance backup,
+quiesce the affected writers, run `systemctl start restic-source-snapshot.service`
+(it restarts the container), and check `/etc/restic/source-snapshot/snapshot.env`. Otherwise
+a manual `restic backup /data/appdata/...` saves the last scheduled snapshot.
+Only `/data/appdata` is snapshotted; other sources are still read live.
+
 ## Arcane deployment
 
 Create an Arcane project from Git with your repo URL and Compose path (e.g. `stacks/restic/docker-compose.yml`). In the project environment, set all required vars including `RESTIC_PATH_DOCKER` and `RESTIC_PATH_MEDIA` to absolute host paths (e.g. `/srv/docker`, `/srv/media`). Ensure MinIO is deployed and the `restic` bucket exists.
@@ -179,8 +226,9 @@ Set these in `stack.env` (see `stack.env.example` for comments and examples):
   ```
 
   Adjust target and paths to match your use case.
-- Raw application-data backups are crash-consistent. Use each database stack's
-  dump procedure when a transaction-consistent database backup is required.
+- Raw application-data backups read live files and are not crash-consistent.
+  Use the [Btrfs source snapshot](#consistent-source-snapshot-btrfs) or each
+  database stack's dump procedure for a consistent database backup.
 
 ## Verify the mounted repository from the container
 

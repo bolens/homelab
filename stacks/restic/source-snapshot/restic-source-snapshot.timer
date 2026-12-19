@@ -1,0 +1,11 @@
+[Unit]
+Description=Snapshot Docker volumes shortly before the 03:00 Restic backup
+
+[Timer]
+# Keep this a few minutes before BACKUP_CRON. The Restic guard refuses a
+# snapshot older than RESTIC_SOURCE_SNAPSHOT_MAX_AGE (default 6 hours).
+OnCalendar=*-*-* 02:55:00
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
