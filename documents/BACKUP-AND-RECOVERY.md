@@ -16,8 +16,11 @@ a successful backup that omitted one is incomplete.
 
 Media libraries, completed downloads and held original payloads are outside the
 backup scope. Do not copy them into per-operation backup trees, restore drills,
-archives or Restic snapshots. Metadata artwork and application caches are app
-data; the actual books, comics, audio and video are media. Keep a baseline of
+archives or Restic snapshots. Back up only data that cannot be recreated:
+databases, configuration, user uploads and operational state. Re-downloadable
+caches, models, thumbnails and fetched artwork are excluded; artwork a user
+uploaded stays in scope. The actual books, comics, audio and video are media and
+rely on the RAID-backed library, not Restic. Keep a baseline of
 media IDs, paths, associations, sizes and hashes, and verify those files in place.
 Use reviewed operations that preserve originals and refuse overwrite. Do not
 remove unresolved originals while cleaning completed work.
@@ -75,9 +78,14 @@ For read-only lock inspection, use `restic --no-lock list locks` and
 `restic --no-lock cat lock <id>`. The list command returns lock IDs, not JSON,
 even with the global `--json` flag. A lock can disappear between those reads
 when another operation finishes. Refresh the list instead of removing a lock.
-Wait for an active scheduled backup before starting another backup. Keep logical
-snapshot source paths stable across retries so retention does not create a new
-path group for each attempt. Temporary staging paths and receipt names can vary.
+Wait for an active scheduled backup before starting another backup. Retention
+groups snapshots by host and tags, so give each operation's snapshots a stable
+operation tag and reuse it across retries. Temporary staging paths and receipt
+names can vary. A one-off snapshot expires 30 days after it is taken unless the
+operation still needs it; copy a recovery point that must outlive that window
+into the owning project's records instead of tagging it as scheduled. A new
+recurring job that writes to the shared repository must add its tag to the Restic
+stack's `LOCAL_SCHEDULED_TAGS`.
 
 Complete restored-file byte, mode and owner comparisons before opening any SQLite database. Even a read-only SQLite connection can create or modify WAL/SHM companions in the disposable restore. Run database readability checks only after that immutable comparison pass, and never against the frozen live source. Safe tar extraction filters may add owner-write permission to read-only Git objects and strip ownership. Restore the recorded safe modes and numeric owners explicitly in the isolated tree, then verify them. Preserve strict hashes and source witnesses rather than weakening assertions to match extraction defaults.
 
