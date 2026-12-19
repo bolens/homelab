@@ -41,6 +41,28 @@ Prometheus Alertmanager for routing alerts (email, webhooks, chat, etc.) based o
 
 The example routes all five notification categories through the authenticated internal **Gotify adapter** at `http://gotify-alertmanager:8080/alertmanager/<channel>`. Deploy [Gotify](../gotify/README.md) on `telemetry`, configure its five application tokens, and set the private `secrets/gotify-webhook-token` file to the same bearer secret as GOTIFY_BRIDGE_TOKEN. The adapter preserves firing/resolved status, labels, annotations, and severity priority. Its port is not published. Keep receiver names, grouping, inhibition, SMTP fallbacks, and route timings during migration.
 
+### Uptime routing
+
+Alerts labelled `category="uptime"` come from the
+[Prometheus uptime checks](../prometheus/uptime/README.md) that replaced Uptime
+Kuma. Each failure goes to two receivers:
+
+- **Gotify:** probe failures go to the Blackbox critical channel. Container
+  and heartbeat failures go to the infrastructure channel. Recoveries are
+  sent. Reminders repeat every 30 minutes, or daily for once-a-day heartbeats.
+- **Email:** `uptime-email-receiver` sends each failure once. It sends no
+  recovery mail. `repeat_interval` is just under the notification log's
+  default 120-hour retention, so a long outage sends one reminder about every
+  five days. Keep the real recipient only in your private copy.
+
+The `grove-daily-backup` time interval mutes alerts labelled
+`host="grove-host"` from 04:00 to 04:15 America/Denver, while that host's
+backup stops its writers. Alertmanager does not inherit mute intervals, so
+every leaf route names it. An alert still firing when the window ends notifies
+normally. A Node Exporter `InstanceDown` alert inhibits uptime alerts for the
+same `host`. Test routes offline with `amtool config routes test --tree
+category=uptime host=grove-host kind=probe`.
+
 Other options (edit your copy at `~/.config/alertmanager/alertmanager.yml`):
 
 - **Email**: Use `email_configs` with your **postfix** SMTP relay stack (e.g. `smarthost: smtp-relay:587`). For **internal-only** (no external delivery), deploy the **mailpit** stack and set Postfix `RELAYHOST=mailpit:1025`; alerts will appear in the Mailpit web UI. See [stacks/postfix/README.md](../postfix/README.md#internal-only-mailing-mailpit) and [stacks/mailpit/README.md](../mailpit/README.md).

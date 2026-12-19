@@ -35,7 +35,7 @@ Stacks use **external** Docker networks so Caddy and apps can talk without bindi
 | `media-automation` | Control/download plane: *arr apps, indexers, downloaders, subtitle tools, and related dashboards | `docker network create media-automation` |
 | `dns-services` | AdGuard Home to Unbound | `docker network create dns-services` |
 | `backup` | MinIO and trusted backup clients | `docker network create --internal backup` |
-| `monitoring-push` | Dead-man callbacks from scheduled jobs to Uptime Kuma | `docker network create --internal monitoring-push` |
+| `monitoring-push` | Dead-man callbacks to the deprecated Uptime Kuma stack; scheduled jobs now write Node Exporter textfile metrics | `docker network create --internal monitoring-push` |
 | `security-research` | OSINT, recon, scanning, and trusted research-tool APIs | `docker network create security-research` |
 | `torrents` | qBittorrent / rTorrent with Flood ↔ *arr stacks (Sonarr, Radarr, etc.) | `docker network create torrents` |
 | `usenet`  | NZBGet ↔ *arr and NZBHydra2 | `docker network create usenet` |

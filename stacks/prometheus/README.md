@@ -62,6 +62,13 @@ arrive through Node Exporter's opt-in textfile collector, so no new scrape
 target or external listener is required. Validate rules and config with
 `promtool` before reloading. Existing alert routes and receivers still apply.
 
+## Uptime checks
+
+The [uptime directory](uptime/README.md) replaces Uptime Kuma with tracked
+Blackbox targets, container-health and heartbeat rules, and Alertmanager routes.
+Preparation copies its target and rule examples into the rules directory when
+they are absent. Adding the scrape jobs and rule file stays a reviewed edit.
+
 ## Start
 
 `docker compose up -d` from this directory.
@@ -116,8 +123,8 @@ Create an internal Docker network named `litellm-metrics`. Include
 `/etc/prometheus/rules/litellm_metrics_token` using the private file delivery
 above. Append `litellm-scrape.yml.example` to `scrape_configs`, run
 `promtool check config`, and reload. Check `up{job="litellm"}` and real
-request counters. This scrape collects gateway traffic metrics and uses the
-existing Uptime Kuma API liveness check separately.
+request counters. This scrape collects gateway traffic metrics; the
+`uptime_http` liveness check runs separately.
 
 Use the complete owning Compose file set, including private overrides. Record
 existing network attachments before recreation and confirm the rendered model
@@ -134,4 +141,4 @@ acceptance passes. Never delete retained metrics to simplify an update.
 
 ## Arcane management monitoring
 
-The public probe inventory checks Arcane's HTTPS interface and `/api/health`. The critical alert selectors include the same hostname and health path. Retire former Portainer targets in the live scrape configuration and rule selectors together, validate with `promtool`, then reload Prometheus. Verify `probe_success == 1` for both Arcane targets. Exporter scrape health alone does not prove the application probe. The [Arcane stack](../arcane/README.md) also describes local container and remote agent checks in Uptime Kuma.
+The public probe inventory checks Arcane's HTTPS interface and `/api/health`. The critical alert selectors include the same hostname and health path. Retire former Portainer targets in the live scrape configuration and rule selectors together, validate with `promtool`, then reload Prometheus. Verify `probe_success == 1` for both Arcane targets. Exporter scrape health alone does not prove the application probe. The [Arcane stack](../arcane/README.md) also describes local container and remote agent checks.

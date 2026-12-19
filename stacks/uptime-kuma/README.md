@@ -1,5 +1,13 @@
 # Uptime Kuma
 
+Uptime Kuma is deprecated here: its monitors live in a UI-edited SQLite
+database rather than in Git, and it runs a second alerting system beside
+Alertmanager.
+
+> Use the [Prometheus uptime checks](../prometheus/uptime/README.md) for new
+> deployments. Its README describes the migration, including a read-only
+> export that generates targets from an existing Kuma database.
+
 Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and more; supports many notification channels (Telegram, email, Discord, etc.).
 
 **Website:** https://uptime.kuma.pet

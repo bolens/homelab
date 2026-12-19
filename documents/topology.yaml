@@ -286,8 +286,6 @@ infra:
     label: "diun<br>Image update notifier"
   - id: grafana
     label: "grafana<br>Dashboards"
-  - id: kuma
-    label: "uptime-kuma<br>Monitoring"
   - id: loki
     label: "loki<br>Log aggregation"
   - id: mailpit
@@ -376,10 +374,10 @@ relations:
     to: crowdsec
     label: logs
     description: "Caddy logs feed CrowdSec security engine."
-  - from: kuma
+  - from: blackbox-exporter
     to: caddy
     label: health
-    description: "Uptime Kuma monitors Caddy and app health."
+    description: "Prometheus uptime checks probe Caddy and app health through the Blackbox exporter."
   - from: prometheus
     to: cadvisor
     label: scrapes

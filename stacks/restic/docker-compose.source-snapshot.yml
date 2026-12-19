@@ -1,0 +1,38 @@
+# Optional, layered after docker-compose.local-backup.yml on a Btrfs host:
+#   docker compose --env-file stack.env -f docker-compose.yml \
+#     -f docker-compose.local-backup.yml -f docker-compose.source-snapshot.yml up -d
+# Install and enable source-snapshot/restic-source-snapshot.{sh,service,timer}
+# first. /data/appdata then shows the latest read-only snapshot, not live data.
+services:
+  restic:
+    environment:
+      RESTIC_SOURCE_SNAPSHOT_MAX_AGE: ${RESTIC_SOURCE_SNAPSHOT_MAX_AGE:-21600}
+      # Refuse the scheduled backup unless /data/appdata is a fresh snapshot.
+      PRE_COMMANDS: >-
+        if ! sh /etc/restic/source-snapshot-guard.sh; then
+        rm -f /run/lock/backup.lock;
+        if [ -n "$${POST_COMMANDS_FAILURE:-}" ]; then bash -c "$$POST_COMMANDS_FAILURE"; fi;
+        exit 1;
+        fi
+    volumes:
+      # Same container path as before, so snapshot paths, exclusions and
+      # retention groups do not change. The host script restarts this
+      # container after each snapshot so the bind picks up the new mount.
+      - type: bind
+        source: ${RESTIC_SOURCE_SNAPSHOT_ROOT:-/srv/.restic-source}/appdata
+        target: /data/appdata
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${RESTIC_SOURCE_SNAPSHOT_ROOT:-/srv/.restic-source}/state
+        target: /etc/restic/source-snapshot
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./source-snapshot-guard.sh
+        target: /etc/restic/source-snapshot-guard.sh
+        read_only: true
+        bind:
+          create_host_path: false

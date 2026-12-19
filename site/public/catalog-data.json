@@ -1406,7 +1406,7 @@
   {
     "name": "Uptime Kuma",
     "category": "Monitoring",
-    "summary": "Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and more; supports many notification channels (Telegram, email, Discord, etc.).",
+    "summary": "Uptime Kuma is deprecated here: its monitors live in a UI-edited SQLite database rather than in Git, and it runs a second alerting system beside Alertmanager.",
     "url": "apps/uptime-kuma/"
   },
   {
@@ -1466,7 +1466,7 @@
   {
     "name": "Woodpecker CI – lightweight CI/CD",
     "category": "Developer tools",
-    "summary": "Woodpecker CI is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server and agent with Postgres, designed to integrate with your gitea stack as the Git provider.",
+    "summary": "Woodpecker CI is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server with Postgres, designed to integrate with your gitea stack as the Git provider.",
     "url": "apps/woodpecker-ci/"
   },
   {

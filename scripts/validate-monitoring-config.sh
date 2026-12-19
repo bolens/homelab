@@ -14,6 +14,10 @@ files = [
     Path("stacks/prometheus/prometheus.yml.example"),
     Path("stacks/prometheus/alerts.yml.example"),
     Path("stacks/alertmanager/alertmanager.yml.example"),
+    Path("stacks/prometheus/uptime/uptime-scrape.yml.example"),
+    Path("stacks/prometheus/uptime/uptime-http-targets.yml.example"),
+    Path("stacks/prometheus/uptime/uptime-tcp-targets.yml.example"),
+    Path("stacks/prometheus/uptime/uptime-alerts.yml.example"),
     Path("stacks/grafana-alloy/docker-compose.yml"),
     Path("documents/PROMETHEUS-SCRAPE-TARGETS.md"),
     Path("documents/TROUBLESHOOTING.md"),
@@ -26,12 +30,22 @@ for path in files:
     print(f"OK {path}")
 PY
 
+echo "==> status dashboards"
+python3 "$ROOT_DIR/stacks/prometheus/uptime/status_dashboards.py" --check
+
 echo "==> promtool rule checks"
 docker run --rm \
   --entrypoint promtool \
   -v "$ROOT_DIR/stacks/prometheus/alerts.yml.example:/rules/alerts.yml:ro" \
   prom/prometheus:latest \
   check rules /rules/alerts.yml
+
+docker run --rm \
+  --entrypoint promtool \
+  -v "$ROOT_DIR/stacks/prometheus/uptime:/rules:ro" \
+  -w /rules \
+  prom/prometheus:latest \
+  test rules uptime-alerts.test.yml
 
 if [[ -f "$CONFIG_DIR/prometheus/rules/alerts.yml" ]]; then
   docker run --rm \
