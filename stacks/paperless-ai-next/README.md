@@ -29,7 +29,7 @@ AI-assisted classification and OCR rescue workflows for `paperless-ngx`.
 4. Open:
    - `https://paperless-ai.example.com` (via Caddy)
 
-## Portainer
+## Arcane
 
 Repository compose path `stacks/paperless-ai-next/docker-compose.yml`; ensure
 **`document-services`**, **`ai-backend`**, and **`ingress-sensitive`** exist; ensure

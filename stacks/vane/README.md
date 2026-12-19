@@ -168,14 +168,14 @@ backup with the prior image, mount paths, and configuration. An image downgrade
 alone does not undo database changes. Remove only this operation's temporary
 backup and restore copies after verification succeeds.
 
-## Portainer
+## Arcane
 
-For a Portainer deployment that matches the rest of this repo:
+For an Arcane deployment that matches the rest of this repo:
 
-- Preferred: `Stacks` -> `Add stack` -> `Repository`, then point Portainer at this repo and use compose path `stacks/vane/docker-compose.yml`.
+- Preferred: create an Arcane project from Git with this repo and Compose path `stacks/vane/docker-compose.yml`.
 - Run `./prepare-stack.sh` on the Docker host first so `stack.env` and `caddy_snippet.conf` exist.
-- Build the image on that host before a Portainer deployment, or select a published commit-tagged custom image and omit `build`.
-- If deploying through Portainer, attach the app to external `ingress-public` and `ai-backend`.
+- Build the image on that host before an Arcane deployment, or select a published commit-tagged custom image and omit `build`.
+- If deploying from Arcane, attach the app to external `ingress-public` and `ai-backend`.
 - Do not publish ports from this stack; let Caddy remain the only HTTP entrypoint.
 
 ## Troubleshooting

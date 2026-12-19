@@ -84,7 +84,11 @@ The download networks connect compatible clients and *arr applications.
 
 ## 5. Validate and deploy
 
-From the stack directory:
+If you run [Arcane](../stacks/arcane/README.md), deploy each stack as an Arcane
+project; that is the recommended default. Use plain Docker Compose for stacks
+Arcane cannot own, such as Arcane itself or the network it depends on.
+
+To check or deploy with Compose, from the stack directory:
 
 ```bash
 docker compose config --quiet

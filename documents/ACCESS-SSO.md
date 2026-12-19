@@ -4,14 +4,14 @@
 
 Use **Cloudflare Zero Trust Access** to put a login (SSO or one-time PIN) in front of subdomains that are already exposed via your Cloudflare Tunnel. No Caddy or app config changes are required, Access runs at the Cloudflare edge before traffic reaches your tunnel.
 
-**Typical use:** Replace or supplement basic auth (or app-only login) with Google/GitHub/Okta SSO or email one-time PIN for hostnames like `portainer.yourdomain.com`, `paperless.yourdomain.com`, etc.
+**Typical use:** Replace or supplement basic auth (or app-only login) with Google/GitHub/Okta SSO or email one-time PIN for hostnames like `arcane.yourdomain.com`, `paperless.yourdomain.com`, etc.
 
 ---
 
 ## Prerequisites
 
 - A **Cloudflare Tunnel** already set up and running (see the [cloudflare-tunnel stack README](../stacks/cloudflare-tunnel/README.md)).
-- **Public Hostnames** in the tunnel pointing at your app (e.g. `portainer.yourdomain.com` → HTTP → `localhost:80` so Caddy routes by host).
+- **Public Hostnames** in the tunnel pointing at your app (e.g. `arcane.yourdomain.com` → HTTP → `localhost:80` so Caddy routes by host).
 - The domain (e.g. `yourdomain.com`) added to Cloudflare with DNS managed by Cloudflare (required for the tunnel).
 
 Access is part of **Cloudflare Zero Trust**. The free tier includes a limited number of Access users; see [Cloudflare Zero Trust pricing](https://www.cloudflare.com/plans/zero-trust/).
@@ -23,12 +23,12 @@ Access is part of **Cloudflare Zero Trust**. The free tier includes a limited nu
 1. In [Cloudflare Dashboard](https://dash.cloudflare.com), go to **Zero Trust** (or [one.dash.cloudflare.com](https://one.dash.cloudflare.com)).
 2. Choose **Access** → **Applications** → **Add an application**.
 3. Choose **Self-hosted**.
-4. **Application name:** e.g. `Portainer` (for your reference).
+4. **Application name:** e.g. `Arcane` (for your reference).
 5. **Session Duration:** how long before users must sign in again (e.g. 24 hours).
 6. **Application domain:** use the **exact subdomain** that your tunnel already exposes:
-  - **Subdomain:** e.g. `portainer` (or whatever hostname you use).
+  - **Subdomain:** e.g. `arcane` (or whatever hostname you use).
   - **Domain:** select your zone (e.g. `yourdomain.com`).
-  - So the application domain is `portainer.yourdomain.com`, the same hostname as in your tunnel's Public Hostnames.
+  - So the application domain is `arcane.yourdomain.com`, the same hostname as in your tunnel's Public Hostnames.
 7. Click **Save**.
 
 Traffic to that hostname will now be checked by Access before it is sent through the tunnel to Caddy and your app.
@@ -65,7 +65,7 @@ Right after saving the application you'll be prompted to add a policy. You can a
   - Add **Require** or **Exclude** rules if needed (e.g. require a specific country or exclude certain emails).
 4. Save.
 
-Users hitting `https://portainer.yourdomain.com` will be sent to your IdP to sign in; after that they reach your app.
+Users hitting `https://arcane.yourdomain.com` will be sent to your IdP to sign in; after that they reach your app.
 
 ### Option B: One-time PIN (no IdP)
 
@@ -88,30 +88,14 @@ Users will get a code by email; they enter it and then can access the app. No SS
 
 To protect only part of a hostname (e.g. `/admin`):
 
-- When adding the application, you can set **Application domain** to a path, e.g. `portainer.yourdomain.com/admin`.
+- When adding the application, you can set **Application domain** to a path, e.g. `arcane.yourdomain.com/admin`.
 - Or create a second application with the same subdomain but a path, and attach different policies. Path-based apps work alongside the root application.
-
----
-
-## 3b. Special case: Headscale (keep domain accessible for Tailscale clients)
-
-Headscale is a retired example; NetBird replaces it. This guidance applies only to existing Headscale deployments.
-
-**Headscale's hostname must stay reachable** by Tailscale clients (phones, laptops, servers) for login and registration. Those clients talk to the server over HTTPS but are not browsers, if you put Cloudflare Access on the **entire** hostname, they would get an HTML login page instead of the API response and **client login would break**.
-
-**Ways to protect Headscale while keeping the domain usable for clients:**
-
-1. **Don't put Access on the Headscale hostname.** Rely on Headscale's own auth (pre-auth keys, OIDC if you use it) and exposure only via your tunnel. The hostname is "protected" by not being widely advertised and by requiring a valid key to join the tailnet.
-2. **Protect only a path (if you run an admin UI on the same host).** Headscale has no built-in web UI. If you run a separate admin UI (e.g. Headplane, headscale-admin) on the **same** hostname under a path (e.g. `headscale.yourdomain.com/admin`), create an Access application **only for that path** (`headscale.yourdomain.com/admin`). Then only `/admin` requires SSO; Tailscale client traffic to `/register`, `/key`, `/ts`, etc. is unchanged and clients can log in.
-3. **Separate hostname for admin.** Run the admin UI on a different hostname (e.g. `headscale-admin.yourdomain.com`) and put Access on that hostname only. Leave `headscale.yourdomain.com` without an Access application so clients can reach it.
-
-**Summary:** Do **not** add an Access application for the full `headscale.yourdomain.com` if Tailscale clients need to reach it. Use path-based Access only for an admin path, or a separate admin hostname, or no Access and rely on Headscale auth + exposure control.
 
 ---
 
 ## 4. No Caddy or tunnel config changes
 
-- **Tunnel:** Keep your existing Public Hostnames (e.g. `portainer.yourdomain.com` → `localhost:80`). No change.
+- **Tunnel:** Keep your existing Public Hostnames (e.g. `arcane.yourdomain.com` → `localhost:80`). No change.
 - **Caddy:** No change. Access runs in front of the tunnel; by the time traffic reaches Caddy it's already been allowed by Access. You do **not** need to add Access headers in Caddy unless an app explicitly uses them (e.g. for homelab-user).
 
 If you previously used **basic auth** in Caddy for that hostname, you can remove it and rely on Access instead, or keep both (Access first, then optional app-level auth).
@@ -128,7 +112,7 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 
 ### Cloudflare Access (edge SSO)
 
-**Any service** exposed via your Cloudflare Tunnel can be protected with Cloudflare Access (SSO or one-time PIN). You add an Access application per hostname (e.g. `portainer.yourdomain.com`); no change is required in the app or Caddy. Stacks in this repo that are typically exposed behind the tunnel therefore all "support" SSO in the sense that you can put Access in front of them.
+**Any service** exposed via your Cloudflare Tunnel can be protected with Cloudflare Access (SSO or one-time PIN). You add an Access application per hostname (e.g. `arcane.yourdomain.com`); no change is required in the app or Caddy. Stacks in this repo that are typically exposed behind the tunnel therefore all "support" SSO in the sense that you can put Access in front of them.
 
 **Currently behind Access (this setup):** **cadvisor**, **dozzle**. Other hostnames can be added the same way in Zero Trust → Access → Applications.
 
@@ -152,13 +136,12 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **convertx**                              | Yes            | Protect hostname; app has accounts (JWT); set `ACCOUNT_REGISTRATION=false` after first user. |
 | **cryptpad**                              | Yes            | Protect hostname; keep CryptPad domain settings aligned with the Access-protected URL. |
 | **cups**                                  | Yes            | Protect hostname; CUPS web UI is full admin (`CUPSADMIN` / `CUPSPASSWORD` in `stack.env`). |
-| **diun** / **watchtower**                 | Yes            | Protect if exposed via tunnel.                                     |
+| **diun**                                  | Yes            | Protect if exposed via tunnel.                                     |
 | **docuseal**                              | Yes            | Protect hostname; set `HOST` / `FORCE_SSL` to match; signing flows and PII. |
 | **dozzle**                                | Yes            | Protect Dozzle hostname; optional `users.yaml` auth in app.        |
 | **freshrss**                              | Yes            | Protect hostname.                                                  |
 | **grafana**                               | Yes            | Protect Grafana hostname; set `GF_SERVER_ROOT_URL` to that URL.    |
 | **guacamole**                             | Yes            | Protect Guacamole hostname; app has its own login, Access adds an extra SSO/OTP gate. |
-| **headscale**                             | Path or none   | See [§3b Headscale](#3b-special-case-headscale-keep-domain-accessible-for-tailscale-clients): do not protect full hostname or client login breaks. Protect only an admin path or separate admin hostname. |
 | **home-assistant**                        | Yes            | Protect hostname (e.g. home-assistant.yourdomain.com or home.yourdomain.com). |
 | **homarr**                                | Yes            | Protect hostname (dashboard).                                       |
 | **immich**                                | Yes            | Protect Immich hostname; OAuth redirect URIs must use that URL.    |
@@ -188,7 +171,7 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **paperless-ngx**                         | Yes            | Protect Paperless hostname.                                        |
 | **password-pusher**                       | Yes            | Protect hostname; optional logins use SMTP (see smtp-relay stack). |
 | **vane**                            | Yes            | Owners only; settings and history are shared.                                                  |
-| **portainer** (if used)                   | Yes            | Common use case; protect e.g. `portainer.yourdomain.com`.          |
+| **arcane**                                | Yes            | Full Docker control; protect e.g. `arcane.yourdomain.com`.      |
 | **posthog**                               | Yes            | Protect hostname; product analytics and session data; `DOMAIN` must match Access URL. |
 | **privatebin**                            | Yes            | Protect hostname.                                                  |
 | **prometheus** / **cadvisor**             | Yes            | Usually internal; protect if you expose them.                      |
@@ -208,7 +191,7 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **prowlarr**                              | Yes            | Protect Prowlarr hostname; indexer API keys and credentials stay behind SSO/OTP. |
 | **plex**                                  | Yes            | Protect Plex web hostname if exposed via tunnel; Plex also has its own account auth. |
 | **jellyfin**                              | Yes            | Protect Jellyfin hostname; app has its own accounts, Access adds an outer SSO/OTP layer. |
-| **rtorrent-flood**                        | Yes            | Protect Flood UI hostname; torrent and tracker details are sensitive and should sit behind SSO/OTP. |
+| **flood** / **rutorrent**                 | Yes            | Protect both UI hostnames; torrent and tracker details are sensitive and should sit behind SSO/OTP. |
 | **soulseek**                              | Yes            | Protect slskd web UI hostname; transfer queue and search/download activity should stay behind SSO/OTP. |
 | **emby**                                  | Yes            | Protect Emby hostname; app has its own accounts, Access adds an outer SSO/OTP layer. |
 | **firefly-iii**                           | Yes            | Protect hostname; set `APP_URL` to that URL. |

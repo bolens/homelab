@@ -22,7 +22,7 @@ services:
       - POST_COMMANDS_FAILURE=curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=down&msg=Backup%20failed"
       - POST_COMMANDS_INCOMPLETE=curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=down&msg=Backup%20incomplete"
     volumes:
-      # Host paths to back up (override via env for Portainer)
+      # Host paths to back up (override via env for Arcane)
       - ${RESTIC_PATH_DOCKER:-/srv/docker}:/data/docker:ro
       - ${RESTIC_PATH_APPDATA:-/srv/docker-volumes}:/data/appdata:ro
       - ${RESTIC_PATH_MEDIA:-/srv/media}:/data/media:ro

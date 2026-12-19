@@ -17,7 +17,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/archisteamfarm/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/archivebox/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/artex/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/asking/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/asking-ng/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/atomic-red-team/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/audiobookshelf/</loc></url>
@@ -50,14 +49,12 @@
   <url><loc>https://bolens.github.io/homelab/apps/databasus/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/dawarich/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/dbgate/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/ddns-updater/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/deemix/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/dependency-track/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/dionaea-conpot/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/dispatcharr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/diun/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/docker-forensics-toolkit/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/docker-gc/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/docuseal/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/dozzle/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/emby/</loc></url>
@@ -87,7 +84,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/handbrake/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/harbor/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/hashcat/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/headscale/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/hedgedoc/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/holehe/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/homarr/</loc></url>
@@ -113,7 +109,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/kokoro-tts/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/kometa/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/komga/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/komodo/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/kosync/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/ladder/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/lanraragi/</loc></url>
@@ -155,7 +150,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/node-exporter/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/node-red/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nodepad/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/ntfy/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/ntopng/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nut-server/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nzbget/</loc></url>
@@ -163,7 +157,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/oasis/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/obsidian-sync/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/ollama/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/ombi/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/onionprobe/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/onionscan/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/open-notebook/</loc></url>
@@ -182,7 +175,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/pgadmin/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/phoneinfoga/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/picard/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/pihole/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/plaso/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/plex/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/pocketbase/</loc></url>
@@ -193,7 +185,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/privatebin/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/privotron/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/prometheus/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/promtail/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/prowlarr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/pwntools-gdb/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/qbittorrent/</loc></url>
@@ -210,7 +201,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/reticulum/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/romm/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/rtorrent/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/rtorrent-flood/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/rustdesk/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/rustfs/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/rutorrent/</loc></url>
@@ -236,7 +226,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/super-productivity/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/syncclipboard/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/syncthing/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/tailscale-exporter/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/tautulli/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/terminus/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/termix/</loc></url>
@@ -253,16 +242,13 @@
   <url><loc>https://bolens.github.io/homelab/apps/uptime-kuma/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/vane/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/vaultwarden/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/vector/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/veilid/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/vikunja/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/wallabag/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/wallos/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/watchtower/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/web-check/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/whisparr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/whisper-asr/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/wireguard/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/woodpecker-ci/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/yggdrasil-status/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/yourls/</loc></url>

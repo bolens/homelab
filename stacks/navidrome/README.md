@@ -21,7 +21,7 @@ web interface or Subsonic-compatible mobile and desktop clients.
      ```bash
      docker compose up -d
      ```
-   - Or add the stack in Portainer and set the same variables in the stack **Environment**. The `navidrome_data` named volume is created automatically. The music library uses a bind mount from `NAVIDROME_MUSIC_PATH` (default `/mnt/unraid/media/music`), make sure that path exists on the host before deploying.
+   - Or deploy it as an Arcane project and set the same variables in the project **environment**. The `navidrome_data` named volume is created automatically. The music library uses a bind mount from `NAVIDROME_MUSIC_PATH` (default `/mnt/unraid/media/music`), make sure that path exists on the host before deploying.
    - Access Navidrome via Caddy (for example, `https://music.home` or `https://music.yourdomain.com`).
    - Complete the initial setup in the web UI and point Navidrome at your music folder (mounted at `/music` in the container).
 

@@ -148,9 +148,9 @@ Besides the built-in Kasm Technologies and Kasm AI registries, you can add the *
 2. Use the **root URL only**: `https://kasmregistry.linuxserver.io` (do **not** use `.../1.1/`; that path can fail to add in some versions).
 3. Click **Add**. Some setups may only list a subset of workspaces (e.g. two browsers) from that registry; you can install those and add more workspaces manually (Admin → Workspaces → Add, using image names from [LinuxServer's Kasm registry](https://kasmregistry.linuxserver.io/) or [baseimage-kasmvnc docs](https://docs.linuxserver.io/images/docker-baseimage-kasmvnc/)). Review any workspace that shows an orange "review" warning before installing.
 
-## Portainer
+## Arcane
 
-1. **Stacks** → **Add stack**.
+1. Create an Arcane project.
 2. Paste the `docker-compose.yml` contents.
 3. Create `stack.env` from `stack.env.example` (optional overrides).
 4. Deploy. Add the Caddy blocks as above.

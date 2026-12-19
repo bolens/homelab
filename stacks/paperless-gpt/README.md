@@ -26,7 +26,7 @@ LLM and OCR augmentation service for `paperless-ngx`.
 4. Open:
    - `https://paperless-gpt.example.com` (via Caddy)
 
-## Portainer
+## Arcane
 
 Repository compose path `stacks/paperless-gpt/docker-compose.yml`; ensure
 **`document-services`**, **`ai-backend`**, and **`ingress-sensitive`** exist; create

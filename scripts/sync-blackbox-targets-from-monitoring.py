@@ -29,7 +29,7 @@ TIER1_ROOTS_EXAMPLE = {
     "https://gitea.example.com",
     "https://grafana.example.com",
     "https://paperless.example.com",
-    "https://portainer.example.com",
+    "https://arcane.example.com",
     "https://prometheus.example.com",
     "https://vault.example.com",
 }
@@ -41,7 +41,7 @@ CRITICAL_PATHS_EXAMPLE = {
     "https://crowdsec.example.com/health",
     "https://gitea.example.com/api/healthz",
     "https://immich.example.com/api/server/ping",
-    "https://portainer.example.com/api/status",
+    "https://arcane.example.com/api/health",
     "https://prometheus.example.com/-/healthy",
     "https://vault.example.com/alive",
 }
