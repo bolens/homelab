@@ -1472,7 +1472,7 @@
   {
     "name": "Woodpecker CI – lightweight CI/CD",
     "category": "Developer tools",
-    "summary": "Woodpecker CI is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server and agent with Postgres, designed to integrate with your gitea stack as the Git provider.",
+    "summary": "Woodpecker CI is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server with Postgres, designed to integrate with your gitea stack as the Git provider.",
     "url": "apps/woodpecker-ci/"
   },
   {
