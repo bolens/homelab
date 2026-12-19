@@ -1,6 +1,6 @@
 services:
   i2pd:
-    image: ghcr.io/purplei2p/i2pd:latest@sha256:8fdd117b0ae71130a3105785f80f6ea0f395a8eda6290bd567296a0a4f1d47c6
+    image: ghcr.io/purplei2p/i2pd:latest@sha256:124686adde6e0d8ef1417b69d584ec0fc945903519d524cf5a7a8f18cc5535f8
     container_name: i2pd
     restart: unless-stopped
     stop_grace_period: 60s

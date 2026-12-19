@@ -36,7 +36,7 @@ services:
         max-file: "3"
 
   marreta-browser:
-    image: lightpanda/browser:1.0.7@sha256:7572ed0f6b9e40082bccdc9b7a5d70958f2fb4ab84741419271e1d45919fbc28
+    image: lightpanda/browser:1.0.8@sha256:a47a0e3695c09c692db41b5c2e269b61db30480e4b8ffd75f9cd6876101e44d1
     restart: unless-stopped
     command: ["/bin/lightpanda", "serve", "--host", "0.0.0.0", "--port", "9222", "--advertise-host", "marreta-browser", "--remote-allow-origins", "http://127.0.0.1"]
     networks:
