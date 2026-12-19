@@ -91,17 +91,26 @@ Use this same override and host path for subsequent deployments. Starting the
 base Compose file alone selects the original repository again.
 
 Local mode backs up `/data/docker` and `/data/appdata` daily at 03:00 using the
-image's six-field cron syntax. It excludes the MinIO Restic repository and Restic
-cache listed in `local-excludes.txt`. The exclusion file also omits Kasm's inner
+image's six-field cron syntax. It excludes the retired MinIO volume, including its
+old Restic repository, and the Restic cache listed in `local-excludes.txt`. The exclusion file also omits Kasm's inner
 Docker `overlay2` layers, while retaining its named volumes, installation files,
 and profiles. Kasm recovery requires recreating containers and obtaining their
 images again. Changes stored only in excluded writable layers are not backed up.
-Review these exclusions and volume names for your host.
+It also excludes data its applications recreate: re-downloadable caches, models,
+thumbnails and fetched artwork, and a retired service's migrated data. Only data
+that cannot be recreated belongs in this repository; media relies on the
+RAID-backed library. Review these exclusions and volume names for your host.
 Media is not selected, and backup-on-startup is disabled so the first run can be
-checked deliberately. After a complete backup, local mode keeps 7 daily, 4 weekly,
-and 3 monthly snapshots, plus at least the last 3 snapshots per source-path set.
-Overlapping recovery points count once. Container hostname changes do not create
-new retention groups. Failed or incomplete backups do not delete snapshots.
+checked deliberately. The local-mode hook owns retention for every snapshot in the
+repository, whichever host, job or person created it. After a complete backup it
+groups snapshots by host and tags and keeps 7 daily, 4 weekly and 3 monthly
+snapshots, plus the last 3, in each group. Overlapping recovery points count once.
+Changing source paths do not split a job into new groups. Snapshots without a
+scheduled tag are one-off recovery points: they expire after 30 days, even when
+they are the only snapshot of their kind. This stack's own backups carry the
+`scheduled` tag. List the tags of other recurring jobs that write here in
+`LOCAL_SCHEDULED_TAGS`, or their history is cut to the one-off window. Failed or
+incomplete backups do not delete snapshots.
 Local mode clears `RESTIC_REPOSITORY_FILE` and forces
 `SUCCESS_ON_INCOMPLETE_BACKUP=false`, overriding inherited environment settings.
 
@@ -109,7 +118,7 @@ Unused backup data is pruned at most weekly, after a complete backup, with at
 most 1 GiB of pack data selected for repacking per run. Retention failures report
 a failed heartbeat to Uptime Kuma. `LOCAL_KEEP_LAST`, `LOCAL_KEEP_DAILY`,
 `LOCAL_KEEP_WEEKLY`, and `LOCAL_KEEP_MONTHLY` override the positive retention
-counts. These settings apply only to the new local repository. The old S3
+counts. `LOCAL_ONE_OFF_KEEP_WITHIN` sets the one-off window in whole days. These settings apply only to the new local repository. The old S3
 repository is preserved.
 
 Retention counts do not impose a byte limit. Reserve at least 15% of the backup
