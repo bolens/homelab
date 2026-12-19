@@ -38,9 +38,6 @@ volumes:
 - name: woodpecker_pg18_data
   role: app_data
   critical: true
-- name: woodpecker_agent_data
-  role: app_data
-  critical: true
 - name: ./publisher-broker/runtime/private
   role: config
   critical: true
@@ -62,10 +59,12 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: 'Optional publisher broker: explicit Compose override, private read-only credentials, persistent replay/lease state; never enabled by default. Optional patched-agent cgroup parent requires an explicitly selected override and a CI-only host slice.'
+  notes: 'Optional publisher broker: explicit Compose override, private read-only
+    credentials, persistent replay/lease state; never enabled by default. Optional
+    patched-agent cgroup parent requires an explicitly selected override and a CI-only
+    host slice.'
 runtime_security:
   privileged_services: []
   host_network_services: []
-  docker_socket_services:
-  - agent
+  docker_socket_services: []
   floating_image_services: []
