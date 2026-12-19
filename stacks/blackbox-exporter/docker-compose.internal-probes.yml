@@ -9,7 +9,6 @@ services:
       - ingress-public
       - ingress-sensitive
       - ingress-admin
-      - dns-services
       - mail-clients
 
 networks:
@@ -21,9 +20,6 @@ networks:
     external: true
   ingress-admin:
     name: ingress-admin
-    external: true
-  dns-services:
-    name: dns-services
     external: true
   mail-clients:
     name: mail-clients

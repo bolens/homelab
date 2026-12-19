@@ -71,8 +71,8 @@ rules, login redirects and JSON health bodies.
 
 Some uptime targets are internal readiness endpoints with no public route.
 `docker-compose.internal-probes.yml` is an opt-in override that attaches the
-exporter to `ingress-public`, `ingress-sensitive`, `ingress-admin`,
-`dns-services` and `mail-clients`. Each attachment lets the exporter open
+exporter to `ingress-public`, `ingress-sensitive`, `ingress-admin` and
+`mail-clients`. Each attachment lets the exporter open
 connections to every container on that network. This is a security-relevant
 choice: attach only the networks your internal targets need, and keep the
 exporter's ports unpublished. Without the override, those targets fail with
