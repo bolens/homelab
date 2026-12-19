@@ -1,0 +1,58 @@
+services:
+  ipfs:
+    image: docker.io/ipfs/kubo:v0.43.1@sha256:97ece99cfccea95613ab3634f761d0200e9e8b1f49294b5428e19b5b9056759d
+    container_name: ipfs
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpu_shares: 128
+    blkio_config:
+      weight: 100
+    mem_limit: 2g
+    security_opt:
+    - no-new-privileges:true
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
+    user: ${IPFS_UID}:${IPFS_GID}
+    cap_drop:
+    - ALL
+    environment:
+      IPFS_PATH: /data/ipfs
+      GOMEMLIMIT: 1536MiB
+    command:
+    - daemon
+    - --migrate=true
+    - --enable-gc
+    - --agent-version-suffix=docker
+    volumes:
+    - type: bind
+      source: ${IPFS_DATA}
+      target: /data/ipfs
+      bind:
+        create_host_path: false
+    ports:
+    - 127.0.0.1:5001:5001
+    - 127.0.0.1:8080:8080
+    - 4001:4001/tcp
+    - 4001:4001/udp
+    networks:
+    - p2p-services
+    healthcheck:
+      test:
+      - CMD
+      - ipfs
+      - id
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+networks:
+  p2p-services:
+    name: p2p-services
+    external: true

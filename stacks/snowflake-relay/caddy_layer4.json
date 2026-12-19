@@ -18,22 +18,6 @@
             }
           ]
         },
-        "pihole-udp": {
-          "listen": [":53"],
-          "routes": [
-            {
-              "handle": [
-                {
-                  "handler": "proxy",
-                  "upstreams": [
-                    { "dial": "pihole:53" }
-                  ],
-                  "transport": { "protocol": "udp" }
-                }
-              ]
-            }
-          ]
-        },
         "unbound-udp": {
           "listen": [":5353"],
           "routes": [

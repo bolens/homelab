@@ -16,7 +16,7 @@
    cp stacks/loki/loki-config.yml.example ~/.config/loki/loki-config.yml
    ```
 
-   Edit if needed (storage paths, limits). When deploying from Portainer, set `LOKI_CONFIG_PATH` to the absolute path of this file.
+   Edit if needed (storage paths, limits). When deploying from Arcane, set `LOKI_CONFIG_PATH` to the absolute path of this file.
 
 2. Optionally copy `stack.env.example` → `stack.env` to set `TZ` or override the config path.
 
@@ -33,7 +33,7 @@
 | Item        | Details                                                                     |
 | ----------- | --------------------------------------------------------------------------- |
 | **Access**  | Loki HTTP API is internal on `telemetry`; typically not exposed via Caddy   |
-| **Config**  | Copy `loki-config.yml.example` → `~/.config/loki/loki-config.yml`; override with `LOKI_CONFIG_PATH` (e.g. in Portainer) |
+| **Config**  | Copy `loki-config.yml.example` → `~/.config/loki/loki-config.yml`; override with `LOKI_CONFIG_PATH` (e.g. in Arcane) |
 | **Network** | `telemetry` (so Grafana and Alloy can reach Loki)                         |
 | **Storage** | `loki_data` volume (indexes, chunks, WAL)                                  |
 

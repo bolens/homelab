@@ -23,14 +23,14 @@ Meta search for Usenet indexers. NZBHydra 2 aggregates results from multiple NZB
      ```bash
      docker compose up -d
      ```
-   - Or add the stack in Portainer and set the same variables in the stack **Environment**.
+   - Or deploy it as an Arcane project and set the same variables in the project **environment**.
 4. **First run**
    - Access NZBHydra 2 via Caddy (for example `https://nzbhydra.home` or `https://nzbhydra.example.com`).
    - Complete the initial wizard:
      - Add your Usenet indexers (Newznab, etc.).
      - Set the base URL and API key.
 
-Config is stored in the `nzbhydra2_config` named volume so it survives container upgrades and works from Portainer's web editor.
+Config is stored in the `nzbhydra2_config` named volume so it survives container upgrades and works from Arcane's Compose editor.
 
 ## Upgrading from NZBHydra 8
 

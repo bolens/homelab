@@ -1,0 +1,5 @@
+services:
+  linkding:
+    env_file:
+      - path: ${LINKDING_SECRETS_DIR:?Stage the private Linkding cache first}/oauth.env
+        format: raw

@@ -14,7 +14,7 @@ Access via Caddy at **https://calibre-web.yourdomain.com** (or your configured h
 3. Open the web UI. On first run you'll be asked for the Calibre database path: set **/books** (or the path where your `metadata.db` lives inside the container).
 4. Default login: **admin** with the image's default password, change immediately in Admin → Edit user.
 
-**Portainer:** Add stack → paste `docker-compose.yml` → set env vars from `stack.env` if needed → deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml` → set env vars from `stack.env` if needed → deploy.
 
 ## Library
 

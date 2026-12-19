@@ -37,7 +37,6 @@ verification without assuming that every stack should be installed.
 ```text
 .
 ├── stacks/<name>/     # One independently documented application or service
-├── portainer/         # Portainer CE, maintained outside the main stack catalog
 ├── documents/         # Cross-stack architecture and operations guides
 ├── scripts/           # Validation, preparation, and maintenance helpers
 ├── shared.env.example # Optional host-wide timezone and locale template

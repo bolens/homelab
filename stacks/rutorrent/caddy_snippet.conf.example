@@ -1,0 +1,6 @@
+# ruTorrent has no login of its own: keep it behind forward auth or another
+# access policy before exposing it.
+rutorrent.home, rutorrent.local {
+	tls internal
+	reverse_proxy rutorrent:8080
+}

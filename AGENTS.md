@@ -24,6 +24,13 @@ portable example; local stack documentation overrides nearby conventions.
   reports `pkexec must be setuid root`, retry the scoped command through the
   normal sandbox escalation mechanism. Keep the same operational authorization
   limits; privileged access does not expand the task's scope.
+- Deploy live stacks through Arcane by default, on both bamboo and grove: one
+  private Arcane project per deployment under the host's Arcane projects
+  directory. Use standalone Docker Compose only when a stack cannot be owned
+  by Arcane, and record why next to its Compose files. Current exceptions are
+  Arcane itself (manager and agents), NetBird and grove's DNS stack, because
+  Arcane and private access depend on them. See the project guide's
+  [deployment ownership](.specify/memory/project-guide.md#deployment-ownership-arcane-first).
 - Stacks always run on the host's rootful Docker daemon (`default` context,
   `/var/run/docker.sock`). The workstation's rootless daemon (`ci` context,
   `$XDG_RUNTIME_DIR/docker.sock`) is only for disposable tests and CI image work.

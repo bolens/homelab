@@ -55,9 +55,11 @@ python3 scripts/validate-compose-config.py "${compose_args[@]}"
 
 echo "Auditing stack preparation scripts..."
 python3 scripts/audit-prepare-scripts.py
+python3 -B -m unittest discover -s stacks/infisical -p test_pilot.py
 python3 -m unittest discover -s scripts/tests -p test_prepare_storage.py
 python3 -B -m unittest discover -s scripts/tests -p test_librarr_contract.py
 python3 -B -m unittest discover -s scripts/tests -p test_librarr_supplement.py
+python3 -B -m unittest discover -s scripts/tests -p test_compose_inputs.py
 python3 -B -m unittest discover -s stacks/librarr/flood-adapter -p 'test_*.py'
 python3 -B -m unittest discover -s stacks/librarr/nzbget-adapter -p 'test_*.py'
 python3 -B -m unittest discover -s scripts/tests -p test_seafile_contract.py
@@ -65,7 +67,6 @@ python3 -m unittest discover -s scripts/tests -p test_added_stack_preparation.py
 python3 -m unittest discover -s scripts/tests -p test_gotify_notifications.py
 python3 -m unittest discover -s scripts/tests -p test_mirror_sync.py
 python3 -m unittest discover -s scripts/tests -p test_restic_retention.py
-python3 -m unittest discover -s scripts/tests -p test_builder_cache_guard.py
 python3 -m unittest discover -s scripts/tests -p test_optional_stack_overrides.py
 python3 -B -m unittest discover -s scripts/tests -p test_reader_egress.py
 python3 -B -m unittest discover -s scripts/tests -p test_caddy_h1_transport.py

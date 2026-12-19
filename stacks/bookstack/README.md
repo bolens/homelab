@@ -39,9 +39,9 @@
 To change `APP_URL` after install:
 `docker exec -it bookstack php /app/www/artisan bookstack:update-url OLD_URL NEW_URL`
 
-## Portainer
+## Arcane
 
-Add stack from this directory; set `APP_URL`, `MYSQL_ROOT_PASSWORD`, and `MYSQL_PASSWORD` in stack env. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; set `APP_URL`, `MYSQL_ROOT_PASSWORD`, and `MYSQL_PASSWORD` in stack env. No host ports; use Caddy to expose the service.
 
 ## Upgrading to BookStack 26.09
 

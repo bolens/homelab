@@ -15,6 +15,6 @@ End-to-end encrypted collaborative office tools (docs, sheets, kanban, forms, dr
 
 No host ports are exposed; Caddy proxies to `cryptpad:3000`.
 
-## Portainer
+## Arcane
 
 Create stack from `docker-compose.yml`, set environment from `stack.env`, and verify the external `ingress-public` network is present.

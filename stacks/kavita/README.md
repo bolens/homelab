@@ -14,7 +14,7 @@ Access via Caddy at **https://kavita.yourdomain.com** (or your configured hostna
 2. From the stack directory: `docker compose up -d`.
 3. Open the web UI and add separate libraries rooted at `/data/calibre-books`, `/data/comics`, and `/data/manga`.
 
-**Portainer:** Add stack → paste `docker-compose.yml` → set env vars → deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml` → set env vars → deploy.
 
 ## Configuration
 

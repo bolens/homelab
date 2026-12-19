@@ -13,7 +13,7 @@ Secure password and secret sharing: create shareable links with **view limits** 
 1. **Environment**
    - Copy `stack.env.example` to `stack.env`.
    - Set `PWPUSH_MASTER_KEY` (required). Generate with the command below, or at https://us.pwpush.com/generate_key.
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **Access:** Open via Caddy (e.g. https://pwpush.home or https://pwpush.yourdomain.com). Create a push, set "Expire after X views" and/or "Expire after X days", share the link.
 
 ## Generating keys and secrets
@@ -26,7 +26,7 @@ openssl rand -base64 32
 
 Set the output as `PWPUSH_MASTER_KEY` in `stack.env`. Alternatively, generate a key at https://us.pwpush.com/generate_key.
 
-The stack uses a **named volume** for the SQLite database and file uploads, so it works when deployed from Portainer.
+The stack uses a **named volume** for the SQLite database and file uploads, so it works when deployed from Arcane.
 
 ## Infisical delivery
 
@@ -78,7 +78,7 @@ Defaults for new pushes (e.g. default days, max views) are configurable via [env
 
 ## SMTP (optional)
 
-To send signup confirmation emails and password-reset emails, set these in your `stack.env` or Portainer stack Environment (see [docs](https://docs.pwpush.com)):
+To send signup confirmation emails and password-reset emails, set these in your `stack.env` or the Arcane project environment (see [docs](https://docs.pwpush.com)):
 
 - `PWP__MAIL__SMTP_ADDRESS`, `PWP__MAIL__SMTP_PORT`, `PWP__MAIL__SMTP_USER_NAME`, `PWP__MAIL__SMTP_PASSWORD`
 - `PWP__MAIL__SMTP_AUTHENTICATION=plain`, `PWP__MAIL__SMTP_STARTTLS=true`
@@ -117,4 +117,4 @@ Ensure the stack is on `ingress-sensitive` so Caddy can reach `pwpush:5100`.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `PWPUSH_MASTER_KEY` (and optional vars) in **Environment**.
+Create an Arcane project → paste the compose and set `PWPUSH_MASTER_KEY` (and optional vars) in the project environment.

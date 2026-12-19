@@ -15,7 +15,7 @@ Self-hosted open-source scheduling platform. Lets users share booking links, con
    docker volume create calcom_calcom_pg18_data
    docker volume create calcom_calcom_redis_data
    ```
-3. **Deploy:** `docker compose up -d` (or via Portainer).
+3. **Deploy:** `docker compose up -d` (or from Arcane).
 4. **Access:** Via Caddy at **https://calcom.example.com**. Create your admin account on first visit.
 
 ## Configuration
