@@ -109,6 +109,27 @@ whole historical operation directory merely because it contains a completion
 marker: current queues and active work may still reference evidence inside it.
 Do not sweep unrelated operations, active worktrees or live application directories.
 
+Before removing an operation folder, check that no running Compose project still
+reads from it. Compose records each project's files in container labels
+(`com.docker.compose.project.config_files` and `...environment_file`), and a
+missing file stops the next recreate even while the containers keep running.
+`scripts/check-compose-inputs.py` lists those projects read-only; run it as root
+with `--all --verify-hash` after a cleanup and expect zero. A project counts as
+covered when its recorded files exist or when an owner directory (by default
+each Arcane project under the manager's data volume, or `--owner-root DIR` for
+standalone owners) renders the same per-service config hashes as the running
+containers. Rebuild an uncovered project in its owner before deleting the
+folder, as in the [Arcane runtime-cache guidance](../stacks/arcane/README.md).
+
+The guard also checks bind-mount sources, because an owner file names the same
+paths: a deleted secret file there makes the next recreate mount an empty
+directory instead. It reports a missing source under an unmounted `/etc/fstab`
+share as `unmounted`; restore the share rather than creating the path. Inputs
+that still exist inside a dated operation folder (`*-YYYYMMDD`) are listed as
+warnings, since that folder's cleanup would break them; `--strict` makes them
+fail. Move such caches to a durable private path or into the owner project
+before the cleanup.
+
 Restic snapshot retention and pruning remain with the existing backup owner and
 its configured policy. Cleaning task artifacts does not authorize manually
 forgetting encrypted recovery points. Record removed paths and reclaimed space,

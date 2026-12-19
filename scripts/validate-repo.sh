@@ -59,6 +59,7 @@ python3 -B -m unittest discover -s stacks/infisical -p test_pilot.py
 python3 -m unittest discover -s scripts/tests -p test_prepare_storage.py
 python3 -B -m unittest discover -s scripts/tests -p test_librarr_contract.py
 python3 -B -m unittest discover -s scripts/tests -p test_librarr_supplement.py
+python3 -B -m unittest discover -s scripts/tests -p test_compose_inputs.py
 python3 -B -m unittest discover -s stacks/librarr/flood-adapter -p 'test_*.py'
 python3 -B -m unittest discover -s stacks/librarr/nzbget-adapter -p 'test_*.py'
 python3 -B -m unittest discover -s scripts/tests -p test_seafile_contract.py
