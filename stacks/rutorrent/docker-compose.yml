@@ -10,6 +10,9 @@ services:
     image: ${RUTORRENT_IMAGE:-ghcr.io/bolens/homelab-rutorrent:latest}
     container_name: ${RUTORRENT_CONTAINER_NAME:-rutorrent}
     restart: unless-stopped
+    # php -S ignores SIGTERM as PID 1; an init forwards it so stops finish cleanly
+    # instead of being killed after the timeout.
+    init: true
     # Must match rtorrent's UID: the socket is writable by its owner only.
     user: "1001:1001"
     cpus: 1.0
