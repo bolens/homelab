@@ -160,9 +160,11 @@ Run the service once before recreating the container, because Compose refuses
 the missing bind sources. The timer runs at 02:55, before the 03:00 schedule.
 Each run snapshots the whole filesystem, replaces the previous snapshot and
 bind-mounts its volume directory read-only at `RESTIC_SOURCE_SNAPSHOT_ROOT/appdata`.
-The container binds that path with `rslave` propagation, so the new mount
-appears at `/data/appdata` without a restart. Snapshot paths, exclusions and
-retention groups are unchanged. One snapshot is kept between runs. It holds
+It then restarts the idle container named by `RESTIC_SOURCE_SNAPSHOT_CONTAINER`
+(default `restic`), because a container keeps the mount it started with, and
+checks that `/data/appdata` is the new snapshot before writing the stamp. It
+refuses to run while a backup holds the container's lock. Snapshot paths,
+exclusions and retention groups are unchanged. One snapshot is kept between runs. It holds
 the space of data deleted or rewritten since then, so keep a day of churn free.
 
 `source-snapshot-guard.sh` runs as `PRE_COMMANDS`. It fails the scheduled backup
@@ -171,8 +173,8 @@ when the stamp is missing or older than `RESTIC_SOURCE_SNAPSHOT_MAX_AGE` seconds
 is empty. After a reboot, `/data/appdata` stays empty until the next snapshot.
 
 `/data/appdata` no longer shows live data. Before a manual maintenance backup,
-quiesce the affected writers, run `systemctl start restic-source-snapshot.service`,
-and check `/etc/restic/source-snapshot/snapshot.env` in the container. Otherwise
+quiesce the affected writers, run `systemctl start restic-source-snapshot.service`
+(it restarts the container), and check `/etc/restic/source-snapshot/snapshot.env`. Otherwise
 a manual `restic backup /data/appdata/...` saves the last scheduled snapshot.
 Only `/data/appdata` is snapshotted; other sources are still read live.
 

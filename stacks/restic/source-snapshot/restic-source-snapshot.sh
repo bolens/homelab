@@ -2,18 +2,21 @@
 # Host-side helper for docker-compose.source-snapshot.yml. Run as root shortly
 # before the Restic schedule. It takes one atomic read-only Btrfs snapshot of
 # the filesystem that holds Docker's named volumes and bind-mounts the volume
-# directory from that snapshot at a fixed path. The Restic container sees each
-# new mount through rslave propagation, so it reads a crash-consistent copy
-# instead of files that change during a minutes-long backup.
+# directory from that snapshot at a fixed path. It then restarts the idle
+# Restic container so its bind picks up the new mount: a container keeps the
+# mount it started with, and propagation cannot replace a mount that sits at
+# the bind's own path. Restic therefore reads a crash-consistent copy instead
+# of files that change during a minutes-long backup.
 #
 # It never touches live data: it creates, mounts, unmounts and deletes only
-# its own snapshots under STATE_ROOT. Containers are not stopped or started.
+# its own snapshots under STATE_ROOT, and restarts only the Restic container.
 set -Eeuo pipefail
 umask 022
 
 source_fs=${RESTIC_SOURCE_SNAPSHOT_FS:-/srv}
 source_subpath=${RESTIC_SOURCE_SNAPSHOT_SUBPATH:-docker-volumes}
 state_root=${RESTIC_SOURCE_SNAPSHOT_ROOT:-$source_fs/.restic-source}
+container=${RESTIC_SOURCE_SNAPSHOT_CONTAINER:-restic}
 
 case "$source_subpath" in
     ''|/*|*..*) echo "RESTIC_SOURCE_SNAPSHOT_SUBPATH must be a relative path inside the filesystem" >&2; exit 1 ;;
@@ -44,6 +47,14 @@ mkdir -p "$snapshots" "$mount_point" "$state"
 # A failed run must not leave a stamp that vouches for an older snapshot.
 rm -f "$stamp"
 
+# Never swap the source under a running backup.
+if [ -n "$container" ] && [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = true ]; then
+    if docker exec "$container" test -e /run/lock/backup.lock; then
+        echo "A backup is running in $container; snapshot not replaced" >&2
+        exit 1
+    fi
+fi
+
 # Remove a half-finished snapshot from an interrupted run.
 if [ -e "$snapshots/next" ]; then
     btrfs -q subvolume delete "$snapshots/next"
@@ -52,9 +63,8 @@ fi
 sync -f "$source_fs"
 btrfs -q subvolume snapshot -r "$source_fs" "$snapshots/next"
 
-# Unmounting also unmounts the container's propagated copy. A reader that
-# still holds the old snapshot makes the deletion below fail, and the missing
-# stamp then fails the next backup instead of letting it read stale data.
+# A container started earlier still holds the old snapshot after this; the
+# restart below replaces it, and the guard refuses a backup if it did not.
 while mountpoint -q "$mount_point"; do
     umount "$mount_point"
 done
@@ -67,6 +77,13 @@ mount --bind "$snapshots/current/$source_subpath" "$mount_point"
 mount -o remount,bind,ro "$mount_point"
 
 device=$(stat -c %d "$mount_point")
+# A stopped container is left stopped; it binds the new mount when started.
+if [ -n "$container" ] && [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = true ]; then
+    docker restart "$container" >/dev/null
+    seen=$(docker exec "$container" stat -c %d /data/appdata)
+    [ "$seen" = "$device" ] || {
+        echo "$container does not see the new snapshot at /data/appdata" >&2; exit 1; }
+fi
 taken=$(date +%s)
 printf 'SNAPSHOT_EPOCH=%s\nSNAPSHOT_DEV=%s\n' "$taken" "$device" > "$stamp.tmp"
 mv -f "$stamp.tmp" "$stamp"

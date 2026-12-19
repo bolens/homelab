@@ -16,14 +16,14 @@ services:
         fi
     volumes:
       # Same container path as before, so snapshot paths, exclusions and
-      # retention groups do not change. rslave lets each new host mount appear.
+      # retention groups do not change. The host script restarts this
+      # container after each snapshot so the bind picks up the new mount.
       - type: bind
         source: ${RESTIC_SOURCE_SNAPSHOT_ROOT:-/srv/.restic-source}/appdata
         target: /data/appdata
         read_only: true
         bind:
           create_host_path: false
-          propagation: rslave
       - type: bind
         source: ${RESTIC_SOURCE_SNAPSHOT_ROOT:-/srv/.restic-source}/state
         target: /etc/restic/source-snapshot
