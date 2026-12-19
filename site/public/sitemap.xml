@@ -42,6 +42,7 @@
   <url><loc>https://bolens.github.io/homelab/apps/code-server/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/collabora-online/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/convertx/</loc></url>
+  <url><loc>https://bolens.github.io/homelab/apps/copyparty/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/cowrie/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/crowdsec/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/cryptpad/</loc></url>
@@ -154,7 +155,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/nut-server/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nzbget/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/nzbhydra2/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/oasis/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/obsidian-sync/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/ollama/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/onionprobe/</loc></url>
@@ -207,7 +207,6 @@
   <url><loc>https://bolens.github.io/homelab/apps/scanservjs/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/scrutiny/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/scrypted/</loc></url>
-  <url><loc>https://bolens.github.io/homelab/apps/seafile/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/searx-ng/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/seerr/</loc></url>
   <url><loc>https://bolens.github.io/homelab/apps/shlink/</loc></url>

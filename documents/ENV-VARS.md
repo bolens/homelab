@@ -101,6 +101,7 @@ Quick reference, find a stack:
 | cloudflare-tunnel | TZ/locale via shared.env only. |
 | code-server | PUID, PGID, PASSWORD required; PROXY_DOMAIN. |
 | convertx | JWT_SECRET recommended; ACCOUNT_REGISTRATION. |
+| copyparty | COPYPARTY_DATA_PATH required; PUID, PGID, COPYPARTY_ADMIN_USER; COPYPARTY_ADMIN_PASSWORD from Infisical via docker-compose.infisical.yml, not stack.env. |
 | cowrie | Honeypot; no web UI; logs via Loki and Grafana Alloy. |
 | crowdsec | GID, COLLECTIONS; config via acquisitions file. |
 | cryptpad | CPAD_MAIN_DOMAIN optional; shared.env for locale. |
@@ -191,7 +192,6 @@ Quick reference, find a stack:
 | nut-server | NUT_CONFIG_DIR required (path to ups.conf, upsd.*, upsmon.conf). |
 | nzbget | PUID, PGID optional; NZBGET_DOWNLOADS_PATH → /downloads; servers and categories in UI. |
 | nzbhydra2 | PUID, PGID optional; config in UI. |
-| oasis | No env required; TZ from shared.env. |
 | ollama | OLLAMA_HOST_PORT, OLLAMA_MODELS_PATH; GPU deploy block optional. |
 | onionprobe | GRAFANA_DATABASE_PASSWORD optional; upstream repo required (./clone-repo.sh). |
 | onionscan | CLI only; Tor container required. |
@@ -234,7 +234,6 @@ Quick reference, find a stack:
 | rustfs | See stack README and stack.env.example. |
 | scrypted | See stack README; hardware acceleration config in UI. |
 | scrutiny | TZ optional; adjust devices/volumes in compose for your disks. |
-| seafile | TIME_ZONE, MYSQL_ROOT_PASSWORD, SEAFILE_DB_*, SEAFILE_SERVER_HOSTNAME required. |
 | searx-ng | SEARXNG_SECRET, SEARXNG_BASE_URL required; config via settings.yml. |
 | seerr | See stack README and stack.env.example. |
 | shlink | DEFAULT_DOMAIN, GEOLITE_LICENSE_KEY required; IS_HTTPS_ENABLED=true behind Caddy. |

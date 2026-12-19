@@ -219,6 +219,7 @@ scrape_configs:
           - https://enclosed.example.com
           - https://events.example.com
           - https://example.com
+          - https://files.example.com
           - https://firefly.example.com
           - https://flaresolverr.example.com
           - https://forum.example.com
@@ -291,7 +292,6 @@ scrape_configs:
           - https://ntopng.example.com
           - https://nzbget.example.com
           - https://nzbhydra.example.com
-          - https://oasis.example.com
           - https://onionprobe.example.com
           - https://open-notebook.example.com
           - https://opengist.example.com
@@ -321,7 +321,6 @@ scrape_configs:
           - https://flood.example.com
           - https://rutorrent.example.com
           - https://scrutiny.example.com
-          - https://seafile.example.com
           - https://search.example.com
           - https://seerr.example.com
           - https://short.example.com

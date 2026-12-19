@@ -96,3 +96,4 @@ Installation validation alone does not establish feature completion.
 - [Mealie and Linkding SSO and secrets](066-app-sso-secrets/spec.md): [plan](066-app-sso-secrets/plan.md), [tasks](066-app-sso-secrets/tasks.md), [acceptance](066-app-sso-secrets/acceptance.md). Deployed; one household-member login check is deferred.
 
 - [Pangolin public ingress after the Tailscale retirement](067-pangolin-public-ingress/spec.md): retrospective baseline with [plan](067-pangolin-public-ingress/plan.md), [tasks](067-pangolin-public-ingress/tasks.md), [evidence](067-pangolin-public-ingress/evidence.md). An Audiobookshelf delivery to the repointed callback remains unobserved.
+- [copyparty replaces Seafile and OASIS](068-copyparty-file-server/spec.md): with [plan](068-copyparty-file-server/plan.md) and [tasks](068-copyparty-file-server/tasks.md). Deployed and verified on both access paths.

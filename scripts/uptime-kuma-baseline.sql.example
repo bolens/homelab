@@ -117,7 +117,6 @@ UPDATE monitor SET url = 'https://jellyfin.example.com/health' WHERE name = 'Jel
 UPDATE monitor SET url = 'https://music.example.com/ping' WHERE name = 'Navidrome';
 UPDATE monitor SET url = 'https://nextcloud.example.com/status.php' WHERE name = 'Nextcloud';
 UPDATE monitor SET url = 'https://collabora-online.example.com/hosting/discovery' WHERE name = 'Collabora Online';
-UPDATE monitor SET url = 'https://seafile.example.com/api2/ping/' WHERE name = 'Seafile';
 UPDATE monitor SET url = 'https://minio-console.example.com/minio/health/live' WHERE name = 'MinIO';
 
 INSERT INTO monitor (

@@ -1,12 +1,11 @@
 # MariaDB major upgrades
 
-These instructions cover the database services in Matomo, RomM, Seafile, Snipe-IT and YOURLS. New empty databases initialize with the selected image. Existing databases need a planned upgrade; changing a Compose tag does not prove compatibility or update the system tables. Read the target release notes and application database requirements first.
+These instructions cover the database services in Matomo, RomM, Snipe-IT and YOURLS. New empty databases initialize with the selected image. Existing databases need a planned upgrade; changing a Compose tag does not prove compatibility or update the system tables. Read the target release notes and application database requirements first.
 
 | Stack | Database service | Application service | Database volume key |
 | --- | --- | --- | --- |
 | Matomo | `matomo-db` | `matomo` | `matomo_db12` |
 | RomM | `romm-db` | `romm` | `romm_mysql12_data` |
-| Seafile | `db` | `seafile` | `seafile_db12` |
 | Snipe-IT | `snipeit-db` | `snipeit` | `snipeit_db12` |
 | YOURLS | `yourls-db` | `yourls` | `yourls_db12_data` |
 

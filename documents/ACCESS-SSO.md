@@ -206,7 +206,6 @@ Access can send user identity in headers (e.g. `CF-Access-JWT-Assertion` or head
 | **nextcloud**                             | Yes            | Protect hostname; add hostname to `NEXTCLOUD_TRUSTED_DOMAINS`. |
 | **outline**                               | Yes            | Protect hostname; set `URL` to that URL; IdP redirect URIs use it. |
 | **scrutiny**                              | Yes            | Protect hostname. |
-| **seafile**                               | Yes            | Protect hostname; set `SEAFILE_SERVER_HOSTNAME` to match. |
 | **syncthing**                             | Yes            | Protect hostname. |
 | **trilium**                               | Yes            | Protect hostname; use Access as outer auth for the web app endpoint. |
 | **umami**                                 | Yes            | Protect dashboard hostname; change default admin password. Tracker `script.js` must be reachable from sites you measure (often same or dedicated hostname, see stack README). |

@@ -140,6 +140,7 @@ app_categories:
       - zimi
       - bookstack
       - calibre-web
+      - copyparty
       - cryptpad
       - docuseal
       - emby
@@ -159,20 +160,18 @@ app_categories:
       - mealie
       - navidrome
       - nextcloud
-      - oasis
       - outline
       - paperless-ai-next
       - paperless-gpt
       - paperless-ngx
       - picard
       - plex
-      - seafile
       - slink
       - super-productivity
       - syncthing
       - trilium
       - vikunja
-    description: "consumption and personal content (photos, docs, music, tagging/organization, recipes, bookmarks, RSS, comics, eBooks, tasks, wiki, notes, budgeting, Affine, Appflowy, CryptPad, Trilium, Oasis, Paperless AI)"
+    description: "consumption and personal content (photos, docs, music, tagging/organization, recipes, bookmarks, RSS, comics, eBooks, tasks, wiki, notes, budgeting, Affine, Appflowy, CryptPad, Trilium, copyparty, Paperless AI)"
 
   - id: apps_osint
     name: "OSINT & recon"

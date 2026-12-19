@@ -139,6 +139,14 @@
   targets:
   - "https://convertx.example.com/"
 - labels:
+    uptime_name: "copyparty"
+    uptime_group: "Productivity & Data"
+    host: bamboo-host
+    __param_module: http_2xx
+    __scrape_interval__: 60s
+  targets:
+  - "https://copyparty.example.com/"
+- labels:
     uptime_name: "Crowdsec"
     uptime_group: "Admin & Observability"
     host: bamboo-host

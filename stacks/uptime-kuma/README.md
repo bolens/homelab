@@ -132,7 +132,7 @@ notification integrations globally.
 ### Functional checks
 
 Landing-page checks use application health endpoints where available, including
-Authentik, Gitea, Harbor, Jellyfin, MinIO, Navidrome, Nextcloud, and Seafile.
+Authentik, Gitea, Harbor, Jellyfin, MinIO, Navidrome, and Nextcloud.
 SMTP submission is checked directly on `smtp-relay:587`. AdGuard Home, Pi-hole,
 and Unbound are represented by Docker monitors whose container health checks
 perform local DNS resolution.

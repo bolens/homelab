@@ -205,7 +205,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 13,
+        "h": 14,
         "w": 16,
         "x": 0,
         "y": 10
@@ -218,7 +218,7 @@
             "uid": "prometheus"
           },
           "range": true,
-          "expr": "max by (uptime_name) (probe_success{job=~\"uptime_http|uptime_tcp\",uptime_name=~\"Actual Budget|BookStack|Cal\\\\.com|DocuSeal|FreshRSS|Gitea|Joplin Server|Linkding|Linkwarden|Mealie|Vikunja\"})",
+          "expr": "max by (uptime_name) (probe_success{job=~\"uptime_http|uptime_tcp\",uptime_name=~\"Actual Budget|BookStack|Cal\\\\.com|copyparty|DocuSeal|FreshRSS|Gitea|Joplin Server|Linkding|Linkwarden|Mealie|Vikunja\"})",
           "legendFormat": "{{uptime_name}}"
         }
       ],
@@ -287,7 +287,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "h": 13,
+        "h": 14,
         "w": 8,
         "x": 16,
         "y": 10
@@ -301,7 +301,7 @@
           },
           "instant": true,
           "range": false,
-          "expr": "100 * avg by (uptime_name) (avg_over_time(probe_success{job=~\"uptime_http|uptime_tcp\",uptime_name=~\"Actual Budget|BookStack|Cal\\\\.com|DocuSeal|FreshRSS|Gitea|Joplin Server|Linkding|Linkwarden|Mealie|Vikunja\"}[24h]))",
+          "expr": "100 * avg by (uptime_name) (avg_over_time(probe_success{job=~\"uptime_http|uptime_tcp\",uptime_name=~\"Actual Budget|BookStack|Cal\\\\.com|copyparty|DocuSeal|FreshRSS|Gitea|Joplin Server|Linkding|Linkwarden|Mealie|Vikunja\"}[24h]))",
           "legendFormat": "{{uptime_name}}"
         }
       ],
@@ -362,7 +362,7 @@
         "h": 9,
         "w": 16,
         "x": 0,
-        "y": 23
+        "y": 24
       },
       "targets": [
         {
@@ -444,7 +444,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 23
+        "y": 24
       },
       "targets": [
         {
