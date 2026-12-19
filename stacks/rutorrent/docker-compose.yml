@@ -1,41 +1,56 @@
+# ruTorrent web UI for the rTorrent daemon in stacks/rtorrent. It bundles no
+# rTorrent of its own: it connects to that stack's SCGI socket, so it and Flood
+# control the same torrents. Run it on the same Docker host as rTorrent.
 services:
   rutorrent:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/rutorrent:latest@sha256:b3a878b9a1da2c3b29066f6c39949fc4b2a10c530668457d462b2692e5b73a04
-    container_name: rutorrent
+    build:
+      context: .
+    image: ${RUTORRENT_IMAGE:-ghcr.io/bolens/homelab-rutorrent:latest}
+    container_name: ${RUTORRENT_CONTAINER_NAME:-rutorrent}
     restart: unless-stopped
+    # Must match rtorrent's UID: the socket is writable by its owner only.
+    user: "1001:1001"
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 128
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
     env_file:
       - path: ../../shared.env
         required: false
       - stack.env
+    environment:
+      RU_SCGI_PORT: "0"
+      RU_SCGI_HOST: unix:///rtorrent_data/rtorrent.sock
     volumes:
-      - rutorrent_config:/config
+      - rutorrent_share:/var/www/rutorrent/share
+      # stacks/rtorrent's data volume holds rtorrent.sock. Read-only still allows
+      # connecting to the socket.
+      - rtorrent_data:/rtorrent_data:ro
+      # Same path rtorrent uses, so ruTorrent's file features see the same files.
       - torrents_manual:/downloads
+    tmpfs:
+      - /tmp
     networks:
       - ingress-admin
-      - torrents
-    # Peer port — must hit the host directly for incoming torrent connections.
-    # Web UI (port 80) served via Caddy — no host port binding needed.
-    ports:
-      - "49161:49160"
-      - "49161:49160/udp"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 60s
       timeout: 10s
       retries: 3
-      start_period: 60s
-
+      start_period: 20s
 networks:
   ingress-admin:
     name: ingress-admin
     external: true
-  torrents:
-    name: torrents
-    external: true
-
 volumes:
-  rutorrent_config:
+  rutorrent_share:
+  rtorrent_data:
+    name: ${RTORRENT_DATA_VOLUME:-flood_rtorrent_data}
+    external: true
   torrents_manual:
+    name: ${RTORRENT_DOWNLOADS_VOLUME:-torrents_manual}
     external: true
