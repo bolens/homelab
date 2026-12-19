@@ -1,6 +1,6 @@
 # AppFlowy
 
-AppFlowy self-hosting stack scaffold for Caddy/Portainer deployment.
+AppFlowy self-hosting stack scaffold for Caddy/Arcane deployment.
 
 **Website:** https://appflowy.io/  
 **Docs:** https://docs.appflowy.io/docs/guides/appflowy/  
@@ -13,8 +13,8 @@ AppFlowy self-hosting stack scaffold for Caddy/Portainer deployment.
 3. Configure required env values in `stack.env`.
 4. Deploy with `docker compose up -d`.
 
-This scaffold is ready for Portainer flow. If you need the full upstream multi-service AppFlowy Cloud deployment, use the official AppFlowy-Cloud compose as a follow-up.
+This scaffold is ready for Arcane flow. If you need the full upstream multi-service AppFlowy Cloud deployment, use the official AppFlowy-Cloud compose as a follow-up.
 
-## Portainer
+## Arcane
 
-Use Stacks -> Add stack with this compose, set environment values from `stack.env`, and ensure network `ingress-public` exists.
+Create an Arcane project with this compose, set environment values from `stack.env`, and ensure network `ingress-public` exists.

@@ -54,10 +54,10 @@ can override interpolation values, so use a clean deployment environment. Postgr
 receives its username, database and password through `environment:`. Optional app
 settings, including SMTP and OAuth, pass through the app's `env_file`.
 
-**Portainer:** This definition requires the referenced `stack.env` file at the
-Compose deployment location. Entering variables in Portainer's Environment panel
+**Arcane:** This definition requires the referenced `stack.env` file at the
+Compose deployment location. Entering variables in Arcane's project environment
 alone does not provide that file. Use a checkout-based deployment with the local
-file or a separately reviewed Portainer definition. Do not paste private values
+file or a separately reviewed Arcane definition. Do not paste private values
 into committed examples.
 
 ## Environment variables

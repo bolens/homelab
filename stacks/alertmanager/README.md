@@ -10,7 +10,7 @@ Prometheus Alertmanager for routing alerts (email, webhooks, chat, etc.) based o
 ## Quick start
 
 1. Ensure **Prometheus** is already running and scraping your targets.
-2. Copy `stack.env.example` → `stack.env` and adjust if needed (optional: set `ALERTMANAGER_CONFIG_PATH` for Portainer).
+2. Copy `stack.env.example` → `stack.env` and adjust if needed (optional: set `ALERTMANAGER_CONFIG_PATH` for Arcane).
 3. Create private `secrets/gotify-webhook-token` matching the Gotify stack GOTIFY_BRIDGE_TOKEN, readable by Alertmanager. Copy `alertmanager.yml.example` to `~/.config/alertmanager/alertmanager.yml` (create the directory if needed). Edit that file to add receivers (email, webhooks, chat).
 4. Start the stack:
 
@@ -30,7 +30,7 @@ Prometheus Alertmanager for routing alerts (email, webhooks, chat, etc.) based o
 | **Network** | Internal `telemetry` for Prometheus/Gotify adapter; `ingress-admin` for Caddy; `mail-clients` for SMTP |
 | **Env**     | See `stack.env.example` and `documents/ENV-VARS.md` for TZ/locale.     |
 
-**Portainer:** Set `ALERTMANAGER_CONFIG_PATH` in the stack's Environment to the **absolute path** of your `alertmanager.yml` on the host (e.g. `/home/youruser/.config/alertmanager/alertmanager.yml`), since `HOME` may be unset.
+**Arcane:** Set `ALERTMANAGER_CONFIG_PATH` in the project environment to the **absolute path** of your `alertmanager.yml` on the host (e.g. `/home/youruser/.config/alertmanager/alertmanager.yml`), since `HOME` may be unset.
 
 ### Integrating with Prometheus
 

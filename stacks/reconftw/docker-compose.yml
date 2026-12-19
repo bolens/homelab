@@ -2,7 +2,7 @@ name: reconftw
 
 # ReconFTW reaches Caddy's optional HTTP forward proxy over security-research.
 # Config: copy reconftw.cfg to ~/.config/reconftw/reconftw.cfg (create dir if needed).
-# Override with RECONFTW_CONFIG_PATH and RECONFTW_RECON_PATH if desired (e.g. in Portainer).
+# Override with RECONFTW_CONFIG_PATH and RECONFTW_RECON_PATH if desired (e.g. in Arcane).
 
 services:
   reconftw:

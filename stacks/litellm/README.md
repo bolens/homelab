@@ -113,7 +113,7 @@ provider-required `extra_headers`. Back up and verify an isolated restore before
 editing models, then verify the complete provider configuration and a synthetic
 request after restarting the same proxy image.
 
-## Portainer
+## Arcane
 
 For updates and redeploys, follow [AI settings persistence](../../documents/AI-SETTINGS-PERSISTENCE.md).
 Retain the private YAML, PostgreSQL volume, scoped keys, provider controls and
@@ -122,7 +122,7 @@ configured token-directory mount. Save `COMPOSE_FILE` in `stack.env` so preparat
 preserves the selection when it refreshes `.env`.
 
 - Repository compose path: `stacks/litellm/docker-compose.yml`.
-- Run `./prepare-stack.sh` on the host so `~/.config/litellm/config.yaml` and `stack.env` exist (or paste their contents / bind-mount paths in Portainer).
+- Run `./prepare-stack.sh` on the host so `~/.config/litellm/config.yaml` and `stack.env` exist (or paste their contents / bind-mount paths in Arcane).
 - Attach the app to **`ai-backend`** and **`ingress-public`**; PostgreSQL stays private.
 
 ## Health

@@ -33,7 +33,6 @@ Gotify replaces the [retired](../../documents/RETIRED-STACKS.md) ntfy stack. Its
 
 - Uptime Kuma: change the existing notification to type `gotify`, set `gotifyserverurl=http://gotify:80`, `gotifyapplicationToken` to its dedicated application token, and `gotifyPriority=5`. Keep its row ID and monitor bindings. Keep the existing SMTP fallback. Kuma must share `telemetry`.
 - Diun: set `DIUN_NOTIF_GOTIFY_ENDPOINT=http://gotify:80` and `DIUN_NOTIF_GOTIFY_TOKEN` to its token. Remove only the old ntfy notifier variables.
-- Watchtower: use `gotify://gotify:80/APPLICATION_TOKEN?disabletls=yes`. Keep a stopped Watchtower stopped.
 - n8n: use the migrated restart approval template with an HTTP Header Auth credential named `Gotify Application`, header `X-Gotify-Key`. Approval and dismissal are Markdown links to the expiring Wait URL. No workflow is automatically activated.
 - Changedetection.io: configure the Apprise notification URL `gotify://gotify/APPLICATION_TOKEN`. Use `gotifys://notify.example.com/APPLICATION_TOKEN` for a TLS route. Keep tokens out of exported watches.
 
@@ -93,11 +92,10 @@ start/stop and server availability triggers off to avoid noisy playback alerts a
 duplicate uptime notifications. Preserve grouping of recently added episodes and
 music. Use its native test notification and confirm the message in Gotify.
 
-Komodo requires a webhook adapter. The optional `docker-compose.events.yml`
-adds `gotify-events` on `ingress-admin`, without published ports or a Caddy route.
-Create a dedicated `repository-deployments` Gotify application, set
-`GOTIFY_TOKEN_KOMODO` and a random `GOTIFY_EVENTS_TOKEN` of at least 32 characters
-in private `stack.env`, and initialize the optional volume for UID/GID 65534:
+The optional `docker-compose.events.yml` adds `gotify-events`, the shared adapter
+behind the forge and Audiobookshelf callbacks below, on `ingress-admin` without
+published ports or a Caddy route. Initialize its deduplication volume for
+UID/GID 65534 before first start:
 
 ```bash
 docker volume create gotify_gotify_events
@@ -105,26 +103,20 @@ docker run --rm --user 0:0 --entrypoint python \
   -v gotify_gotify_events:/state \
   python:3.13.13-alpine3.22@sha256:e81548ac35b07a3bd4805f275107592ef458b1e893c0e04d45aedaa19416cca5 \
   -c 'import os; os.chown("/state", 65534, 65534); os.chmod("/state", 0o700)'
-docker compose --env-file stack.env -f docker-compose.yml \
-  -f docker-compose.events.yml up -d --no-deps gotify-events
 ```
 
-In Komodo, create one enabled Custom alerter pointing to
-`http://gotify-events:8080/komodo/ADAPTER_CAPABILITY_TOKEN`. Treat this URL as a
-credential. Select `BuildFailed`, `RepoBuildFailed`, `ProcedureFailed`,
-`ActionFailed`, and `StackAutoUpdated`. Keep server/container availability, image
-availability and routine scheduled-run alerts with existing monitoring. Test with
-Komodo's Test Alerter action, which does not run a deployment. This configures
-notifications only and does not enable automatic updates or import resources.
-
-The adapter accepts only these event types plus native test messages, strips
-arbitrary logs, and retains the last 10,000 successfully delivered event hashes in
+The adapter retains the last 10,000 successfully delivered event hashes in
 `gotify_events` to suppress repeated payloads across restarts. Failed delivery is
 an HTTP error. A delivery accepted by Gotify followed by a lost response can still
 be repeated. Include the deduplication volume in backups if that history matters.
 Preparation never downloads or starts this adapter. Before changing an existing
 deployment, back up private configuration and application state, verify isolated
 restores, and preserve existing app IDs, tokens, clients, messages and plugins.
+
+The former Komodo endpoint is removed with the [retired](../../documents/RETIRED-STACKS.md)
+Komodo stack. `komodo_bridge.py` keeps its filename because existing deployments
+mount that path. `GOTIFY_TOKEN_KOMODO` and `GOTIFY_EVENTS_TOKEN` are no longer
+read; remove them from private configuration after redeploying.
 
 ### Audiobookshelf adapter
 

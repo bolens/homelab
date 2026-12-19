@@ -15,7 +15,7 @@ Self-hosted **URL shortener**: short links, redirects, REST API, visit analytics
    - Set `IS_HTTPS_ENABLED=true` (default) when behind Caddy with HTTPS.
    - Set `GEOLITE_LICENSE_KEY` (get a free key at [MaxMind GeoLite2](https://www.maxmind.com/en/geolite2/signup)). Shlink works without it but geolocation will be disabled.
    - Optional: set `INITIAL_API_KEY` to a generated key (e.g. `openssl rand -hex 32`), or leave empty and create one after first run: `docker exec shlink shlink api-key:generate`.
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set the same vars).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set the same vars).
 3. **Access:** Open via Caddy at `https://short.yourdomain.com`. Use [app.shlink.io](https://app.shlink.io) to manage short URLs: add server URL `https://short.yourdomain.com` and the API key.
 
 The default SQLite database lives in `shlink_sqlite`, mounted at
@@ -103,4 +103,4 @@ Use this key in the [Shlink web client](https://app.shlink.io) when adding your 
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose, set `DEFAULT_DOMAIN`, `GEOLITE_LICENSE_KEY`, and optional `INITIAL_API_KEY` in **Environment**.
+Create an Arcane project → paste the compose, set `DEFAULT_DOMAIN`, `GEOLITE_LICENSE_KEY`, and optional `INITIAL_API_KEY` in the project environment.

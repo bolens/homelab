@@ -103,7 +103,7 @@ soulseek.home, soulseek.local {
 }
 ```
 
-## Portainer
+## Arcane
 
 Create a stack from this directory, ensure `stack.env` exists (run `./prepare-stack.sh` first), then deploy. Keep Caddy as the HTTP entrypoint; do not publish `5030` on the host.
 

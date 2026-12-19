@@ -36,6 +36,6 @@
 
 For Postgres, Redis, or CalDAV, see [Vikunja full Docker example](https://vikunja.io/docs/full-docker-example/).
 
-## Portainer
+## Arcane
 
-Add stack from this directory; set `VIKUNJA_SERVICE_PUBLICURL` in stack env. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; set `VIKUNJA_SERVICE_PUBLICURL` in stack env. No host ports; use Caddy to expose the service.

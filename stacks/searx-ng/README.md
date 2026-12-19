@@ -13,7 +13,7 @@ Privacy-respecting metasearch engine. Aggregates results from multiple search en
 1. Run `./prepare-stack.sh` (creates `stack.env` and copies `settings.yml.example` to your configured `SEARXNG_SETTINGS_PATH` when missing).
 2. Set a secret via environment (required). Generate and set `SEARXNG_SECRET` (see **Generating keys and secrets** below).
 3. Set `SEARXNG_BASE_URL` in `stack.env` to the same HTTPS URL you use in Caddy (so result links and the UI resolve correctly).
-4. Deploy: `docker compose --env-file stack.env up -d` (or deploy the stack in Portainer with the same variables).
+4. Deploy: `docker compose --env-file stack.env up -d` (or deploy it as an Arcane project with the same variables).
 5. Copy `caddy_snippet.conf.example` to your Caddy includes as `caddy_snippet.conf`, edit hostnames, then reload Caddy.
 6. Access via Caddy at your public hostname (example: `https://search.example.com`).
 
@@ -25,7 +25,7 @@ Privacy-respecting metasearch engine. Aggregates results from multiple search en
 openssl rand -hex 32
 ```
 
-Set the output as `SEARXNG_SECRET` in `stack.env` or in the Portainer stack Environment.
+Set the output as `SEARXNG_SECRET` in `stack.env` or in the Arcane project environment.
 
 Config is loaded from a host file path (`SEARXNG_SETTINGS_PATH`, default: `~/.config/searx-ng/settings.yml`) and bind-mounted to `/etc/searxng/settings.yml`. This keeps API/search settings (including JSON format for Vane) persistent across restarts and updates. Secret, base URL, and Redis URL are still set by environment variables.
 
@@ -42,11 +42,11 @@ Config is loaded from a host file path (`SEARXNG_SETTINGS_PATH`, default: `~/.co
 
 From this directory: `./prepare-stack.sh && docker compose --env-file stack.env up -d`.
 
-## Portainer
+## Arcane
 
-- Preferred: **Stacks** → **Add stack** → **Repository**, compose path `stacks/searx-ng/docker-compose.yml`.
+- Preferred: Create an Arcane project from Git with Compose path `stacks/searx-ng/docker-compose.yml`.
 - On the Docker host, run `./prepare-stack.sh` first so `stack.env`, `caddy_snippet.conf`, and the host `settings.yml` exist.
-- In Portainer's stack environment, set at least `SEARXNG_SECRET`, `SEARXNG_BASE_URL` (public HTTPS URL), and `SEARXNG_SETTINGS_PATH` (absolute path on the host to `settings.yml`).
+- In the Arcane project environment, set at least `SEARXNG_SECRET`, `SEARXNG_BASE_URL` (public HTTPS URL), and `SEARXNG_SETTINGS_PATH` (absolute path on the host to `settings.yml`).
 - Attach SearXNG to `ingress-public` so Caddy can reach `searxng:8080`.
 - Do not publish HTTP ports from this stack if Caddy is the front door.
 

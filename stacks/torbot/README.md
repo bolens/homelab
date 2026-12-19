@@ -70,9 +70,9 @@ If the `torbot` binary is not found: `docker compose exec torbot python -m torbo
 | **Network** | `torbot` (internal); Tor and TorBot share it, always use `--host tor --port 9050`. |
 | **Health** | TorBot is healthy only when its Python package imports and the Tor SOCKS endpoint accepts a TCP connection. |
 
-## Portainer
+## Arcane
 
-Stacks → Add stack → **Repository** → Compose path `stacks/torbot/docker-compose.yml`. The GHCR images require no overrides. Set `TORBOT_IMAGE` and `TORBOT_TOR_IMAGE` only when using another registry.
+Create an Arcane project from Git with Compose path `stacks/torbot/docker-compose.yml`. The GHCR images require no overrides. Set `TORBOT_IMAGE` and `TORBOT_TOR_IMAGE` only when using another registry.
 
 ## Source and base updates
 

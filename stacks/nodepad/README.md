@@ -125,12 +125,12 @@ request. Restore the previous image and private configuration if verification fa
 
 Until a registry (for example Harbor) is reachable, **this path is the simplest**, compose builds and tags **`nodepad:latest`** by default.
 
-### Portainer
+### Arcane
 
-1. **Image:** Use `ghcr.io/bolens/homelab-nodepad:latest` or a commit tag from [custom-image CI](../../documents/CUSTOM-IMAGES.md). Remove the `build:` block and set `image:` to that tag in your Portainer stack definition. That image comes from the patch-engine `nodepad` recipe (see [Published image](#published-image-patch-engine)). To build your own image instead, run `./clone-repo.sh`, then build and push it to your registry. The upstream `repo/` checkout is gitignored and must be prepared before a local build.
+1. **Image:** Use `ghcr.io/bolens/homelab-nodepad:latest` or a commit tag from [custom-image CI](../../documents/CUSTOM-IMAGES.md). Remove the `build:` block and set `image:` to that tag in your Arcane project definition. That image comes from the patch-engine `nodepad` recipe (see [Published image](#published-image-patch-engine)). To build your own image instead, run `./clone-repo.sh`, then build and push it to your registry. The upstream `repo/` checkout is gitignored and must be prepared before a local build.
 2. **Networks:** Ensure external **`ai-backend`** and **`ingress-public`** exist.
-3. **Stack:** In Portainer → **Stacks** → **Add stack** → use **Repository** (recommended) with this monorepo's URL and **Compose path** `stacks/nodepad/docker-compose.yml`, or paste the contents of that file in the web editor.
-4. **Environment:** Paste the same variables as `stack.env.example` into Portainer's stack environment (or attach an env file). Runtime keys match **`env_file`** usage in compose.
+3. **Project:** Create an Arcane project from Git (recommended) with this monorepo's URL and Compose path `stacks/nodepad/docker-compose.yml`, or paste the contents of that file into the Compose editor.
+4. **Environment:** Paste the same variables as `stack.env.example` into the Arcane project environment (or attach an env file). Runtime keys match **`env_file`** usage in compose.
 5. **Caddy:** Add or enable the snippet from `caddy_snippet.conf.example` (via `prepare-stack.sh` or manual copy) on your Caddy host and reload Caddy.
 
 ## Networking
@@ -154,7 +154,7 @@ docker compose build --no-cache
 docker compose up -d
 ```
 
-**Registry / Portainer:** Rebuild and push a new tag (or `:latest`), update **`image:`** (or the Portainer image field) if the tag changed, then **Pull and redeploy** the stack in Portainer.
+**Registry / Arcane:** Rebuild and push a new tag (or `:latest`), update **`image:`** (or the Arcane image field) if the tag changed, then pull and redeploy the project in Arcane.
 
 **Changing `stack.env` locally:** Edit `stack.env`, then `docker compose up -d` (or `--force-recreate`) so the container picks up runtime vars. Rebuild only when you change **`NEXT_PUBLIC_*`**, patches, or the image build itself.
 

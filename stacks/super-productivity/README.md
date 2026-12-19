@@ -15,6 +15,6 @@ Self-hosted productivity app (tasks, timeboxing, focus, and planning UI) served 
 
 No host ports are exposed; route via Caddy to `super-productivity:80`.
 
-## Portainer
+## Arcane
 
-In Portainer, create a new stack with this `docker-compose.yml`, ensure `stack.env` values are set, and confirm the external `ingress-public` network exists.
+In Arcane, create a project with this `docker-compose.yml`, ensure `stack.env` values are set, and confirm the external `ingress-public` network exists.

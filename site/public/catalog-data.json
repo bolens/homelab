@@ -50,7 +50,7 @@
   {
     "name": "AppFlowy",
     "category": "Utilities",
-    "summary": "AppFlowy self-hosting stack scaffold for Caddy/Portainer deployment.",
+    "summary": "AppFlowy self-hosting stack scaffold for Caddy/Arcane deployment.",
     "url": "apps/appflowy/"
   },
   {
@@ -78,15 +78,9 @@
     "url": "apps/artex/"
   },
   {
-    "name": "Asking",
-    "category": "AI",
-    "summary": "Lightweight self-hosted strawpoll-style polling app with a Next.js frontend and Node.js API backed by PostgreSQL.",
-    "url": "apps/asking/"
-  },
-  {
     "name": "Asking-NG",
     "category": "AI",
-    "summary": "Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL. It is a separate next-generation implementation of the asking stack.",
+    "summary": "Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL. It replaces the retired asking stack.",
     "url": "apps/asking-ng/"
   },
   {
@@ -276,12 +270,6 @@
     "url": "apps/dbgate/"
   },
   {
-    "name": "DDNS Updater",
-    "category": "Networking",
-    "summary": "Lightweight DDNS client that keeps A and AAAA records updated across many DNS providers. Includes a small web UI on port 8000, optional Shoutrrr notifications, and a built-in Docker healthcheck (DNS verification of your records).",
-    "url": "apps/ddns-updater/"
-  },
-  {
     "name": "Deemix",
     "category": "Downloads",
     "summary": "Self-hosted Deezer downloader with a web interface, download queue, tags and artwork.",
@@ -316,12 +304,6 @@
     "category": "Utilities",
     "summary": "Post-mortem analysis of Docker runtime environments from forensic copies of a Docker host's disk. Docker Forensics Toolkit can mount host disk images, list containers/images, show configs and logs, mount container filesystems, and extract metadata for timeline analysis (e.g. with Sleuth Kit's mactime).",
     "url": "apps/docker-forensics-toolkit/"
-  },
-  {
-    "name": "docker-gc",
-    "category": "Utilities",
-    "summary": "Garbage collector for Docker containers and images. Runs a one-shot cleanup against the Docker daemon on the host using the Docker socket.",
-    "url": "apps/docker-gc/"
   },
   {
     "name": "DocuSeal – self-hosted PDF e-signatures",
@@ -386,7 +368,7 @@
   {
     "name": "Flood",
     "category": "Downloads",
-    "summary": "Flood provides a web interface for the bundled rTorrent service. Both services share the torrentsmanual download volume and rTorrent socket volume. rTorrent is built from Alpine's maintained package rather than the abandoned jesec/rtorrent image.",
+    "summary": "Flood is a web interface for the rTorrent daemon stack. It connects to that daemon's SCGI socket and shares the torrentsmanual download volume. Deploy rTorrent first, on the same Docker host. ruTorrent can run alongside Flood against the same torrents when you need its plugins.",
     "url": "apps/flood/"
   },
   {
@@ -646,12 +628,6 @@
     "category": "Dashboard",
     "summary": "Self-hosted comics and manga server: organize, browse, and read CBZ, CBR, PDF, and EPUB in the browser. OPDS support for apps like Tachiyomi; multi-user with reading progress and library-level permissions.",
     "url": "apps/komga/"
-  },
-  {
-    "name": "Komodo",
-    "category": "Developer tools",
-    "summary": "Controlled Docker and Compose management, with automatic updates disabled during initial onboarding.",
-    "url": "apps/komodo/"
   },
   {
     "name": "KOReader Sync",
@@ -942,12 +918,6 @@
     "url": "apps/ollama/"
   },
   {
-    "name": "Ombi",
-    "category": "Media",
-    "summary": "Ombi is a self-hosted media request and user management tool for Plex, Jellyfin, and Emby.",
-    "url": "apps/ombi/"
-  },
-  {
     "name": "Onionprobe",
     "category": "Monitoring",
     "summary": "Tor Onion Services monitoring: continuously probes a set of onion endpoints, exports metrics to Prometheus, and provides Grafana dashboards and Alertmanager alerts. Uses the official Tor Project Onionprobe stack with service names prefixed so it does not clash with your existing Prometheus/Grafana.",
@@ -1056,12 +1026,6 @@
     "url": "apps/picard/"
   },
   {
-    "name": "Pi-hole Stack",
-    "category": "Networking",
-    "summary": "This stack runs Pi-hole for network-wide ad blocking and DNS filtering in Docker.",
-    "url": "apps/pihole/"
-  },
-  {
     "name": "Plaso (log2timeline)",
     "category": "Utilities",
     "summary": "Digital forensics timeline tool. Plaso (log2timeline) extracts timestamps from disk images, directories, and evidence files into a single timeline; psort writes that to CSV, JSON, or other formats. Use for incident response, artifact analysis, and timeline reconstruction.",
@@ -1118,7 +1082,7 @@
   {
     "name": "Prometheus",
     "category": "Monitoring",
-    "summary": "Metrics collection and storage. Scrapes cAdvisor (container metrics), optional Watchtower /v1/metrics, and itself. Grafana uses Prometheus as a datasource for dashboards.",
+    "summary": "Metrics collection and storage. Scrapes cAdvisor (container metrics) and itself. Grafana uses Prometheus as a datasource for dashboards.",
     "url": "apps/prometheus/"
   },
   {
@@ -1214,14 +1178,8 @@
   {
     "name": "rTorrent",
     "category": "Downloads",
-    "summary": "Standalone rTorrent service for manual torrent downloads. It stores session state in rtorrentdata and downloads in the shared external torrentsmanual volume.",
+    "summary": "rTorrent download daemon with no web interface. It stores session state and its SCGI socket in the rtorrentdata volume, and downloads in the shared external torrentsmanual volume. rTorrent is built from Alpine's maintained package rather than the abandoned jesec/rtorrent image.",
     "url": "apps/rtorrent/"
-  },
-  {
-    "name": "rTorrent + Flood (manual torrents)",
-    "category": "Downloads",
-    "summary": "Manual torrent stack for hand‑curated torrents from private trackers. Uses the LinuxServer.io rtorrent-flood image, which bundles the rTorrent daemon with the Flood web UI.",
-    "url": "apps/rtorrent-flood/"
   },
   {
     "name": "RustDesk Server OSS",
@@ -1238,7 +1196,7 @@
   {
     "name": "ruTorrent",
     "category": "Downloads",
-    "summary": "LinuxServer.io ruTorrent deployment with persistent configuration and the shared torrentsmanual download volume.",
+    "summary": "ruTorrent web interface for the rTorrent daemon stack. This image contains only the web UI. It bundles no rTorrent and publishes no peer port: it connects to the daemon's SCGI socket, so it controls the same torrents as Flood. Run both UIs together when you need ruTorrent's plugins and Flood's interface.",
     "url": "apps/rutorrent/"
   },
   {
@@ -1470,12 +1428,6 @@
     "url": "apps/vaultwarden/"
   },
   {
-    "name": "Vector (log shipper)",
-    "category": "Monitoring",
-    "summary": "Vector is a log collection and routing agent. This stack ships host and container logs to the existing Loki stack for centralized search and dashboards in Grafana. It is an alternative to Grafana Alloy; do not enable both Docker collectors at the same time or Loki will receive duplicate container logs.",
-    "url": "apps/vector/"
-  },
-  {
     "name": "Veilid",
     "category": "Infrastructure",
     "summary": "Veilid headless node with a fixed read-only status page.",
@@ -1500,12 +1452,6 @@
     "url": "apps/wallos/"
   },
   {
-    "name": "Watchtower",
-    "category": "Utilities",
-    "summary": "Automatically updates running containers when new images are available. Uses the Docker socket on the host.",
-    "url": "apps/watchtower/"
-  },
-  {
     "name": "Web-Check",
     "category": "Osint",
     "summary": "Web-Check collects DNS, TLS, hosting, performance, and security information for a supplied website.",
@@ -1522,12 +1468,6 @@
     "category": "Utilities",
     "summary": "Transcription HTTP API (audio → text) using Whisper, faster-whisper, or WhisperX. The native endpoint is /asr.",
     "url": "apps/whisper-asr/"
-  },
-  {
-    "name": "WireGuard server (LinuxServer.io)",
-    "category": "Networking",
-    "summary": "Remote access VPN server so you can connect laptops and phones into your homelab over WireGuard. This stack runs the LinuxServer.io WireGuard image and exposes UDP 51820 on the host. No HTTP UI; peer configs and QR codes are generated under the wireguardconfig volume.",
-    "url": "apps/wireguard/"
   },
   {
     "name": "Woodpecker CI – lightweight CI/CD",

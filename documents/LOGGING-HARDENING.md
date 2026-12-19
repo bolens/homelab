@@ -21,7 +21,7 @@ docker compose --env-file stacks/STACK/stack.env \
 docker inspect CONTAINER --format '{{.HostConfig.LogConfig.Type}} {{json .HostConfig.LogConfig.Config}}'
 ```
 
-Do not recreate every stack at once. Portainer-managed stacks and stacks with
+Do not recreate every stack at once. Arcane-managed projects and stacks with
 external environment/config paths must be redeployed through their normal
 deployment path.
 
