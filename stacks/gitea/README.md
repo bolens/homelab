@@ -26,9 +26,9 @@
      - `https://gitea.yourdomain.com` → `gitea:3000`
    - Complete the initial web-based setup, pointing the database to `postgres:5432` with the credentials above.
 
-## Deploying via Portainer
+## Deploying via Arcane
 
-1. **Stacks** → **Add stack** → paste the contents of `docker-compose.yml`.
+1. Create an Arcane project → paste the contents of `docker-compose.yml`.
 2. **Environment variables** (required):
    - `GITEA_DB_PASSWORD` – Postgres password (e.g. `openssl rand -base64 24`)
    - `GITEA_ROOT_URL` – public URL behind Caddy, e.g. `https://gitea.yourdomain.com`
@@ -113,7 +113,7 @@ docker compose --env-file infisical.env --env-file stack.env \
 Use the same arguments for authorized lifecycle commands. Existing deployment
 owners must preserve their additional overrides. Local cache delivery supports
 restarts without Infisical and gives containers no Infisical operator token.
-Keep credentials and cache files outside Git. For Portainer, supply the same
+Keep credentials and cache files outside Git. For Arcane, supply the same
 values securely through its environment inputs and preserve existing settings.
 
 ## Updates and recovery

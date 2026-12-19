@@ -112,7 +112,6 @@ Quick reference, find a stack:
 | dispatcharr | Placeholder; compose not yet created. |
 | diun | DIUN_WATCH_*, DIUN_PROVIDERS_DOCKER, DIUN_NOTIF_*. |
 | docker-forensics-toolkit | CLI only; optional DOF_IMAGE_MOUNTPOINT. |
-| docker-gc | DRY_RUN, EXCLUDE_IMAGES, EXCLUDE_CONTAINERS. |
 | docuseal | POSTGRES_PASSWORD, DATABASE_URL, SECRET_KEY_BASE required. |
 | dozzle | DOZZLE_CONFIG_DIR; optional DOZZLE_AUTH_PROVIDER. |
 | emby | TZ, PUID, PGID; EMBY_TV_PATH, EMBY_MOVIES_PATH, EMBY_MUSIC_PATH → /data/... |
@@ -130,7 +129,7 @@ Quick reference, find a stack:
 | gluetun | VPN_SERVICE_PROVIDER, VPN_TYPE + provider-specific vars. |
 | gotenberg | Placeholder; stateless PDF service; no env required for basic use. |
 | grafana | GF_SERVER_ROOT_URL optional; GF_SECURITY_* optional. |
-| grafana-alloy | ALLOY_CONFIG_PATH required (Portainer). |
+| grafana-alloy | ALLOY_CONFIG_PATH required (Arcane). |
 | guacamole | POSTGRES_DB/USER/PASSWORD required. |
 | handbrake | USER_ID, GROUP_ID, UMASK for file ownership; placeholder stack. |
 | harbor | Deployed via upstream installer (harbor.yml), not a standard compose stack. |
@@ -231,7 +230,6 @@ Quick reference, find a stack:
 | responder-mitm6 | See stack README; network attack toolkit. |
 | restic | RESTIC_REPOSITORY, RESTIC_PASSWORD, AWS_* required; BACKUP_CRON. |
 | romm | ROMM_AUTH_SECRET_KEY, ROMM_BASE_URL, MARIADB_* required; optional metadata API keys. |
-| rtorrent-flood | TZ, PUID, PGID, UMASK optional. |
 | rustdesk | See stack README; host networking for TURN/STUN. |
 | rustfs | See stack README and stack.env.example. |
 | scrypted | See stack README; hardware acceleration config in UI. |

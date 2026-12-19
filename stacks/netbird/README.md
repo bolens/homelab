@@ -51,7 +51,7 @@ TLS-ALPN certificate validation uses TCP 443, so public port 80 is unnecessary.
    files and starts no containers. It creates new configuration with owner-only
    permissions. Missing config bind sources fail instead of creating directories.
 
-**Portainer:** Set `NETBIRD_CONFIG_PATH` in the stack environment to the **absolute** path of `config.yaml` on the host (compose defaults to `./config.yaml` relative to the stack dir).
+**Arcane:** Set `NETBIRD_CONFIG_PATH` in the stack environment to the **absolute** path of `config.yaml` on the host (compose defaults to `./config.yaml` relative to the stack dir).
 
 ## Secrets
 

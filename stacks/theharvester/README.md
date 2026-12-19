@@ -27,9 +27,9 @@ Classic OSINT tool to collect emails, subdomains, hosts, open ports, and banners
 
 4. **Access REST API via Caddy** at your hostname (e.g. `https://theharvester.yourdomain.com`). The service listens on port 80 inside the container.
 
-## Portainer
+## Arcane
 
-Stacks → Add stack → **Repository** → Compose path `stacks/theharvester/docker-compose.yml`. Ensure the shared `ingress-admin` network exists. Add env vars from `stack.env.example` if needed.
+Create an Arcane project from Git with Compose path `stacks/theharvester/docker-compose.yml`. Ensure the shared `ingress-admin` network exists. Add env vars from `stack.env.example` if needed.
 
 ## Configuration
 

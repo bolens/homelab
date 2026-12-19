@@ -25,6 +25,6 @@ For LiteLLM, start the adapter with `docker compose --env-file stack.env up -d -
 
 For faster inference, switch the image to **`onerahmet/openai-whisper-asr-webservice:latest-gpu`**, set **`ASR_DEVICE=cuda`**, install the **NVIDIA Container Toolkit**, and add the same **`deploy.resources.reservations.devices`** NVIDIA block used in `stacks/ollama/docker-compose.yml`.
 
-## Portainer
+## Arcane
 
 Compose path `stacks/whisper-asr/docker-compose.yml`; attach **`ai-backend`** and **`ingress-admin`**; no secrets required beyond optional tuning in `stack.env`.

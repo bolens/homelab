@@ -20,7 +20,7 @@ Web scraping and crawling API that converts any website into LLM-ready markdown 
 1. `cp stack.env.example stack.env`
 2. Set `TEST_API_KEY` to a secret string (used as Bearer token)
 3. Optionally set `OPENAI_API_KEY` if you want `llmExtract`
-4. Deploy via Portainer or `docker compose up -d`
+4. Deploy through Arcane or `docker compose up -d`
 5. Copy `caddy_snippet.conf.example` → `caddy_snippet.conf` and adjust hostnames
 
 ## Authentication

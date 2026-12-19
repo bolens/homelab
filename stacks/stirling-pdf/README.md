@@ -35,6 +35,6 @@
 
 Image variants: `latest-fat` (extra tools), `latest-ultra-lite` (minimal). See [Stirling-PDF Docker](https://docs.stirlingpdf.com/Installation/Docker%20Install/).
 
-## Portainer
+## Arcane
 
-Add stack from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.

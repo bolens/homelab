@@ -21,14 +21,14 @@ This stack has three containers:
 
 1. Copy `stack.env.example` → `stack.env` and set `ALLOY_CONFIG_PATH` to the absolute path of your `config.alloy` on the host (e.g. `/home/youruser/.config/grafana-alloy/config.alloy`).
 2. Copy `config.alloy.example` to that path and adjust Loki endpoint if needed (`http://loki:3100`).
-3. Deploy from Portainer or `docker compose up -d` (stack must be deployed via Portainer UI for first deploy; subsequent changes can be applied with `docker compose up -d`).
+3. Deploy from Arcane or `docker compose up -d` (stack must be deployed through Arcane for first deploy; subsequent changes can be applied with `docker compose up -d`).
 
 ## Configuration
 
 | Item | Details |
 |------|---------|
 | **Config file** | `~/.config/grafana-alloy/config.alloy` (host path, mounted read-only) |
-| **Config path override** | Set `ALLOY_CONFIG_PATH` in `stack.env` to an absolute path (required for Portainer) |
+| **Config path override** | Set `ALLOY_CONFIG_PATH` in `stack.env` to an absolute path (required for Arcane) |
 | **Loki endpoint** | `http://loki:3100/loki/api/v1/push` (on the `telemetry` network) |
 | **Prometheus scrape** | Alloy exposes metrics at `alloy:12345/metrics`; Prometheus scrapes the `alloy` job |
 | **Network** | `telemetry`, shared with Loki, Prometheus, Caddy |

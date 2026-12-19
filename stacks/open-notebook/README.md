@@ -54,11 +54,11 @@ Set each variable to the corresponding output. `OPEN_NOTEBOOK_ENCRYPTION_KEY` an
 
 Once running, Open Notebook is available through Caddy on `ingress-public`. No host ports are exposed.
 
-## Portainer
+## Arcane
 
 1. Run `./prepare-stack.sh` on the Docker host first; it prepares config and ensures `ai-backend` plus `ingress-public`.
-2. In Portainer, use **Stacks** -> **Add stack** -> **Repository** and set compose path to `stacks/open-notebook/docker-compose.yml` (preferred).
-3. If you deploy by pasting compose instead, mirror the same values from `stack.env` in Portainer's environment section.
+2. Create an Arcane project from Git with Compose path `stacks/open-notebook/docker-compose.yml` (preferred).
+3. If you deploy by pasting compose instead, mirror the same values from `stack.env` in Arcane's project environment.
 4. Keep this stack private behind Caddy and Cloudflare Access (no published host ports).
 
 ### Initial setup

@@ -35,9 +35,9 @@
 | **Storage** | `meilisearch_data` (index data)                                             |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `meilisearch.yourdomain.com` → `meilisearch:7700` |
 
-## Portainer
+## Arcane
 
-Add stack from this directory; set `MEILI_MASTER_KEY` when exposing publicly. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; set `MEILI_MASTER_KEY` when exposing publicly. No host ports; use Caddy to expose the service.
 
 ## Upgrades
 

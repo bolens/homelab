@@ -6,7 +6,7 @@
 **Docs:** https://www.docuseal.com/docs
 **Docker image:** https://hub.docker.com/r/docuseal/docuseal
 
-## Portainer
+## Arcane
 
 1. **Network** – Create the shared external network once on the same Docker endpoint (if you do not already have it):
 
@@ -14,7 +14,7 @@
    docker network create ingress-sensitive
    ```
 
-2. **Stack** – **Stacks** → **Add stack** → **Web editor**. Paste the contents of `docker-compose.yml` from this directory.
+2. **Project** – Create an Arcane project and paste the contents of `docker-compose.yml` from this directory.
 
 3. **Environment variables** – Expand **Environment variables** and add every **required** variable (same names as `stack.env.example`). Minimum set:
 
@@ -32,9 +32,9 @@
 
 5. **Caddy** – On the host where Caddy runs, add or import the snippet from `caddy_snippet.conf.example` (replace placeholder hostnames), reload Caddy.
 
-6. **Optional SMTP** – DocuSeal mail settings are not in the compose file by default. To enable outbound mail from Portainer, switch to **Web editor**, and under `docuseal` → `environment`, add the `SMTP_*` keys from the comments in `stack.env.example` (see upstream [environment variables](https://www.docuseal.com/docs/configuring-docuseal-via-environment-variables)). For this homelab's relay, see [stacks/postfix](../postfix/README.md); attach DocuSeal to the dedicated mail network when enabling it.
+6. **Optional SMTP** – DocuSeal mail settings are not in the compose file by default. To enable outbound mail from Arcane, open the project's Compose editor and under `docuseal` → `environment`, add the `SMTP_*` keys from the comments in `stack.env.example` (see upstream [environment variables](https://www.docuseal.com/docs/configuring-docuseal-via-environment-variables)). For this homelab's relay, see [stacks/postfix](../postfix/README.md); attach DocuSeal to the dedicated mail network when enabling it.
 
-**Note:** `env_file: ../../shared.env` in compose is optional (`required: false`). It only applies when this stack lives in a git checkout where that path exists; Portainer-only deploys can ignore it or set `TZ` via Portainer if you want.
+**Note:** `env_file: ../../shared.env` in compose is optional (`required: false`). It only applies when this stack lives in a git checkout where that path exists; Arcane-only deploys can ignore it or set `TZ` from Arcane if you want.
 
 ## Quick start (CLI, from this repo)
 

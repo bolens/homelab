@@ -42,7 +42,7 @@ docker compose --env-file stack.env restart seerr
    - Radarr: `http://radarr:7878`
    - Sonarr: `http://sonarr:8989`
 
-**Portainer:** Stacks → Add stack → paste `docker-compose.yml`, set env from `stack.env.example` (use **absolute** `SEERR_CONFIG_PATH`), attach to `ingress-public`, `mail-clients` and `media-automation`, deploy.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml`, set env from `stack.env.example` (use **absolute** `SEERR_CONFIG_PATH`), attach to `ingress-public`, `mail-clients` and `media-automation`, deploy.
 
 ## Configuration
 

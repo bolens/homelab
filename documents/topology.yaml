@@ -34,11 +34,13 @@ app_categories:
       - mylar3
       - nzbget
       - nzbhydra2
+      - flood
       - qbittorrent
       - prowlarr
       - radarr
       - readarr
-      - rtorrent-flood
+      - rtorrent
+      - rutorrent
       - seerr
       - sonarr
       - soulseek
@@ -87,7 +89,6 @@ app_categories:
       - stirling-pdf
       - terminus
       - termix
-      - komodo
       - woodpecker-ci
     description: "it-tools, ConvertX, CUPS print server, Dozzle, Gitea, Harbor, Woodpecker CI, Homarr dashboard, Baserow, Stirling-PDF, Gotify, Changedetection.io, NetBox, PostHog, Snipe-IT, code-server, Beszel, Mattermost, Terminus, NodePad, Asking-NG"
 
@@ -284,8 +285,6 @@ infra:
     label: "crowdsec<br>Security engine"
   - id: diun
     label: "diun<br>Image update notifier"
-  - id: dockergc
-    label: "docker-gc<br>Docker GC job"
   - id: grafana
     label: "grafana<br>Dashboards"
   - id: kuma
@@ -302,8 +301,8 @@ infra:
     label: "nut-server<br>UPS monitor"
   - id: ntopng
     label: "ntopng<br>Traffic analytics"
-  - id: portainer
-    label: "portainer<br>Docker UI"
+  - id: arcane
+    label: "arcane<br>Docker manager"
   - id: postfix
     label: "postfix<br>SMTP relay"
   - id: prometheus
@@ -320,8 +319,6 @@ infra:
     label: "umami<br>Web analytics"
   - id: unbound
     label: "unbound<br>DNS resolver"
-  - id: vector
-    label: "vector<br>Log shipper"
 
 # App category IDs that use Gluetun for egress (dashed edge to gluetun).
 gluetun_egress:
@@ -392,15 +389,11 @@ relations:
     to: prometheus
     label: queries
     description: "Grafana queries Prometheus for dashboards."
-  - from: dockergc
-    to: apps
-    label: cleanup
-    description: "Docker GC cleans stopped containers and unused images."
   - from: diun
     to: users
     label: notify
     description: "Diun notifies users of new image tags."
-  - from: portainer
+  - from: arcane
     to: apps
     label: manage
-    description: "Portainer manages Docker stacks and containers."
+    description: "Arcane manages Compose projects and containers."
