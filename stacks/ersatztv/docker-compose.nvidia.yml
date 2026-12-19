@@ -1,13 +1,11 @@
-# Optional NVIDIA acceleration. Requires NVIDIA Container Toolkit on the host.
-# Enable explicitly alongside the base Compose file after verifying the GPU.
+# Optional NVIDIA acceleration. Requires the NVIDIA Container Runtime registered
+# with Docker as `nvidia`. Enable explicitly alongside the base Compose file
+# after verifying the GPU.
 services:
   ersatztv:
     environment:
+      NVIDIA_VISIBLE_DEVICES: ${ERSATZTV_GPU_ID:-0}
       NVIDIA_DRIVER_CAPABILITIES: video,compute,utility
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              device_ids: ["${ERSATZTV_GPU_ID:-0}"]
-              capabilities: [gpu]
+    # Resolve the current driver libraries on every start (JIT-CDI), as Plex
+    # does, instead of a Docker GPU device reservation.
+    runtime: nvidia
