@@ -219,6 +219,41 @@ reload. A CI-only ancestor with `MemorySwapMax=0` keeps the effective swap ceili
 zero even if a descendant's own ceiling becomes unlimited. Verify the actual
 ancestor chain. Docker `HostConfig` alone is insufficient evidence.
 
+## Optional Infisical delivery
+
+Use a dedicated Infisical project at `prod:/` containing the unchanged
+`POSTGRES_PASSWORD`, complete `WOODPECKER_DATABASE_DATASOURCE`,
+`WOODPECKER_GITEA_SECRET` and `WOODPECKER_AGENT_SECRET`. The optional
+`WOODPECKER_SECRET_EXTENSION_NETRC` value is a nonsecret boolean forwarding flag.
+If it is already managed with these settings, preserve its existing `true` or
+`false` value. It is not a netrc credential or token. Do not extract pipeline
+secrets from the application database or rotate OAuth credentials as part of
+this environment migration.
+
+```bash
+mkdir -m 700 secrets
+python3 stage-infisical-secrets.py --domain https://secrets.example.com \
+  --project-id PROJECT_ID --profile OPERATOR_PROFILE --output secrets/infisical.env.new
+```
+
+The helper creates a new mode-0600 Compose interpolation cache in an owner-only
+directory and refuses overwrites. Verify the staged values privately, then move
+the candidate to `infisical.env`. Remove the migrated assignments, including any
+obsolete `WOODPECKER_DB_PASSWORD` alias, from `stack.env` and `.env`. The optional
+override supplies that alias from the unchanged database password.
+
+```bash
+docker compose --env-file infisical.env --env-file stack.env \
+  -f docker-compose.yml -f docker-compose.infisical.yml config --quiet
+```
+
+Use those same inputs for every authorized deployment. Preserve existing local
+overrides, publisher configuration and agent resource limits. Remote agents need
+only their unchanged agent secret in a private local cache, with their own
+persistent agent configuration preserved. They do not need database or OAuth
+credentials. Local caches permit restart without Infisical. Keep caches out of
+Git and never put an operator Infisical token in application containers.
+
 ## Patched images and libvirt runners
 
 This deployment can run upstream Woodpecker with the local fixes in
