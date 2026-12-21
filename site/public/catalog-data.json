@@ -1038,12 +1038,6 @@
     "url": "apps/plex/"
   },
   {
-    "name": "PocketBase",
-    "category": "Developer tools",
-    "summary": "PocketBase provides a SQLite database, authentication, REST/realtime APIs, and an admin dashboard for small apps and homelab projects.",
-    "url": "apps/pocketbase/"
-  },
-  {
     "name": "#! SMTP relay",
     "category": "Email",
     "summary": "Central SMTP relay (\"null client\") for your Docker stacks, based on boky/postfix. Apps send mail to this container; it then relays via your real mail provider (SES, Mailgun, SMTP relay from your ISP, etc.).",

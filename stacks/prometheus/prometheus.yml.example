@@ -309,7 +309,6 @@ scrape_configs:
           - https://pixelfed.example.com
           - https://planka.example.com
           - https://plex.example.com
-          - https://pocketbase.example.com
           - https://presidio.example.com
           - https://prowlarr.example.com
           - https://pwpush.example.com
@@ -400,7 +399,6 @@ scrape_configs:
           - https://paperless-ai.example.com/health
           - https://pwpush.example.com/up
           - https://plex.example.com/identity
-          - https://pocketbase.example.com/api/health
           - https://presidio.example.com/analyzer/health
           - https://presidio.example.com/anonymizer/health
           - https://presidio.example.com/health

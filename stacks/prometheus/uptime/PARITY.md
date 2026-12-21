@@ -121,7 +121,7 @@ URLs are omitted; see the target files for scrubbed probe targets.
 | Productivity & Data | Paperless AI | http | `uptime_http` http_2xx | UptimeProbeFailed |
 | Productivity & Data | Paperless GPT | http | `uptime_http` http_2xx | UptimeProbeFailed |
 | Productivity & Data | Paperless-ngx | http | `uptime_http` uptime_http_302_noredirect | UptimeProbeFailed |
-| Productivity & Data | Pocketbase | http | `uptime_http` http_2xx | UptimeProbeFailed |
+| Productivity & Data | Pocketbase | http | not migrated | Retired with the old member service. |
 | Productivity & Data | Readeck internal readiness | http | `uptime_http` uptime_http_2xx_302_303_noredirect | UptimeProbeFailed |
 | Productivity & Data | Resilio | http | `uptime_http` uptime_http_2xx_3xx_401 | UptimeProbeFailed |
 | Productivity & Data | Seafile | http | not migrated | Seafile no longer runs on grove |
