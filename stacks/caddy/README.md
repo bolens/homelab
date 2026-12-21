@@ -131,6 +131,21 @@ The maintained Dockerfile compiles Caddy 2.11.9 with Go 1.26.10 and includes Clo
 
 Before updating, preserve private configuration, imported snippets, the existing DNS token, and `caddy_data`, including certificates and private keys. Verify an isolated restore and validate the complete configuration with the candidate image. After recreation, verify HTTP/TLS routes, required modules, and certificate preservation. Restore the prior compatible image and verified data if acceptance fails. Keep public ingress and authentication policies unchanged.
 
+For deployments that require a stable proxy identity, set `ipv4_address` on
+every attached network in the existing private runtime override. Check
+`edge-services`, `ingress-admin`, `ingress-public`, `ingress-sensitive`, and
+`security-research` individually; the admin address covers only that interface.
+Verify that each address is available before pinning it, and preserve aliases,
+routes and access controls. Compare the resolved Compose model and actual
+container addresses after recreation. A recycled dynamic address may already
+belong to another service's host egress policy.
+
+Pin a reviewed image by immutable manifest digest through `CADDY_IMAGE` or the
+owning private override. Ordinary reviewed Caddy recipes can be delivered through
+GHCR. Publication does not deploy the proxy. Verify required modules, complete
+imports (including generated routes in `/data`) and representative upstream
+requests when adopting the image.
+
 When Infisical supplies `CLOUDFLARE_API_TOKEN`, stage its existing value in a private local cache before deployment. Verify exact read-back and the complete Compose model before removing old env assignments. Caddy startup must read the cache locally so the proxy can start before Infisical and provide its ingress when the service is ready. Keep recovery credentials independent of this proxy and the secrets service.
 
 ## Deploy (keeping Caddyfile out of the repo)

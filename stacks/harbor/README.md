@@ -206,6 +206,28 @@ Use the shared template so one unit file works for Harbor and every other stack.
 
 **If `avahi-alias@harbor` fails** with `Failed to resolve host name 'harbor.local': Timeout reached`, use the **static Avahi hosts file** instead (see [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md) → mDNS aliases): add `LAN_IP  harbor.local` to `/etc/avahi/hosts`, restart avahi-daemon, disable the alias unit. **Note:** many systems do not resolve `/etc/avahi/hosts` on the *same* machine that runs Avahi; other LAN devices should resolve `harbor.local`. On the Caddy host itself, add `LAN_IP  harbor.local` to **`/etc/hosts`** if you need to resolve it there.
 
+### Managed aliases and native Docker pulls
+
+On hosts using `scripts/sync-local-hosts.py`, retain `+harbor` in
+`scripts/local-hosts.overrides` when Harbor's installer runs from a private
+working directory outside the example stack. Reconciliation discovers active
+Compose directories, so the alias needs an explicit include when its Caddy
+snippet lives in the repository instead.
+
+Verify `getent ahostsv4 harbor.local` on every Docker host. A verified-TLS request
+to `https://harbor.local/v2/` should return 401 before login for a private registry.
+A publisher that explicitly connects through loopback does not prove Docker's
+normal hostname resolution. Registry authentication challenges can also refer
+to `harbor.local` when a client initially uses another configured local alias.
+Keep all required aliases bound to the same intended endpoint and install the
+existing pinned CA under each registry hostname used by Docker.
+
+On Unraid, preserve resolver bindings and Docker CA installation through the
+existing boot-owned registry configuration. Invoke scripts on the flash boot
+volume with `/bin/sh` because that volume can be mounted `noexec`. Keep login
+values in the existing credential source and use private temporary Docker
+configuration for scoped pulls; never put credentials in boot hooks or examples.
+
 ### Troubleshooting: https://harbor.local doesn't work
 
 1. **Resolution** – From a LAN client (or the Caddy host): `avahi-resolve -n harbor.local` and `ping harbor.local`. If this fails, mDNS isn't advertising `harbor` (unit not running, or use `/etc/avahi/hosts` as above).
