@@ -1,6 +1,6 @@
 services:
   ipfs:
-    image: docker.io/ipfs/kubo:v0.43.1@sha256:97ece99cfccea95613ab3634f761d0200e9e8b1f49294b5428e19b5b9056759d
+    image: docker.io/ipfs/kubo:v0.43.2@sha256:31b965f24ee47e3cb3832a5e3973f5102dd643932a9621a8c2fd7dbe5a0a799b
     container_name: ipfs
     restart: unless-stopped
     stop_grace_period: 60s

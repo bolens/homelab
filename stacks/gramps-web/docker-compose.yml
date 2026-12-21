@@ -1,5 +1,5 @@
 x-gramps: &gramps
-  image: ghcr.io/gramps-project/grampsweb:latest@sha256:7fe9ca7ea7d21bbc0c59c7a20a4317c371522aae7713c6bcad5eee8d9c706b62
+  image: ghcr.io/gramps-project/grampsweb:latest@sha256:f56a7e70b249b7cf2c740ae18efe90a736f9c1405e9e29656447cc84956bdba0
   restart: unless-stopped
   environment:
     GRAMPSWEB_TREE: ${GRAMPSWEB_TREE:-Family Tree}
@@ -39,7 +39,7 @@ services:
     command: [celery, -A, gramps_webapi.celery, worker, --loglevel=INFO, --concurrency=2]
     networks: [backend]
   valkey:
-    image: valkey/valkey:8-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    image: valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
     restart: unless-stopped
     networks: [backend]
     healthcheck:
