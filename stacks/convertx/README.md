@@ -73,3 +73,11 @@ precedence over the fetched file and must be removed from a managed deployment
 before adoption. Preserve the existing secret during the pilot to retain sessions.
 The raw secret file is plaintext, mode 0600, and remains available during an
 Infisical outage. Updating the file alone does not change a running container.
+
+## Reviewed patch-engine image
+
+Converter regressions cover output names, arguments and actual conversion behavior. The ordinary `conversion-regressions` recipe publishes to GHCR; images with enterprise or other restricted recipes belong in Harbor.
+
+`stack.env.example` selects a qualified image through `CONVERTX_IMAGE`. Copy the example to `stack.env` and use the existing preparation workflow, or pass `--env-file stack.env` for Compose interpolation. Leaving the variable unset uses the pinned upstream image in Compose, which keeps supplier updates visible. Promote a tested manifest digest; publishing an image does not deploy it. Keep custom recipe images outside automatic upstream-image replacement.
+
+Before adoption, take a consistent encrypted backup and verify an isolated restore with the matching database engines. Preserve the active deployment owner, credentials, volumes, networks and workers; update only the application image.

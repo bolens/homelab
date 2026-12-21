@@ -37,7 +37,7 @@ services:
       start_interval: 5s
 
   open_notebook:
-    image: lfnovo/open_notebook:v1-latest
+    image: ${OPEN_NOTEBOOK_IMAGE:-lfnovo/open_notebook:1.16.0@sha256:c68615cc01ce2c6fc1b57ef368e114bd9dc7eff8ff555f3100e3e9986dc356a6}
     container_name: open-notebook
     restart: unless-stopped
     labels:

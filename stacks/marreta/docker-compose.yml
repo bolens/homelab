@@ -1,7 +1,7 @@
 services:
   marreta:
     build: .
-    image: ${MARRETA_IMAGE:-homelab/marreta:3.0.5-reader-fixes}
+    image: ${MARRETA_IMAGE:-ghcr.io/bolens/homelab-marreta:3.0.5-homelab.1@sha256:21b60c74aa4c3ba02ee4a9856cc1aa2d9ab770c2d326eb29d9b2a80fdec057f9}
     container_name: marreta
     restart: unless-stopped
     env_file:

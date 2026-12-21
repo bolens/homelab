@@ -1,8 +1,8 @@
 # Experimental independent providers. Explicitly select alongside docker-compose.yml.
-# Build and verify both images before recreating Kavita with this override.
+# Pull the qualified pair and restore-verify app data before recreating Kavita.
 services:
   kavita:
-    image: ${KAVITA_INDEPENDENT_IMAGE:-kavita-independent:0.9.1.4-local}
+    image: ${KAVITA_INDEPENDENT_IMAGE:-ghcr.io/bolens/homelab-kavita:0.9.1.4-homelab.1@sha256:1da0c5ae7939ceb0108043cfb0d8b049fa5621ff10bf2799bb253bcff8994b7f}
     build:
       context: ./independent
     environment:
@@ -19,7 +19,7 @@ services:
         condition: service_healthy
 
   kavita-providers:
-    image: ${KAVITA_PROVIDERS_IMAGE:-kavita-providers:local}
+    image: ${KAVITA_PROVIDERS_IMAGE:-ghcr.io/bolens/homelab-kavita-providers:0.9.1.4-homelab.1@sha256:b1c044cd6f93b1bd862f086d72aeb0f2a5162159083e95e9eb29ba17992ce984}
     build:
       context: ./providers
     restart: unless-stopped
