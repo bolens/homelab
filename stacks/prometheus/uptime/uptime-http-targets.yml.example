@@ -611,14 +611,6 @@
   targets:
   - "https://plex.example.com/identity"
 - labels:
-    uptime_name: "Pocketbase"
-    uptime_group: "Productivity & Data"
-    host: bamboo-host
-    __param_module: http_2xx
-    __scrape_interval__: 60s
-  targets:
-  - "https://pocketbase.example.com/api/health"
-- labels:
     uptime_name: "Presidio Analyzer"
     uptime_group: "AI & Search"
     host: bamboo-host
