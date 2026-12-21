@@ -211,7 +211,6 @@ Quick reference, find a stack:
 | picard | PUID, PGID optional; PICARD_MEDIA_PATH → /data. |
 | plaso | CLI only; digital forensics (log2timeline/psort). |
 | plex | TZ, PUID, PGID, VERSION, PLEX_*_PATH, optional PLEX_CLAIM. |
-| pocketbase | See stack README and stack.env.example. |
 | postfix / smtp-relay | ALLOWED_SENDER_DOMAINS, RELAYHOST required; RELAYHOST_USERNAME/PASSWORD. |
 | posthog | DOMAIN, POSTHOG_APP_TAG required; auto-fill secrets via ./prepare-stack.sh. |
 | postiz | See stack README and stack.env.example. |

@@ -83,7 +83,7 @@ CATEGORIES = {
     "maloja": "media", "matomo": "analytics", "netboot.xyz": "networking",
     "netbox": "networking", "netexec": "security",
     "opengist": "dev", "openspeedtest": "networking", "peanut": "infrastructure",
-    "pgadmin": "dev", "pocketbase": "dev", "postiz": "productivity",
+    "pgadmin": "dev", "postiz": "productivity",
     "presidio": "security", "pwntools-gdb": "security", "rackula": "utility",
     "resilio": "storage", "responder-mitm6": "security", "rtorrent": "downloads",
     "rustfs": "storage", "rutorrent": "downloads", "scrypted": "homeautomation",

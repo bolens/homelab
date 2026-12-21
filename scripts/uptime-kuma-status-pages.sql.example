@@ -49,7 +49,7 @@ WHERE type != 'group' AND name IN (
   'Firefly-III', 'FreshRSS', 'Gitea', 'Hedgedoc', 'Joplin Server', 'Linkding',
   'LinkStack', 'Linkwarden', 'Mealie', 'Nextcloud', 'Nodepad', 'Open-Notebook',
   'Outline', 'Paperless AI', 'Paperless GPT', 'Paperless-ngx',
-  'Pocketbase', 'Resilio', 'copyparty', 'Snipe-IT', 'Syncthing', 'The Lounge',
+  'Resilio', 'copyparty', 'Snipe-IT', 'Syncthing', 'The Lounge',
   'Vikunja', 'Woodpecker-CI'
 );
 
