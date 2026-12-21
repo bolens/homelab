@@ -20,8 +20,13 @@ archives or Restic snapshots. Back up only data that cannot be recreated:
 databases, configuration, user uploads and operational state. Re-downloadable
 caches, models, thumbnails and fetched artwork are excluded; artwork a user
 uploaded stays in scope. The actual books, comics, audio and video are media and
-rely on the RAID-backed library, not Restic. Keep a baseline of
-media IDs, paths, associations, sizes and hashes, and verify those files in place.
+rely on the RAID-backed library, not Restic. For routine image-only
+maintenance, leave mounted libraries and downloads untouched: do not enumerate,
+scan, hash or read sample files, and do not attach these mounts to restore drills.
+Validate catalog associations and reading state through app-data databases and
+metadata APIs. Preserve the production mount definitions and access modes.
+
+Separately authorized media work may require in-place inventories and hashes.
 Use reviewed operations that preserve originals and refuse overwrite. Do not
 remove unresolved originals while cleaning completed work.
 
@@ -35,7 +40,8 @@ externally stopped service before any lifecycle action.
 ## Before a mutation
 
 1. Record images, configuration, database/schema versions, record counts,
-   settings and the in-place media baseline. Reuse valid verification receipts
+   settings and application-data baseline. Media baselines apply only to separately
+   scoped media work. Reuse valid verification receipts
    for the same frozen operation; do not repeat a full backup for every lookup
    or unchanged continuation.
    For a scoped file backup whose paths differ from the routine job, inspect
@@ -99,8 +105,10 @@ queue cleanup, verify the real file and destination; a filename or metadata head
 alone is not identity proof. Prevent unreviewed imports from overwriting existing
 media. Restore temporary writer pauses to their recorded original state.
 
-Check application behavior, records, databases, settings and the original media
-inventory/hashes. On application-data failure, stop the affected writer and restore
+Check application behavior, app-data records, databases, settings, accounts and
+operational state. Image-only verification leaves mounted library contents alone;
+use app-data-only restored fixtures. Media inventories/hashes belong to separately
+scoped media work. On application-data failure, stop the affected writer and restore
 the verified Restic snapshot with the prior compatible image and configuration.
 Keep failures and uncertain verification explicit. App-data recovery does not
 recreate media that was not backed up.

@@ -928,8 +928,12 @@ Use the [app-data-only Restic workflow](../../documents/BACKUP-AND-RECOVERY.md)
 for live maintenance. Protect configuration, databases, caches, dependent dumps
 and operational state through the existing repository, and verify the actual
 snapshot with an isolated app-data restore. Do not create ad hoc full backup trees
-or media/library/download backup copies. Verify media in place with hashes and
-inventories and preserve originals through non-destructive operations. After
+or media/library/download backup copies. Routine image-only maintenance leaves
+library and download mounts untouched: do not enumerate, scan, hash or read sample
+files, or attach those mounts to restore drills. Validate restored app-data
+records, settings, accounts and operational state instead. Preserve production
+mount definitions; media inspection or mutation needs a separately scoped request.
+For that media work, preserve originals through reviewed non-destructive operations. After
 verified completion, remove operation-owned staging, restores and obsolete review
 artifacts, including old leftovers for that completed item. Keep compact receipts,
 normal Restic retention, unresolved original payloads and active dependencies.

@@ -76,12 +76,15 @@ for that access. Repository-only work and validation remain read-only.
    app data to an isolated location and check completeness, hashes and database
    readability. Do not proceed if verification fails. Do not create ad hoc full
    backup trees or backup copies of media, libraries, completed downloads or held
-   payloads. Verify media in place with inventories and hashes; preserve originals
-   and use operations that refuse destructive overwrites.
+   payloads. Routine image-only maintenance is app-data-only: keep library and
+   download mount definitions unchanged, and do not enumerate, scan, hash or read
+   sample files from those mounts. Do not attach them to restore drills. Library
+   diagnostics or media changes require a separately scoped request.
 3. Apply the requested update, preserving unrelated settings and data.
-4. Verify service health and application behavior, then compare records, database
-   integrity and in-place media inventories/hashes with the baseline. A healthy
-   container alone does not prove preservation.
+4. Verify service health and application behavior, then compare app-data records,
+   database integrity, settings, accounts and operational state with the baseline.
+   Verify mount definitions without accessing library contents. A healthy container
+   alone does not prove application-data preservation.
 5. If application data is missing or corrupted, stop the affected writer and
    restore the verified Restic app-data snapshot with its prior compatible image
    and configuration. Verify recovery before resuming. Retain the recovery point

@@ -43,7 +43,7 @@ new search providers or change the supported download formats in Mylar itself.
 |------|---------|
 | **Access** | Via Caddy only (no host port; reverse-proxy to `mylar3:8090`) |
 | **Networks** | `ingress-admin` (Caddy), `usenet`, `torrents` (download clients) |
-| **Images** | `ghcr.io/bolens/homelab-mylar3:latest` |
+| **Images** | Qualified GHCR recipe image selected by `MYLAR3_IMAGE` (see below) |
 | **Storage** | `mylar3_config` → `/config`, `${MYLAR3_MEDIA_PATH}` → `/data` |
 
 ## Caddy reverse proxy
@@ -734,6 +734,18 @@ whole Mylar data directory, including `workflow.sqlite` and existing control fil
 Deploy the Mylar image before its matching maintenance worker image. No additional
 service, port, credential, mount or concurrency is introduced.
 
+## Rootless build verification
+
+The owning build and image verifier run the authenticated standalone controls
+against disposable fixtures. In a rootless user namespace, BuildKit can expose
+its real `/dev/null` (character device 1:3) with unmapped owner 65534. The target
+fixture copy permits that owner only when the UID map proves the rootless
+namespace and the device actually has that unmapped owner. Initial-namespace
+fixtures retain the strict root-owner guard. Type, device-number and identity
+checks still run. Source drift at this fixture projection refuses verification.
+The production crypto helpers and installed host authority retain their original
+checks; passing this fixture does not qualify live host authority or backups.
+
 ## Image updates and rollback
 
 `MYLAR3_IMAGE` selects the published image. Use a `sha-<full-commit>` tag or digest
@@ -743,11 +755,13 @@ in-application updater can overwrite these enhancements and should remain disabl
 
 Scope service interruptions to the update. For a Mylar-only interface change, keep
 NZBGet and Komga running and stop only Mylar while backing up its configuration and
-application state. Use an application-consistent backup for any shared media the
-operation could change; do not stop unrelated services as a blanket precaution.
-Verify an isolated restore before updating. Pull the selected image and recreate
-only Mylar. Check database integrity, baseline issue records and media hashes,
-container health, and the DDL and post-processing pages. If data is missing or
+application state. Quiesce the cooperating normalizer when it shares the native
+Writer/app state; preserve its image and original running state. Keep library and
+download mounts unchanged and outside image-update backup, restore and verification.
+Do not enumerate, scan, hash or read their contents for an image-only rollout.
+Verify an isolated app-data restore before updating. Pull the selected image and
+recreate only Mylar. Check database integrity, catalog/issue associations, settings,
+operational state, native queue health, and the DDL and post-processing pages. If data is missing or
 corrupt, stop writers and restore the verified backup and previous image. Remove
 temporary update backups only after preservation checks pass; retain routine backups.
 
@@ -1896,3 +1910,16 @@ provider capture remains unchanged. Existing skeletal rows do not acquire
 reconstructed owners from this correction. `patch_ddl_status_retention.py` runs
 after the existing queue adapters, and the installed-image gate exercises
 `test_status_retention.py` against the actual installed native source.
+
+## Published recipe image
+
+The stack defaults to the qualified `ghcr.io/bolens/homelab-mylar3:08db04be13a3-homelab.1@sha256:5826cb8f9772d7b7fffdc80899a9f9e844de77131976dcb46fb91c2d2e6c910a` image.
+`MYLAR3_IMAGE` in `stack.env` selects another image; re-run preparation to
+refresh the generated `.env` mirror. Back up and restore-verify app data before
+recreation. Keep mounted libraries and downloads outside routine image-update
+backups, restore drills and verification. Preserve their mount definitions.
+
+Pull the selected image before using `up --no-build --pull never`. Local builds
+remain available with an explicit local image selector (for example
+`MYLAR3_IMAGE=homelab/mylar3:local`); a digest-pinned published reference is
+not a build output tag.

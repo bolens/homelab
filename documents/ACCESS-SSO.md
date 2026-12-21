@@ -95,6 +95,8 @@ To protect only part of a hostname (e.g. `/admin`):
 
 ## 4. No Caddy or tunnel config changes
 
+This applies while Access is the only gate. When an Authentik guard replaces Access, follow [Retiring Cloudflare Access behind the guard](NETBIRD-SPLIT-DNS-ROLLOUT.md#retiring-cloudflare-access-behind-the-guard). Tunnel JWT validation and connector-address gates must change with it.
+
 - **Tunnel:** Keep your existing Public Hostnames (e.g. `arcane.yourdomain.com` → `localhost:80`). No change.
 - **Caddy:** No change. Access runs in front of the tunnel; by the time traffic reaches Caddy it's already been allowed by Access. You do **not** need to add Access headers in Caddy unless an app explicitly uses them (e.g. for homelab-user).
 

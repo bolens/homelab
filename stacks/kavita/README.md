@@ -147,11 +147,11 @@ of the pinned source. The native response test additionally requires
 reading-list matcher test requires `KAVITA_SERVICES_ASSEMBLY` for the compiled
 `Kavita.Services.dll`. Without those inputs, the corresponding checks report skips.
 
-From the stack directory, build the images without recreating the running app:
+From the stack directory, pull the qualified pair without recreating the running app:
 
 ```bash
 docker compose --env-file stack.env -f docker-compose.yml \
-  -f docker-compose.providers.yml build
+  -f docker-compose.providers.yml pull kavita kavita-providers
 ```
 
 The provider network allows outbound HTTPS but publishes no host port. Caddy
@@ -164,12 +164,16 @@ routes for overlap first. Preserve every existing network.
 
 ### Live rollout and rollback
 
-CI publishes experimental `homelab-kavita-independent` and
-`homelab-kavita-providers` images under `ghcr.io/bolens`. To use them, set
-`KAVITA_INDEPENDENT_IMAGE` and `KAVITA_PROVIDERS_IMAGE` to matching
-`sha-<commit>` tags and remove both `build:` blocks from a private copy of the
-provider override. The shipped override retains local builds. Publication proves
-the build, not genuine provider-account behavior or full feature parity.
+The explicit provider override defaults to this qualified matching pair:
+
+- Application: `ghcr.io/bolens/homelab-kavita:0.9.1.4-homelab.1@sha256:1da0c5ae7939ceb0108043cfb0d8b049fa5621ff10bf2799bb253bcff8994b7f`
+- Gateway: `ghcr.io/bolens/homelab-kavita-providers:0.9.1.4-homelab.1@sha256:b1c044cd6f93b1bd862f086d72aeb0f2a5162159083e95e9eb29ba17992ce984`
+
+`KAVITA_INDEPENDENT_IMAGE` and `KAVITA_PROVIDERS_IMAGE` select an alternate
+matched pair. Pull both images, then use `up --no-build --pull never`. The stock
+base Compose remains unchanged and the provider override remains opt-in. For
+local builds, set both selectors to explicit local tags before running `build`.
+Publication proves the build, not genuine provider-account behavior or full parity.
 
 Pass image and restored-state application checks before selecting this override
 against live state. A requested experimental rollout with placeholder credentials
@@ -177,13 +181,18 @@ must retain explicit provider acceptance gaps and reject unsupported operations.
 Full provider readiness requires genuine intended-account scenario checks. Follow [AGENTS.md](../../AGENTS.md#live-configuration-and-updates):
 capture the actual image/configuration and application-data baseline, quiesce
 Kavita, back up its configuration and complete persistent application state,
-and verify an isolated restore before recreation. Media mounts remain read-only.
+and verify an isolated app-data restore before recreation. Restore drills omit
+library mounts; verify catalog/account/reading metadata through restored databases
+and metadata APIs. Production media mount definitions and read-only access remain
+unchanged. Image-only maintenance does not enumerate, scan, hash or read library files.
 Back up `kavita_provider_state` too after its first use; it contains confirmed
 sync receipts and cached provider data. Keep credentials private and preserve
 existing backups.
 
 After rollout compare library titles, users, reading progress, bookmarks and
-metadata locks with the baseline. Verify each advertised provider operation.
+metadata locks with the baseline through app-data records and metadata APIs.
+Image-only verification performs no library-file reads or provider-account mutations.
+Actual reader-file and provider-operation acceptance is a separately scoped task.
 For recovery, stop the modified app and restore the verified compatible image,
 configuration and application state. Omitting the override restores the stock
 image selection but does not undo database changes by itself. External account

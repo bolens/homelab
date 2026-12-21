@@ -36,6 +36,14 @@ DNS-01. Supply `CLOUDFLARE_API_TOKEN` from Infisical through an owner-only
 environment cache outside the stack source. Keep `tailnet_caddy_data` for
 certificate renewal. The TLS proxy publishes only on loopback.
 
+Retain the private DNS environment cache in the deployment owner's `env_file`
+when recreating the tailnet TLS proxy. An explicit empty
+`CLOUDFLARE_API_TOKEN` in `environment` overrides the same key from `env_file`.
+Remove that empty override or supply the established interpolation input, then
+compare the resolved model with the running service. Keep the cache outside
+tracked stack sources, and validate the candidate with the existing cache before
+recreation. Never pass token values in command-line arguments.
+
 The optional `docker-compose.vpn-listeners.yml` uses host networking and the
 bind-service capability to accept TCP 443 on the NetBird address. The listener
 checks the NetBird peer subnet and forwards TLS to the loopback proxy, so it can
