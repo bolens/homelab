@@ -124,6 +124,37 @@ to exercise DNS, TLS, proxying, and the backend together. An internal endpoint
 check is still useful for distinguishing an ingress failure from an application
 failure.
 
+### Public and private probe paths
+
+Split DNS resolves `*.bolens.dev` to the private gateway on the LAN and the
+VPN. Each prober must use the path it is meant to test:
+
+- **Uptime Kuma checks public uptime.** It runs with public resolvers
+  (`1.1.1.1`, `1.0.0.1`) in a private Compose override, so its `bolens.dev`
+  monitors cross Cloudflare and the tunnel. Container-name monitors still use
+  Docker's embedded DNS.
+- **Blackbox Exporter and Prometheus stay on the LAN.** Blackbox resolves
+  through the host to the private gateway, and Prometheus scrapes by container
+  name. Neither should be given public resolvers.
+
+The two paths guard different hosts. On the private path every app sits behind
+the [Authentik guard](NETBIRD-SPLIT-DNS-ROLLOUT.md#retiring-cloudflare-access-behind-the-guard).
+On the public path only some do, and others answer directly or redirect to
+their own login page. Classify each monitor by the path its prober uses. Never
+reuse a classification made from the other path.
+
+A monitor on a guarded host must not follow redirects. Otherwise it reaches the
+Authentik login page and reports "up" whatever the backend state; this hid a
+stopped container for a day. Use an edge check instead:
+
+- Kuma: maximum redirects `0`, accepted status `302`.
+- Blackbox: the `http_edge_auth` module (no redirects, status `302`, `Location`
+  must point at Authentik or an outpost path). Route a target to it with the
+  `probe_module` target label.
+
+An edge check proves only that DNS, TLS, ingress and the guard work. Pair it
+with an internal readiness check on the container name to cover the app itself.
+
 ## Validation and smoke checks
 
 The repository includes targeted helpers:
