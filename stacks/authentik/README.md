@@ -162,6 +162,55 @@ Celery/Redis heartbeat recovery applies only to pre-2025.10 deployments. On curr
 releases, verify PostgreSQL connectivity/task health and writable `/data` storage.
 An endless loading page after 2026.8 can indicate incorrect forwarded-header trust.
 
+## Invitation-only enrollment and recovery
+
+To give a household member an account without opening self-registration, use a
+dedicated enrollment flow bound to an invitation stage that refuses requests
+without a valid invitation. A typical sequence:
+
+1. Invitation stage (`continue_flow_without_invitation: false`).
+2. Prompt stage: username, password and repeat, plus a password policy.
+3. User write stage: create the user inactive and add them to the household group.
+4. Email stage: the account confirmation template, activating the user on success.
+5. Authenticator validation with `not_configured_action: configure` (WebAuthn or TOTP).
+6. User login stage with the chosen session duration.
+
+Create each invitation in **Directory → Invitations** for that flow. Make it
+single-use with an expiry, and set fixed data
+`{"email": "<address>", "name": "<name>"}` so the address cannot be edited.
+authentik does not email invitations; send the link yourself. A single-use
+invitation is consumed as soon as the invitation stage accepts it, so an
+abandoned sign-up needs a new invitation.
+
+Applications admit the household by adding a group binding and setting the
+application's policy engine mode to `any`. The owner's user binding stays.
+Verify that the owner and a group member pass and that other users and
+anonymous requests fail.
+
+For password recovery, apply the shipped
+`blueprints/example/flows-recovery-email-mfa-verification.yaml`. Set the brand's
+recovery flow and the identification stage's `recovery_flow` so the login page
+shows the link. Change `default-recovery-mfa` to `not_configured_action: deny`,
+so control of an inbox alone cannot reset an account without MFA.
+
+## Custom image static assets
+
+Overlay or source builds must leave `/web` readable by the runtime user
+(uid 1000). A build workspace prepared under `umask 077` produces `0700`
+directories, and `COPY` keeps those modes. authentik then returns 404 for
+assets such as `/static/authentik/sources/<provider>/light.svg` (login-button
+icons) and `/static/dist/assets/images/*`. Normalize modes in the image
+(`COPY --chmod`, or `chmod -R a+rX /web` as root before switching users) and
+check the built image:
+
+```sh
+docker run --rm --entrypoint sh <image> -c 'find /web -type d ! -perm -o+rx | wc -l'
+```
+
+The result must be `0`. Running `chmod` inside a live container is only a
+temporary workaround; recreating the container from the same image brings the
+404s back.
+
 ## Gotify failed-login notifications
 
 The optional [Gotify Authentik plugin](../gotify/README.md#optional-authentik-notification-plugin) receives generic webhooks over the existing HTTPS route. Store its private webhook URL in a new notification transport, leave the mapping empty and enable send-once. Bind a dedicated `login_failed` event matcher to a new rule for the existing administrator group. Preserve other rules, transports and authentication flows. Verify the PostgreSQL backup by isolated restoration before adding these database objects. Test the native transport directly without broadcasting synthetic events through unrelated rules.

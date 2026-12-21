@@ -87,3 +87,13 @@ The Mornye image adds Debian's pinned Chromaprint CLI to the pinned upstream ima
 ## P2P nodes
 
 Reticulum/LXMF, Veilid, Hyphanet and Radicle have pinned local builds with allowlisted contexts. Their Compose defaults use local versioned image tags. Build them before startup or deliberately select an immutable registry reference after publication. Radicle includes upstream Explorer built from a fixed source archive. No private repository contents enter any image context.
+
+## Runtime file permissions
+
+Build helpers that create private workspaces (`umask 077`) produce `0700`
+directories and `0600` files. `COPY` and `ADD` preserve those modes, so a
+non-root runtime user can lose access to bundled web assets, templates or
+plugins without any build failure. Normalize copied runtime trees with
+`COPY --chmod=` or a root `chmod -R a+rX` layer. Before publishing, check the
+image as its runtime user for unreadable paths. See the
+[authentik example](../stacks/authentik/README.md#custom-image-static-assets).
