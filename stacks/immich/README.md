@@ -47,6 +47,39 @@ probe `http://immich-machine-learning:3003/ping`. Its inference port is not
 published to the host. PostgreSQL and Valkey remain on the stack network.
 An exporter on another network cannot resolve this Docker service hostname.
 
+## Video transcoding
+
+This stack gives `immich-server` no GPU (`needs_gpu: false`, `gpu_profile: none`
+in `stack.yaml`), so all video transcoding runs in software on its CPU limit.
+In **Administration → Settings → Video Transcoding**, use:
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| **Hardware Acceleration** | Disabled | NVENC, Quick Sync, VAAPI and RKMPP need a device the container does not have |
+| **Target video codec** | H.264 | Fastest software encode and plays in every browser |
+| **Accepted video codecs** | H.264, plus any codec earlier transcodes already use (for example VP9) | Originals in an accepted codec are not re-encoded |
+| **Real-time transcoding** | Enabled, H.264/HEVC/AV1 variants | The web player, including public shared links, streams these on-demand 480p HLS variants |
+
+A hardware acceleration mode without a matching device breaks every video
+playback in the web UI and on shared links, while thumbnails and the original
+file still load. The server log then shows `Starting HLS transcode` followed by
+`FFmpeg exited with code 255` and `Error opening output files: Operation not
+permitted`. That message is ffmpeg's report of a failed CUDA (or other hardware)
+device setup, not a filesystem permission problem, and no `playlist.m3u8` files
+appear under `/data/encoded-video`.
+
+Settings saved in the UI apply without a restart. They are stored in the
+database unless `IMMICH_CONFIG_FILE` points to a config file, which then owns
+them. To check playback, open a video, or request
+`/api/assets/<asset-id>/video/stream/main.m3u8` (append `?key=<share-key>` for a
+shared link) and one listed variant playlist, then confirm the log shows no
+`FFmpeg exited` errors.
+
+Passing a GPU into the container is a security-relevant contract change: update
+Compose device reservations, `stack.yaml` host requirements and GPU profile, and
+this README together. A GPU shared with other stacks or a passthrough VM can be
+unavailable at times, and hardware transcoding then fails the same way.
+
 ## Per-user originals on a host filesystem
 
 The optional `docker-compose.storage.yml` binds `IMMICH_LIBRARY_PATH` to
