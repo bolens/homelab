@@ -1,4 +1,4 @@
-FROM docker.io/node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS web
+FROM docker.io/node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS web
 WORKDIR /src
 ADD --checksum=sha256:fb8e29159100f07502526c0e67f52e62ff4317f4da5db969d7c515f133fb041e https://codeload.github.com/radicle-dev/radicle-gui/tar.gz/1386f655576e2937c0c0c422dceccff894d77391 /tmp/gui.tar.gz
 RUN tar -xzf /tmp/gui.tar.gz --strip-components=1 -C /src && rm /tmp/gui.tar.gz
