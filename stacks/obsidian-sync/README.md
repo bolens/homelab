@@ -27,36 +27,42 @@ Cloudflare imposes a per-request upload limit according to the zone's plan. An a
 
 ## Optional remote access for large uploads
 
-Run the private ingress on a host enrolled in NetBird and Tailscale. Use a
-separate DNS name from the public tunnel. Set `DAV_TAILNET_HOSTNAME`,
-`DAV_NETBIRD_IP`, `DAV_NETBIRD_CIDR`, and `DAV_TAILSCALE_IP` in `stack.env`.
+Run the private ingress on a host enrolled in NetBird. Use a separate DNS name
+from the public tunnel. Set `DAV_TAILNET_HOSTNAME`, `DAV_NETBIRD_IP`, and
+`DAV_NETBIRD_CIDR` in `stack.env`.
 
 Configure `tailnet_caddy_snippet.conf.example` for a trusted certificate via
 DNS-01. Supply `CLOUDFLARE_API_TOKEN` from Infisical through an owner-only
 environment cache outside the stack source. Keep `tailnet_caddy_data` for
 certificate renewal. The TLS proxy publishes only on loopback.
 
+Retain the private DNS environment cache in the deployment owner's `env_file`
+when recreating the tailnet TLS proxy. An explicit empty
+`CLOUDFLARE_API_TOKEN` in `environment` overrides the same key from `env_file`.
+Remove that empty override or supply the established interpolation input, then
+compare the resolved model with the running service. Keep the cache outside
+tracked stack sources, and validate the candidate with the existing cache before
+recreation. Never pass token values in command-line arguments.
+
 The optional `docker-compose.vpn-listeners.yml` uses host networking and the
-bind-service capability to accept TCP 443 on the two specified VPN addresses.
-Each service checks its peer subnet and forwards TLS to the loopback proxy.
-The separate listener processes allow either VPN to come up independently.
-Keep WebDAV authentication enabled and restrict TCP 443 to trusted VPN peers.
+bind-service capability to accept TCP 443 on the NetBird address. The listener
+checks the NetBird peer subnet and forwards TLS to the loopback proxy, so it can
+start before or after NetBird. Keep WebDAV authentication enabled and restrict
+TCP 443 to trusted NetBird peers.
 
 ```bash
 docker compose --env-file stack.env --env-file /secure/path/dns.env \
   -f docker-compose.yml -f docker-compose.tailnet.yml \
   -f docker-compose.vpn-listeners.yml \
-  up -d --no-deps obsidian-sync-tailnet obsidian-sync-netbird obsidian-sync-tailscale
+  up -d --no-deps obsidian-sync-tailnet obsidian-sync-netbird
 ```
 
 Use a NetBird custom DNS zone for the private name with the NetBird address.
 Distribute it to the approved application peers and allow them to reach TCP
-443 on the origin peer. Add a DNS-only fallback record for the same name with
-the Tailscale address. Devices can keep one WebDAV URL and their existing vault
-and credentials. NetBird supplies the primary route when connected. Switch to
-Tailscale when NetBird is unavailable.
+443 on the origin peer. Devices keep one WebDAV URL and their existing vault
+and credentials. Do not publish the private address in public DNS.
 
-Verify a file larger than the public upload cap on both VPNs. Check that the
+Verify a file larger than the public upload cap over NetBird. Check that the
 private listeners reject connections from the LAN and that the public tunnel
 still serves authenticated WebDAV.
 

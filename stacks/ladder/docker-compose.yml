@@ -1,7 +1,7 @@
 services:
   ladder:
     build: .
-    image: ${LADDER_IMAGE:-homelab/ladder:v0.0.23-rendered-page}
+    image: ${LADDER_IMAGE:-ghcr.io/bolens/homelab-ladder:0.0.23-homelab.1@sha256:47b7d844527a9315f3fb57c6165323e0c322058b075063d1cb60cf71554e233b}
     container_name: ladder
     restart: unless-stopped
     env_file:

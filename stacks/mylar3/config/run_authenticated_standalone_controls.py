@@ -32,6 +32,19 @@ def read_original(path,original,limit):
         return b''.join(chunks)
     finally:os.close(fd)
 
+def target_fixture_bytes(raw, uid_map, null_uid):
+    """Public test projection only; deployed crypto sources stay byte-identical."""
+    rows=[tuple(map(int,line.split())) for line in uid_map.splitlines() if line.strip()]
+    mapped_root=any(start==0 and outside!=0 and count>0 for start,outside,count in rows)
+    if mapped_root and null_uid==65534:
+        # Rootless runc binds the host's real null character device. Its owner
+        # is unmapped in this user namespace. Retain device type/number and all
+        # original/final identity checks; grant no host installation authority.
+        anchor=b'self.null_fact[6] == 0'
+        if raw.count(anchor)!=1:raise ValueError('Unexpected target null fixture guard')
+        raw=raw.replace(anchor,b'self.null_fact[6] in (0, 65534)')
+    return raw
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--family',choices=('all','broker'),default='all')
@@ -90,7 +103,7 @@ def main():
         # fixtures call its historical class alias. Production Arch bundle stays exact.
         if args.backend=='target':
             target=private/'fixtures/host_crypto/private_crypto.py'
-            target.write_bytes((private/'fixtures/auth/private_crypto.py').read_bytes()+b'\n# Test-only Ubuntu image projection; no production host authority.\n_HostExperiment = _TargetExperiment\n')
+            target.write_bytes(target_fixture_bytes((private/'fixtures/auth/private_crypto.py').read_bytes(), Path('/proc/self/uid_map').read_text(), os.lstat('/dev/null').st_uid)+b'\n# Test-only Ubuntu image projection; no production host authority.\n_HostExperiment = _TargetExperiment\n')
             # Disposable image HOME supplied by the isolated launcher; retain
             # genuine production ancestor policy and original BrokerTests path.
             (Path.home()/'.cache').mkdir(mode=0o700,exist_ok=True)

@@ -40,12 +40,14 @@ else
   prepare_stack_msg "${_cfg}/alerts.yml already exists (left unchanged)."
 fi
 
-if [[ ! -f "$_PREPDIR/watchtower_bearer_token" ]] && [[ -f "$_PREPDIR/watchtower_bearer_token.example" ]]; then
-  cp "$_PREPDIR/watchtower_bearer_token.example" "$_PREPDIR/watchtower_bearer_token"
-  prepare_stack_msg "created watchtower_bearer_token from example — set token to match Watchtower config."
-else
-  prepare_stack_msg "watchtower_bearer_token already exists (left unchanged)."
-fi
+for _uptime in uptime-http-targets.yml uptime-tcp-targets.yml uptime-alerts.yml; do
+  if [[ ! -f "$_cfg/$_uptime" ]]; then
+    cp "$_PREPDIR/uptime/$_uptime.example" "$_cfg/$_uptime"
+    prepare_stack_msg "created ${_cfg}/${_uptime}; see uptime/README.md before adding its jobs and rule file."
+  else
+    prepare_stack_msg "${_cfg}/${_uptime} already exists (left unchanged)."
+  fi
+done
 
 prepare_stack_copy_caddy
 prepare_stack_ensure_docker_network "telemetry" "true"

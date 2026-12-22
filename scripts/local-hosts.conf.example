@@ -16,6 +16,7 @@ caddy
 cadvisor
 ci
 convertx
+copyparty
 crowdsec
 emby
 firefly-iii
@@ -23,7 +24,6 @@ freshrss
 gitea
 grafana
 harbor
-headscale
 hedgedoc
 homarr
 home-assistant
@@ -62,7 +62,7 @@ paperless-ngx
 pdf
 vane
 plex
-portainer
+arcane
 privatebin
 prometheus
 prowlarr
@@ -72,7 +72,6 @@ readarr
 rtorrent
 s
 scrutiny
-seafile
 searx-ng
 shlink
 short

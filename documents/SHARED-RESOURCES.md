@@ -33,11 +33,11 @@ Stacks use **external** Docker networks so Caddy and apps can talk without bindi
 | `document-services` | Paperless-ngx and trusted API clients | `docker network create --internal document-services` |
 | `media-services` | Playback/library plane: media servers and trusted playback, metadata, and statistics clients | `docker network create media-services` |
 | `media-automation` | Control/download plane: *arr apps, indexers, downloaders, subtitle tools, and related dashboards | `docker network create media-automation` |
-| `dns-services` | Pi-hole and AdGuard Home to Unbound | `docker network create dns-services` |
+| `dns-services` | AdGuard Home to Unbound | `docker network create dns-services` |
 | `backup` | MinIO and trusted backup clients | `docker network create --internal backup` |
-| `monitoring-push` | Dead-man callbacks from scheduled jobs to Uptime Kuma | `docker network create --internal monitoring-push` |
+| `monitoring-push` | Dead-man callbacks to the deprecated Uptime Kuma stack; scheduled jobs now write Node Exporter textfile metrics | `docker network create --internal monitoring-push` |
 | `security-research` | OSINT, recon, scanning, and trusted research-tool APIs | `docker network create security-research` |
-| `torrents` | qBittorrent / rtorrent-flood ↔ *arr stacks (Sonarr, Radarr, etc.) | `docker network create torrents` |
+| `torrents` | qBittorrent / rTorrent with Flood ↔ *arr stacks (Sonarr, Radarr, etc.) | `docker network create torrents` |
 | `usenet`  | NZBGet ↔ *arr and NZBHydra2 | `docker network create usenet` |
 
 Create these once (e.g. from the docker repo root or any host where you run stacks). Stacks that need them declare `external: true` and attach the relevant service(s).
@@ -47,17 +47,21 @@ services with the same role. Multi-service stacks still use a private per-stack
 network for databases and caches. If pool limits are reached, adjust Docker's
 default address pools in `daemon.json`.
 
-### MinIO (S3-compatible storage)
+### RustFS (S3-compatible storage)
 
-The **minio** stack is the single object store for:
+The **rustfs** stack is the shared object store. It replaces the deprecated
+**minio** stack; see [stacks/rustfs/README.md](../stacks/rustfs/README.md#migrating-from-minio).
+Typical buckets:
 
 - **Outline** – uploads (bucket e.g. `outline`)
-- **Restic** – backup repository (e.g. `s3:http://minio:9000/restic`)
+- **CI evidence** – write-only upload buckets with lifecycle expiry
 - **Kasm** – S3-based persistent profiles (bucket e.g. `kasm`; see [stacks/kasm/README.md](../stacks/kasm/README.md#optional-minio-s3-persistent-profiles))
 - Other apps that support S3 (e.g. optional Firefly III file storage)
 
-Trusted S3 clients reach `http://minio:9000` on `backup`; Caddy reaches the
-console through `ingress-admin`. Create buckets per app in the MinIO console.
+Caddy reaches the API and console through `ingress-admin`. Browsers and
+external clients use the public S3 origin, such as `https://s3.example.com`.
+Give each application its own service account limited to its bucket. Use the
+root credentials for administration only.
 
 ### Postfix (SMTP relay)
 
@@ -281,21 +285,19 @@ compose-shared up -d
 
 Stacks stay runnable without the shared file: if you use only `stack.env` (e.g. `docker compose up -d` with `env_file: stack.env` in the compose), existing behaviour is unchanged.
 
-**Portainer**
-Portainer does not load a host path like `shared.env` when deploying from Git or the web editor, so use one of these:
+**Arcane**
+Arcane runs Compose from its own project directory, so a relative host path such as `../../shared.env` does not resolve there. Use one of these:
 
-- **Recommended:** Add the same four variables to each stack's **Environment variables** in Portainer. When creating or editing a stack, in the "Environment variables" section add:
+- **Recommended:** Add the same four variables to each project's environment in Arcane:
   - `TZ` = your timezone (e.g. `America/Denver`)
   - `LANG` = `en_US.UTF-8` (or your locale)
   - `LC_ALL` = `en_US.UTF-8`
   - `LC_CTYPE` = `en_US.UTF-8`
-  You can copy them from your local `shared.env` (or from `shared.env.example`) and paste name/value pairs into Portainer. Add `MEDIA_ROOT` and `LAB_ROOT` only to stacks that reference them. Stacks that already define these in their compose will use the values you set in Portainer (compose typically uses `${TZ:-default}` so the Portainer env wins when provided).
+  Copy them from your local `shared.env` (or `shared.env.example`). Add `MEDIA_ROOT` and `LAB_ROOT` only to projects that reference them. Compose files use `${TZ:-default}`, so the project value wins when provided.
 
-- **If you deploy from the host (e.g. Portainer with a bind-mounted compose path):** Some setups let you specify an env file path for the stack. If your Portainer has access to the host filesystem and supports an env file path, you can point it at `shared.env` in the `docker/` directory; otherwise use the manual variables above.
+- **Optional:** Keep a single reference note listing the four variable names and your chosen values so you can paste them into new projects quickly.
 
-- **Optional:** Keep a single "reference" note (e.g. in your runbook or a Portainer stack description) listing the four variable names and your chosen values so you can paste them into new stacks quickly.
-
-Result: one place to edit (either `shared.env` on disk or your Portainer reference); stacks remain independent and work with or without the shared file.
+Result: one place to edit (either `shared.env` on disk or your reference note); stacks remain independent and work with or without the shared file.
 
 ### 2. Optional shared Redis
 
@@ -355,7 +357,7 @@ To avoid "network/volume does not exist" when bringing up stacks:
      - `/mnt/unraid/media/{tv,movies,music,books,comics}`
      - `/mnt/unraid/media/downloads/usenet`
 
-3. **MinIO:** Deploy the minio stack and create buckets (e.g. `outline`, `restic`) and access keys; set the corresponding env in Outline, Restic, etc.
+3. **RustFS:** Deploy the rustfs stack, create buckets (e.g. `outline`) and one service account per application; set the corresponding env in Outline and other S3 clients.
 
 4. **Postfix:** Deploy once on internal `mail-clients` plus relay-only `mail-egress`; configure relay and allowed domains, then attach each mail client only to `mail-clients` and set SMTP host to `smtp-relay` (port `587`).
 
@@ -368,11 +370,11 @@ To avoid "network/volume does not exist" when bringing up stacks:
 | Resource      | Status        | Action |
 |---------------|---------------|--------|
 | Networks      | Shared        | Create the three `ingress-*` zones and each required internal service plane once |
-| MinIO         | Shared        | Deploy minio stack; create buckets; set env in Outline, Restic, etc. |
+| RustFS        | Shared        | Deploy rustfs stack; create buckets and per-app service accounts; set env in Outline, etc. |
 | Postfix       | Shared        | Deploy postfix stack; set SMTP in apps that send mail |
 | Ollama        | Shared        | Deploy ollama stack; set `OLLAMA_BASE_URL` in AI UIs |
 | External vols | Shared        | Create named volumes once when required by stacks |
-| TZ/locale     | Optional share| Copy `shared.env.example` → `shared.env`; use with `--env-file` (CLI) or add the four vars in Portainer (see above) |
+| TZ/locale     | Optional share| Copy `shared.env.example` → `shared.env`; use with `--env-file` (CLI) or add the four vars in Arcane (see above) |
 | Redis         | Optional share| One Redis + different DB indices per app (opt-in per stack) |
 | Postgres      | Optional share| Single Postgres with multiple DBs (advanced; not recommended by default) |
 

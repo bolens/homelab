@@ -15,7 +15,7 @@ Self-hosted open-source scheduling platform. Lets users share booking links, con
    docker volume create calcom_calcom_pg18_data
    docker volume create calcom_calcom_redis_data
    ```
-3. **Deploy:** `docker compose up -d` (or via Portainer).
+3. **Deploy:** `docker compose up -d` (or from Arcane).
 4. **Access:** Via Caddy at **https://calcom.example.com**. Create your admin account on first visit.
 
 ## Configuration
@@ -36,6 +36,12 @@ Self-hosted open-source scheduling platform. Lets users share booking links, con
 | `DATABASE_URL` | Full Postgres connection URL (must match password above) |
 | `DATABASE_DIRECT_URL` | Direct connection URL (same as `DATABASE_URL` for self-hosted) |
 | `NEXTAUTH_SECRET` | Session signing key |
+| `NEXTAUTH_URL_INTERNAL` | Server-side NextAuth calls; keep `http://localhost:3000` so the calls NextAuth routes through it stay inside the container |
+
+Page rendering still fetches `/api/auth/*` from the public URL, and that variable
+does not change this. If an authentication gate such as the NetBird Authentik
+guard sits in front of the hostname, exempt `/api/auth/*` from it. Otherwise every
+render logs `CLIENT_FETCH_ERROR`. Cal.com authenticates those endpoints itself.
 | `CALENDSO_ENCRYPTION_KEY` | Encrypts stored integration credentials. Preserve it during migration |
 | `CAL_SIGNATURE_TOKEN` | Signs internal deployment keys – generate: `openssl rand -hex 32` |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Web push public key – generate: `npx web-push generate-vapid-keys` |

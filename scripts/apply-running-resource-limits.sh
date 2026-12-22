@@ -57,7 +57,7 @@ for id in $container_ids; do
   pids_limit="512"
 
   case "$name" in
-    caddy|cloudflare-tunnel|adguard-home|pihole|unbound|headscale)
+    caddy|cloudflare-tunnel|adguard-home|unbound)
       cpus="1"
       mem="1g"
       shares="512"

@@ -14,7 +14,7 @@ Self-hosted photo and video backup: upload from phones and the web, face detecti
    - Copy `stack.env.example` to `stack.env`.
    - Generate and set `DB_PASSWORD` (see **Generating keys and secrets** below).
    - Set `TZ` to your timezone if different from America/Denver.
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **First run:** Open Immich via Caddy (or http://localhost:2283 from the host), create the admin user, then configure OAuth and other options in **Administration → Settings**.
 
 ## Generating keys and secrets
@@ -28,7 +28,7 @@ openssl rand -hex 16 | tr -d '\n' | head -c 24
 Set the output as `DB_PASSWORD` in `stack.env`.
 
 The base stack uses **named volumes** (library, pg16data, model-cache, redisdata)
-so it works when deployed from Portainer's web editor. An optional storage
+so it works when deployed from Arcane's Compose editor. An optional storage
 override places finalized originals on an existing host filesystem.
 
 ## Configuration
@@ -46,6 +46,39 @@ Only `immich-machine-learning` joins `telemetry`, allowing Blackbox Exporter to
 probe `http://immich-machine-learning:3003/ping`. Its inference port is not
 published to the host. PostgreSQL and Valkey remain on the stack network.
 An exporter on another network cannot resolve this Docker service hostname.
+
+## Video transcoding
+
+This stack gives `immich-server` no GPU (`needs_gpu: false`, `gpu_profile: none`
+in `stack.yaml`), so all video transcoding runs in software on its CPU limit.
+In **Administration → Settings → Video Transcoding**, use:
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| **Hardware Acceleration** | Disabled | NVENC, Quick Sync, VAAPI and RKMPP need a device the container does not have |
+| **Target video codec** | H.264 | Fastest software encode and plays in every browser |
+| **Accepted video codecs** | H.264, plus any codec earlier transcodes already use (for example VP9) | Originals in an accepted codec are not re-encoded |
+| **Real-time transcoding** | Enabled, H.264/HEVC/AV1 variants | The web player, including public shared links, streams these on-demand 480p HLS variants |
+
+A hardware acceleration mode without a matching device breaks every video
+playback in the web UI and on shared links, while thumbnails and the original
+file still load. The server log then shows `Starting HLS transcode` followed by
+`FFmpeg exited with code 255` and `Error opening output files: Operation not
+permitted`. That message is ffmpeg's report of a failed CUDA (or other hardware)
+device setup, not a filesystem permission problem, and no `playlist.m3u8` files
+appear under `/data/encoded-video`.
+
+Settings saved in the UI apply without a restart. They are stored in the
+database unless `IMMICH_CONFIG_FILE` points to a config file, which then owns
+them. To check playback, open a video, or request
+`/api/assets/<asset-id>/video/stream/main.m3u8` (append `?key=<share-key>` for a
+shared link) and one listed variant playlist, then confirm the log shows no
+`FFmpeg exited` errors.
+
+Passing a GPU into the container is a security-relevant contract change: update
+Compose device reservations, `stack.yaml` host requirements and GPU profile, and
+this README together. A GPU shared with other stacks or a passthrough VM can be
+unavailable at times, and hardware transcoding then fails the same way.
 
 ## Per-user originals on a host filesystem
 
@@ -69,7 +102,7 @@ docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.stor
 
 Include both files for every subsequent recreation. Alternatively set
 `COMPOSE_FILE=docker-compose.yml:docker-compose.storage.yml` in `stack.env` and
-run preparation to refresh the generated `.env`. In Portainer, merge the
+run preparation to refresh the generated `.env`. In Arcane, merge the
 override into the stack definition and supply `IMMICH_LIBRARY_PATH` in Environment.
 
 In **Administration → Settings → Storage Template**, choose **Custom** and keep
@@ -127,8 +160,8 @@ mount. Simply dropping the override would hide those files from Immich.
 The server and machine-learning images default to [v3.3.5](https://github.com/immich-app/immich/releases/tag/v3.3.5).
 `IMMICH_VERSION` overrides both tags. For Compose interpolation, pass it with
 `docker compose --env-file stack.env ...`, set it in `.env`, or export it in the
-shell. The service-level `env_file` does not select image tags. In Portainer,
-set it in the stack Environment.
+shell. The service-level `env_file` does not select image tags. In Arcane,
+set it in the project environment.
 
 Before upgrading an existing v2 deployment, follow the [v3 migration guide](https://immich.app/blog/v3-migration).
 It covers removed environment variables, the x86-64-v2 CPU requirement for
@@ -176,7 +209,7 @@ To use Google as the login method:
 
 ### 3. Optional: config file (e.g. for automation)
 
-You can put OAuth and other options in a JSON/YAML config file and mount it into the server container, then set `IMMICH_CONFIG_FILE=/path/in/container/immich.json` in your env file (e.g. `stack.env` or Portainer Environment). Example OAuth section:
+You can put OAuth and other options in a JSON/YAML config file and mount it into the server container, then set `IMMICH_CONFIG_FILE=/path/in/container/immich.json` in your env file (e.g. `stack.env` or Arcane's project environment). Example OAuth section:
 
 ```json
 "oauth": {
@@ -269,4 +302,4 @@ Ensure the Immich stack is on the `ingress-public` network so Caddy can reach `i
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `DB_PASSWORD` (and optionally `TZ`, `IMMICH_VERSION`) in **Environment**.
+Create an Arcane project → paste the compose and set `DB_PASSWORD` (and optionally `TZ`, `IMMICH_VERSION`) in the project environment.

@@ -1,0 +1,124 @@
+{
+  "_comment": [
+    "Public status pages built from the Prometheus uptime checks.",
+    "Each monitor must match a target's uptime_name label in the uptime target files.",
+    "kuma_to_prometheus.py wrote status_page and status_group labels from this file;",
+    "status_dashboards.py renders one Grafana dashboard per page."
+  ],
+  "pages": [
+    {
+      "slug": "services",
+      "title": "Homelab Services",
+      "description": "Current availability of user-facing homelab services.",
+      "groups": [
+        {
+          "name": "Core Services",
+          "monitors": [
+            "Authentik",
+            "Nextcloud",
+            "Gotify",
+            "Paperless-ngx",
+            "Vaultwarden"
+          ]
+        },
+        {
+          "name": "Productivity",
+          "monitors": [
+            "Actual Budget",
+            "BookStack",
+            "Cal.com",
+            "copyparty",
+            "DocuSeal",
+            "FreshRSS",
+            "Gitea",
+            "Joplin Server",
+            "Linkding",
+            "Linkwarden",
+            "Mealie",
+            "Vikunja"
+          ]
+        },
+        {
+          "name": "Utilities",
+          "monitors": [
+            "ConvertX",
+            "IT-Tools",
+            "Password-Pusher",
+            "PrivateBin",
+            "Slink",
+            "Stirling-PDF",
+            "Web-Check"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "media",
+      "title": "Homelab Media",
+      "description": "Streaming, library, and media automation service availability.",
+      "groups": [
+        {
+          "name": "Streaming & Libraries",
+          "monitors": [
+            "Audiobookshelf",
+            "Immich",
+            "Kavita",
+            "Komga",
+            "Navidrome",
+            "Plex",
+            "RomM",
+            "Twitch Drops Miner"
+          ]
+        },
+        {
+          "name": "Media Automation",
+          "monitors": [
+            "Bazarr",
+            "Lidarr",
+            "NZBGet",
+            "NZBhydra2",
+            "Prowlarr",
+            "Radarr",
+            "Readarr",
+            "Seerr",
+            "Sonarr",
+            "Tautulli"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "infrastructure",
+      "title": "Homelab Infrastructure",
+      "description": "Edge, identity, observability, and developer-platform availability.",
+      "groups": [
+        {
+          "name": "Edge & Identity",
+          "monitors": [
+            "Authentik",
+            "Infisical",
+            "Keycloak",
+            "Gotify",
+            "Vaultwarden"
+          ]
+        },
+        {
+          "name": "Observability",
+          "monitors": [
+            "Alertmanager",
+            "Grafana",
+            "Prometheus"
+          ]
+        },
+        {
+          "name": "Developer Infrastructure",
+          "monitors": [
+            "Gitea",
+            "Harbor",
+            "Woodpecker-CI"
+          ]
+        }
+      ]
+    }
+  ]
+}

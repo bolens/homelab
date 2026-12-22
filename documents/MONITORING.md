@@ -20,14 +20,12 @@ README before configuring or starting it.
 | Log storage | [Loki](../stacks/loki/README.md) | Store and query logs |
 | Container log shipping | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Discover Docker containers and send their logs to Loki |
 | Host log shipping | [Grafana Alloy](../stacks/grafana-alloy/README.md) | Send host files and journald logs to Loki |
-| Alternative log shipping | [Vector](../stacks/vector/README.md) | Replace the baseline shippers when Vector is preferred |
-| Availability monitoring | [Uptime Kuma](../stacks/uptime-kuma/README.md) | Run active service checks and publish status pages |
+| Availability monitoring | [Prometheus uptime checks](../stacks/prometheus/uptime/README.md) | Tracked HTTP, TCP, container and heartbeat checks routed through Alertmanager |
 | Disk health | [Scrutiny](../stacks/scrutiny/README.md) | Monitor SMART data for physical disks |
 
 Do not run multiple agents against the same log source unless duplicate events
 are intentional. In the repository's baseline, Alloy handles Docker container
-logs, host files and journald. Promtail is a legacy collector pending cursor-preserving migration. Vector is an alternative to
-that arrangement.
+logs, host files and journald. Promtail and Vector are [retired](RETIRED-STACKS.md).
 
 ## Shared networks
 
@@ -65,8 +63,8 @@ probe fails. Check `probe_success` as well as `up`.
    notification receiver such as [Gotify](../stacks/gotify/README.md).
 6. For centralized logs, deploy [Loki](../stacks/loki/README.md), followed by
    the selected log shipper or shippers.
-7. Add [Uptime Kuma](../stacks/uptime-kuma/README.md) when active endpoint
-   checks or a status page are useful.
+7. Add the [uptime checks](../stacks/prometheus/uptime/README.md) for active
+   endpoint, container and scheduled-job checks.
 
 This is dependency order, not a requirement to install the entire suite.
 
@@ -85,14 +83,14 @@ uses `telemetry` to query Prometheus, while its web UI is reached through
 
 The Prometheus example configuration includes the repository's baseline scrape
 and alerting structure. Follow the Prometheus README when copying it because
-its host path may need to be supplied explicitly for Portainer deployments.
+its host path may need to be supplied explicitly for Arcane deployments.
 
 ## Logging flow
 
 ```text
 Docker containers ──> Alloy ─────┐
-Host files/journald ─> Alloy    ──┼──> Loki ──> Grafana
-Alternative sources ─> Vector ────┘
+                                  ├──> Loki ──> Grafana
+Host files/journald ─> Alloy ─────┘
 ```
 
 Install Loki before its shippers, then verify Loki readiness before debugging a
@@ -114,7 +112,6 @@ Common monitoring endpoints include:
 | [Alertmanager](../stacks/alertmanager/README.md) | `/-/healthy` |
 | [cAdvisor](../stacks/cadvisor/README.md) | `/healthz` |
 | [Grafana](../stacks/grafana/README.md) | `/api/health` |
-| [Headscale](../stacks/headscale/README.md) | `/health` |
 | [Loki](../stacks/loki/README.md) | `/ready` on internal port `3100` |
 | [n8n](../stacks/n8n/README.md) | `/healthz` |
 | [Prometheus](../stacks/prometheus/README.md) | `/-/healthy` |
@@ -126,6 +123,37 @@ When monitoring through Caddy, check the public or private application hostname
 to exercise DNS, TLS, proxying, and the backend together. An internal endpoint
 check is still useful for distinguishing an ingress failure from an application
 failure.
+
+### Public and private probe paths
+
+Split DNS resolves `*.bolens.dev` to the private gateway on the LAN and the
+VPN. Each prober must use the path it is meant to test:
+
+- **Uptime Kuma checks public uptime.** It runs with public resolvers
+  (`1.1.1.1`, `1.0.0.1`) in a private Compose override, so its `bolens.dev`
+  monitors cross Cloudflare and the tunnel. Container-name monitors still use
+  Docker's embedded DNS.
+- **Blackbox Exporter and Prometheus stay on the LAN.** Blackbox resolves
+  through the host to the private gateway, and Prometheus scrapes by container
+  name. Neither should be given public resolvers.
+
+The two paths guard different hosts. On the private path every app sits behind
+the [Authentik guard](NETBIRD-SPLIT-DNS-ROLLOUT.md#retiring-cloudflare-access-behind-the-guard).
+On the public path only some do, and others answer directly or redirect to
+their own login page. Classify each monitor by the path its prober uses. Never
+reuse a classification made from the other path.
+
+A monitor on a guarded host must not follow redirects. Otherwise it reaches the
+Authentik login page and reports "up" whatever the backend state; this hid a
+stopped container for a day. Use an edge check instead:
+
+- Kuma: maximum redirects `0`, accepted status `302`.
+- Blackbox: the `http_edge_auth` module (no redirects, status `302`, `Location`
+  must point at Authentik or an outpost path). Route a target to it with the
+  `probe_module` target label.
+
+An edge check proves only that DNS, TLS, ingress and the guard work. Pair it
+with an internal readiness check on the container name to cover the app itself.
 
 ## Validation and smoke checks
 
@@ -144,4 +172,4 @@ details.
 For container failures and restart behavior, continue with
 [Troubleshooting](TROUBLESHOOTING.md).
 
-Reader monitoring should pair container checks with internal HTTP checks for Ladder, Marreta, Readeck and Wallabag. Keep Authentik and edge authentication checks separate, since an authentication redirect does not prove reader health. Add scoped monitors using the existing Docker host and notification bindings. Back up and verify the Kuma database before live edits, preserve history, and avoid reapplying the full baseline to add a few readers. The browser sidecar needs CDP discovery plus periodic real navigation validation.
+Reader monitoring should pair container checks with internal HTTP checks for Ladder, Marreta, Readeck and Wallabag. Keep Authentik and edge authentication checks separate, since an authentication redirect does not prove reader health. Add the targets to the tracked uptime target file and the container list, then reload Prometheus. The browser sidecar needs CDP discovery plus periodic real navigation validation.

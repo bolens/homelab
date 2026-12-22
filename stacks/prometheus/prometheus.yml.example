@@ -48,37 +48,11 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
-  # Watchtower (stacks/watchtower on telemetry): Bearer matches WATCHTOWER_HTTP_API_TOKEN; secret file in rules dir.
-  - job_name: watchtower
-    scrape_interval: 30s
-    scrape_timeout: 10s
-    static_configs:
-      - targets: ["watchtower:80"]
-    metrics_path: /v1/metrics
-    bearer_token_file: /etc/prometheus/rules/watchtower_bearer_token
-
   - job_name: loki
     scrape_interval: 30s
     static_configs:
       - targets: ["loki:3100"]
     metrics_path: /metrics
-
-  - job_name: tailscale-exporter
-    static_configs:
-      - targets: ["tailscale-exporter:9250"]
-    metrics_path: /metrics
-
-  # Headscale metrics (set metrics_listen_addr: 0.0.0.0:9090 in Headscale config)
-  - job_name: headscale
-    static_configs:
-      - targets: ["headscale:9090"]
-    metrics_path: /metrics
-
-  # Optional: enable API in Vector config (e.g. address = "0.0.0.0:9598") and expose 9598 on telemetry network
-  # - job_name: vector
-  #   static_configs:
-  #     - targets: ["vector:9598"]
-  #   metrics_path: /metrics
 
   # Optional: Grafana Alloy (stacks/grafana-alloy) — service hostname is `alloy` on the telemetry network.
   - job_name: alloy
@@ -219,7 +193,6 @@ scrape_configs:
           - https://ail.example.com
           - https://archivebox.example.com
           - https://asf.example.com
-          - https://asking.example.com
           - https://audiobookshelf.example.com
           - https://autoredact.example.com
           - https://baserow.example.com
@@ -237,7 +210,6 @@ scrape_configs:
           - https://code.example.com
           - https://commento.example.com
           - https://convertx.example.com
-          - https://ddns-updater.example.com
           - https://defectdojo.example.com
           - https://diagrams-net.example.com
           - https://discourse.example.com
@@ -247,6 +219,7 @@ scrape_configs:
           - https://enclosed.example.com
           - https://events.example.com
           - https://example.com
+          - https://files.example.com
           - https://firefly.example.com
           - https://flaresolverr.example.com
           - https://forum.example.com
@@ -259,7 +232,6 @@ scrape_configs:
           - https://grocy.example.com
           - https://guac.example.com
           - https://harbor.example.com
-          - https://headscale.example.com
           - https://hedgedoc.example.com
           - https://heyform.example.com
           - https://holehe.example.com
@@ -320,7 +292,6 @@ scrape_configs:
           - https://ntopng.example.com
           - https://nzbget.example.com
           - https://nzbhydra.example.com
-          - https://oasis.example.com
           - https://onionprobe.example.com
           - https://open-notebook.example.com
           - https://opengist.example.com
@@ -338,7 +309,6 @@ scrape_configs:
           - https://pixelfed.example.com
           - https://planka.example.com
           - https://plex.example.com
-          - https://pocketbase.example.com
           - https://presidio.example.com
           - https://prowlarr.example.com
           - https://pwpush.example.com
@@ -350,7 +320,6 @@ scrape_configs:
           - https://flood.example.com
           - https://rutorrent.example.com
           - https://scrutiny.example.com
-          - https://seafile.example.com
           - https://search.example.com
           - https://seerr.example.com
           - https://short.example.com
@@ -419,7 +388,6 @@ scrape_configs:
           - https://flaresolverr.example.com/health
           - https://grafana.example.com/api/health
           - https://grist.example.com/status
-          - https://headscale.example.com/health
           - https://influxdb.example.com/health
           - https://jellystat.example.com/auth/isConfigured
           - https://judge0.example.com/about
@@ -431,7 +399,6 @@ scrape_configs:
           - https://paperless-ai.example.com/health
           - https://pwpush.example.com/up
           - https://plex.example.com/identity
-          - https://pocketbase.example.com/api/health
           - https://presidio.example.com/analyzer/health
           - https://presidio.example.com/anonymizer/health
           - https://presidio.example.com/health

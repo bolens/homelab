@@ -144,15 +144,16 @@ class ReaderProjection(unittest.TestCase):
         alias = self.case.root / 'physical-alias'
         alias.mkdir()
         target = (self.case.root / 'recovery/restore/reader_config').stat()
-        original_lstat = os.lstat
-        def identity(path, *args, **kwargs):
-            result = original_lstat(path, *args, **kwargs)
-            if Path(path) == alias:
+        # Path.lstat reaches os.lstat only on newer Pythons, so patch the method the projection calls.
+        original_lstat = Path.lstat
+        def identity(path):
+            result = original_lstat(path)
+            if path == alias:
                 fields = {name: getattr(result, name) for name in dir(result) if name.startswith('st_')}
                 fields.update(st_dev=target.st_dev, st_ino=target.st_ino)
                 return SimpleNamespace(**fields)
             return result
-        with patch.object(os, 'lstat', identity), self.assertRaisesRegex(projection.Held, 'physical-writable-alias'):
+        with patch.object(Path, 'lstat', identity), self.assertRaisesRegex(projection.Held, 'physical-writable-alias'):
             self.bind(mounts=[dict(host=str(alias), child='/other-restore', write=True)])
         self.assertFalse(self.output.exists())
 

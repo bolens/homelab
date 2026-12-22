@@ -1,4 +1,4 @@
-# Portainer-friendly: scoped Docker API + optional host config dir for simple auth.
+# Arcane-friendly: scoped Docker API + optional host config dir for simple auth.
 # Config dir (users.yaml): default ~/.config/dozzle — override with DOZZLE_CONFIG_DIR in stack.env (see stack.env.example).
 # Simple auth: set DOZZLE_AUTH_PROVIDER=simple in stack.env and add a valid users.yaml (see README). Do not set simple without users.yaml.
 # Note: stack.env is NOT passed as env_file into the container — only shared.env is. See comment below for why.

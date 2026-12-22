@@ -22,7 +22,7 @@ WHERE NOT EXISTS (
 UPDATE monitor
 SET parent = (SELECT id FROM monitor g WHERE g.type = 'group' AND g.name = 'Core & Identity')
 WHERE type != 'group' AND name IN (
-  'Authentik', 'Headscale', 'Infisical', 'Keycloak', 'Gotify', 'SimpleLogin',
+  'Authentik', 'NetBird', 'Infisical', 'Keycloak', 'Gotify', 'SimpleLogin',
   'Uptime Kuma', 'Vaultwarden'
 );
 
@@ -49,7 +49,7 @@ WHERE type != 'group' AND name IN (
   'Firefly-III', 'FreshRSS', 'Gitea', 'Hedgedoc', 'Joplin Server', 'Linkding',
   'LinkStack', 'Linkwarden', 'Mealie', 'Nextcloud', 'Nodepad', 'Open-Notebook',
   'Outline', 'Paperless AI', 'Paperless GPT', 'Paperless-ngx',
-  'Pocketbase', 'Resilio', 'Seafile', 'Snipe-IT', 'Syncthing', 'The Lounge',
+  'Resilio', 'copyparty', 'Snipe-IT', 'Syncthing', 'The Lounge',
   'Vikunja', 'Woodpecker-CI'
 );
 
@@ -144,7 +144,7 @@ JOIN monitor ON (
   ))
   OR ("group".name = 'Productivity' AND monitor.name IN (
     'Actual Budget', 'BookStack', 'Cal.com', 'DocuSeal', 'FreshRSS', 'Gitea',
-    'Joplin Server', 'Linkding', 'Linkwarden', 'Mealie', 'Seafile', 'Vikunja'
+    'Joplin Server', 'Linkding', 'Linkwarden', 'Mealie', 'copyparty', 'Vikunja'
   ))
   OR ("group".name = 'Utilities' AND monitor.name IN (
     'ConvertX', 'IT-Tools', 'Password-Pusher', 'PrivateBin', 'Slink',
@@ -159,7 +159,7 @@ JOIN monitor ON (
     'Seerr', 'Sonarr', 'Tautulli'
   ))
   OR ("group".name = 'Edge & Identity' AND monitor.name IN (
-    'Authentik', 'Headscale', 'Infisical', 'Keycloak', 'Gotify', 'Uptime Kuma',
+    'Authentik', 'NetBird', 'Infisical', 'Keycloak', 'Gotify', 'Uptime Kuma',
     'Vaultwarden'
   ))
   OR ("group".name = 'Observability' AND monitor.name IN (

@@ -1,0 +1,7 @@
+# Live Pangolin and Traefik state created from the examples.
+config/*
+!config/config.example.yml
+!config/traefik/
+config/traefik/*
+!config/traefik/traefik_config.example.yml
+!config/traefik/dynamic_config.example.yml

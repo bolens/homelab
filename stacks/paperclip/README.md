@@ -344,6 +344,13 @@ and private `stack.env`, `.env`, and Caddy snippet. Keep backups outside Git.
 Restore to an isolated volume, compare file hashes, and verify PostgreSQL
 readability with the matching version before applying an update.
 
+Paperclip also writes its own compressed database dumps to
+`/paperclip/instances/default/data/backups`. This stack runs them every six
+hours through `PAPERCLIP_DB_BACKUP_INTERVAL_MINUTES`. Their retention is an
+Instance Setting (backup retention), kept at the smallest presets: 3 days of
+daily, 1 week of weekly, and 1 month of monthly dumps. Restic already keeps the
+long-term history of the `paperclip_paperclip_data` volume.
+
 Review upstream migrations before changing the image pin. Before upgrading from
 a release older than 2026.1202.0, check for duplicate Better Auth accounts
 before stopping the stack for the backup:

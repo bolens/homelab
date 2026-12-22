@@ -247,7 +247,7 @@
   },
   {
    "path": "import_api_control_sources.json",
-   "sha256": "3fec88c44731a32493f072bac4962c0d4ab7bf9a5118ecfd9992e4fea71411d1"
+   "sha256": "ad4cd65d040e474cee32956c0909ab516dc5800234732b6d3d7a77d46c049f0c"
   },
   {
    "path": "import_api_fixtures/api_predecessor.py",
@@ -899,7 +899,7 @@
   },
   {
    "path": "reader_recovery/CONTRACT-appdata-restic.md",
-   "sha256": "4a509393a8528c24a49eda63982afcd76018750259dba99a7d0439db6191108a"
+   "sha256": "b3d0cde622e28fb67d48e61987492efec43c2ed3a0a69fb9d573eb402d449836"
   },
   {
    "path": "reader_recovery/CONTRACT-archive-parent.md",
@@ -1687,7 +1687,7 @@
   },
   {
    "path": "reader_recovery/source-manifest.json",
-   "sha256": "18d428583e66c548b76e438d8716e1ea7f2f751cbd7ce68a28704f2c350ed0d1"
+   "sha256": "076add25dac8d51ee63b31b822420f52cc7492669a3b3b92076810810a66a40c"
   },
   {
    "path": "reader_recovery/test_appdata_configuration.py",
@@ -2027,7 +2027,7 @@
   },
   {
    "path": "reader_recovery/test_reader_restore_projection.py",
-   "sha256": "4b61c78229d33586a5b6e63414ce9e4ac13eaf258a56884544c97f13699276d7"
+   "sha256": "192016289a3135f05e0c6c5da34c55e40ed923f2f74c018ceca443d03959671b"
   },
   {
    "path": "reader_recovery/test_readonly_namespace_owner.py",
@@ -2135,7 +2135,7 @@
   },
   {
    "path": "run_authenticated_standalone_controls.py",
-   "sha256": "87af403d078edafe4802d3ea4f582914c3c7f4ff429dc3e99fbef9c67ce03315"
+   "sha256": "6c9b043ca5a49472c5e2f08e5cb82159015d714054553692376e5bd9facb3054"
   },
   {
    "path": "run_import_api_controls.py",
@@ -2163,7 +2163,7 @@
   },
   {
    "path": "standalone_control_sources.json",
-   "sha256": "f088e213ad3819780b675455c27bd7b075950b79a59a084abfbec3f650735224"
+   "sha256": "b7822ed3a17339e742cf5764d0b2d035401ede5e3a9ea4cdee794ca5f8603f4e"
   },
   {
    "path": "standalone_launch_auth/private_crypto.py",
@@ -2315,7 +2315,7 @@
   },
   {
    "path": "test_authenticated_standalone_copy.py",
-   "sha256": "c32a9571f578e14946e5c8b7a62227cdc287a8f62e4c0de1650df674c1b70fe3"
+   "sha256": "5d4082586ca79b3844ae26aa91adc8672de1f19f1d4eb2277a93f643a705c00d"
   },
   {
    "path": "test_cache_admission.py",

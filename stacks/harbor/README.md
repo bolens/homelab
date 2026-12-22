@@ -69,9 +69,9 @@ This example targets the whole [Harbor v2.15.4 release](https://github.com/gohar
 
 7. **First login**: Default admin user is `admin`; use the password you set in `harbor_admin_password`. Change it after first login.
 
-### Deploying via Portainer
+### Deploying via Arcane
 
-1. **Download the official installer** on your Docker host (or a machine with Docker access where Portainer can deploy):
+1. **Download the official installer** on your Docker host (or a machine with Docker access where Arcane can deploy):
    - Follow the official Harbor installation docs to download the installer bundle (online or offline) on your Docker host.
 
 2. **Generate configuration**
@@ -205,6 +205,28 @@ Use the shared template so one unit file works for Harbor and every other stack.
 `avahi-publish -a -R harbor $(hostname -I | awk '{print $1}')`. Or set the machine's hostname to `harbor` (not recommended if you want to keep your current hostname).
 
 **If `avahi-alias@harbor` fails** with `Failed to resolve host name 'harbor.local': Timeout reached`, use the **static Avahi hosts file** instead (see [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md) → mDNS aliases): add `LAN_IP  harbor.local` to `/etc/avahi/hosts`, restart avahi-daemon, disable the alias unit. **Note:** many systems do not resolve `/etc/avahi/hosts` on the *same* machine that runs Avahi; other LAN devices should resolve `harbor.local`. On the Caddy host itself, add `LAN_IP  harbor.local` to **`/etc/hosts`** if you need to resolve it there.
+
+### Managed aliases and native Docker pulls
+
+On hosts using `scripts/sync-local-hosts.py`, retain `+harbor` in
+`scripts/local-hosts.overrides` when Harbor's installer runs from a private
+working directory outside the example stack. Reconciliation discovers active
+Compose directories, so the alias needs an explicit include when its Caddy
+snippet lives in the repository instead.
+
+Verify `getent ahostsv4 harbor.local` on every Docker host. A verified-TLS request
+to `https://harbor.local/v2/` should return 401 before login for a private registry.
+A publisher that explicitly connects through loopback does not prove Docker's
+normal hostname resolution. Registry authentication challenges can also refer
+to `harbor.local` when a client initially uses another configured local alias.
+Keep all required aliases bound to the same intended endpoint and install the
+existing pinned CA under each registry hostname used by Docker.
+
+On Unraid, preserve resolver bindings and Docker CA installation through the
+existing boot-owned registry configuration. Invoke scripts on the flash boot
+volume with `/bin/sh` because that volume can be mounted `noexec`. Keep login
+values in the existing credential source and use private temporary Docker
+configuration for scoped pulls; never put credentials in boot hooks or examples.
 
 ### Troubleshooting: https://harbor.local doesn't work
 

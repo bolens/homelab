@@ -7,4 +7,11 @@ Browser-based scanning through SANE. The user interface and scan output are priv
 3. Create a Cloudflare Access application for the scanner hostname and attach the existing owner policy. Require JWT validation in the tunnel origin settings for that application audience. Replace the documentation address in the Caddy snippet with each connector’s exact address on the edge network. Update these entries if a connector is recreated with a new address. Caddy accepts requests from those peers with an Access assertion and strips the assertion before proxying. Verify that anonymous HTTPS requests reach the Access login and that direct origin requests from the Docker host return 403, including requests carrying an invalid assertion.
 4. Verify device enumeration and a test scan. Download the PDF and upload it to Paperless using the intended account. Configure an explicit, owner-specific consume destination before enabling any direct export. Back up scan output only while it represents the primary copy.
 
+An Authentik forward-auth guard can replace Cloudflare Access. Put the guard
+first inside `route` on both the tunnel and private sites, remove the
+`Cf-Access-Jwt-Assertion` and connector-address matchers, and remove the
+tunnel's JWT validation for this hostname before bypassing Access. Otherwise
+every request receives 403. See
+[Retiring Cloudflare Access behind the guard](../../documents/NETBIRD-SPLIT-DNS-ROLLOUT.md#retiring-cloudflare-access-behind-the-guard).
+
 [scanservjs Docker documentation](https://sbs20.github.io/scanservjs/docs/02-docker.html) · [Paperless scanner imports](../paperless-ngx/README.md#import-ownership)

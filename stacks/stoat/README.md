@@ -58,7 +58,7 @@ only after reviewing the selected release and verifying application state.
    docker compose up -d
    ```
 
-   Or add the stack in Portainer, ensure `ingress-public` exists, and deploy.
+   Or deploy it as an Arcane project, ensure `ingress-public` exists, and deploy.
 
 5. **Access**
 

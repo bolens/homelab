@@ -1,7 +1,7 @@
 name: sublist3r
 
 # Sublist3r reaches Caddy's optional HTTP forward proxy over security-research.
-# Results: default ~/.config/sublist3r/results. Override with SUBLIST3R_RESULTS_PATH (e.g. in Portainer).
+# Results: default ~/.config/sublist3r/results. Override with SUBLIST3R_RESULTS_PATH (e.g. in Arcane).
 
 services:
   sublist3r:

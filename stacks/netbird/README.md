@@ -9,11 +9,16 @@ Self-hosted [NetBird](https://netbird.io/) control plane: WireGuard-based mesh V
 
 ## Release and ingress requirements
 
-The maintained images are NetBird server **0.83.1** and dashboard **v2.97.0**,
-the latest stable releases checked on 2026-11-17. Both use immutable registry
-digests in Compose. Review release notes, back up and restore-test application
-state, then update explicit versions and digests together. Do not deploy a
-floating `latest` tag or let an unattended updater migrate the datastore.
+The maintained images are NetBird server **0.85.1** and dashboard **v2.102.1**,
+with immutable registry digests in Compose. Review release notes, back up and
+restore-test application state, then update explicit versions and digests
+together. Do not deploy a floating `latest` tag or let an unattended updater
+migrate the datastore.
+
+Upgrading from 0.83.x crosses the [0.84.0 management migration](https://github.com/netbirdio/netbird/releases/tag/v0.84.0).
+The server automatically adds a hardware UUID column to peer metadata. To roll
+back, restore the verified pre-upgrade datastore with its matching images and
+configuration.
 
 NetBird 0.83 migrates peer connection state on first server startup. Restore the
 pre-upgrade datastore if you need to return to 0.82. See the
@@ -38,6 +43,68 @@ administrative UI. STUN's hostname must resolve to the actual origin, not
 Cloudflare proxy addresses. Keep DNS updated when the WAN address changes.
 TLS-ALPN certificate validation uses TCP 443, so public port 80 is unnecessary.
 
+## Adopt reviewed custom images
+
+Keep the server, flow receiver and flow enricher on the same qualified backend
+release. Private enterprise recipe artifacts belong in Harbor; an ordinary
+reviewed dashboard recipe can use GHCR. Apply immutable references through the
+actual deployment owner and its recovery mirror. Keep these portable examples
+on their documented vendor defaults.
+
+Before a backend change, verify the existing encrypted recovery point with a
+compatible database restore, then rehearse the migration on copied state with
+isolated networking. Preserve configured peer IDs/IPs, users, groups, policies,
+DNS records, credentials and OIDC keys. Record the composite relay-health
+baseline separately: its advertised public relay and certificate probes cannot
+pass in a fixture without access to those endpoints. Verify native clients and
+the real proxy path after cutover.
+
+In upstream 0.85.1 combined mode, `/relay` runs on the management listener while
+the standalone relay-listener list stays empty. The native health endpoint can
+therefore return 503 with `listeners: null` even when `certificate_valid: true`
+confirms a successful TLS WebSocket probe. See the
+[combined handler](https://github.com/netbirdio/netbird/blob/v0.85.1/combined/cmd/root.go)
+and [native health check](https://github.com/netbirdio/netbird/blob/v0.85.1/relay/healthcheck/healthcheck.go).
+A reviewed fix must report the multiplexed `ws` route while retaining the native
+connection and certificate checks. Require trusted TLS and recovery to return
+200, and independently test broken WebSocket routing, untrusted certificates and
+an unreachable relay for 503 after the response cache expires. Publish the
+server repair as a new immutable revision; unchanged qualified flow components
+can retain their existing digests. Verify native peers and protected records
+after the server-only recreation.
+
+Retain independent trusted LAN and recovery-VPN control before a backup that
+pauses native clients or a backend restart. Use that independent route for the
+entire maintenance operation, and avoid concurrent maintenance over the VPN
+being paused. Preserve the existing watchdog's pause/resume ownership and the
+original running set; keep normal backup retention unchanged.
+
+## Refresh official image pins
+
+This public example selects upstream images. The pin helper does not apply or
+test source patches. If you maintain a derived image, rebuild it separately
+and verify the patched behavior before selecting it for deployment.
+
+From this directory, preview the changes, review the
+[server](https://github.com/netbirdio/netbird/releases) and
+[dashboard](https://github.com/netbirdio/dashboard/releases) release notes,
+then apply and test the update.
+
+```bash
+python3 update_images.py
+python3 update_images.py --write
+python3 -m unittest discover -s .
+git diff -- docker-compose.yml README.md
+```
+
+The helper matches each Docker Hub `latest` digest to a unique stable version
+among recent tags. It edits only the two Compose image references and the
+version summary above. It does not pull images, read runtime files or deploy.
+To select reviewed versions, pass both `--server 0.85.1 --dashboard v2.102.1`
+with your chosen tags on both runs. An omitted tag defaults to automatic
+selection. If a release changes configuration or routing, adapt the public
+examples and tests before deploying. Follow [Backup](#backup) for live checks.
+
 ## Quick start
 
 1. Run `./prepare-stack.sh` (creates `stack.env`, `dashboard.env`, `config.yaml`, `caddy_snippet.conf` when missing).
@@ -51,7 +118,7 @@ TLS-ALPN certificate validation uses TCP 443, so public port 80 is unnecessary.
    files and starts no containers. It creates new configuration with owner-only
    permissions. Missing config bind sources fail instead of creating directories.
 
-**Portainer:** Set `NETBIRD_CONFIG_PATH` in the stack environment to the **absolute** path of `config.yaml` on the host (compose defaults to `./config.yaml` relative to the stack dir).
+**Arcane:** Set `NETBIRD_CONFIG_PATH` in the stack environment to the **absolute** path of `config.yaml` on the host (compose defaults to `./config.yaml` relative to the stack dir).
 
 ## Secrets
 

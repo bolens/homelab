@@ -14,10 +14,10 @@ Self-hosted RSS feed aggregator: subscribe to feeds, categories, star articles, 
    - Copy `stack.env.example` to `stack.env`.
    - Set `PUID` / `PGID` if you want volume files owned by a specific user (e.g. `id your_user`); default `1000:1000` is fine for most setups.
    - Set `TZ` to your timezone if different from America/Denver.
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **First run:** Open FreshRSS via Caddy (e.g. freshrss.home, freshrss.yourdomain.com), complete the web setup wizard (language, default user, SQLite is pre-configured).
 
-The stack uses a **named volume** (`freshrss_config`) so it works when deployed from Portainer's web editor.
+The stack uses a **named volume** (`freshrss_config`) so it works when deployed from Arcane's Compose editor.
 
 ## Configuration
 
@@ -52,7 +52,7 @@ Ensure the RSS stack is on `ingress-public` so Caddy can reach `freshrss:80`.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and optionally set `PUID`, `PGID`, `TZ` in **Environment**.
+Create an Arcane project → paste the compose and optionally set `PUID`, `PGID`, `TZ` in the project environment.
 
 ## Full article extraction
 

@@ -9,7 +9,7 @@
 3. Adjust `caddy_snippet.conf` hostnames to match your domain, then reload Caddy so it imports this snippet.
 4. Deploy: `docker compose up -d`.
 
-**Portainer:** Stacks → Add stack → paste `docker-compose.yml`, set the same variables in the stack environment or an env file.
+**Arcane:** Create an Arcane project → paste `docker-compose.yml`, set the same variables in the stack environment or an env file.
 
 ## Access
 

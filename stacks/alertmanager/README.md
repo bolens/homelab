@@ -10,7 +10,7 @@ Prometheus Alertmanager for routing alerts (email, webhooks, chat, etc.) based o
 ## Quick start
 
 1. Ensure **Prometheus** is already running and scraping your targets.
-2. Copy `stack.env.example` → `stack.env` and adjust if needed (optional: set `ALERTMANAGER_CONFIG_PATH` for Portainer).
+2. Copy `stack.env.example` → `stack.env` and adjust if needed (optional: set `ALERTMANAGER_CONFIG_PATH` for Arcane).
 3. Create private `secrets/gotify-webhook-token` matching the Gotify stack GOTIFY_BRIDGE_TOKEN, readable by Alertmanager. Copy `alertmanager.yml.example` to `~/.config/alertmanager/alertmanager.yml` (create the directory if needed). Edit that file to add receivers (email, webhooks, chat).
 4. Start the stack:
 
@@ -30,7 +30,7 @@ Prometheus Alertmanager for routing alerts (email, webhooks, chat, etc.) based o
 | **Network** | Internal `telemetry` for Prometheus/Gotify adapter; `ingress-admin` for Caddy; `mail-clients` for SMTP |
 | **Env**     | See `stack.env.example` and `documents/ENV-VARS.md` for TZ/locale.     |
 
-**Portainer:** Set `ALERTMANAGER_CONFIG_PATH` in the stack's Environment to the **absolute path** of your `alertmanager.yml` on the host (e.g. `/home/youruser/.config/alertmanager/alertmanager.yml`), since `HOME` may be unset.
+**Arcane:** Set `ALERTMANAGER_CONFIG_PATH` in the project environment to the **absolute path** of your `alertmanager.yml` on the host (e.g. `/home/youruser/.config/alertmanager/alertmanager.yml`), since `HOME` may be unset.
 
 ### Integrating with Prometheus
 
@@ -40,6 +40,28 @@ Prometheus Alertmanager for routing alerts (email, webhooks, chat, etc.) based o
 ### Receivers
 
 The example routes all five notification categories through the authenticated internal **Gotify adapter** at `http://gotify-alertmanager:8080/alertmanager/<channel>`. Deploy [Gotify](../gotify/README.md) on `telemetry`, configure its five application tokens, and set the private `secrets/gotify-webhook-token` file to the same bearer secret as GOTIFY_BRIDGE_TOKEN. The adapter preserves firing/resolved status, labels, annotations, and severity priority. Its port is not published. Keep receiver names, grouping, inhibition, SMTP fallbacks, and route timings during migration.
+
+### Uptime routing
+
+Alerts labelled `category="uptime"` come from the
+[Prometheus uptime checks](../prometheus/uptime/README.md) that replaced Uptime
+Kuma. Each failure goes to two receivers:
+
+- **Gotify:** probe failures go to the Blackbox critical channel. Container
+  and heartbeat failures go to the infrastructure channel. Recoveries are
+  sent. Reminders repeat every 30 minutes, or daily for once-a-day heartbeats.
+- **Email:** `uptime-email-receiver` sends each failure once. It sends no
+  recovery mail. `repeat_interval` is just under the notification log's
+  default 120-hour retention, so a long outage sends one reminder about every
+  five days. Keep the real recipient only in your private copy.
+
+The `grove-daily-backup` time interval mutes alerts labelled
+`host="grove-host"` from 04:00 to 04:15 America/Denver, while that host's
+backup stops its writers. Alertmanager does not inherit mute intervals, so
+every leaf route names it. An alert still firing when the window ends notifies
+normally. A Node Exporter `InstanceDown` alert inhibits uptime alerts for the
+same `host`. Test routes offline with `amtool config routes test --tree
+category=uptime host=grove-host kind=probe`.
 
 Other options (edit your copy at `~/.config/alertmanager/alertmanager.yml`):
 

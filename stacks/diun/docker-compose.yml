@@ -1,5 +1,5 @@
 # Diun – Docker image update notifier. No web UI; notifications via Telegram, Discord, etc.
-# Portainer-friendly: named volume; env from stack.env (see stack.env.example).
+# Arcane-friendly: named volume; env from stack.env (see stack.env.example).
 services:
   diun-docker-socket-proxy:
     labels:

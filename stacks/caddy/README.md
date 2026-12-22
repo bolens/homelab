@@ -14,7 +14,7 @@ Reverse proxy with automatic HTTPS. Proxies to services on the host via `host.do
 
 1. Copy `Caddyfile.example` → `Caddyfile` (gitignored). Edit domain(s) and `email` for Let's Encrypt.
 2. For Cloudflare DNS-01 challenge (e.g. with Tunnel or wildcards): copy `stack.env.example` → `stack.env` and set `CLOUDFLARE_API_TOKEN` (see [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens); needs Zone:Read + DNS:Edit).
-3. Deploy (see below for Portainer vs host).
+3. Deploy (see below for Arcane vs host).
 
 Plain-HTTP `reverse_proxy` targets in **`Caddyfile.example`** include `transport http { versions 1.1 }` so cleartext backends work with **Caddy 2.11+** and **Cloudflare Tunnel → `http://caddy:80`**. After you add new one-line proxies, run **`scripts/patch-caddy-h1-transport.py`** from the repo root (it updates this example, per-stack `caddy_snippet*`, and **`stacks/stoat/caddy/Caddyfile`**).
 
@@ -95,7 +95,7 @@ dependency is Caddy. This limits lateral reach into the broad `ingress-admin` ne
 without changing public routes. Services that genuinely exchange monitoring or
 tunnel traffic may retain `ingress-admin`.
 
-- **Local DNS:** Add A records (e.g. `portainer.home`, `kuma.home`) to your resolver so hostnames point at this host. Use `https://portainer.home` etc.
+- **Local DNS:** Add A records (e.g. `arcane.home`, `kuma.home`) to your resolver so hostnames point at this host. Use `https://arcane.home` etc.
 - **Public (your domain):** Use Cloudflare Tunnel (see `stacks/cloudflare-tunnel`) or port forwarding + Let's Encrypt. Set hostnames and email in `Caddyfile`.
 - **URL shortener (YOURLS):** The shortener is reverse-proxied at the same hostnames (e.g. urls.yourdomain.com, short.yourdomain.com). Set `YOURLS_SITE` in the stack to match. Login is handled by YOURLS itself (see `stacks/yourls`).
 - **Optional HTTP forward proxy:** For CLI tools (e.g. Blackbird) that need to route traffic through Caddy, see the commented block in `Caddyfile.example`. Requires Caddy built with `github.com/caddyserver/forwardproxy`; the maintained image includes it, but the listener remains opt-in. When enabled, add `3128:3128` to the Caddy stack's `ports`.
@@ -131,14 +131,29 @@ The maintained Dockerfile compiles Caddy 2.11.9 with Go 1.26.10 and includes Clo
 
 Before updating, preserve private configuration, imported snippets, the existing DNS token, and `caddy_data`, including certificates and private keys. Verify an isolated restore and validate the complete configuration with the candidate image. After recreation, verify HTTP/TLS routes, required modules, and certificate preservation. Restore the prior compatible image and verified data if acceptance fails. Keep public ingress and authentication policies unchanged.
 
+For deployments that require a stable proxy identity, set `ipv4_address` on
+every attached network in the existing private runtime override. Check
+`edge-services`, `ingress-admin`, `ingress-public`, `ingress-sensitive`, and
+`security-research` individually; the admin address covers only that interface.
+Verify that each address is available before pinning it, and preserve aliases,
+routes and access controls. Compare the resolved Compose model and actual
+container addresses after recreation. A recycled dynamic address may already
+belong to another service's host egress policy.
+
+Pin a reviewed image by immutable manifest digest through `CADDY_IMAGE` or the
+owning private override. Ordinary reviewed Caddy recipes can be delivered through
+GHCR. Publication does not deploy the proxy. Verify required modules, complete
+imports (including generated routes in `/data`) and representative upstream
+requests when adopting the image.
+
 When Infisical supplies `CLOUDFLARE_API_TOKEN`, stage its existing value in a private local cache before deployment. Verify exact read-back and the complete Compose model before removing old env assignments. Caddy startup must read the cache locally so the proxy can start before Infisical and provide its ingress when the service is ready. Keep recovery credentials independent of this proxy and the secrets service.
 
 ## Deploy (keeping Caddyfile out of the repo)
 
 - **From the host (recommended if you use this repo):** Clone the repo on the server, then in `stacks/caddy` create `Caddyfile` from the example and run `docker compose up -d`. Your real `Caddyfile` stays only on the host.
-- **Portainer:** Don't use "Git repository" for this stack, the repo has no `Caddyfile` (it's gitignored). Instead:
+- **Arcane:** Don't deploy this stack from Git, the repo has no `Caddyfile` (it's gitignored). Instead:
   1. Put your real `Caddyfile` on the host somewhere only the server can see (e.g. `/opt/caddy/Caddyfile`).
-  2. Add stack → **Web editor** (or paste the compose from the repo).
+  2. Create an Arcane project and paste the compose from the repo.
   3. Change the Caddyfile volume to that path, e.g.
      `./Caddyfile:/etc/caddy/Caddyfile:ro` → `/opt/caddy/Caddyfile:/etc/caddy/Caddyfile:ro`
   4. Deploy. The public repo never sees your domains or email.

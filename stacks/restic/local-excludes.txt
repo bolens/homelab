@@ -1,7 +1,27 @@
-# Do not copy the old backup repository into the new backup repository.
-/data/appdata/minio_minio_data/_data/restic
 # Restic's local cache can be rebuilt from repository metadata.
 /data/appdata/restic_restic_cache
 # Operator-approved exclusion: old Kasm Docker layers. Preserve its named
 # volumes, installation/configuration, and the separate profile volume.
 /data/appdata/kasm_kasm_data/_data/docker/overlay2
+# Back up only data that cannot be recreated. Media lives on the RAID-backed
+# library and is never in scope; re-downloadable caches, models and artwork are
+# rebuilt by their applications.
+# Retired MinIO; its buckets were migrated to RustFS, which stays in scope.
+/data/appdata/minio_minio_data
+# Mylar's cache holds re-fetchable covers and held comic payloads (media).
+/data/appdata/mylar3_mylar3_config/_data/mylar/cache
+# Plex rebuilds these; Databases, Preferences, Plug-in Support and Metadata stay.
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Cache
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Media
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Codecs
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Crash Reports
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Logs
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Diagnostics
+/data/appdata/plex_plex_config/_data/Library/Application Support/Plex Media Server/Updates
+# Artwork and metadata the servers download again on refresh.
+/data/appdata/lidarr_lidarr_config/_data/MediaCover
+/data/appdata/emby_emby_config/_data/metadata
+# Downloaded models and scanner databases.
+/data/appdata/immich_model-cache
+/data/appdata/infinity_model_cache
+/data/appdata/arcane-trivy-cache

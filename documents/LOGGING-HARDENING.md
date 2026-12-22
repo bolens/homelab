@@ -21,7 +21,7 @@ docker compose --env-file stacks/STACK/stack.env \
 docker inspect CONTAINER --format '{{.HostConfig.LogConfig.Type}} {{json .HostConfig.LogConfig.Config}}'
 ```
 
-Do not recreate every stack at once. Portainer-managed stacks and stacks with
+Do not recreate every stack at once. Arcane-managed projects and stacks with
 external environment/config paths must be redeployed through their normal
 deployment path.
 
@@ -55,4 +55,4 @@ Do not move the schema boundary backward after it has been deployed.
 
 ## Host collection
 
-[Grafana Alloy](../stacks/grafana-alloy/README.md#host-files-and-journal-migration) now owns the baseline host-file and journald pipelines as well as Docker logs. Promtail is deprecated. Migrate final stopped cursors with verified backup and restore copies, preserve Docker positions and image identity, and require end-to-end file, journal and Docker delivery before stopping the legacy collector permanently. Do not collect the same inputs with both agents.
+[Grafana Alloy](../stacks/grafana-alloy/README.md#host-files-and-journal-migration) now owns the baseline host-file and journald pipelines as well as Docker logs. Promtail is [retired](RETIRED-STACKS.md); for an existing installation, migrate final stopped cursors with verified backup and restore copies, preserve Docker positions and image identity, and require end-to-end file, journal and Docker delivery before stopping the legacy collector permanently. Do not collect the same inputs with both agents.

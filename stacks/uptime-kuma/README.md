@@ -1,5 +1,13 @@
 # Uptime Kuma
 
+Uptime Kuma is deprecated here: its monitors live in a UI-edited SQLite
+database rather than in Git, and it runs a second alerting system beside
+Alertmanager.
+
+> Use the [Prometheus uptime checks](../prometheus/uptime/README.md) for new
+> deployments. Its README describes the migration, including a read-only
+> export that generates targets from an existing Kuma database.
+
 Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and more; supports many notification channels (Telegram, email, Discord, etc.).
 
 **Website:** https://uptime.kuma.pet
@@ -10,7 +18,7 @@ Self-hosted uptime monitoring and status page. Monitors HTTP(s), TCP, ping, and 
 
 ## Quick start
 
-1. Start: `docker compose up -d` from this directory (or deploy as stack in Portainer).
+1. Start: `docker compose up -d` from this directory (or deploy it as an Arcane project).
 2. Open via Caddy (e.g. https://kuma.home or https://status.yourdomain.com) and create the admin account. No host port is exposed; Caddy reaches `uptime-kuma:3001` through `ingress-admin`.
 
 ## Upgrading from v1
@@ -124,7 +132,7 @@ notification integrations globally.
 ### Functional checks
 
 Landing-page checks use application health endpoints where available, including
-Authentik, Gitea, Harbor, Jellyfin, MinIO, Navidrome, Nextcloud, and Seafile.
+Authentik, Gitea, Harbor, Jellyfin, MinIO, Navidrome, and Nextcloud.
 SMTP submission is checked directly on `smtp-relay:587`. AdGuard Home, Pi-hole,
 and Unbound are represented by Docker monitors whose container health checks
 perform local DNS resolution.

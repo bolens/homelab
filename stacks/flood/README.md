@@ -1,9 +1,12 @@
 # Flood
 
-Flood provides a web interface for the bundled rTorrent service. Both services
-share the `torrents_manual` download volume and rTorrent socket volume.
-rTorrent is built from Alpine's maintained package rather than the abandoned
-`jesec/rtorrent` image.
+Flood is a web interface for the rTorrent daemon stack. It connects to that
+daemon's SCGI socket and shares the `torrents_manual` download volume. Deploy
+rTorrent first, on the same Docker host. ruTorrent can run alongside Flood
+against the same torrents when you need its plugins.
+
+The daemon is [`stacks/rtorrent`](../rtorrent/README.md); the other UI is
+[ruTorrent](../rutorrent/README.md).
 
 ## Prepare and deploy
 
@@ -18,26 +21,13 @@ required `ingress-admin` and `torrents` networks and the external
 
 Flood listens on container port `3000` and is intended to be reached through
 Caddy on the dedicated `ingress-admin` network. Application state is stored in
-`flood_data`; rTorrent state is stored in `rtorrent_data`.
+`flood_data`. It runs as UID 1001 because only rTorrent's UID can write to the
+socket. `RTORRENT_DATA_VOLUME` must name the same volume as in the rTorrent stack.
 
 ## Session lock recovery
 
-rTorrent runs as PID 1 and records `hostname:+PID` in `session/rtorrent.lock`.
-After an unclean exit, that lock names a live PID 1 on the same hostname, so
-every restart used to fail with `Could not lock session directory`. The service
-now uses the fixed hostname `rtorrent`, and its entrypoint removes a lock only
-when the lock names that hostname. A lock written by any other host, including a
-container created before this change, still blocks startup.
-
-Otherwise, `Could not lock session directory` can indicate an active rTorrent instance or a
-lock left by an old container. Identify every container mounting `rtorrent_data`
-and confirm that the recorded lock owner and any other rTorrent process are gone.
-Stop rTorrent and Flood before backing up their state and affected downloads.
-Verify an isolated restore before removing only the proven stale
-`session/rtorrent.lock`. Restart the existing containers and check rTorrent's
-running state, restart count, session records, and Flood connectivity. Preserve
-all torrent session files and downloads. Never remove a lock held by a running
-instance.
+Session locks belong to rTorrent. See
+[rTorrent session lock recovery](../rtorrent/README.md#session-lock-recovery).
 
 ## Persistent accounts
 
@@ -53,15 +43,13 @@ before and after recreation.
 
 ## Librarr downloads
 
-Verify the intended remote mount before creating dedicated empty directories
-`downloads/librarr/{ebooks,audiobooks,manga}`. Give the applications shared group
-write access. Set `FLOOD_LIBRARR_DOWNLOADS_PATH` to that existing download root and
-`LIBRARR_MEDIA_GID` to its group. Select `docker-compose.librarr.yml` alongside all
-existing overrides. It adds a narrow bind to Flood and rTorrent at
-`/data/downloads/librarr` and extends Flood's allowed paths. Existing `/downloads`
-and torrent state remain in their original volumes. Do not rerun the recursive
-initialization service. Deploy only `rtorrent` and `flood` with `--no-deps` after
-verified backups. Keep the original compatible images.
+Prepare the shared directories as described in
+[rTorrent's Librarr downloads](../rtorrent/README.md#librarr-downloads) and apply
+its override first. Then set `FLOOD_LIBRARR_DOWNLOADS_PATH` to the same download
+root and `LIBRARR_MEDIA_GID` to its group, and select this stack's
+`docker-compose.librarr.yml` alongside all existing overrides. It binds the root at
+`/data/downloads/librarr` and extends Flood's allowed paths. Deploy only `flood`
+after verified backups.
 
 Librarr's optional [Flood adapter](../librarr/README.md#flood--rtorrent) uses the
 existing rTorrent Unix socket. No socket TCP port or public adapter route is added.

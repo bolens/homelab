@@ -1,5 +1,5 @@
 # Mealie – self-hosted recipe manager and meal planner. See https://mealie.io
-# Portainer-friendly: named volumes, external ingress-public network for Caddy.
+# Arcane-friendly: named volumes, external ingress-public network for Caddy.
 # Image: https://github.com/mealie-recipes/mealie/pkgs/container/mealie
 
 name: mealie

@@ -1,19 +1,15 @@
 name: rutorrent
-default_port: 80
+default_port: 8080
 databases: []
 health:
   endpoint: /
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources:
 - ingress-admin
-- torrents
 type: web_app
 category: downloads
 exposure:
@@ -36,15 +32,19 @@ backup:
   priority: medium
   schedule_hint: weekly
 volumes:
-- name: rutorrent_config
+- name: ${RTORRENT_DATA_VOLUME:-flood_rtorrent_data}
   role: app_data
   critical: true
-- name: torrents_manual
+  external: true
+- name: rutorrent_share
+  role: app_data
+  critical: true
+- name: ${RTORRENT_DOWNLOADS_VOLUME:-torrents_manual}
   role: app_data
   critical: true
   external: true
 auth:
-  mode: app_local
+  mode: proxy
   sso_provider: null
   access_policy: access_full_site
 resources:
@@ -58,8 +58,8 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ruTorrent frontend option; use rtorrent for a standalone daemon or flood
-    for the Flood UI.
+  notes: UI-only ruTorrent image for the rtorrent stack's SCGI socket; deploy rtorrent
+    first on the same host. No login of its own; keep it behind forward authentication.
 runtime_security:
   privileged_services: []
   host_network_services: []

@@ -16,9 +16,17 @@ a successful backup that omitted one is incomplete.
 
 Media libraries, completed downloads and held original payloads are outside the
 backup scope. Do not copy them into per-operation backup trees, restore drills,
-archives or Restic snapshots. Metadata artwork and application caches are app
-data; the actual books, comics, audio and video are media. Keep a baseline of
-media IDs, paths, associations, sizes and hashes, and verify those files in place.
+archives or Restic snapshots. Back up only data that cannot be recreated:
+databases, configuration, user uploads and operational state. Re-downloadable
+caches, models, thumbnails and fetched artwork are excluded; artwork a user
+uploaded stays in scope. The actual books, comics, audio and video are media and
+rely on the RAID-backed library, not Restic. For routine image-only
+maintenance, leave mounted libraries and downloads untouched: do not enumerate,
+scan, hash or read sample files, and do not attach these mounts to restore drills.
+Validate catalog associations and reading state through app-data databases and
+metadata APIs. Preserve the production mount definitions and access modes.
+
+Separately authorized media work may require in-place inventories and hashes.
 Use reviewed operations that preserve originals and refuse overwrite. Do not
 remove unresolved originals while cleaning completed work.
 
@@ -32,7 +40,8 @@ externally stopped service before any lifecycle action.
 ## Before a mutation
 
 1. Record images, configuration, database/schema versions, record counts,
-   settings and the in-place media baseline. Reuse valid verification receipts
+   settings and application-data baseline. Media baselines apply only to separately
+   scoped media work. Reuse valid verification receipts
    for the same frozen operation; do not repeat a full backup for every lookup
    or unchanged continuation.
    For a scoped file backup whose paths differ from the routine job, inspect
@@ -44,7 +53,9 @@ externally stopped service before any lifecycle action.
    recursively cloning all app data or media into a parallel backup tree is not.
 3. Run a normal Restic backup in the existing repository with explicit,
    app-data-only sources. The local Restic stack selects `/data/docker` and
-   `/data/appdata`; additional configured sources must also be reviewed. Do not
+   `/data/appdata`; additional configured sources must also be reviewed. Where
+   the Btrfs source snapshot is enabled, `/data/appdata` is the last snapshot:
+   refresh it with `restic-source-snapshot.service` after quiescing writers. Do not
    select `/data`, `/data/media`, library roots or download roots. Run the image's
    `backup` wrapper only after checking its effective source list and hooks;
    otherwise use the existing Restic CLI with the exact app-data paths. Do not
@@ -75,9 +86,16 @@ For read-only lock inspection, use `restic --no-lock list locks` and
 `restic --no-lock cat lock <id>`. The list command returns lock IDs, not JSON,
 even with the global `--json` flag. A lock can disappear between those reads
 when another operation finishes. Refresh the list instead of removing a lock.
-Wait for an active scheduled backup before starting another backup. Keep logical
-snapshot source paths stable across retries so retention does not create a new
-path group for each attempt. Temporary staging paths and receipt names can vary.
+Wait for an active scheduled backup before starting another backup. Retention
+groups snapshots by host and tags, so give each operation's snapshots a stable
+operation tag and reuse it across retries. Temporary staging paths and receipt
+names can vary. A one-off snapshot expires 30 days after it is taken unless the
+operation still needs it; copy a recovery point that must outlive that window
+into the owning project's records instead of tagging it as scheduled. A new
+recurring job that writes to the shared repository must add its tag to the Restic
+stack's `LOCAL_SCHEDULED_TAGS`.
+
+Complete restored-file byte, mode and owner comparisons before opening any SQLite database. Even a read-only SQLite connection can create or modify WAL/SHM companions in the disposable restore. Run database readability checks only after that immutable comparison pass, and never against the frozen live source. Safe tar extraction filters may add owner-write permission to read-only Git objects and strip ownership. Restore the recorded safe modes and numeric owners explicitly in the isolated tree, then verify them. Preserve strict hashes and source witnesses rather than weakening assertions to match extraction defaults.
 
 ## Apply and verify
 
@@ -87,8 +105,10 @@ queue cleanup, verify the real file and destination; a filename or metadata head
 alone is not identity proof. Prevent unreviewed imports from overwriting existing
 media. Restore temporary writer pauses to their recorded original state.
 
-Check application behavior, records, databases, settings and the original media
-inventory/hashes. On application-data failure, stop the affected writer and restore
+Check application behavior, app-data records, databases, settings, accounts and
+operational state. Image-only verification leaves mounted library contents alone;
+use app-data-only restored fixtures. Media inventories/hashes belong to separately
+scoped media work. On application-data failure, stop the affected writer and restore
 the verified Restic snapshot with the prior compatible image and configuration.
 Keep failures and uncertain verification explicit. App-data recovery does not
 recreate media that was not backed up.
@@ -106,6 +126,27 @@ metadata evidence and scripts or sources used by a live helper. Do not delete a
 whole historical operation directory merely because it contains a completion
 marker: current queues and active work may still reference evidence inside it.
 Do not sweep unrelated operations, active worktrees or live application directories.
+
+Before removing an operation folder, check that no running Compose project still
+reads from it. Compose records each project's files in container labels
+(`com.docker.compose.project.config_files` and `...environment_file`), and a
+missing file stops the next recreate even while the containers keep running.
+`scripts/check-compose-inputs.py` lists those projects read-only; run it as root
+with `--all --verify-hash` after a cleanup and expect zero. A project counts as
+covered when its recorded files exist or when an owner directory (by default
+each Arcane project under the manager's data volume, or `--owner-root DIR` for
+standalone owners) renders the same per-service config hashes as the running
+containers. Rebuild an uncovered project in its owner before deleting the
+folder, as in the [Arcane runtime-cache guidance](../stacks/arcane/README.md).
+
+The guard also checks bind-mount sources, because an owner file names the same
+paths: a deleted secret file there makes the next recreate mount an empty
+directory instead. It reports a missing source under an unmounted `/etc/fstab`
+share as `unmounted`; restore the share rather than creating the path. Inputs
+that still exist inside a dated operation folder (`*-YYYYMMDD`) are listed as
+warnings, since that folder's cleanup would break them; `--strict` makes them
+fail. Move such caches to a durable private path or into the owner project
+before the cleanup.
 
 Restic snapshot retention and pruning remain with the existing backup owner and
 its configured policy. Cleaning task artifacts does not authorize manually

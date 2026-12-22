@@ -1,5 +1,5 @@
 name: hedgedoc
-default_port: null
+default_port: 3000
 databases:
 - postgres
 health:
@@ -7,9 +7,6 @@ health:
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources: []
@@ -30,7 +27,7 @@ host_requirements:
 links:
   homepage: https://hedgedoc.org/
   docs: https://docs.hedgedoc.org/
-  repo: null
+  repo: https://github.com/hedgedoc/hedgedoc
 backup:
   priority: high
   schedule_hint: weekly

@@ -1,0 +1,58 @@
+name: radicle
+default_port: 8790
+databases: []
+health:
+  endpoint: /api/v1/node
+  internal_only: true
+monitoring:
+  prometheus: false
+  blackbox_exporter: true
+  grafana_dashboard: false
+shared_resources: []
+type: web_app
+category: infrastructure
+exposure:
+  behind_caddy: true
+  public_by_default: false
+  recommended_hostname: radicle.yourdomain.com
+data_profile:
+  contains_pii: true
+  contains_logs_only: false
+  recommended_backup: true
+host_requirements:
+  needs_gpu: false
+  needs_privileged: false
+  uses_host_network: false
+links:
+  homepage: https://radicle.dev
+  docs: https://radicle.dev/guides/user
+  repo: https://github.com/radicle-dev/heartwood
+backup:
+  priority: high
+  schedule_hint: daily and before upgrades
+volumes:
+- name: radicle-data
+  role: config
+  critical: true
+auth:
+  mode: external
+  sso_provider: operator-managed
+  access_policy: owner_only
+resources:
+  cpu_profile: small
+  memory_profile: medium
+  storage_profile: small
+  gpu_profile: none
+placement:
+  preferred_node: null
+  colocation_group: null
+lifecycle:
+  status: stable
+  replacement_for: null
+  notes: Public allowlisted repositories only; private imports disabled pending upstream
+    protocol fix.
+runtime_security:
+  privileged_services: []
+  host_network_services: []
+  docker_socket_services: []
+  floating_image_services: []

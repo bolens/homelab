@@ -1,7 +1,9 @@
 # Asking-NG
 
 Self-hosted polling app: a React frontend and Node.js API backed by PostgreSQL.
-It is a separate next-generation implementation of the `asking` stack.
+It replaces the retired `asking` stack.
+
+See [Retired stacks](../../documents/RETIRED-STACKS.md) for the stacks this repository no longer ships.
 
 This directory holds only the deployment: Compose, environment and ingress
 examples, metadata and preparation. The application is developed in its own

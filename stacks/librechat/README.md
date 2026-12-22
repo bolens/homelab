@@ -237,3 +237,12 @@ Before upgrading from v0.8.7, verify an isolated MongoDB restore and complete ap
 ## Optional ChatGPT OAuth through LiteLLM
 
 The [openai-oauth stack](../openai-oauth/README.md) connects a separate account to LiteLLM. To add it here, append a custom endpoint named `ChatGPT OAuth` in the private LibreChat configuration, with `baseURL: http://litellm:4000/v1`, `apiKey: ${LITELLM_OAUTH_API_KEY}`, `models.default: [chatgpt-personal]`, and `models.fetch: true`. Set that environment variable to a dedicated LiteLLM `internal_user` key restricted to `chatgpt-personal`, rather than the proxy master key. Remove the optional custom endpoint when not using this backend. Preserve all existing providers and conversations. Verify application files and an isolated MongoDB restore before recreating the existing app with its current image. Retain writable upload/log paths and existing mount/network settings.
+
+## Reviewed patch-engine image
+
+Model-list guards remove invalid and duplicate IDs while preserving exact LiteLLM aliases and upstream user and endpoint authorization. The ordinary `model-list-guards` recipe publishes to GHCR; images with enterprise or other restricted recipes belong in Harbor.
+
+`stack.env.example` selects a qualified image through `LIBRECHAT_IMAGE`. Copy the example to `stack.env` and use the existing preparation workflow, or pass `--env-file stack.env` for Compose interpolation. Leaving the variable unset uses the pinned upstream image in Compose, which keeps supplier updates visible. Promote a tested manifest digest; publishing an image does not deploy it. Keep custom recipe images outside automatic upstream-image replacement.
+
+Before adoption, take a consistent encrypted backup and verify an isolated restore with the matching database engines. Preserve the active deployment owner, credentials, volumes, networks and workers; update only the application image.
+Retain the MongoDB and Redis versions, encryption and JWT keys, mounted LibreChat configuration and scoped LiteLLM tools. Promote against the live upstream release; an older recipe build must not downgrade a newer running LibreChat.

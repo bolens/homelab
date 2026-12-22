@@ -191,6 +191,10 @@ child backup runs unchanged.
    it never changes the completed outcome. Cleanup never runs `forget` or
    `prune`. If the Restic owner forgets the snapshot before final closure, the
    operation holds.
+   Do not start an operation near the Restic schedule: the host's
+   `restic-source-snapshot` restarts the owner's container. It refuses while a
+   `restic` process runs there, but not in the short gaps between this route's
+   Restic commands, where a restart makes the operation hold.
 
 The live route still needs the qualification above: the real filesystem, the
 Restic repository and a fresh owning operation.

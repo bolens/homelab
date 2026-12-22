@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "f088e213ad3819780b675455c27bd7b075950b79a59a084abfbec3f650735224"
+    "sha256": "b7822ed3a17339e742cf5764d0b2d035401ede5e3a9ea4cdee794ca5f8603f4e"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -1789,7 +1789,7 @@
   },
   {
     "path": "reader_recovery/CONTRACT-appdata-restic.md",
-    "sha256": "4a509393a8528c24a49eda63982afcd76018750259dba99a7d0439db6191108a"
+    "sha256": "b3d0cde622e28fb67d48e61987492efec43c2ed3a0a69fb9d573eb402d449836"
   },
   {
     "path": "reader_recovery/test_appdata_transport.py",

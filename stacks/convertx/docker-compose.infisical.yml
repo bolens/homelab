@@ -1,0 +1,9 @@
+# Opt in with -f docker-compose.yml -f docker-compose.infisical.yml.
+# Requires Compose >= 2.30. This last env_file overrides JWT_SECRET from stack.env.
+# Stage the file explicitly; no fetch happens during preparation or startup.
+services:
+  convertx:
+    env_file:
+      - path: ./infisical.env
+        required: true
+        format: raw

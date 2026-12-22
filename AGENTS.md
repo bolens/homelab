@@ -24,6 +24,13 @@ portable example; local stack documentation overrides nearby conventions.
   reports `pkexec must be setuid root`, retry the scoped command through the
   normal sandbox escalation mechanism. Keep the same operational authorization
   limits; privileged access does not expand the task's scope.
+- Deploy live stacks through Arcane by default, on both bamboo and grove: one
+  private Arcane project per deployment under the host's Arcane projects
+  directory. Use standalone Docker Compose only when a stack cannot be owned
+  by Arcane, and record why next to its Compose files. Current exceptions are
+  Arcane itself (manager and agents), NetBird and grove's DNS stack, because
+  Arcane and private access depend on them. See the project guide's
+  [deployment ownership](.specify/memory/project-guide.md#deployment-ownership-arcane-first).
 - Stacks always run on the host's rootful Docker daemon (`default` context,
   `/var/run/docker.sock`). The workstation's rootless daemon (`ci` context,
   `$XDG_RUNTIME_DIR/docker.sock`) is only for disposable tests and CI image work.
@@ -69,12 +76,15 @@ for that access. Repository-only work and validation remain read-only.
    app data to an isolated location and check completeness, hashes and database
    readability. Do not proceed if verification fails. Do not create ad hoc full
    backup trees or backup copies of media, libraries, completed downloads or held
-   payloads. Verify media in place with inventories and hashes; preserve originals
-   and use operations that refuse destructive overwrites.
+   payloads. Routine image-only maintenance is app-data-only: keep library and
+   download mount definitions unchanged, and do not enumerate, scan, hash or read
+   sample files from those mounts. Do not attach them to restore drills. Library
+   diagnostics or media changes require a separately scoped request.
 3. Apply the requested update, preserving unrelated settings and data.
-4. Verify service health and application behavior, then compare records, database
-   integrity and in-place media inventories/hashes with the baseline. A healthy
-   container alone does not prove preservation.
+4. Verify service health and application behavior, then compare app-data records,
+   database integrity, settings, accounts and operational state with the baseline.
+   Verify mount definitions without accessing library contents. A healthy container
+   alone does not prove application-data preservation.
 5. If application data is missing or corrupted, stop the affected writer and
    restore the verified Restic app-data snapshot with its prior compatible image
    and configuration. Verify recovery before resuming. Retain the recovery point

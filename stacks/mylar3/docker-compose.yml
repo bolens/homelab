@@ -16,7 +16,7 @@ services:
   mylar3:
     labels:
       logging: "true"
-    image: ${MYLAR3_IMAGE:-ghcr.io/bolens/homelab-mylar3:latest}
+    image: ${MYLAR3_IMAGE:-ghcr.io/bolens/homelab-mylar3:08db04be13a3-homelab.1@sha256:5826cb8f9772d7b7fffdc80899a9f9e844de77131976dcb46fb91c2d2e6c910a}
     container_name: mylar3
     restart: unless-stopped
     cpus: 2.0

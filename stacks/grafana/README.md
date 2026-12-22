@@ -18,8 +18,8 @@ Dashboard and visualization for Prometheus (and other datasources). Use with the
    mkdir -p ~/.config/grafana/provisioning_dashboards/json
    cp stacks/grafana/provisioning_dashboards.example/default.yaml ~/.config/grafana/provisioning_dashboards/
    ```
-   You can add dashboard JSON files to `~/.config/grafana/provisioning_dashboards/json/` later (see **Dashboards** below). From Portainer, set `GRAFANA_DASHBOARDS_PATH` to the absolute path of this dir (e.g. `/home/youruser/.config/grafana/provisioning_dashboards`).
-5. Start: `docker compose up -d` from this directory (CLI deploy) so the default paths resolve, or set `GRAFANA_DATASOURCES_PATH` and `GRAFANA_DASHBOARDS_PATH` explicitly (see Portainer notes below).
+   You can add dashboard JSON files to `~/.config/grafana/provisioning_dashboards/json/` later (see **Dashboards** below). From Arcane, set `GRAFANA_DASHBOARDS_PATH` to the absolute path of this dir (e.g. `/home/youruser/.config/grafana/provisioning_dashboards`).
+5. Start: `docker compose up -d` from this directory (CLI deploy) so the default paths resolve, or set `GRAFANA_DATASOURCES_PATH` and `GRAFANA_DASHBOARDS_PATH` explicitly (see Arcane notes below).
 6. Open via Caddy (e.g. https://grafana.yourdomain.com). If you did not set `GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION=true`, default login is `admin` / `admin` (change on first use). If you disabled initial admin, see **First-time login** below.
 7. Prometheus is pre-configured as the default datasource via `datasources.yml`. If you deploy **Loki** (`stacks/loki`), the same file provisions Loki; use **Explore** → **Loki** to query logs. Deploy **Grafana Alloy** (`stacks/grafana-alloy`) to ship host and container logs to Loki.
 
@@ -32,7 +32,7 @@ Dashboard and visualization for Prometheus (and other datasources). Use with the
 | **Network** | `ingress-admin`, shared with Caddy, Prometheus, cAdvisor |
 | **Env** | See [ENV-VARS.md](../../documents/ENV-VARS.md) and [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md) for TZ/locale and shared resources. Optional: `GF_SERVER_ROOT_URL`, `GF_SECURITY_*`, `GRAFANA_DATASOURCES_PATH` |
 
-**Portainer:** Use "Git repository" or paste the compose; when deploying from Portainer you **must** set `GRAFANA_DATASOURCES_PATH` in the stack's Environment to the **absolute path** of your `datasources.yml` on the host (e.g. `/home/youruser/.config/grafana/datasources.yml` or `/opt/grafana/datasources.yml`), otherwise the default becomes `/.config/grafana/datasources.yml` and the stack will fail. Put the file on the host first (copy from `datasources.yml.example`).
+**Arcane:** Deploy from Git or paste the compose; when deploying from Arcane you **must** set `GRAFANA_DATASOURCES_PATH` in the project environment to the **absolute path** of your `datasources.yml` on the host (e.g. `/home/youruser/.config/grafana/datasources.yml` or `/opt/grafana/datasources.yml`), otherwise the default becomes `/.config/grafana/datasources.yml` and the stack will fail. Put the file on the host first (copy from `datasources.yml.example`).
 
 **Root URL:** If you access Grafana at a different URL (e.g. https://grafana.yourdomain.com), set `GF_SERVER_ROOT_URL` in `stack.env` to that URL so login redirects work. For TZ/locale and shared resources, see [SHARED-RESOURCES.md](../../documents/SHARED-RESOURCES.md).
 
@@ -45,6 +45,12 @@ Dashboard and visualization for Prometheus (and other datasources). Use with the
 If you deploy **stacks/loki**, the provisioned `datasources.yml` already includes Loki at `http://loki:3100`. In Grafana go to **Explore** → choose **Loki** to run LogQL queries. Deploy **stacks/grafana-alloy** (or the alternative **stacks/vector**) to ship logs to Loki; all use the private `telemetry` network.
 
 ## Dashboards
+
+**Public status pages:** `provisioning_dashboards.example/json/status-*.json`
+are generated from the Prometheus uptime checks and replace Uptime Kuma's
+status pages. Publishing them adds an optional public host, `status.<domain>`,
+whose Caddy site in `caddy_snippet.conf.example` serves only Grafana's shared
+dashboard paths. See [Status pages](../prometheus/uptime/README.md#status-pages).
 
 **Option A – Import by ID (needs egress):** Open **Import** (e.g. `https://grafana.yourdomain.com/dashboard/import`) and enter a dashboard ID. The Grafana container must reach grafana.com; the stack sets DNS (1.1.1.1, 8.8.8.8). If you get "Dashboard import failed", use Option B.
 

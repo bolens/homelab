@@ -1,0 +1,47 @@
+# copyparty — split-horizon + public TLS: files.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
+# copyparty authenticates every request itself (app-local accounts, WebDAV).
+# X-Real-IP always replaces any client-supplied value; copyparty bans brute-force
+# attempts by that address.
+
+copyparty.home, copyparty.local {
+	tls internal
+	request_body {
+		max_size 0
+	}
+	reverse_proxy copyparty:3923 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		transport http {
+			versions 1.1
+		}
+	}
+}
+
+# Cloudflare Tunnel origin. Cloudflare limits a single request body to 100 MB on
+# most plans; copyparty's browser uploader splits files into smaller chunks.
+http://files.example.com {
+	reverse_proxy copyparty:3923 {
+		header_up Host {host}
+		header_up X-Real-IP {http.request.header.Cf-Connecting-IP}
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {host}
+		transport http {
+			versions 1.1
+		}
+	}
+}
+
+files.example.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+	reverse_proxy copyparty:3923 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {host}
+		transport http {
+			versions 1.1
+		}
+	}
+}

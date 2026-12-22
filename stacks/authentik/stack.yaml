@@ -2,15 +2,11 @@ name: authentik
 default_port: null
 databases:
 - postgres
-- redis
 health:
   endpoint: /
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources: []
@@ -39,7 +35,7 @@ volumes:
 - name: authentik_pg18_data
   role: app_data
   critical: true
-- name: authentik_media
+- name: authentik_data
   role: app_data
   critical: true
 - name: authentik_templates
@@ -60,7 +56,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: '2026.8 uses PostgreSQL tasks and /data storage; older installations require sequential migration.'
 runtime_security:
   privileged_services: []
   host_network_services: []

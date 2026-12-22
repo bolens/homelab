@@ -1,0 +1,72 @@
+services:
+  freenet:
+    image: ghcr.io/freenet/freenet-core:v0.2.155@sha256:fa86fd0c89ec0e9f2cfebb95ddb8ce74da4a188c16e5671cb88370255c88bbff
+    container_name: freenet
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cpu_shares: 128
+    blkio_config:
+      weight: 100
+    mem_limit: 2g
+    security_opt:
+    - no-new-privileges:true
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
+    user: ${FREENET_UID}:${FREENET_GID}
+    cap_drop:
+    - ALL
+    network_mode: host
+    environment:
+      FREENET_CONFIG_DIR: /data/.config/freenet
+      FREENET_DATA_DIR: /data/.local/share/freenet
+      FREENET_BIN_DIR: /data/container-bin
+      FREENET_HOME_DIR: /data
+      LOG_DIR: /data/.local/state/freenet
+      NETWORK_PORT: ${FREENET_PEER_PORT}
+      WS_API_PORT: '7509'
+    volumes:
+    - type: bind
+      source: ${FREENET_DATA}
+      target: /data
+      bind:
+        create_host_path: false
+  freenet-dashboard:
+    image: docker.io/python:3.13.13-alpine3.22@sha256:e81548ac35b07a3bd4805f275107592ef458b1e893c0e04d45aedaa19416cca5
+    container_name: freenet-dashboard
+    restart: unless-stopped
+    network_mode: host
+    user: 65534:65534
+    read_only: true
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    command:
+    - python3
+    - -B
+    - /app/dashboard.py
+    volumes:
+    - type: bind
+      source: ./dashboard.py
+      target: /app/dashboard.py
+      read_only: true
+      bind:
+        create_host_path: false
+    depends_on:
+      freenet:
+        condition: service_started
+    cpu_shares: 128
+    mem_limit: 64m
+    pids_limit: 32
+    logging:
+      driver: local
+      options:
+        max-size: 2m
+        max-file: '2'

@@ -1,7 +1,7 @@
 {
   "files": {
     "CONTRACT-appdata-restic.md": {
-      "sha256": "4a509393a8528c24a49eda63982afcd76018750259dba99a7d0439db6191108a"
+      "sha256": "b3d0cde622e28fb67d48e61987492efec43c2ed3a0a69fb9d573eb402d449836"
     },
     "CONTRACT-archive-parent.md": {
       "sha256": "dfac64ae2744c4927611444b9123235b1f174e49898c9c7128166ec301460d9c"
@@ -835,7 +835,7 @@
       "sha256": "1822d91f5e0f865cc4e8e16232539a62f29e9bf261de77f462734d45d507d324"
     },
     "test_reader_restore_projection.py": {
-      "sha256": "4b61c78229d33586a5b6e63414ce9e4ac13eaf258a56884544c97f13699276d7"
+      "sha256": "192016289a3135f05e0c6c5da34c55e40ed923f2f74c018ceca443d03959671b"
     },
     "test_readonly_namespace_owner.py": {
       "sha256": "c9adf86614b9352aaeca1f3dc91488f56bbf61b619c06f7f433cb87fdfe47e90"

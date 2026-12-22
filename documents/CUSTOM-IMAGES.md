@@ -16,7 +16,7 @@ provenance and an SBOM to each published image.
 
 Most listed stacks use GHCR by default. Their Compose images have a stack-specific
 `*_IMAGE` override. Set that variable to
-`harbor.bolens.dev/homelab/<name>:latest` in `stack.env` or Portainer when
+`harbor.bolens.dev/homelab/<name>:latest` in `stack.env` or Arcane when
 GHCR is unavailable. Compose cannot automatically try a second registry.
 
 Nodepad CI runs `stacks/nodepad/clone-repo.sh` before building. That script
@@ -83,3 +83,17 @@ The Marreta image extends pinned upstream 3.0.5, removes a redundant cURL HEAD o
 The Ladder image builds checksum-verified v0.0.23 sources with a guarded rendered-page backport. Its build tests successful solver responses without target refetch, direct static assets and invalid/missing solver responses. Compose builds locally by default; `LADDER_IMAGE` can select a published immutable commit tag.
 
 The Mornye image adds Debian's pinned Chromaprint CLI to the pinned upstream image and gives the configured Usenet and main-library sources explicit display labels. Its build verifies fingerprint creation and duplicate grouping with generated audio. The allowlisted context excludes runtime configuration and media. Compose builds locally by default. `MORNYE_IMAGE` may select a published immutable image.
+
+## P2P nodes
+
+Reticulum/LXMF, Veilid, Hyphanet and Radicle have pinned local builds with allowlisted contexts. Their Compose defaults use local versioned image tags. Build them before startup or deliberately select an immutable registry reference after publication. Radicle includes upstream Explorer built from a fixed source archive. No private repository contents enter any image context.
+
+## Runtime file permissions
+
+Build helpers that create private workspaces (`umask 077`) produce `0700`
+directories and `0600` files. `COPY` and `ADD` preserve those modes, so a
+non-root runtime user can lose access to bundled web assets, templates or
+plugins without any build failure. Normalize copied runtime trees with
+`COPY --chmod=` or a root `chmod -R a+rX` layer. Before publishing, check the
+image as its runtime user for unreadable paths. See the
+[authentik example](../stacks/authentik/README.md#custom-image-static-assets).
