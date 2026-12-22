@@ -1,6 +1,6 @@
 services:
   webdav:
-    image: mirror.gcr.io/library/httpd:2.4.72@sha256:9cf7522cf82993ba13c53f0a81ff3b4fff5ae2a7e50daaa95421fbf13f8ec82f
+    image: mirror.gcr.io/library/httpd:2.4.72@sha256:1d8c9f08f254f0c26dd44956602919754ee47cc82290f6ab57ea8b89ee9490fc
     restart: unless-stopped
     user: "${VAULT_UID:-1000}:${VAULT_GID:-1000}"
     read_only: true

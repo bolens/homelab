@@ -1,6 +1,6 @@
 services:
   freenet:
-    image: ghcr.io/freenet/freenet-core:v0.2.155@sha256:fa86fd0c89ec0e9f2cfebb95ddb8ce74da4a188c16e5671cb88370255c88bbff
+    image: ghcr.io/freenet/freenet-core:0.2.179@sha256:f13f3114ca3f873e27bf2fb2068cf3f7a50dc150f5492155740d8866899bca49
     container_name: freenet
     restart: unless-stopped
     stop_grace_period: 60s
@@ -38,7 +38,7 @@ services:
       bind:
         create_host_path: false
   freenet-dashboard:
-    image: docker.io/python:3.13.13-alpine3.22@sha256:e81548ac35b07a3bd4805f275107592ef458b1e893c0e04d45aedaa19416cca5
+    image: docker.io/python:3.14.5-alpine3.22@sha256:6b91e66ab2a880ce9ca5a1b91c70f45963ff71ff68268df056336e1a657d5efd
     container_name: freenet-dashboard
     restart: unless-stopped
     network_mode: host

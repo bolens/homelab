@@ -2,7 +2,7 @@ services:
   emby:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/emby:latest@sha256:76955078460641096f511a2c2cc8f50b41fb37eae8fb9cc2df1800ace027bc25
+    image: lscr.io/linuxserver/emby:latest@sha256:2b6590ed1919245e952055e99f9b1eb278abd434f935fd88fc9d78f3743dc49c
     container_name: emby
     restart: unless-stopped
     env_file:
