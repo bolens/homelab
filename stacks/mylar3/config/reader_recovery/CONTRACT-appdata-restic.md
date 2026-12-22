@@ -137,6 +137,13 @@ profile and source pins. Neither an ordinary Native rollout nor a standalone
 transport test establishes this integration. Qualify the actual filesystem and
 Restic path before a fresh configured owning attempt. Never replay a spent nonce.
 
+`scripts/qualify-mylar-restic.py --context <engine>` runs the genuine transport
+against the Restic image pinned in `stacks/restic`, with a disposable repository
+and synthetic data. It covers backup, dump, restore, a forgotten snapshot, an
+existing lock, a restart mid-backup and a stale lock. It qualifies the Restic
+version and filesystem type, not the live repository or Root custody. Run it
+after changing the transport or the Restic image pin.
+
 After verified completion, retain compact receipts and the actual snapshot ID
 privately. Remove disposable app restores, SQL staging and obsolete operation
 backup copies. Preserve unresolved originals, durable failure histories and
@@ -194,7 +201,9 @@ child backup runs unchanged.
    Do not start an operation near the Restic schedule: the host's
    `restic-source-snapshot` restarts the owner's container. It refuses while a
    `restic` process runs there, but not in the short gaps between this route's
-   Restic commands, where a restart makes the operation hold.
+   Restic commands, where a restart makes the operation hold. A killed
+   `restic` leaves its repository lock, so the next operation also holds until
+   the operator confirms no Restic process is running and runs `restic unlock`.
 
 The live route still needs the qualification above: the real filesystem, the
 Restic repository and a fresh owning operation.

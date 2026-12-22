@@ -3,7 +3,6 @@
 Root installs and accepts real producers/image before calling run_operation.
 Only this host parent owns engine access; children use inherited pipes.
 """
-import ast
 import gc
 import signal
 import copy

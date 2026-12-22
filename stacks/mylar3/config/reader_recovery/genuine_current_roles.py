@@ -26,7 +26,7 @@ HERE = Path(__file__).absolute().parent
 SOURCE_PINS = {
     'genuine_application_bootstrap.py': '4f540c2db48feefa6fe2891e0bedadc78b175d2adfc105535e13f6d2bfa95a40',
     'genuine_plan13_producer.py': 'cf72fbe608f5b7f65a4eb58e2e2cdc7d7f28659bd0fcd027a09b2b62a2d170f9',
-    'comic_reader_lifecycle_parent.py': '735d6e680a1c995e4a4be96cd41533b7c184c58c6480c5751bb2b03c2d19e95c',
+    'comic_reader_lifecycle_parent.py': '328c77d5db091e4055fe64e97f280f8dd5ba743c2ffb0bc6a6db62ba52cdf37a',
     'publication_native_configured_scope.py': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770',
 }
 PROBE_SHA = '41f5f3bec73769f2ca782f3759fd52323e68f3f0270a0032a6745e4e65ff8861'

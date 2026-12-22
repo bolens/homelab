@@ -1,5 +1,4 @@
 """Run the real snapshot script against stubbed host commands."""
-import os
 import subprocess
 import tempfile
 import unittest
