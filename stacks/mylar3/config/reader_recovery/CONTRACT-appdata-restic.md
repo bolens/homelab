@@ -165,7 +165,9 @@ child backup runs unchanged.
 
 The Worker must be created but not running for the whole operation, in either
 its default or its `--packs-only` mode. Recreate a running Worker with
-`docker compose up --no-start` before admission; the Parent never stops it.
+`docker compose create --force-recreate comic-normalizer`, using the stack's own
+Compose files, before admission. `up --no-start` leaves a running container
+running. The Parent never stops the Worker.
 
 1. Before the Reader stops, the Parent derives the three app scopes and any
    external Worker configuration file. It checks both configuration references

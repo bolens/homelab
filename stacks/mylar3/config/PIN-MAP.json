@@ -106,6 +106,13 @@
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
    "targets": [
+    "stacks/mylar3/config/standalone_control_sources.json"
+   ],
+   "sha256": "03c0c3fc39cc6efd96d5c6c856b19d1e47fc7d6b1d7c3ef3c292e937724c0ce0"
+  },
+  {
+   "container": "stacks/mylar3/config/import_api_control_sources.json",
+   "targets": [
     "stacks/mylar3/config/test_publication_negative_purpose.py"
    ],
    "sha256": "03c28c84c9351455e6ce0739e57d4f86d8d257f64c1ed045d71f74197294d7ca"
@@ -407,13 +414,6 @@
     "stacks/mylar3/config/patch_catalog_volumes.py"
    ],
    "sha256": "1535c28903c1e3d2828aabb02e81759ddf4ca495ccd33b75eb936677f28d34a1"
-  },
-  {
-   "container": "stacks/mylar3/config/import_api_control_sources.json",
-   "targets": [
-    "stacks/mylar3/config/standalone_control_sources.json"
-   ],
-   "sha256": "161e270ba24c32b7fdb73963bc630d7e9de129775f0153835d0896b1f5f2c076"
   },
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
@@ -2308,6 +2308,13 @@
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
+   ],
+   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
+  },
+  {
+   "container": "stacks/mylar3/config/import_api_control_sources.json",
+   "targets": [
     "stacks/mylar3/config/library_metadata.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/library_metadata.py"
    ],
@@ -3103,13 +3110,6 @@
     "stacks/mylar3/config/tagger_runtime.py"
    ],
    "sha256": "f7647af93c35bed413ecdc90819beed46393027c976b81a8f3aeaedeee16d1d3"
-  },
-  {
-   "container": "stacks/mylar3/config/import_api_control_sources.json",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
-   ],
-   "sha256": "f765ca6b5098e9cb5daae8643aa57f5f3ad821906e893af293907aaf4b8dbe12"
   },
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
@@ -7320,6 +7320,13 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
+   ],
+   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
     "stacks/mylar3/config/library_metadata.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/library_metadata.py"
    ],
@@ -7935,13 +7942,6 @@
     "stacks/mylar3/config/tagger_runtime.py"
    ],
    "sha256": "f7647af93c35bed413ecdc90819beed46393027c976b81a8f3aeaedeee16d1d3"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
-   ],
-   "sha256": "f765ca6b5098e9cb5daae8643aa57f5f3ad821906e893af293907aaf4b8dbe12"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -10353,6 +10353,13 @@
   {
    "container": "stacks/mylar3/config/standalone_control_sources.json",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
+   ],
+   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
+  },
+  {
+   "container": "stacks/mylar3/config/standalone_control_sources.json",
+   "targets": [
     "stacks/mylar3/config/library_metadata.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/library_metadata.py"
    ],
@@ -11141,13 +11148,6 @@
     "stacks/mylar3/config/tagger_runtime.py"
    ],
    "sha256": "f7647af93c35bed413ecdc90819beed46393027c976b81a8f3aeaedeee16d1d3"
-  },
-  {
-   "container": "stacks/mylar3/config/standalone_control_sources.json",
-   "targets": [
-    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
-   ],
-   "sha256": "f765ca6b5098e9cb5daae8643aa57f5f3ad821906e893af293907aaf4b8dbe12"
   },
   {
    "container": "stacks/mylar3/config/standalone_control_sources.json",
