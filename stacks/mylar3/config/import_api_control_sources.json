@@ -645,7 +645,7 @@
   },
   {
     "path": "reader_recovery/comic_reader_lifecycle_parent.py",
-    "sha256": "328c77d5db091e4055fe64e97f280f8dd5ba743c2ffb0bc6a6db62ba52cdf37a"
+    "sha256": "fafb246ccba15c477e9b6ab03e3562259e6495308cb83dffd7862f9b7d2da9e3"
   },
   {
     "path": "reader_recovery/comic_retained_pack_backup.py",
@@ -729,7 +729,7 @@
   },
   {
     "path": "standalone_control_sources.json",
-    "sha256": "640e393171a1948285fd0d779a79c37a80d6c7348eb8cda6b648c967524a5010"
+    "sha256": "161e270ba24c32b7fdb73963bc630d7e9de129775f0153835d0896b1f5f2c076"
   },
   {
     "path": "standalone_launch_host/BOOTSTRAP.py",
@@ -1789,7 +1789,7 @@
   },
   {
     "path": "reader_recovery/CONTRACT-appdata-restic.md",
-    "sha256": "3558fcb628bf883d6cd10969028d966be6b1957f4ec351ec069cbf5f4053354c"
+    "sha256": "f765ca6b5098e9cb5daae8643aa57f5f3ad821906e893af293907aaf4b8dbe12"
   },
   {
     "path": "reader_recovery/test_appdata_transport.py",

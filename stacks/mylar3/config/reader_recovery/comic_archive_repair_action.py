@@ -6,7 +6,7 @@ from pathlib import Path
 MAX=64*1024**2
 ROOT=Path("/app/mylar3/mylar")
 LIB=Path("/app/mylar3/lib")
-PARENT_SOURCE_SHA='328c77d5db091e4055fe64e97f280f8dd5ba743c2ffb0bc6a6db62ba52cdf37a'
+PARENT_SOURCE_SHA='fafb246ccba15c477e9b6ab03e3562259e6495308cb83dffd7862f9b7d2da9e3'
 ROLES=frozenset({"stopped_runtime","backup_ack","backup_manifest","backup_acceptance","schema","reader_snapshot","archive_request","custody"})
 
 class Held(ValueError):pass

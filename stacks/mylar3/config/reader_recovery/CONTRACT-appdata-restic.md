@@ -163,6 +163,10 @@ descriptor-checked bytes. The plan may run at most the transport's
 final closure recheck, lasts that long. Without `appdata_backup` the full-copy
 child backup runs unchanged.
 
+The Worker must be created but not running for the whole operation, in either
+its default or its `--packs-only` mode. Recreate a running Worker with
+`docker compose up --no-start` before admission; the Parent never stops it.
+
 1. Before the Reader stops, the Parent derives the three app scopes and any
    external Worker configuration file. It checks both configuration references
    against their current files and the actual classifier, and binds the

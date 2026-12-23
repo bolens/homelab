@@ -69,9 +69,10 @@ def tree(mounts, child):
 
 def worker_config_path(row):
     entry = row['Config']['Entrypoint']
-    command = row['Config']['Cmd']
+    # Docker records a null Cmd when Compose sets only the entrypoint.
+    command = [] if row['Config']['Cmd'] is None else row['Config']['Cmd']
     need(entry == ['python3', '/app/normalize.py'] and type(command) is list and
-         (command in ([], ['--once']) or len(command) == 2 and command[0] == '--config'),
+         (command in ([], ['--once'], ['--packs-only']) or len(command) == 2 and command[0] == '--config'),
          'appdata-profile-original-worker-command')
     need(row['Path'] == entry[0] and row['Args'] == entry[1:] + command,
          'appdata-profile-effective-worker-command')

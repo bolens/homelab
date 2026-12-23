@@ -46,6 +46,19 @@ class Profile(unittest.TestCase):
         self.assertFalse(result['backup_authority'])
         self.assertFalse(result['lifecycle_authority'])
 
+    def test_worker_commands_on_the_default_configuration(self):
+        for command in (None, [], ['--once'], ['--packs-only']):
+            row = copy.deepcopy(self.rows['held_worker'])
+            row['Config']['Cmd'] = command
+            row['Args'] = ['/app/normalize.py'] + (command or [])
+            with self.subTest(command=command):
+                self.assertEqual(profile.worker_config_path(row),
+                                 profile.host(row['Mounts'], '/config/normalizer.json'))
+        # The effective arguments must still agree with a null command.
+        row['Config']['Cmd'] = None
+        with self.assertRaisesRegex(profile.Held, 'effective-worker-command'):
+            profile.worker_config_path(row)
+
     def test_inspected_effective_command_must_join_entrypoint_and_arguments(self):
         worker = self.rows['held_worker']
         for changes in (dict(Path='/other/python'), dict(Args=['/other/normalize.py']),
