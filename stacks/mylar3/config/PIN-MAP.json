@@ -106,13 +106,6 @@
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
    "targets": [
-    "stacks/mylar3/config/standalone_control_sources.json"
-   ],
-   "sha256": "03c0c3fc39cc6efd96d5c6c856b19d1e47fc7d6b1d7c3ef3c292e937724c0ce0"
-  },
-  {
-   "container": "stacks/mylar3/config/import_api_control_sources.json",
-   "targets": [
     "stacks/mylar3/config/test_publication_negative_purpose.py"
    ],
    "sha256": "03c28c84c9351455e6ce0739e57d4f86d8d257f64c1ed045d71f74197294d7ca"
@@ -2308,13 +2301,6 @@
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
-   ],
-   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
-  },
-  {
-   "container": "stacks/mylar3/config/import_api_control_sources.json",
-   "targets": [
     "stacks/mylar3/config/library_metadata.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/library_metadata.py"
    ],
@@ -2783,6 +2769,13 @@
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
    "targets": [
+    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
+   ],
+   "sha256": "d18d8c4ca21b47d832c5bc353222d2cf3034d720cbac64385b2a577abd0956bb"
+  },
+  {
+   "container": "stacks/mylar3/config/import_api_control_sources.json",
+   "targets": [
     "stacks/mylar3/config/test_preproof_terminal.py"
    ],
    "sha256": "d2954de6ddb2cc402b6d7670fe94cd201ffb421f7308ee69c658586653d4302c"
@@ -3110,6 +3103,13 @@
     "stacks/mylar3/config/tagger_runtime.py"
    ],
    "sha256": "f7647af93c35bed413ecdc90819beed46393027c976b81a8f3aeaedeee16d1d3"
+  },
+  {
+   "container": "stacks/mylar3/config/import_api_control_sources.json",
+   "targets": [
+    "stacks/mylar3/config/standalone_control_sources.json"
+   ],
+   "sha256": "f767807655d3db6a4a959a99932df09ce681064b11845da44c08688e49491b6b"
   },
   {
    "container": "stacks/mylar3/config/import_api_control_sources.json",
@@ -7320,13 +7320,6 @@
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
-   ],
-   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
-  },
-  {
-   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
-   "targets": [
     "stacks/mylar3/config/library_metadata.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/library_metadata.py"
    ],
@@ -7681,6 +7674,13 @@
     "stacks/mylar3/config/reader_recovery/genuine_plan13_producer.py"
    ],
    "sha256": "cf72fbe608f5b7f65a4eb58e2e2cdc7d7f28659bd0fcd027a09b2b62a2d170f9"
+  },
+  {
+   "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
+   ],
+   "sha256": "d18d8c4ca21b47d832c5bc353222d2cf3034d720cbac64385b2a577abd0956bb"
   },
   {
    "container": "stacks/mylar3/config/reader_recovery/source-manifest.json",
@@ -10353,13 +10353,6 @@
   {
    "container": "stacks/mylar3/config/standalone_control_sources.json",
    "targets": [
-    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
-   ],
-   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
-  },
-  {
-   "container": "stacks/mylar3/config/standalone_control_sources.json",
-   "targets": [
     "stacks/mylar3/config/library_metadata.py",
     "stacks/mylar3/config/reader_recovery/_archive_repair_fixtures/library_metadata.py"
    ],
@@ -10824,6 +10817,13 @@
     "stacks/mylar3/config/test_fixtures/retained_pack_worker/source-pins.json"
    ],
    "sha256": "cf3b5a5181e00894613924ef56edd465f8c1358e43f0291f8dfaef4a322bb17f"
+  },
+  {
+   "container": "stacks/mylar3/config/standalone_control_sources.json",
+   "targets": [
+    "stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md"
+   ],
+   "sha256": "d18d8c4ca21b47d832c5bc353222d2cf3034d720cbac64385b2a577abd0956bb"
   },
   {
    "container": "stacks/mylar3/config/standalone_control_sources.json",

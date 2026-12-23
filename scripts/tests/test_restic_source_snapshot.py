@@ -14,6 +14,7 @@ case "$1" in
         [ "${TOP_FAILS:-}" ] && exit 1
         n=$(grep -c '^docker top' "$LOG")
         echo 'PID COMMAND'; echo '10 go-cron'
+        [ "${ZOMBIE:-}" ] && echo '12 restic <defunct>'
         [ "$n" -ge "${BUSY_FROM:-99}" ] && echo '11 restic'
         exit 0 ;;
     exec)
@@ -74,6 +75,12 @@ class SourceSnapshot(unittest.TestCase):
                 self.assertNotIn('docker restart', log)
                 self.assertNotIn('subvolume snapshot', log)
                 self.assertFalse(self.stamp.exists())
+
+    def test_unreaped_restic_does_not_count_as_busy(self):
+        result, log = self.go(ZOMBIE='1')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('docker restart restic', log)
+        self.assertTrue(self.stamp.exists())
 
     def test_restic_started_during_the_snapshot_blocks_the_restart(self):
         result, log = self.go(BUSY_FROM='2')

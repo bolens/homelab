@@ -164,10 +164,12 @@ final closure recheck, lasts that long. Without `appdata_backup` the full-copy
 child backup runs unchanged.
 
 The Worker must be created but not running for the whole operation, in either
-its default or its `--packs-only` mode. Recreate a running Worker with
-`docker compose create --force-recreate comic-normalizer`, using the stack's own
-Compose files, before admission. `up --no-start` leaves a running container
-running. The Parent never stops the Worker.
+its default or its `--packs-only` mode. Before admission, recreate a running
+Worker with the stack's own Compose files and
+`docker compose up --no-deps --no-start --force-recreate comic-normalizer`.
+Without `--no-deps`, Compose can also recreate the Reader and leave it stopped.
+Without `--force-recreate`, a running Worker keeps running. The Parent never
+stops the Worker.
 
 1. Before the Reader stops, the Parent derives the three app scopes and any
    external Worker configuration file. It checks both configuration references

@@ -61,7 +61,8 @@ refuse_busy_container() {
         exit 1
     fi
     commands=$(docker top "$container" -eo pid,comm)
-    if awk 'NR > 1 && $2 == "restic" { found = 1 } END { exit !found }' <<<"$commands"; then
+    # An unreaped zombie holds nothing and would otherwise block every night.
+    if awk 'NR > 1 && $2 == "restic" && $3 != "<defunct>" { found = 1 } END { exit !found }' <<<"$commands"; then
         echo "A restic command is running in $container; $1" >&2
         exit 1
     fi

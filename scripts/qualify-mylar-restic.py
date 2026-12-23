@@ -47,7 +47,11 @@ def endpoint(name):
 
 # DOCKER_HOST would override the chosen context for every transport command.
 os.environ.pop('DOCKER_HOST', None)
-if endpoint(args.context) == endpoint('default'):
+chosen, default = (endpoint(name) for name in (args.context, 'default'))
+if not chosen.startswith('unix://'):
+    sys.exit('Refusing a remote Docker engine: use a local context')
+# /var/run and /run are usually the same socket, so compare files, not text.
+if Path(chosen[7:]).resolve() == Path(default.removeprefix('unix://')).resolve():
     sys.exit('Refusing the default Docker engine: use a separate context')
 os.environ['DOCKER_CONTEXT'] = args.context
 if docker('ps', '-aq', '--filter', 'name=^restic$').stdout.strip():
@@ -83,8 +87,7 @@ with tempfile.TemporaryDirectory(dir=args.scratch, prefix='restic-qualify-') as 
         d.mkdir(mode=0o700)
     print('fs', subprocess.run(['findmnt', '-no', 'FSTYPE', '-T', tmp], capture_output=True, text=True).stdout.strip())
     container = docker(
-        'run',
-        '-d',
+        'create',
         '--name',
         'restic',
         '--network',
@@ -107,6 +110,7 @@ with tempfile.TemporaryDirectory(dir=args.scratch, prefix='restic-qualify-') as 
         '3600',
     ).stdout.strip()
     try:
+        docker('start', container)
         print(docker('exec', 'restic', 'restic', 'version').stdout.strip())
         docker('exec', 'restic', 'restic', 'init')
         scopes = []
@@ -199,6 +203,8 @@ with tempfile.TemporaryDirectory(dir=args.scratch, prefix='restic-qualify-') as 
             try:
                 r = t.appdata_restic_backup(index, ops / 'restarted', deadline=deadline())
             except (t.Held, OSError) as e:
+                # A refusal before the stream starts would not prove anything about the restart.
+                assert str(e) not in ('restic-existing-operation', 'restic-appdata-capacity'), e
                 return f'{type(e).__name__}: {e}'
             else:
                 release(r)
@@ -216,7 +222,7 @@ with tempfile.TemporaryDirectory(dir=args.scratch, prefix='restic-qualify-') as 
                 assert str(e) == 'restic-existing-operation', e
             else:
                 raise AssertionError('a stale lock was ignored')
-            docker('exec', 'restic', 'restic', 'unlock', '--remove-all')
+            docker('exec', 'restic', 'restic', 'unlock')
             release(t.appdata_restic_backup(index, ops / 'unlocked', deadline=deadline()))
 
         case('stale lock holds until it is cleared', stale)

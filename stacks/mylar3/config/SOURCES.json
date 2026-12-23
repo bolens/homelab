@@ -247,7 +247,7 @@
   },
   {
    "path": "import_api_control_sources.json",
-   "sha256": "68179ca2917d8d2a1428740f866718ca3389da31fe594884b2e6fe7a29570a69"
+   "sha256": "d9ddf89e57d3f4f83f55ae8e87171ff5136fdd26965f167ca32f0a6b3c3b572d"
   },
   {
    "path": "import_api_fixtures/api_predecessor.py",
@@ -899,7 +899,7 @@
   },
   {
    "path": "reader_recovery/CONTRACT-appdata-restic.md",
-   "sha256": "a9e0c4b3e6abad3f1dc2f46e8e901ec8b9b9fbee955e9dd241e5c438b5c2eb8c"
+   "sha256": "d18d8c4ca21b47d832c5bc353222d2cf3034d720cbac64385b2a577abd0956bb"
   },
   {
    "path": "reader_recovery/CONTRACT-archive-parent.md",
@@ -1687,7 +1687,7 @@
   },
   {
    "path": "reader_recovery/source-manifest.json",
-   "sha256": "995825c3cdaed416d61ef284636f204706a6badd66cb6fd893f6a0f246660828"
+   "sha256": "283ea21b09fcbe38c416a6b84167e1b1435d08e95110f7970be9a9d011a867da"
   },
   {
    "path": "reader_recovery/test_appdata_configuration.py",
@@ -2163,7 +2163,7 @@
   },
   {
    "path": "standalone_control_sources.json",
-   "sha256": "03c0c3fc39cc6efd96d5c6c856b19d1e47fc7d6b1d7c3ef3c292e937724c0ce0"
+   "sha256": "f767807655d3db6a4a959a99932df09ce681064b11845da44c08688e49491b6b"
   },
   {
    "path": "standalone_launch_auth/private_crypto.py",
