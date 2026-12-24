@@ -35,6 +35,11 @@ echo "Compiling Python helpers..."
 python3 -m compileall -q scripts
 python3 scripts/sync-publication-reader.py --check
 
+echo "Checking generated Mylar source pins..."
+python3 -B -m unittest discover -s scripts/tests -p test_refresh_mylar_pins.py
+python3 scripts/refresh-mylar-pins.py --check
+python3 -B -m unittest discover -s stacks/mylar3/config -p test_source_trust.py
+
 echo "Checking native source-copy contracts..."
 python3 -B -m unittest discover -s stacks/mylar3/config -p test_import_api_copy.py
 python3 -B -m unittest discover -s stacks/mylar3/config -p test_standalone_gate.py
@@ -60,6 +65,7 @@ python3 -m unittest discover -s scripts/tests -p test_prepare_storage.py
 python3 -B -m unittest discover -s scripts/tests -p test_librarr_contract.py
 python3 -B -m unittest discover -s scripts/tests -p test_librarr_supplement.py
 python3 -B -m unittest discover -s scripts/tests -p test_compose_inputs.py
+python3 -B -m unittest discover -s scripts/tests -p test_restic_source_snapshot.py
 python3 -B -m unittest discover -s stacks/librarr/flood-adapter -p 'test_*.py'
 python3 -B -m unittest discover -s stacks/librarr/nzbget-adapter -p 'test_*.py'
 python3 -B -m unittest discover -s scripts/tests -p test_copyparty_contract.py

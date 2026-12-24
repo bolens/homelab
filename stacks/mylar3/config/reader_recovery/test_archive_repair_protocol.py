@@ -80,7 +80,9 @@ class Protocol(unittest.TestCase):
   with self.assertRaises(a.Held):a.installed({'publication_api':types.SimpleNamespace(__file__='/tmp/fake/publication_api.py')})
  def test_terminal_vector_factory_missing_before_write(self):
   with self.assertRaises(a.Held):a.require_terminal_observers({'publication_archive_verifier':types.SimpleNamespace()})
- def test_parent_pin_remains_unset(self):self.assertIsNone(a.PARENT_SOURCE_SHA)
+ def test_parent_pin_is_the_reviewed_parent(self):
+  import hashlib
+  self.assertEqual(a.PARENT_SOURCE_SHA,hashlib.sha256((HERE/'comic_reader_lifecycle_parent.py').read_bytes()).hexdigest())
  def test_emit_intended_bytes_and_private_mode(self):
   with tempfile.TemporaryDirectory() as t:
    r=a.emit(Path(t),'execution-originals.json',{'facts':'opaque'},());self.assertEqual(json.loads(Path(r['path']).read_bytes()),{'facts':'opaque'});self.assertEqual(Path(r['path']).stat().st_mode&0o777,0o600)

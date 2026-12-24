@@ -145,8 +145,11 @@ class Transport(unittest.TestCase):
         self.assertEqual(result.returncode,2)
         self.assertEqual(result.stdout,b'');self.assertEqual(result.stderr,b'')
 
-    def test_default_active_source_is_unbound(self):
-        self.assertIsNone(m.ACTIVE_SOURCE_SHA)
+    def test_child_pins_the_reviewed_active_parent_and_lease_session(self):
+        import hashlib
+        here=Path(m.__file__).resolve().parent
+        self.assertEqual(m.ACTIVE_SOURCE_SHA,hashlib.sha256((here/'comic_negative_nfs_active_parent.py').read_bytes()).hexdigest())
+        self.assertEqual(m.LEASE_INTERFACE_SOURCE_SHA,hashlib.sha256((here/'comic_nfs_lease_session.py').read_bytes()).hexdigest())
 
     def test_suppressed_original_context_retains_only_source_frames(self):
         scope={}

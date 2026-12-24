@@ -12,7 +12,7 @@ import threading
 import comic_archive_repair_action as a
 
 HERE=Path(__file__).resolve().parent
-PINS={'comic_reader_backup.py': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'comic_reader_backup_primitives.py': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'comic_reader_schema.py': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'comic_archive_repair_action.py': 'cf4d6927a206ef594352f426574141b0f13977c2a87ea13c7c5790113cfdfc64', 'publication_native_configured_scope.py': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770'}
+PINS={'comic_reader_backup.py': '137bf796546ffe5ebb899dd542705e0666cf1326aab71b62564b671fd237b606', 'comic_reader_backup_primitives.py': '5b3c1df6345af3fa551ee48a82711912e591a257ce0373082a53aff112e5b396', 'comic_reader_schema.py': 'e711b3f4d3ec4b909ca4038f803ce0829950c28eb50623b8282901be3e21f7e7', 'comic_archive_repair_action.py': '212de156e19265c2b7425378478f7247357b4f1cd1e8d63b068a1652318d2a03', 'publication_native_configured_scope.py': '4214f649b4f5d45377d6336d1e306753f869d33a77dd8a4b110c129793761770'}
 ROLES=a.ROLES
 Held=a.Held
 need=a.need
@@ -195,8 +195,8 @@ def private_scopes(o,scopes,observations,restore,mapping=None):
  need(not o.census(roots[0]),'archive-producer-private-scratch-empty');o.names[roots[0]]=frozenset()
  return roots
 
-def backup_controls(request,*,watch):
- ctx=request['context'];need(type(ctx) is dict and set(ctx)=={'backup','observations'},'archive-producer-backup-context')
+def copy_backup(request,ctx,watch):
+ """Full-copy route: re-inventory the child's verified backup and independent restore."""
  backup=ctx['backup'];config=stopped(ctx['observations']['reader']);restore=Path(backup['restore_root']);manifest_path=Path(backup['manifest']['path'])
  # Original completion leaves are exported by the checked backup algorithm,
  # not recaptured after its return. CHILD->HOST keeps untouched nine values;
@@ -219,7 +219,7 @@ def backup_controls(request,*,watch):
  scope=[s for s in manifest['scopes'] if s['name']=='config'];need(len(scope)==1 and restore==backup_root/'restore'/'config','archive-producer-config-restore-join');scope=scope[0]
  child=scope['path'];need(type(child) is str and str(Path(child))==child and Path(child).is_absolute()
       and mapping.host(child)==str(config) and mapping.child(str(config))==child, 'archive-producer-config-restore-join')
- primitive=module('comic_reader_backup_primitives.py',o);schema=module('comic_reader_schema.py',o)
+ primitive=module('comic_reader_backup_primitives.py',o)
  # Reverify every captured source, backup and independently restored member,
  # attributes, complete namespace and database table/schema proof.
  for root in (config,backup_root/'backup'/'config',restore):
@@ -231,6 +231,40 @@ def backup_controls(request,*,watch):
    p=root if row['path']=='.' else root/row['path'];o.record(p,row['stamp'])
    if row['kind']=='directory':o.names[p]=frozenset(x['path'].rsplit('/',1)[-1] for x in rows if x['path']!='.' and (root/x['path']).parent==p)
  current=capture_pairs(o,config);restored=capture_pairs(o,restore)
+ need('appdata_backup' not in plan,'archive-producer-backup-route')
+ kinds=dict(snapshot='archive-full-reader-table-observation',acceptance='archive-neutral-full-backup-observation',ack='archive-neutral-copy-restore-ACK',restore_fact='complete_copy_restore_observed')
+ return o,plan,scopes,source,config,restore,current,restored,expected,manifest['databases'],kinds
+
+# Exactly the facts comic_archive_appdata_observation.bind_reader_backup exports.
+FACT_KEYS=frozenset({'version','kind','source_root','restore_root','source_records','databases','current_pairs','restore_pairs',
+                     'snapshot_binding_sha256','media_copies','backup_authority','lifecycle_authority','publication_acceptance'})
+
+def restic_backup(request,ctx,watch):
+ """App-only Restic route: Root exported the genuine reader facts and restore leaves."""
+ backup=ctx['backup'];need(type(backup) is dict and set(backup)=={'manifest','restore_root'},'archive-producer-restic-backup')
+ config=stopped(ctx['observations']['reader']);restore=Path(backup['restore_root'])
+ need(getattr(watch,'__self__',None) is not None and hasattr(watch.__self__,'mapping'),'archive-producer-owning-mapping');mapping=watch.__self__.mapping
+ o,plan,owner,scopes,source=context(request,watch,[config,restore,Path(backup['manifest']['path'])])
+ need('appdata_backup' in plan,'archive-producer-backup-route')
+ expected=copy.deepcopy(ctx['observations']);private_scopes(o,scopes,expected,restore,mapping);runtime(watch,expected)
+ facts=o.ref(backup['manifest'])
+ need(type(facts) is dict and set(facts)==FACT_KEYS and facts['version']==2 and type(facts['version']) is int and facts['kind']=='archive-reader-restic-facts-v2'
+      and type(facts['snapshot_binding_sha256']) is str and len(facts['snapshot_binding_sha256'])==64 and all(c in '0123456789abcdef' for c in facts['snapshot_binding_sha256'])
+      and facts['source_root']==str(config) and facts['restore_root']==str(restore) and facts['media_copies']==0
+      and all(facts[k] is False for k in ('backup_authority','lifecycle_authority','publication_acceptance')),'archive-producer-restic-facts')
+ # The genuine factory exported these pairs; the current kernel must still match them.
+ current=capture_pairs(o,config);restored=capture_pairs(o,restore)
+ need(same(current,facts['current_pairs']) and same(restored,facts['restore_pairs']),'archive-producer-restic-pair-CAS')
+ kinds=dict(snapshot='archive-restic-reader-table-observation',acceptance='archive-restic-appdata-observation',ack='archive-restic-restore-ACK',restore_fact='independent_app_restore_observed',
+            snapshot_binding_sha256=facts['snapshot_binding_sha256'])
+ return o,plan,scopes,source,config,restore,current,restored,expected,facts['databases'],kinds
+
+def backup_controls(request,*,watch):
+ ctx=request['context'];need(type(ctx) is dict and set(ctx)=={'backup','observations'},'archive-producer-backup-context')
+ route=restic_backup if type(ctx['backup']) is dict and 'backup_helper_ack' not in ctx['backup'] else copy_backup
+ o,plan,scopes,source,config,restore,current,restored,expected,databases,kinds=route(request,ctx,watch)
+ schema=module('comic_reader_schema.py',o);backup=ctx['backup']
+ binding={} if 'snapshot_binding_sha256' not in kinds else {'snapshot_binding_sha256':kinds['snapshot_binding_sha256'],'media_copies':0}
  out=Path(request['operation'])/'archive-proofs';o.admit(out);need(not os.path.lexists(out),'archive-producer-exclusive-output');out.mkdir(mode=0o700);created=o.stat(out);o.nodes[out]=(created.st_dev,created.st_ino,created.st_mode,created.st_uid,created.st_gid);o.names[out]=frozenset()
  scratch=Path(scopes['scratch']);need(scratch.is_absolute() and scratch.resolve()==scratch and not scratch.is_relative_to(config) and not scratch.is_relative_to(restore) and not config.is_relative_to(scratch) and not restore.is_relative_to(scratch),'archive-producer-scratch-scope')
  values={}
@@ -241,11 +275,11 @@ def backup_controls(request,*,watch):
    values[name]=schema.schema(db,request['deadline_monotonic'])
  o.files[Path(scopes['scratch'])]=tuple(a.nine(o.stat(scopes['scratch'])))
  schema_ref=emit(o,out,'schema.json',{'version':1,'kind':'archive-full-reader-schema','producer_sha256':source,'schema_source_sha256':PINS['comic_reader_schema.py'],'databases':values,'mutation_authority':False})
- snapshot=emit(o,out,'reader-snapshot.json',{'version':1,'kind':'archive-full-reader-table-observation','producer_sha256':source,'databases':manifest['databases'],'schema_sha256':schema_ref['sha256'],'current_pairs':current,'restore_pairs':restored,'reader_sql_mutation':False,'publication_acceptance':False})
+ snapshot=emit(o,out,'reader-snapshot.json',{'version':1,'kind':kinds['snapshot'],**binding,'producer_sha256':source,'databases':databases,'schema_sha256':schema_ref['sha256'],'current_pairs':current,'restore_pairs':restored,'reader_sql_mutation':False,'publication_acceptance':False})
  custody=emit(o,out,'custody.json',{'restore_root':str(restore),'pairs':restored,'reader_root':str(config),'current_pairs':current})
  stopped_ref=emit(o,out,'stopped-runtime.json',{'version':1,'kind':'root-owned-reader-stopped-observation','nonce':request['nonce'],'observed':int(time.time()),'container':expected['reader']})
- acceptance=emit(o,out,'acceptance.json',{'version':1,'kind':'archive-neutral-full-backup-observation','producer_sha256':source,'backup_manifest_sha256':backup['manifest']['sha256'],'reader_snapshot_sha256':snapshot['sha256'],'schema_sha256':schema_ref['sha256'],'backup_verified':False,'final_ack_required':True,'mutation_authority':False,'publication_acceptance':False})
- ack=emit(o,out,'backup-ack.json',{'version':1,'kind':'archive-neutral-copy-restore-ACK','acceptance_sha256':acceptance['sha256'],'backup_manifest_sha256':backup['manifest']['sha256'],'complete_copy_restore_observed':True,'application_quiescence_authority':False,'mutation_authority':False,'publication_acceptance':False})
+ acceptance=emit(o,out,'acceptance.json',{'version':1,'kind':kinds['acceptance'],**binding,'producer_sha256':source,'backup_manifest_sha256':backup['manifest']['sha256'],'reader_snapshot_sha256':snapshot['sha256'],'schema_sha256':schema_ref['sha256'],'backup_verified':False,'final_ack_required':True,'mutation_authority':False,'publication_acceptance':False})
+ ack=emit(o,out,'backup-ack.json',{'version':1,'kind':kinds['ack'],**binding,'acceptance_sha256':acceptance['sha256'],'backup_manifest_sha256':backup['manifest']['sha256'],kinds['restore_fact']:True,'application_quiescence_authority':False,'mutation_authority':False,'publication_acceptance':False})
  mapping=watch.__self__.mapping
  mapped_scopes={}
  for k in ('scratch','retention_root'):

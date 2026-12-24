@@ -54,6 +54,17 @@ accepted isolated forward/rollback pair or ordinary Native rollout criteria.
   operation. A transport or manual restore receipt alone does not complete this
   task. Share the result with feature 024's affected backup gate.
 
+  **Source progress (2026-12-17).** The configured archive route implements
+  the contract in source: owned Native pause, Root Restic backup, Reader-only
+  restore projection, the producer's Restic controls, final closure, cleanup,
+  and installation of the five host-only helpers. See
+  [Archive route](../../stacks/mylar3/config/reader_recovery/CONTRACT-appdata-restic.md#archive-route).
+  Local controls pass and two independent reviews are resolved. The transport
+  passes `scripts/qualify-mylar-restic.py` with the pinned Restic image on Btrfs
+  (2026-12-22, disposable repository). Still required: hosted delivery,
+  qualification of the live repository and Root custody, and a fresh owning
+  operation.
+
 | Track / milestone | Tasks | Exit condition |
 | --- | --- | --- |
 | 3 | T017 rollout milestone only | Current affected baseline, verified consistent backup/restore and matching generation running; T017 remains unchecked |

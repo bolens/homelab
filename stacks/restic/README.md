@@ -172,7 +172,8 @@ bind-mounts its volume directory read-only at `RESTIC_SOURCE_SNAPSHOT_ROOT/appda
 It then restarts the idle container named by `RESTIC_SOURCE_SNAPSHOT_CONTAINER`
 (default `restic`), because a container keeps the mount it started with, and
 checks that `/data/appdata` is the new snapshot before writing the stamp. It
-refuses to run while a backup holds the container's lock. Snapshot paths,
+refuses to run while a backup holds the container's lock or any `restic` process,
+including one started with `docker exec`, runs in the container. Snapshot paths,
 exclusions and retention groups are unchanged. One snapshot is kept between runs. It holds
 the space of data deleted or rewritten since then, so keep a day of churn free.
 

@@ -3,7 +3,6 @@
 Root installs and accepts real producers/image before calling run_operation.
 Only this host parent owns engine access; children use inherited pipes.
 """
-import ast
 import gc
 import signal
 import copy
@@ -14,6 +13,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import select
+import shutil
 import stat
 import fcntl
 import subprocess
@@ -128,6 +128,11 @@ def none_network_exited_static(running, current, cid):
 _CORES = weakref.WeakKeyDictionary()
 _GENERATED = weakref.WeakKeyDictionary()
 _PHASES = weakref.WeakKeyDictionary()
+# Owned Native pause windows: [[action, start_ns, end_ns or None], ...].
+_NATIVE_PAUSES = weakref.WeakKeyDictionary()
+NATIVE_RELEASE_SECONDS = 30
+# Owner -> Root-only app-data Restic state (CONTRACT-appdata-restic.md).
+_APPDATA = weakref.WeakKeyDictionary()
 _PROJECTORS = weakref.WeakKeyDictionary()
 _OUTPUT_NODES = weakref.WeakKeyDictionary()
 _ARCHIVE_TERMINAL_ROUNDS = weakref.WeakKeyDictionary()
@@ -1307,6 +1312,37 @@ def retention_original(path,library,device):
     return (str(path),original,str(library),source,nodes)
 
 
+class RestoreMap:
+    """Frozen paths of a Reader restore projection.
+
+    Path lookups are frequent; rechecking the whole projection for each one
+    would grow with paths times restored files. The projection itself is
+    rechecked where it matters: when child mounts are built and at final closure.
+    """
+    def __init__(self, view, restore):
+        rows = view.mounts()
+        self.skeleton = rows[0]['host']; self.root = rows[0]['child']; self.restore = str(restore)
+        self.leaves = {row['child']: row['host'] for row in rows[1:]}
+
+    def child(self, host):
+        host = str(host)
+        if host in (self.restore, self.skeleton):return self.root
+        return next((child for child, source in self.leaves.items() if source == host), None)
+
+    def host(self, child):
+        child = str(child)
+        return self.skeleton if child == self.root else self.leaves.get(child)
+
+    def original_host(self, host):
+        return self.restore if str(host) == self.skeleton else str(host)
+
+
+def appdata_paths(owner):
+    """The frozen restore map of an owner's Restic backup, once bound."""
+    state = _APPDATA.get(owner) if owner is not None else None
+    return None if state is None else state.get('map')
+
+
 class Paths:
     def __init__(self, mounts):
         need(type(mounts) is list and 1 <= len(mounts) <= 64, 'mount-bound')
@@ -1324,6 +1360,10 @@ class Paths:
         if not self.plan13() and self.owner in _NFS_OUTPUT_PAIRS:
             original,physical,virtual,_=_NFS_OUTPUT_PAIRS[self.owner];path=Path(host)
             if path==Path(original) or Path(original) in path.parents:return str(Path(virtual)/path.relative_to(original))
+        view = appdata_paths(self.owner)
+        if view is not None:
+            result = view.child(host)
+            if result is not None:return result
         if self.owner is not None:
             tree = _CHILD_TREES.get(self.owner)
             need(tree is not None,'owning-child-tree')
@@ -1349,6 +1389,10 @@ class Paths:
         if not self.plan13() and self.owner in _NFS_OUTPUT_PAIRS:
             original,physical,virtual,_=_NFS_OUTPUT_PAIRS[self.owner];path=Path(child)
             if path==Path(virtual) or Path(virtual) in path.parents:return str(Path(physical)/path.relative_to(virtual))
+        view = appdata_paths(self.owner)
+        if view is not None:
+            result = view.host(child)
+            if result is not None:return result
         if self.owner is not None:
             tree = _CHILD_TREES.get(self.owner)
             path = Path(child)
@@ -1698,6 +1742,8 @@ class Paths:
         return dict(value,path=self.host(value['path']))
 
     def original_host(self, path):
+        view = appdata_paths(self.owner)
+        if view is not None and view.original_host(path) != str(path):return view.original_host(path)
         if self.owner is not None:return _CHILD_TREES[self.owner].original_host(path)
         return str(path)
 
@@ -1778,6 +1824,13 @@ def lifecycle_state(row):
     return tuple(value[k] for k in names)
 
 
+def paused_lifecycle(row):
+    """The owned-pause variant of an original running incarnation."""
+    value = lifecycle_state(row)
+    need(value[0] == 'running' and value[1] is True and value[2] is False, 'native-pause-original-running')
+    return ('paused', True, True, *value[3:])
+
+
 def same_runtime(first, second):
     names = {'Id','Name','Image','Path','Args','Config','HostConfig','Mounts','NetworkSettings','State'}
     need(type(first) is dict and type(second) is dict and names <= set(first) and names <= set(second),
@@ -1806,7 +1859,10 @@ _NFS_PROBE_SEALS=weakref.WeakKeyDictionary()
 _NFS_LIVE_SESSIONS=weakref.WeakKeyDictionary()
 _NFS_EMPTY_ROWS=weakref.WeakKeyDictionary()
 _NFS_PROBE_ROWS=weakref.WeakKeyDictionary()
-NFS_HOST_SOURCE_PINS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': 'd3011a01af1c38ad05782b706f2d436d945d9bc0623d7a540ecf09780fce4a5b', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02'}
+NFS_HOST_SOURCE_PINS={'comic_nfs_host_engine.py': '2be1792d03c57c72240a4eadf4711e60bf972222c14bbd89ce823a425aab65b2', 'comic_nfs_host_lease.py': 'a6caa696903b993ed4ee580a55a2573be4347969c75a8d45a29e5c15e9a927a0', 'comic_nfs_lease_session.py': '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf', 'comic_nfs_host_probe.py': '3e5286835d76f3bc0c7ea243c0507ba0a759e46c5c20bb430369bc96acaa712c', 'comic_nfs_uid_child.py': '7149f9d97594c9ca84fb04cfd3b8cb45076aa5763e8bbbbee5a5846f1fbc4618', 'comic_nfs_parent_session.py': 'b92e0755a4c25ec66826aaed85e755e43d152943bd5a4957e23a16dd57e3e606', 'comic_negative_nfs_active_lifecycle.py': 'fe4642797e969d69f300b8eb4206a42295536bf2c4dfc6a1b635117dbbc8b615', 'comic_nfs_child_input_projection.py': '0ac693f437fe3940f99b8ad8276a069b9647ec42abe435c346fa91e55a5fcd02'}
+# App-only Restic backup sources, loaded by the Root Parent for plans with
+# `appdata_backup`. Generated pins: `make mylar-pins` keeps them current.
+APPDATA_HOST_SOURCE_PINS={'comic_archive_appdata_profile.py': '85b13f84383c781ebdcd24696531da4e16eef934d7315ec1a8d15d5083b60f0b', 'comic_retained_pack_backup.py': '8e89ad2d30f06374382070f3bd78fdcd2f108865d2db921fe4116cbd4b51148a', 'comic_appdata_restic_primitives.py': 'e485905718d52e232b49c3cf45b11e6634df2dce6c72528969b1046537ddffa6', 'comic_reader_restore_projection.py': 'a04f811798b22b495ee4296ed5d09c59cc697ebd40b015904657d432c0898c87', 'comic_archive_appdata_observation.py': '9ec6b984fe27b1331c9889a16430f1ae6c66acad7104b155c3449f43f61d6959'}
 NFS_ACTIVE_SOURCE_SHA='04aa93c4ff79218687209cdb63cd082cd4c5af1f41e49939c8113e0896cb0b61'
 
 
@@ -1926,6 +1982,7 @@ class ScopedDocker:
  def run(self,args,seconds):
   nfs_remote_guard(self)
   need(type(args) is list and bool(args) and (args[0] in ('inspect','stop','start','create','events')
+       or len(args)==2 and args[0] in ('pause','unpause') and digest(args[1])
        or len(args)==3 and args[:2]==['volume','inspect'] and type(args[2]) is str
        and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]*',args[2]) is not None),'engine-command')
   try:r=subprocess.run([*DOCKER,*args],capture_output=True,timeout=seconds,env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'})
@@ -2423,6 +2480,7 @@ class LifecycleParent:
             base_keys.add('publication_geometry')
             need(type(plan.get('publication_geometry')) is dict,'archive-publication-geometry')
             if plan.get('publication_geometry',{}).get('version')==3:base_keys.add('configured_original')
+            if 'appdata_backup' in plan:base_keys|={'appdata_backup','appdata_sources'}
         need(type(plan) is dict and set(plan)==base_keys,'plan-schema')
         need(plan['version'] in ((10,11,12,13) if archive else (9,)) and type(plan['version']) is int
              and plan['kind'] == ('reviewed-archive-one-lifecycle-protocol' if archive else 'reviewed-negative-five-lifecycle-protocol')
@@ -2460,6 +2518,7 @@ class LifecycleParent:
             read(value); self.files[value['path']] = tuple(value['signature9'])
             for node,value in parents(Path(value['path'])).items():
                 need(node not in self.nodes or self.nodes[node]==value,'parent-original-ancestor-conflict');self.nodes[node]=value
+        if 'appdata_backup' in plan:self.admit_appdata_sources(plan)
         need(plan['producer'] is not None, 'fresh-proof-producer-required')
         read(plan['producer']); self.files[plan['producer']['path']] = tuple(plan['producer']['signature9'])
         for node,value in parents(Path(plan['producer']['path'])).items():
@@ -3084,15 +3143,10 @@ class LifecycleParent:
 
     def prepare_nfs_child_source(self):
         self.left();need(self in _NFS_SOURCE_CONTEXTS,'nfs-owning-default-unconfigured')
-        refs,raws,_,_,_=_NFS_SOURCE_CONTEXTS[self];raw=raws['comic_nfs_uid_child.py'];tree=ast.parse(raw,feature_version=(3,10));lines=raw.decode().splitlines(keepends=True)
-        edits={'ACTIVE_SOURCE_SHA':NFS_ACTIVE_SOURCE_SHA,'LEASE_INTERFACE_SOURCE_SHA':refs['comic_nfs_lease_session.py']['sha256']}
-        for name,value in edits.items():
-            nodes=[n for n in tree.body if isinstance(n,ast.Assign) and len(n.targets)==1 and getattr(n.targets[0],'id',None)==name]
-            need(len(nodes)==1 and nodes[0].lineno==nodes[0].end_lineno and ast.literal_eval(nodes[0].value) is None,'nfs-child-original-default-assignment')
-            node=nodes[0];lines[node.lineno-1]=lines[node.lineno-1][:node.col_offset]+name+' = '+repr(value)+lines[node.lineno-1][node.end_col_offset:]
-        result=''.join(lines).encode();after=ast.parse(result,feature_version=(3,10))
-        def body(t):return ast.dump(ast.Module(body=[n for n in t.body if not (isinstance(n,ast.Assign) and len(n.targets)==1 and getattr(n.targets[0],'id',None) in edits)],type_ignores=[]),include_attributes=False)
-        need(body(tree)==body(after),'nfs-child-approved-two-constants-only')
+        refs,raws,_,_,_=_NFS_SOURCE_CONTEXTS[self];result=raws['comic_nfs_uid_child.py']
+        # The reviewed child pins the active Parent and lease session itself
+        # (SOURCE-TRUST.md); the operation copy is byte-identical.
+        need(hashlib.sha256(result).hexdigest()==NFS_HOST_SOURCE_PINS['comic_nfs_uid_child.py'],'nfs-child-reviewed-source')
         path=self.op/'nfs-uid-child.py';directory=os.open(self.op,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:
             need(tuple(five(os.fstat(directory)))==self.op_fact,'nfs-child-source-parent-original5')
@@ -3838,7 +3892,10 @@ class LifecycleParent:
             accepted=(checked_reader_stopped_static(static(self.baselines[key]),static(value),value['Id'])
                       if key=='reader' else static(value)==static(self.baselines[key]))
             need(accepted, 'continuous-profile')
-        need(lifecycle_state(values['held_native']) == lifecycle_state(self.baselines['held_native'])
+        pauses = _NATIVE_PAUSES.get(self, ())
+        native = (paused_lifecycle(self.baselines['held_native']) if pauses and pauses[-1][0] == 'pause'
+                  else lifecycle_state(self.baselines['held_native']))
+        need(lifecycle_state(values['held_native']) == native
              and lifecycle_state(values['held_worker']) == lifecycle_state(self.baselines['held_worker']),
              'other-writer-incarnation')
         if hasattr(self, 'stop_state'):
@@ -3872,13 +3929,183 @@ class LifecycleParent:
         need(type(self.event_start) is str and self.event_start == since, 'event-original-history')
         need(type(self.phase) is str and self.phase == phase, 'event-original-phase')
         by_id = dict(roles)
+        windows = [tuple(row) for row in _NATIVE_PAUSES.get(self, ())]; owned = []
         for line in raw.splitlines():
             event = decode(line);actor = event.get('Actor', {})
             need(type(actor) is dict and type(actor.get('ID')) is str and actor['ID'] in by_id, 'event-scope')
             key = by_id[actor['ID']]
+            if key == 'held_native' and event.get('Action') in ('pause', 'unpause'):
+                # Only this Parent's own pause/release commands, in order, each
+                # inside the window recorded around its engine command.
+                need(len(owned) < len(windows), 'native-unowned-pause-event')
+                action, start, end = windows[len(owned)]; stamp = event.get('timeNano')
+                need(event['Action'] == action and type(stamp) is int and start <= stamp
+                     and (end is None or stamp <= end), 'native-pause-event-window')
+                owned.append(action); continue
             need(event.get('Action') not in ('start', 'restart', 'unpause', 'destroy', 'kill', 'die')
                  or key == 'reader' and event.get('Action') in ('kill', 'die')
                  and phase == 'stopping', 'continuous-quiescence-event')
+        need(len(owned) == len(windows) or len(owned) == len(windows) - 1 and windows[-1][2] is None,
+             'native-owned-pause-event-missing')
+
+    def admit_appdata_sources(self, plan):
+        """Load the reviewed Restic sources named by the plan; the profile admits its own schema."""
+        sources = plan['appdata_sources']
+        need(os.geteuid() == 0 and type(sources) is dict and set(sources) == set(APPDATA_HOST_SOURCE_PINS),
+             'appdata-finite-sources')
+        refs = {}; modules = {}
+        for name, expected in APPDATA_HOST_SOURCE_PINS.items():
+            ref = copy.deepcopy(sources[name])
+            need(type(ref) is dict and set(ref) == {'path', 'sha256', 'signature9'} and ref['sha256'] == expected
+                 and Path(ref['path']).name == name, 'appdata-reviewed-source')
+            for node, value in parents(Path(ref['path'])).items():
+                need(node not in self.nodes or self.nodes[node] == value, 'appdata-original-source-node'); self.nodes[node] = value
+            need(ref['path'] not in self.files or self.files[ref['path']] == tuple(ref['signature9']), 'appdata-original-source-file')
+            self.files[ref['path']] = tuple(ref['signature9'])
+            refs[name] = ref; modules[name] = pinned_module(ref)
+        modules['comic_archive_appdata_profile.py'].admit(plan['appdata_backup'])
+        # The transport's custody lasts at most BACKUP_SECONDS from the backup;
+        # mapping and final closure recheck it until the operation ends.
+        need(plan['seconds'] <= modules['comic_retained_pack_backup.py'].BACKUP_SECONDS, 'appdata-plan-within-backup-custody')
+        _APPDATA[self] = dict(refs=refs, modules=modules)
+
+    def appdata_configurations(self):
+        refs = self.plan['appdata_backup']
+        return read(refs['native_config_ref'], False), read(refs['worker_config_ref'], False)
+
+    def appdata_preflight(self):
+        """Before the Reader stops: derive the app scopes, check selection, bind the Restic owner."""
+        state = _APPDATA[self]; modules = state['modules']; need('binding' not in state, 'appdata-preflight-once')
+        profile = modules['comic_archive_appdata_profile.py']; primitive = modules['comic_appdata_restic_primitives.py']
+        native, worker = self.appdata_configurations(); refs = self.plan['appdata_backup']
+        derived = profile.derive(self.plan, self.baselines, native, worker)
+        frame = (tuple((ref['path'], tuple(nine(os.lstat(ref['path']))))
+                       for ref in (refs['native_config_ref'], refs['worker_config_ref'])), (), ())
+        profile.require_selected_configurations(self.plan, derived, frame, primitive, native, worker, deadline=self.deadline)
+        state['derived'] = copy.deepcopy(derived)
+        state['binding'] = primitive.appdata_restic_profile(deadline=self.deadline)
+
+    def appdata_backup(self):
+        """Root-owned app-only Restic backup while Native is paused; the Reader stays stopped.
+
+        Returns the backup context the producer joins: the exported Reader facts
+        and the genuine restore directory the projection exposes to children.
+        """
+        state = _APPDATA[self]; modules = state['modules']
+        need('binding' in state and 'backup' not in state, 'appdata-backup-once-after-preflight')
+        pack = modules['comic_retained_pack_backup.py']; profile = modules['comic_archive_appdata_profile.py']
+        projection = modules['comic_reader_restore_projection.py']; observation = modules['comic_archive_appdata_observation.py']
+        primitive = state['refs']['comic_appdata_restic_primitives.py']
+        out = self.op.parent / (self.op.name + '-appdata'); skeleton = self.op.parent / (self.op.name + '-reader-restore')
+        primary = None
+        try:
+            self.native_pause()
+            backup = pack.copy_and_verify(copy.deepcopy(state['derived']['scopes']), out, primitive['path'], primitive['sha256'],
+                                          deadline=self.deadline, restic_appdata=True,
+                                          external_configuration=copy.deepcopy(state['derived']['external_configuration']))
+            original = pack._OBS[backup]
+            need(original['restic']['binding'] == state['binding'], 'appdata-original-Restic-binding')
+            # The configuration references must be the ones in the backup's own source frame.
+            native, worker = self.appdata_configurations()
+            profile.require_selected_configurations(self.plan, state['derived'], original['source'],
+                                                    modules['comic_appdata_restic_primitives.py'], native, worker,
+                                                    deadline=self.deadline)
+            self.continuous()
+        except BaseException as error:
+            primary = error; raise
+        finally:
+            try:self.native_release()
+            except BaseException:
+                if primary is None:raise
+        view = projection.bind_reader_restore(pack, backup, skeleton, mounts=self.appdata_writable_mounts(),
+                                              uid=1000, gid=1000)
+        reader = observation.bind_reader_backup(pack, backup, projection, view)
+        facts = reader.reader_facts()
+        state.update(backup=backup, view=view, reader=reader, out=out, skeleton=skeleton,
+                     map=RestoreMap(view, facts['restore_root']))
+        return dict(manifest=self.emit('appdata-reader-facts.json', facts), restore_root=facts['restore_root'])
+
+    def appdata_writable_mounts(self):
+        rows = [dict(row) for row in self.plan['mounts'] if row['write']]
+        tree = _CHILD_TREES.get(self)
+        if tree is not None:
+            rows.append(dict(host=str(tree.root), child=str(tree.child_root), write=True))
+            rows.extend(dict(host=host, child=tree.child(host), write=True) for _, _, host, _, _, _ in tree.scopes)
+        return rows
+
+    def appdata_child_mounts(self, mounts):
+        """Children also see the projected Reader leaves, rechecked here, read-only."""
+        state = _APPDATA.get(self); view = None if state is None else state.get('view')
+        return mounts if view is None else [*mounts, *view.mounts()]
+
+    def appdata_guard_writable(self, host):
+        """No mount a child can write may alias the backup or the projection."""
+        state = _APPDATA.get(self)
+        if state is None or 'out' not in state:return
+        for protected in (state['out'], state['skeleton']):
+            need(not Path(host).is_relative_to(protected) and not protected.is_relative_to(Path(host)),
+                 'appdata-no-writable-child-alias')
+
+    def appdata_final(self, files, nodes, names):
+        """Recheck the snapshot and restore witnesses; return census rows joined into final closure.
+
+        Files carry nine-field stamps; directories held by descriptor carry five.
+        """
+        state = _APPDATA[self]; reader = state['reader']
+        reader.close(); descriptors, namespaces = reader.immutable_vectors()
+        for path, _, value in descriptors:
+            value = tuple(value); need(len(value) in (5, 9), 'appdata-final-vector-shape')
+            group = files if len(value) == 9 else nodes
+            need(path not in group or group[path] == value, 'appdata-final-vector-conflict'); group[path] = value
+        return (*names, *((path, tuple(sorted(entries))) for path, entries in namespaces))
+
+    def appdata_cleanup(self):
+        """After verified completion: keep a compact receipt, then remove the disposable restores.
+
+        The Restic owner keeps its snapshot under its normal policy. Cleanup
+        never forgets or prunes, and a failure here leaves the files for review.
+        """
+        state = _APPDATA[self]; pack = state['modules']['comic_retained_pack_backup.py']
+        try:
+            witness = pack._OBS[state['backup']]['restic']
+            self.emit('appdata-receipt.json', dict(version=1, kind='archive-restic-appdata-receipt',
+                      snapshot_id=witness['snapshot_id'], artifact_sha256=witness['artifact_sha256'],
+                      reader_facts_sha256=self.generated[str(self.op / 'appdata-reader-facts.json')]['sha256'],
+                      retention='restic-owner-policy'))
+            state['view'].release(); state.pop('view'); state.pop('map')
+            for path in (state['skeleton'], state['out']):
+                need(path.parent == self.op.parent and not path.is_symlink(), 'appdata-cleanup-own-output')
+                shutil.rmtree(path)
+        except Exception as error:
+            try:self.emit('appdata-cleanup-held.json', dict(version=1, reason=type(error).__name__ + ': ' + str(error)[:200]))
+            except Exception:pass
+
+    def native_pause(self):
+        """Pause the held Native writer once; the window is recorded before the command."""
+        cid = self.plan['held_native']['id']
+        need(self not in _NATIVE_PAUSES and lifecycle_state(self.inspect(cid)) == lifecycle_state(self.baselines['held_native']),
+             'native-pause-once-from-original')
+        # Durable before the command: a crash while paused leaves this record.
+        self.emit('native-pause-intent.json', dict(container=cid, action='pause', release='native_release', automatic_replay=False))
+        window = ['pause', time.time_ns(), None]; _NATIVE_PAUSES[self] = [window]
+        ack = self.engine.run(['pause', cid], self.left()); window[2] = time.time_ns()
+        need(ack == (cid + '\n').encode(), 'native-exact-pause-ACK')
+        need(lifecycle_state(self.inspect(cid)) == paused_lifecycle(self.baselines['held_native']), 'native-owned-paused-state')
+
+    def native_release(self):
+        """Release only this Parent's own pause, including one whose ACK was lost.
+
+        The unpause is sent with its own bounded timeout, not the operation's
+        remaining time: a backup that fails at the deadline must still release.
+        Checks that need the operation's lifetime run afterwards.
+        """
+        cid = self.plan['held_native']['id']; windows = _NATIVE_PAUSES.get(self)
+        need(threading.get_ident() == self.thread and type(windows) is list and len(windows) == 1
+             and windows[0][0] == 'pause', 'native-owned-pause-required')
+        window = ['unpause', time.time_ns(), None]; windows.append(window)
+        ack = self.engine.run(['unpause', cid], NATIVE_RELEASE_SECONDS); window[2] = time.time_ns()
+        need(ack == (cid + '\n').encode(), 'native-exact-unpause-ACK')
+        need(lifecycle_state(self.inspect(cid)) == lifecycle_state(self.baselines['held_native']), 'native-owned-release-state')
 
     def produce(self, phase, context):
         need(phase in ('native-observation', 'backup-controls', 'phase-custody',
@@ -4116,6 +4343,7 @@ class LifecycleParent:
             overlay=tree.project(dict(path=path,sha256=sha,signature9=list(stamp)))
             mounts.append(dict(host=overlay['path'],child='/app/mylar3/mylar/publication_reader_admission.py',write=False))
             for original,_,host,_,_,_ in tree.scopes:mounts.append(dict(host=host,child=tree.child(host),write=True))
+        mounts=self.appdata_child_mounts(mounts)
         args = ['create', '--pull', 'never', '--name', name, '--label', 'com.homelab.reader.lifecycle=' + name,
                 '--interactive', '--read-only', '--network', 'none', '--ipc', 'private', '--user', '1000:1000',
                 '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--pids-limit', '32',
@@ -4128,6 +4356,7 @@ class LifecycleParent:
             # Only private operation/scratch may be writable during backup/preparation.
             if self not in _CHILD_TREES and Path(self.op) == Path(row['host']):
                 write = True
+            if write:self.appdata_guard_writable(row['host'])
             args.extend(['--mount', 'type=bind,src=' + row['host'] + ',dst=' + row['child']
                          + ('' if write else ',readonly')])
         args.extend([self.plan['selected_image'], *command])
@@ -4978,12 +5207,16 @@ class LifecycleParent:
             if self in _NFS_SOURCE_CONTEXTS:nfs.run_active_retained(self)
             else:nfs.run_active(self)
             self.reader_backup_preflight(projected=self.plan.get('publication_geometry',{}).get('version')==3)
+            restic='appdata_backup' in self.plan
+            if restic:self.appdata_preflight()
             observed=nfs.stop_owned(self)
             runtime=copy.deepcopy(observed['reader'])
             for mount in runtime['Mounts']:
                 if mount['Type'] in ('bind','volume') and self.plan.get('publication_geometry',{}).get('version')!=3:need(self.mapping.child(mount['Source'])==mount['Source'],'archive-backup-host-canonical-bind')
-            inp,cmd=self.phase_input('backup',dict(runtime=runtime));backup=self.child_phase('backup',inp,cmd)
-            backup=dict(backup,manifest=self.child_control(backup['manifest'],self.mapping.child(self.op/'backup'/'reader-backup'/'manifest.json')),restore_root=self.mapping.host(backup['restore_root']))
+            if restic:backup=self.appdata_backup()
+            else:
+                inp,cmd=self.phase_input('backup',dict(runtime=runtime));backup=self.child_phase('backup',inp,cmd)
+                backup=dict(backup,manifest=self.child_control(backup['manifest'],self.mapping.child(self.op/'backup'/'reader-backup'/'manifest.json')),restore_root=self.mapping.host(backup['restore_root']))
             # Child backup control refs use canonical HOST mount spelling. No
             # copied HOST inode is asserted as a CHILD inode at birth.
             controls=self.produce('backup-controls',dict(backup=backup,observations=observed))
@@ -5039,6 +5272,7 @@ class LifecycleParent:
             need(str(self.op) not in nodes or nodes[str(self.op)]==self.op_fact,'archive-operation-original-conflict');nodes[str(self.op)]=self.op_fact
             intent=self.emit('resume-intent.json',dict(reader=self.plan['reader']['id'],outcome=verified['outcome'],child_image_vectors=dict(files=vectors['child_image_files'],nodes=vectors['child_image_nodes'],claims=vectors['child_image_claims']),reader_index_acceptance=False,publication_acceptance=False,automatic_replay=False))
             files[intent['path']]=tuple(intent['signature9'])
+            if restic:names=self.appdata_final(files,nodes,names)
             self.continuous();seconds=self.left()
             # Last semantic, source, engine and mapping callbacks have finished.
             for path,expected_names in names:
@@ -5090,7 +5324,10 @@ class LifecycleParent:
             need(_definitions.__code__ is _definition_code and _definitions.__defaults__ is _definition_defaults,'archive-completion-original-definition-check');_definitions()
             archive_completion_guard(self,completion_slot[0])
             self.phase='complete'
-            return self.emit('complete.json',dict(version=1,action='archive-one',outcome='parent-complete',reader_index_acceptance=False,ordinary_import_grant=False,publication_acceptance=False,automatic_replay=False))
+            complete=self.emit('complete.json',dict(version=1,action='archive-one',outcome='parent-complete',reader_index_acceptance=False,ordinary_import_grant=False,publication_acceptance=False,automatic_replay=False))
+            # Best effort and after completion: a cleanup failure is recorded, never raised.
+            if restic:self.appdata_cleanup()
+            return complete
         except BaseException:
             self.phase='uncertain';raise Held('archive-parent-uncertain-hold-no-replay-or-resume') from None
         finally:
@@ -5252,6 +5489,33 @@ class LifecycleParent:
         except BaseException:
             self.phase = 'uncertain'
             raise Held('parent-uncertain-evidence-retained-no-replay-or-resume') from None
+
+
+def install_configure(config):
+    """Apply a verified installation's INSTALL-CONFIG.json once (SOURCE-TRUST.md).
+
+    Installed sources are the reviewed bytes; only the launcher that re-derived
+    the installation calls this. Unconfigured modules keep refusing defaults.
+    """
+    global CHILD_CONTROL_PROJECTION_ENABLED, CHILD_CONTROL_SOURCE_SHA, WORKER_OBSERVATION_ENABLED
+    global WORKER_OBSERVATION_ORIGINALS, WORKER_OBSERVATION_IMAGE, WORKER_OBSERVATION_IMAGE_ORIGINAL
+    need(CHILD_CONTROL_PROJECTION_ENABLED is False and WORKER_OBSERVATION_ENABLED is False, 'install-config-once')
+    need(type(config) is dict and set(config) == {'version', 'child_control_source_sha256', 'worker_observation'}
+         and type(config['version']) is int and config['version'] == 1
+         and digest(config['child_control_source_sha256']), 'install-config-shape')
+    worker = config['worker_observation']
+    if worker is not None:
+        need(type(worker) is dict and set(worker) == {'originals', 'image', 'image_original'}
+             and type(worker['originals']) is dict and set(worker['originals']) == {'mode', 'source', 'image_sources'}
+             and type(worker['image']) is str and re.fullmatch('sha256:[0-9a-f]{64}', worker['image'])
+             and type(worker['image_original']) is dict and set(worker['image_original']) == {'path', 'sha256', 'signature9'},
+             'install-config-worker')
+        WORKER_OBSERVATION_ORIGINALS = copy.deepcopy(worker['originals'])
+        WORKER_OBSERVATION_IMAGE = worker['image']
+        WORKER_OBSERVATION_IMAGE_ORIGINAL = copy.deepcopy(worker['image_original'])
+        WORKER_OBSERVATION_ENABLED = True
+    CHILD_CONTROL_SOURCE_SHA = config['child_control_source_sha256']
+    CHILD_CONTROL_PROJECTION_ENABLED = True
 
 
 def run_operation(plan_ref, source_ref, *, engine, configured=None, nfs_sources=None, nfs_intents=None):

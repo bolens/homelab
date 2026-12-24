@@ -52,7 +52,8 @@ class Fixture:
     def installation(self):
         locators = json.loads((HERE / 'INSTALLER-SOURCE-LOCATORS.json').read_bytes())
         source_paths = {key: (HERE / value).resolve() for key, value in locators.items()}
-        source_paths.update({name: HERE / name for name in g.installer.EXPECTED_NFS})
+        source_paths.update({name: HERE / name if (HERE / name).exists() else HERE.parent / 'standalone_launch_host' / name
+                             for name in g.installer.EXPECTED_HOST})
         sources = {key: path.read_bytes() for key, path in source_paths.items()}
         source_refs = {key: dict(path=str(path), sha256=g.installer.sha(sources[key]), signature9=g.p.nine(path.stat())) for key, path in source_paths.items()}
         worker_entry=HERE/'_current_worker_source/archive_terminal_observation.py'
@@ -68,7 +69,7 @@ class Fixture:
         artifacts, receipt = g.installer.build({key: sources[key] for key in g.installer.EXPECTED},
             str(self.output / 'comic_reader_lifecycle_parent.py'), worker_observation=worker, worker_image=self.worker_image)
         sdk, cohort = g.installer.configured_maps(g.p.decode(g.p.read(sdk_ref)), base_path.read_bytes(), artifacts, receipt)
-        blobs = {**artifacts, **g.installer.build_nfs({key: sources[key] for key in g.installer.EXPECTED_NFS}),
+        blobs = {**artifacts, **g.installer.build_host({key: sources[key] for key in g.installer.EXPECTED_HOST}),
             'publication_reader_admission.overlay.py': artifacts['publication_reader_admission.py'],
             'configured-sdk-map.json': g.installer_json(sdk), 'configured-cohort.json': g.installer_json(cohort)}
         self.original_source_refs = source_refs
