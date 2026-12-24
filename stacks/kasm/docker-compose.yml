@@ -9,7 +9,7 @@ services:
   kasm:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/kasm:latest@sha256:2875a15670ad8065c85185716a22092220b7351dff1df87ded6dbedc2d26d836
+    image: lscr.io/linuxserver/kasm:latest@sha256:cd8ca71ecdb1e9e44d3f316692f1feeee250e4b11d5d4c7e14511237084399e5
     container_name: kasm
     privileged: true
     env_file:

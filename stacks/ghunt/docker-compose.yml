@@ -6,7 +6,7 @@ services:
   ghunt:
     labels:
       logging: "true"
-    image: ${GHUNT_IMAGE:-ghcr.io/bolens/homelab-ghunt:latest@sha256:43659ca80be35ca4873590d90ce4ea8f62681553ea42b110bae91840ac4df75a}
+    image: ${GHUNT_IMAGE:-ghcr.io/bolens/homelab-ghunt:latest@sha256:41211781c42bce5e17948544f26dbadb9cebdab70767eaaf8c9164a6d6c71d6e}
     container_name: ghunt
     restart: "no"
     env_file:

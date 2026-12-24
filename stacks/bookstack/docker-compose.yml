@@ -6,7 +6,7 @@ services:
   mariadb:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/mariadb:latest@sha256:08fcb764d2d2dd85d72d6a0d7f6e9dea6587333350f7e9b6234d20de99a4a105
+    image: lscr.io/linuxserver/mariadb:latest@sha256:47ccee764b4749c5071013575333f5a24c50b0aba678179b3fd30637cbcce7ee
     container_name: bookstack-mariadb
     restart: unless-stopped
     env_file:
@@ -31,7 +31,7 @@ services:
   bookstack:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/bookstack:latest@sha256:4bd21edb058599a3fe825d301c8304e4ff7fcb2c49985408da4df3a8ef90b5af
+    image: lscr.io/linuxserver/bookstack:latest@sha256:cf3c407ddca8e1bdfac13d0ef46e9c8cc1ae9972ac4b417a153fc5c7e90b3b78
     container_name: bookstack
     restart: unless-stopped
     depends_on:

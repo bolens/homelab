@@ -1,6 +1,6 @@
 services:
   arcane:
-    image: ghcr.io/getarcaneapp/manager:v3.4.0@sha256:a58806c8cf8aa69d3bef858e51ad7e80a1186b605ee5beb0f60c9b3ab486a765
+    image: ghcr.io/getarcaneapp/manager:v3.4.2@sha256:1456af39f66f051633a6d8fd1cbab8f8650464ebb2aff14137270604fc1c5e0c
     container_name: arcane
     restart: unless-stopped
     stop_grace_period: 30s

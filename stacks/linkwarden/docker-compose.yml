@@ -34,7 +34,7 @@ services:
     labels:
       logging: "true"
     container_name: linkwarden-meilisearch
-    image: getmeili/meilisearch:v1.60.0@sha256:baad19324a589607f2d3782923ebbfecc20c1fd57e09a2491234256d35f269c3
+    image: getmeili/meilisearch:v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
     cpus: 2.0
     mem_limit: 2g
     memswap_limit: 3g
@@ -54,7 +54,7 @@ services:
     labels:
       logging: "true"
     container_name: linkwarden
-    image: ghcr.io/linkwarden/linkwarden:latest@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
+    image: ghcr.io/linkwarden/linkwarden:latest@sha256:10136c166f73e45e7db677bec1a8051353fff44dbef45875621719464f52da0d
     cpus: 2.0
     mem_limit: 3g
     memswap_limit: 4g
