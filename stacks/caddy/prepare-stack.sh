@@ -14,6 +14,7 @@ else
 fi
 
 prepare_stack_copy_caddy
+"$_PREPDIR/sync-snippets.sh"
 prepare_stack_ensure_docker_network "ingress-admin"
 prepare_stack_ensure_docker_network "ingress-public"
 prepare_stack_ensure_docker_network "ingress-sensitive"
