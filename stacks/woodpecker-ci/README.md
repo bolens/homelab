@@ -1,6 +1,6 @@
 # Woodpecker CI – lightweight CI/CD
 
-[Woodpecker CI](https://woodpecker-ci.org/) is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server and agent with Postgres, designed to integrate with your `gitea` stack as the Git provider.
+[Woodpecker CI](https://woodpecker-ci.org/) is a lightweight, Docker-native CI/CD system. This stack runs a Woodpecker server with Postgres, designed to integrate with your `gitea` stack as the Git provider.
 
 **Website:** https://woodpecker-ci.org/
 **Docs:** https://woodpecker-ci.org/docs/
@@ -51,9 +51,9 @@
 | Item        | Details                                                                              |
 | ----------- | ------------------------------------------------------------------------------------ |
 | **Access**  | Via Caddy (reverse-proxy to `woodpecker-server:8000`)                                |
-| **Network** | `ingress-admin` for Caddy + default internal network for Postgres and agent          |
+| **Network** | `ingress-admin` for Caddy + default internal network for Postgres          |
 | **Images**  | `woodpeckerci/woodpecker-server:v3.21.0`, `woodpeckerci/woodpecker-agent:v3.21.0`, `postgres:18.7-alpine`, pinned by digest |
-| **Storage** | `woodpecker_pg18_data` (DB), `woodpecker_agent_data` (agent identity)                     |
+| **Storage** | `woodpecker_pg18_data` (DB); agent identities live in the libvirt guests           |
 | **Caddy**   | See [stacks/caddy/Caddyfile.example](../caddy/Caddyfile.example) for `woodpecker-ci.yourdomain.com` or `ci.yourdomain.com` → `woodpecker-server:8000` |
 
 ## Gitea integration
@@ -66,23 +66,20 @@
 
 The server stack starts without a local agent. Use the
 [VM agent example](agent-vm/README.md) to run the agents and their workflow
-networks inside their guests. The `legacy-host-agent` profile is available for
-an explicit rollback after draining and stopping the guest agent. It runs
-builds through the server host's Docker socket.
+networks inside their guests. CI runs only in those libvirt guests: there is no host
+agent, and nothing runs builds through the server host's Docker socket.
 
 ## Agent identity and backups
 
-The named `woodpecker_agent_data` volume persists `/etc/woodpecker`, with
-`WOODPECKER_AGENT_CONFIG_FILE=/etc/woodpecker/agent.conf` fixed in Compose. The
-agent stores its server-assigned ID there and reuses it after container recreation.
-Losing this state can register a replacement agent and leave an offline record.
-Keep a separate state volume for each agent; never share or clone agent identities.
+Each guest keeps its agent's server-assigned ID in its own
+`/etc/woodpecker/agent.conf`. Losing this state can register a replacement agent
+and leave an offline record. Never share or clone agent identities: an agent
+running elsewhere under a guest's ID makes the on-demand controller treat that
+guest as busy and leave it shut off while work waits.
 
-Preparation leaves this Docker-managed volume to Compose and does not create a
-host directory or register an agent. Back up the agent state with the server
-database and configuration before an update. Verify the restored file is readable
-and retains the expected `agent_id`, then confirm that the same agent ID reconnects
-and executes a build after recreation. Container health alone is insufficient.
+Back up the server database and configuration before an update. After
+recreating a guest, confirm that its agent reconnects under the same ID and
+executes a build. Container health alone is insufficient.
 
 For an existing installation without a persistent mount, preserve and verify its
 current `/etc/woodpecker/agent.conf` before recreating the agent, and seed its own
@@ -221,6 +218,41 @@ Some runc/systemd combinations can lose a child's zero swap ceiling on a manager
 reload. A CI-only ancestor with `MemorySwapMax=0` keeps the effective swap ceiling
 zero even if a descendant's own ceiling becomes unlimited. Verify the actual
 ancestor chain. Docker `HostConfig` alone is insufficient evidence.
+
+## Optional Infisical delivery
+
+Use a dedicated Infisical project at `prod:/` containing the unchanged
+`POSTGRES_PASSWORD`, complete `WOODPECKER_DATABASE_DATASOURCE`,
+`WOODPECKER_GITEA_SECRET` and `WOODPECKER_AGENT_SECRET`. The optional
+`WOODPECKER_SECRET_EXTENSION_NETRC` value is a nonsecret boolean forwarding flag.
+If it is already managed with these settings, preserve its existing `true` or
+`false` value. It is not a netrc credential or token. Do not extract pipeline
+secrets from the application database or rotate OAuth credentials as part of
+this environment migration.
+
+```bash
+mkdir -m 700 secrets
+python3 stage-infisical-secrets.py --domain https://secrets.example.com \
+  --project-id PROJECT_ID --profile OPERATOR_PROFILE --output secrets/infisical.env.new
+```
+
+The helper creates a new mode-0600 Compose interpolation cache in an owner-only
+directory and refuses overwrites. Verify the staged values privately, then move
+the candidate to `infisical.env`. Remove the migrated assignments, including any
+obsolete `WOODPECKER_DB_PASSWORD` alias, from `stack.env` and `.env`. The optional
+override supplies that alias from the unchanged database password.
+
+```bash
+docker compose --env-file infisical.env --env-file stack.env \
+  -f docker-compose.yml -f docker-compose.infisical.yml config --quiet
+```
+
+Use those same inputs for every authorized deployment. Preserve existing local
+overrides, publisher configuration and agent resource limits. Remote agents need
+only their unchanged agent secret in a private local cache, with their own
+persistent agent configuration preserved. They do not need database or OAuth
+credentials. Local caches permit restart without Infisical. Keep caches out of
+Git and never put an operator Infisical token in application containers.
 
 ## Patched images and libvirt runners
 

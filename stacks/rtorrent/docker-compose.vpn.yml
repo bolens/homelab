@@ -1,0 +1,9 @@
+# Route this rTorrent instance only through an existing Gluetun container: it
+# joins Gluetun's network namespace, so if the VPN drops, Gluetun's firewall
+# blocks all traffic (kill switch). Host peer ports and Docker networks are
+# removed; forward the peer port through the VPN provider and Gluetun instead.
+services:
+  rtorrent:
+    network_mode: container:${RTORRENT_VPN_CONTAINER:-gluetun}
+    ports: !reset []
+    networks: !reset []

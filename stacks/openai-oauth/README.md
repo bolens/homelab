@@ -11,7 +11,7 @@ synthetic responses, without credentials or provider requests.
 
 ## Setup and authentication
 
-1. Run `./prepare-stack.sh`, then `docker compose build --pull=false`.
+1. Run `./prepare-stack.sh`, then `docker compose pull openai-oauth`.
 2. Keep existing Codex credentials separate. This stack stores its own login in the `oauth_auth` volume, owned by UID 1000. Never mount a workstation Codex directory.
 3. Run `docker compose -f docker-compose.yml -f docker-compose.login.yml run --rm login`. Open the printed authorization URL and sign in yourself. The temporary callback listens only on host loopback port 1455. On a remote host, first forward `ssh -L 1455:127.0.0.1:1455 user@host`. The login container uses host networking only for this callback and exits after completion.
 4. Start the regular service with `docker compose up -d --no-build --pull never`. It has no published ports or Caddy/Cloudflare route.
@@ -39,3 +39,16 @@ Upstream supports chat completions, Responses, model listing, image generation a
 ## Persistence and updates
 
 The auth volume contains sensitive rotating account tokens and must be backed up privately. Stop the service before copying it, restore into an isolated directory, and check file integrity/readability before changing the image or dependency version. Keep the prior image and credentials available until login and a gateway request work. No application chat data is stored here. Do not print logs or authorization URLs in public diagnostics. Re-login with the one-shot command when needed.
+
+## Published recipe image
+
+The stack defaults to the qualified `ghcr.io/bolens/homelab-openai-oauth:2.0.0-homelab.1@sha256:0198dbb389a9a791dc41deaad7ea2e95b8c0f0affa44416e641d967ed7ca25cf` image.
+`OPENAI_OAUTH_IMAGE` in `stack.env` selects another image; re-run preparation to
+refresh the generated `.env` mirror. Back up and restore-verify app data before
+recreation. Keep mounted libraries and downloads outside routine image-update
+backups, restore drills and verification. Preserve their mount definitions.
+
+Pull the selected image before using `up --no-build --pull never`. Local builds
+remain available with an explicit local image selector (for example
+`OPENAI_OAUTH_IMAGE=homelab/openai-oauth:local`); a digest-pinned published reference is
+not a build output tag.

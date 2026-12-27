@@ -41,7 +41,7 @@ Email alias service: create unlimited aliases (e.g. `shop@yourdomain.com`) that 
    docker compose run --rm simplelogin python init_app.py
    ```
 
-5. **Deploy:** `docker compose --env-file stack.env up -d` (env vars must be available at compose parse time). In Portainer: add the stack and set env vars in **Environment**.
+5. **Deploy:** `docker compose --env-file stack.env up -d` (env vars must be available at compose parse time). In Arcane: add the stack and set env vars in the project environment.
 
 6. **Access:** Open via Caddy (e.g. https://simplelogin.home). Create your first account. To grant premium (unlimited aliases):
    `docker exec -it simplelogin-db psql -U simplelogin simplelogin -c "UPDATE users SET lifetime = TRUE;"`
@@ -102,4 +102,4 @@ Ensure the web app is on `ingress-sensitive` so Caddy can reach `simplelogin:777
 ## Start
 
 From this directory: `docker compose --env-file stack.env up -d`.  
-In Portainer: Stacks → Add stack → paste the compose, set required env vars in **Environment**, deploy.
+Create an Arcane project → paste the compose, set required env vars in the project environment, deploy.

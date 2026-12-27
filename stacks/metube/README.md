@@ -85,7 +85,7 @@ To download private or age-restricted videos that require your browser session:
 
 1. Install a browser extension that can export cookies for the video site (see the MeTube README for links).
 2. Export cookies and save them to a file named `cookies.txt` on your host.
-3. Mount that directory into the container (for example, in your local `Caddyfile` or Portainer stack editor, add a volume like `./cookies:/cookies:ro`).
+3. Mount that directory into the container (for example, in your local `Caddyfile` or Arcane project editor, add a volume like `./cookies:/cookies:ro`).
 4. In `stack.env`, set:
 
    ```bash

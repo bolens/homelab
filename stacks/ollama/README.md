@@ -36,9 +36,9 @@ Self-hosted Ollama instance with GPU support for running local LLMs.
    docker compose --env-file stack.env up -d
    ```
 
-### Portainer
+### Arcane
 
-- **Stacks** → **Add stack** → **Repository**, compose path `stacks/ollama/docker-compose.yml`.
+- Create an Arcane project from Git with Compose path `stacks/ollama/docker-compose.yml`.
 - Run `./prepare-stack.sh` on the host first, or create `stack.env` with
   `OLLAMA_MODELS_PATH` and attach the stack to `ai-backend` and `ingress-admin`
   so Open WebUI and other AI stacks can reach `ollama:11434`.

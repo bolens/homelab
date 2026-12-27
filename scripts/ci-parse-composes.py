@@ -36,9 +36,6 @@ def iter_compose_files() -> list[Path]:
             top = child / "docker-compose.yml"
             if top.is_file():
                 files.append(top)
-    portainer = REPO / "portainer" / "docker-compose.yml"
-    if portainer.is_file():
-        files.append(portainer)
 
     seen: set[Path] = set()
     out: list[Path] = []

@@ -1,0 +1,15 @@
+[Unit]
+Description=Write expected container up/health metrics for Node Exporter
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Replace the paths: the list is private deployment config, the output is the
+# directory passed to Node Exporter's --collector.textfile.directory.
+ExecStart=/usr/local/libexec/homelab/container-health.sh /etc/homelab/container-health.list /var/lib/node_exporter/textfile_collector
+TimeoutStartSec=30s
+Nice=10
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true

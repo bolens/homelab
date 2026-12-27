@@ -6,9 +6,6 @@ health:
   internal_only: true
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: false
-    internal: false
   blackbox_exporter: false
   grafana_dashboard: false
 shared_resources:
@@ -35,13 +32,16 @@ backup:
   priority: medium
   schedule_hint: weekly
 volumes:
-- name: rtorrent_data
+- name: ${RTORRENT_DATA_VOLUME:-flood_rtorrent_data}
   role: app_data
   critical: true
-- name: torrents_manual
+- name: ${RTORRENT_DOWNLOADS_VOLUME:-torrents_manual}
   role: app_data
   critical: true
   external: true
+- name: RTORRENT_LIBRARR_DOWNLOADS_PATH
+  role: media
+  critical: true
 auth:
   mode: none
   sso_provider: null
@@ -57,7 +57,9 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: Daemon-only deployment for users who want to choose a separate web frontend.
+  notes: Daemon-only; the flood and rutorrent stacks connect to its SCGI socket in
+    rtorrent_data. Supports several instances and an optional Gluetun-only override.
+    Its data volume keeps the flood_rtorrent_data name from the former combined stack.
 runtime_security:
   privileged_services: []
   host_network_services: []

@@ -46,9 +46,9 @@ All output is written under `~/.config/reconftw/Recon` (or `RECONFTW_RECON_PATH`
 | **Config** | `~/.config/reconftw/reconftw.cfg` (or `RECONFTW_CONFIG_PATH`). Edit to tune scan modes, wordlists, API keys. |
 | **Storage** | `~/.config/reconftw/Recon` (or `RECONFTW_RECON_PATH`) for recon data, reports, screenshots. |
 
-## Portainer
+## Arcane
 
-Stacks → Add stack → **Repository** → set your repo URL and Compose path (e.g. `stacks/reconftw/docker-compose.yml`). In **Environment**, set absolute paths (Portainer may not have `HOME` set):
+Create an Arcane project from Git with your repo URL and Compose path (e.g. `stacks/reconftw/docker-compose.yml`). In the project environment, set absolute paths (Arcane does not expand your host `HOME`):
 
 - `RECONFTW_CONFIG_PATH` – e.g. `/home/youruser/.config/reconftw/reconftw.cfg`
 - `RECONFTW_RECON_PATH` – e.g. `/home/youruser/.config/reconftw/Recon`

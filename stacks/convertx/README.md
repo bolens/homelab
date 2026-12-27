@@ -13,10 +13,10 @@ Self-hosted online file converter supporting **1000+ formats**: documents (Libre
 1. **Environment**
    - Copy `stack.env.example` to `stack.env`.
    - Set `JWT_SECRET` (recommended). Generate with `openssl rand -base64 32`; if unset, the app uses a random UUID (sessions may reset on restart).
-2. **Deploy:** `docker compose --env-file stack.env up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose --env-file stack.env up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **Access:** Open via Caddy (e.g. https://convertx.home or https://convertx.yourdomain.com). Create your account on first visit; then set `ACCOUNT_REGISTRATION=false` in `stack.env` to prevent others from registering.
 
-The stack uses a **named volume** for app data (SQLite, converted files), so it works when deployed from Portainer.
+The stack uses a **named volume** for app data (SQLite, converted files), so it works when deployed from Arcane.
 
 ## Configuration
 
@@ -52,4 +52,32 @@ Ensure the stack is on `ingress-public` so Caddy can reach `convertx:3000`.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `JWT_SECRET` (and optional vars) in **Environment**.
+Create an Arcane project → paste the compose and set `JWT_SECRET` (and optional vars) in the project environment.
+
+## Optional Infisical pilot
+
+See the [one-app pilot](../infisical/PILOT.md) for a staged, read-only fetch of
+`JWT_SECRET`. Opt in with `docker-compose.infisical.yml` after creating the private
+`infisical.env` file. Requires Docker Compose 2.30 or later for raw env-file values.
+Preparation and ordinary startup do not contact Infisical.
+
+```bash
+docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.infisical.yml config --quiet
+# After backup/restore verification and effective-environment comparison:
+docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.infisical.yml up -d --no-deps --pull never convertx
+```
+
+Keep using both Compose files after adoption. A regular startup without the override
+uses the original `stack.env` value. An explicit `environment: JWT_SECRET` also takes
+precedence over the fetched file and must be removed from a managed deployment
+before adoption. Preserve the existing secret during the pilot to retain sessions.
+The raw secret file is plaintext, mode 0600, and remains available during an
+Infisical outage. Updating the file alone does not change a running container.
+
+## Reviewed patch-engine image
+
+Converter regressions cover output names, arguments and actual conversion behavior. The ordinary `conversion-regressions` recipe publishes to GHCR; images with enterprise or other restricted recipes belong in Harbor.
+
+`stack.env.example` selects a qualified image through `CONVERTX_IMAGE`. Copy the example to `stack.env` and use the existing preparation workflow, or pass `--env-file stack.env` for Compose interpolation. Leaving the variable unset uses the pinned upstream image in Compose, which keeps supplier updates visible. Promote a tested manifest digest; publishing an image does not deploy it. Keep custom recipe images outside automatic upstream-image replacement.
+
+Before adoption, take a consistent encrypted backup and verify an isolated restore with the matching database engines. Preserve the active deployment owner, credentials, volumes, networks and workers; update only the application image.

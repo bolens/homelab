@@ -1,36 +1,42 @@
-# Infisical — split-horizon + public TLS: infisical.example.com (DNS-01; CLOUDFLARE_API_TOKEN in stacks/caddy/stack.env).
-
-infisical.home, infisical.local {
+# LAN management access. SITE_URL must match the hostname used by the operator.
+# Trust Caddy's local CA on clients. No public hostname or tunnel route by default.
+infisical.home, infisical.home.arpa {
 	tls internal
 	reverse_proxy infisical:8080 {
-		header_up Host {host}
 		transport http {
 			versions 1.1
 		}
 	}
 }
 
-http://infisical.example.com {
-	reverse_proxy infisical:8080 {
-		header_up Host {host}
-		header_up X-Forwarded-Proto https
-		header_up X-Forwarded-Host {host}
-		transport http {
-			versions 1.1
-		}
-	}
-}
+# Optional public TLS: replace the hostname and set SITE_URL to the same origin.
+# Keep the management UI behind your access policy. Never forward plaintext
+# Internet requests while asserting X-Forwarded-Proto=https.
+# infisical.example.com {
+# 	tls {
+# 		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+# 	}
+# 	reverse_proxy infisical:8080 {
+# 		transport http {
+# 			versions 1.1
+# 		}
+# 	}
+# }
 
-infisical.example.com {
-	tls {
-		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-	}
-	reverse_proxy infisical:8080 {
-		header_up Host {host}
-		header_up X-Forwarded-Proto https
-		header_up X-Forwarded-Host {host}
-		transport http {
-			versions 1.1
-		}
-	}
-}
+# Optional Cloudflare Tunnel ingress. Add this hostname to the existing tunnel,
+# route it to http://caddy:80, and set SITE_URL=https://secrets.example.com.
+# Apply the intended Cloudflare Access policy separately if required.
+# http://secrets.example.com {
+# 	reverse_proxy infisical:8080 {
+# 		header_up Host {host}
+# 		header_up X-Forwarded-Proto https
+# 		header_up X-Forwarded-Host {host}
+# 		transport http {
+# 			versions 1.1
+# 		}
+# 	}
+# }
+# Optional public alias: its tunnel route also points to http://caddy:80.
+# http://infisical.example.com {
+# 	redir https://secrets.example.com{uri} 308
+# }

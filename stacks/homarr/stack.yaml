@@ -6,9 +6,6 @@ health:
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources: []
@@ -19,7 +16,7 @@ exposure:
   public_by_default: false
   recommended_hostname: homarr.yourdomain.com
 data_profile:
-  contains_pii: false
+  contains_pii: true
   contains_logs_only: false
   recommended_backup: true
 host_requirements:

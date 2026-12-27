@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Deliver selected Komodo operation events to Gotify with persistent deduplication."""
+"""Shared Gotify event adapter: Gitea and Audiobookshelf callbacks with persistent deduplication.
+
+The filename predates the retired Komodo integration. Deployments bind-mount this
+path and other bridges import it, so it is kept unchanged.
+"""
 
 import hashlib
 import hmac
@@ -13,36 +17,8 @@ from urllib.request import Request, urlopen
 
 from forge_events import authentic, convert_forge
 
-FAILURES = {"BuildFailed", "RepoBuildFailed", "ProcedureFailed", "ActionFailed"}
-EVENTS = FAILURES | {"Test", "StackAutoUpdated"}
 MAX_BYTES = 65536
 LOCK = threading.Lock()
-
-
-def convert(payload):
-    """Keep operation metadata, never forward arbitrary logs or secrets."""
-    if not isinstance(payload, dict):
-        raise ValueError("invalid alert")
-    event = payload.get("data")
-    if not isinstance(event, dict) or not isinstance(event.get("data"), dict):
-        raise ValueError("invalid event")
-    kind = event.get("type")
-    if kind not in EVENTS:
-        return None
-    name = event["data"].get("name")
-    if not isinstance(name, str) or not name.strip() or len(name) > 256:
-        raise ValueError("invalid resource name")
-    if not isinstance(payload.get("ts"), int):
-        raise ValueError("invalid timestamp")
-    return {
-        "title": f"Komodo {kind}: {name}",
-        "message": (
-            "Delivery test from Komodo. No operation was run."
-            if kind == "Test"
-            else f"{kind}: {name}. Review the operation in Komodo."
-        ),
-        "priority": 7 if kind in FAILURES else 2,
-    }
 
 
 def event_key(payload):
@@ -60,7 +36,7 @@ class Delivery:
         )
         self.send = send
 
-    def deliver(self, payload, converter=convert, key=None):
+    def deliver(self, payload, converter, key=None):
         message = converter(payload)
         if message is None:
             return
@@ -91,9 +67,8 @@ class Delivery:
 
 def send(message):
     message = dict(message)
-    channel = message.pop("_channel", "komodo")
+    channel = message.pop("_channel")
     token_key = {
-        "komodo": "GOTIFY_TOKEN_KOMODO",
         "gitea": "GOTIFY_TOKEN_GITEA",
         "woodpecker": "GOTIFY_TOKEN_WOODPECKER",
         "audiobookshelf": "GOTIFY_TOKEN_AUDIOBOOKSHELF",
@@ -112,7 +87,7 @@ def send(message):
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, _format, *args):
-        # Komodo supports capability URLs; never log their paths.
+        # Callback paths carry capability tokens; never log them.
         pass
 
     def reply(self, status):
@@ -126,14 +101,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         forge = self.path == "/gitea"
         audiobookshelf = self.path.startswith("/audiobookshelf/")
-        token = os.environ.get(
-            "GOTIFY_AUDIOBOOKSHELF_SECRET" if audiobookshelf else "GOTIFY_EVENTS_TOKEN", ""
-        )
-        if not forge and (
+        if not (forge or audiobookshelf):
+            self.reply(404)
+            return
+        token = os.environ.get("GOTIFY_AUDIOBOOKSHELF_SECRET", "")
+        if audiobookshelf and (
             len(token) < 32
             or not hmac.compare_digest(
-                self.path.encode(),
-                (("/audiobookshelf/" if audiobookshelf else "/komodo/") + token).encode(),
+                self.path.encode(), ("/audiobookshelf/" + token).encode()
             )
         ):
             self.reply(401)
@@ -168,8 +143,6 @@ class Handler(BaseHTTPRequestHandler):
                     self.server.delivery.deliver(
                         payload, converter=lambda _payload: message, key=key
                     )
-            else:
-                self.server.delivery.deliver(payload)
         except (ValueError, TypeError, KeyError):
             self.reply(400)
             return

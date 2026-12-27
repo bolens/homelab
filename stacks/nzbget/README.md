@@ -29,7 +29,7 @@ High-performance Usenet downloader. NZBGet handles NZB downloads from Usenet pro
      ```bash
      docker compose --env-file stack.env up -d
      ```
-   - Or add the stack in Portainer, paste the compose, and set the same variables in the stack **Environment**.
+   - Or deploy it as an Arcane project, paste the compose, and set the same variables in the project **environment**.
 4. **First run**
    - Access NZBGet via Caddy (for example `https://nzbget.home` or `https://nzbget.yourdomain.com`) and configure:
      - Your Usenet server(s).

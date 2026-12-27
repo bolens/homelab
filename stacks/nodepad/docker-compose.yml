@@ -9,7 +9,7 @@
 #   docker compose build --build-arg NEXT_PUBLIC_HOMELAB_DEFAULT_PROVIDER=ollama
 # or: docker compose --env-file stack.env build  (if those keys exist in stack.env for interpolation).
 #
-# Portainer / registry-only: comment out `build` below and set the image in the Portainer UI
+# Arcane / registry-only: comment out `build` below and set the image in the Arcane UI
 # or change `image:` below to your registry tag.
 #
 # Compose reads `.env` (copy of stack.env from `./prepare-stack.sh`) for `${VAR}` substitution.

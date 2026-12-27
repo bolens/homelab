@@ -11,9 +11,9 @@ Document management: scan, OCR, and search your paperwork.
 ## Quick start
 
 1. Set environment variables (required for reverse proxy and security):
-   - **Portainer stack:** Add `PAPERLESS_URL` and `PAPERLESS_SECRET_KEY` Generate the secret with the command in **Generating keys and secrets** below.
+   - **Arcane project:** Add `PAPERLESS_URL` and `PAPERLESS_SECRET_KEY` Generate the secret with the command in **Generating keys and secrets** below.
    - **CLI / stack.env:** Copy `stack.env.example` to `stack.env` and set `PAPERLESS_URL` and `PAPERLESS_SECRET_KEY`.
-2. Deploy: `docker compose up -d` or deploy the stack in Portainer.
+2. Deploy: `docker compose up -d` or deploy it as an Arcane project.
 3. Open via Caddy and create the initial admin user.
 
 ## Generating keys and secrets
@@ -24,9 +24,9 @@ Document management: scan, OCR, and search your paperwork.
 openssl rand -hex 32
 ```
 
-Set the output as `PAPERLESS_SECRET_KEY` in `stack.env` or in the Portainer stack Environment. Also set `PAPERLESS_URL` to your public URL (e.g. `https://paperless.yourdomain.com`).
+Set the output as `PAPERLESS_SECRET_KEY` in `stack.env` or in the Arcane project environment. Also set `PAPERLESS_URL` to your public URL (e.g. `https://paperless.yourdomain.com`).
 
-Config uses **named volumes** for export and consume (no bind-mounted `./export` or `./consume`), so the stack works when deployed from Portainer's web editor.
+Config uses **named volumes** for export and consume (no bind-mounted `./export` or `./consume`), so the stack works when deployed from Arcane's Compose editor.
 
 ## Configuration
 
@@ -44,7 +44,7 @@ To drop files into the consume volume from the host, either bind-mount a host di
 
 ## Start
 
-From this directory: `docker compose up -d`. Or in Portainer: Stacks → Add stack → paste compose and set `PAPERLESS_URL` and `PAPERLESS_SECRET_KEY` in Environment.
+From this directory: `docker compose up -d`. Or create an Arcane project → paste compose and set `PAPERLESS_URL` and `PAPERLESS_SECRET_KEY` in the project environment.
 
 ## Private collections and per-user originals
 
@@ -96,9 +96,9 @@ Deploy with both Compose files:
 docker compose --env-file stack.env -f docker-compose.yml -f docker-compose.storage.yml up -d
 ```
 
-For Portainer's web editor, merge the override's `webserver.volumes` entry into the
+For Arcane's Compose editor, merge the override's `webserver.volumes` entry into the
 base definition and set these environment variables. The path must exist on the
-deployment host, which may differ from the machine running Portainer.
+deployment host, which may differ from the machine running Arcane.
 
 Originals then use `PAPERLESS_ORIGINALS_PATH/<username>/<year>/<id>-<title>.<ext>`.
 The `media` volume still holds OCR archive copies and thumbnails. Database, search

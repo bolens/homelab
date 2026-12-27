@@ -2,7 +2,7 @@ services:
   postiz:
     labels:
       logging: "true"
-    image: ghcr.io/gitroomhq/postiz-app:latest@sha256:1e376ff2cb781022d528f171719cf174cf693a985a30cb40eefb13eae3ddda13
+    image: ghcr.io/gitroomhq/postiz-app:v2.31.0@sha256:60ea50479116d319b1feda4a74398492c251a5cae0cc1b9a1889ca64aa017397
     container_name: postiz
     restart: unless-stopped
     cpus: 4.0
@@ -91,7 +91,7 @@ services:
   postiz-redis:
     labels:
       logging: "true"
-    image: redis:8.10-alpine
+    image: redis:8.12-alpine
     container_name: postiz-redis
     restart: unless-stopped
     cpus: 1.0

@@ -1,0 +1,41 @@
+services:
+  yggdrasil-status:
+    image: docker.io/python:3.13.13-alpine3.22@sha256:e81548ac35b07a3bd4805f275107592ef458b1e893c0e04d45aedaa19416cca5
+    container_name: yggdrasil-status
+    restart: unless-stopped
+    user: 65534:${YGGDRASIL_SOCKET_GID}
+    read_only: true
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    command:
+    - python3
+    - -B
+    - /app/server.py
+    environment:
+      PYTHONDONTWRITEBYTECODE: '1'
+      YGGDRASIL_SOCKET: /run/yggdrasil.sock
+    volumes:
+    - type: bind
+      source: ./server.py
+      target: /app/server.py
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ${YGGDRASIL_SOCKET_PATH}
+      target: /run/yggdrasil.sock
+      read_only: true
+      bind:
+        create_host_path: false
+    ports:
+    - 127.0.0.1:8787:8787
+    cpu_shares: 128
+    mem_limit: 64m
+    pids_limit: 32
+    logging:
+      driver: local
+      options:
+        max-size: 2m
+        max-file: '2'

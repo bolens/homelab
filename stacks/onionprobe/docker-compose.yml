@@ -11,7 +11,7 @@ services:
   op-prometheus:
     labels:
       logging: "true"
-    image: quay.io/prometheus/prometheus:v3.16.0@sha256:9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd
+    image: quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
     container_name: onionprobe-prometheus
     restart: unless-stopped
     env_file:
@@ -44,7 +44,7 @@ services:
   op-alertmanager:
     labels:
       logging: "true"
-    image: quay.io/prometheus/alertmanager:v0.35.0@sha256:5f6e66c01bd610aef6dd671642a52eee775fd3a89bd8788ebada33efaf373d10
+    image: quay.io/prometheus/alertmanager:v0.35.1@sha256:03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
     container_name: onionprobe-alertmanager
     restart: unless-stopped
     volumes:
@@ -79,7 +79,7 @@ services:
   op-grafana:
     labels:
       logging: "true"
-    image: grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     container_name: onionprobe-grafana
     restart: unless-stopped
     env_file:

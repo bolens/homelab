@@ -2,18 +2,18 @@
 set -euo pipefail
 umask 077
 
-if (( $# < 1 || $# > 2 )); then
-    printf 'Usage: %s PUSH_CURL_CONFIG [COMPOSE_BINARY]\n' "$0" >&2
+if (( $# < 2 || $# > 3 )); then
+    printf 'Usage: %s STATE_DIR METRICS_DIR [COMPOSE_BINARY]\n' "$0" >&2
     exit 2
 fi
 
-push_config="$(realpath -e -- "$1")"
-state_dir="$(dirname -- "$push_config")"
+state_dir="$(realpath -e -- "$1")"
+metrics_dir="$(realpath -e -- "$2")"
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 compose=(docker compose)
-if (( $# == 2 )); then
-    compose=("$2")
+if (( $# == 3 )); then
+    compose=("$3")
 fi
 
 exec 9>"$state_dir/preview.lock"
@@ -23,7 +23,7 @@ fi
 
 log="$state_dir/preview.log"
 printf 'Recyclarr preview started at %s\n' "$(date -Is)" > "$log"
-status=up
+ok=1
 message='Recyclarr preview completed'
 result=0
 if timeout -k 30s 15m "${compose[@]}" --env-file stack.env --env-file .env.infisical/stack.env \
@@ -31,18 +31,31 @@ if timeout -k 30s 15m "${compose[@]}" --env-file stack.env --env-file .env.infis
     :
 else
     result=$?
-    status=down
+    ok=0
     message="Recyclarr preview failed (exit $result)"
 fi
 printf '%s: %s\n' "$(date -Is)" "$message" >> "$log"
 
-if ! response="$(curl -q --config "$push_config" --fail --silent --retry 2 --retry-max-time 25 \
-    --connect-timeout 5 --max-time 10 --get --data-urlencode "status=$status" \
-    --data-urlencode "msg=$message" 2>/dev/null)" ||
-    ! [[ "$response" =~ \"ok\"[[:space:]]*:[[:space:]]*true ]]; then
-    printf '%s: Uptime Kuma did not accept the heartbeat\n' "$(date -Is)" >> "$log"
-    logger -t recyclarr-preview -- 'Uptime Kuma did not accept the Recyclarr heartbeat'
+# Textfile heartbeat for Prometheus. The last success time survives failures.
+prom="$metrics_dir/recyclarr_preview.prom"
+now=$(date +%s)
+last=$(sed -n 's/^recyclarr_preview_last_success_timestamp_seconds \([0-9][0-9]*\)$/\1/p' "$prom" 2>/dev/null || true)
+(( ok )) && last=$now
+tmp=$(mktemp "$metrics_dir/.recyclarr_preview.prom.XXXXXX")
+trap 'rm -f -- "$tmp"' EXIT
+{
+    printf '# TYPE recyclarr_preview_last_status gauge\nrecyclarr_preview_last_status %d\n' "$ok"
+    printf '# TYPE recyclarr_preview_last_run_timestamp_seconds gauge\nrecyclarr_preview_last_run_timestamp_seconds %s\n' "$now"
+    if [[ -n "$last" ]]; then
+        printf '# TYPE recyclarr_preview_last_success_timestamp_seconds gauge\nrecyclarr_preview_last_success_timestamp_seconds %s\n' "$last"
+    fi
+} > "$tmp"
+chmod 0644 -- "$tmp"
+if ! mv -f -- "$tmp" "$prom"; then
+    printf '%s: heartbeat was not written\n' "$(date -Is)" >> "$log"
+    logger -t recyclarr-preview -- 'Recyclarr heartbeat was not written'
     exit 1
 fi
+trap - EXIT
 
 exit "$result"

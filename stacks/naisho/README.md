@@ -15,7 +15,7 @@ Send personal data deletion request emails to hundreds of data brokers at once. 
 
 2. **Deploy:** `docker compose --env-file stack.env up -d` (first run builds
    the pinned upstream revision from GitHub and may take a few minutes).
-   Or add the stack in Portainer and set `SECRET_KEY_BASE` in the stack Environment.
+   Or deploy it as an Arcane project and set `SECRET_KEY_BASE` in the project environment.
 
 3. **Access:** Open via Caddy (e.g. https://naisho.home or https://naisho.yourdomain.com).  
    On first request the entrypoint runs `db:prepare` and `Company.sync_all` (data broker list).
@@ -48,4 +48,4 @@ Ensure the stack is on `ingress-public` so Caddy can reach `naisho:3000`.
 ## Start
 
 From this directory: `docker compose up -d`.  
-In Portainer: Stacks → Add stack → paste the compose, set `SECRET_KEY_BASE` in **Environment**, deploy.
+Create an Arcane project → paste the compose, set `SECRET_KEY_BASE` in the project environment, deploy.

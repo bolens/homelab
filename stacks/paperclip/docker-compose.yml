@@ -1,4 +1,4 @@
-# Upstream: https://github.com/paperclipai/paperclip/tree/v2026.1023.0/docker
+# Upstream: https://github.com/paperclipai/paperclip/tree/v2026.1214.0/docker
 name: paperclip
 
 services:
@@ -26,7 +26,7 @@ services:
       start_interval: 5s
 
   paperclip:
-    image: ghcr.io/paperclipai/paperclip:2026.1106.0@sha256:d6584f05cf57a4b26c117eb083725f18c1fe69ddafa7d16c9f8cce83f6fa17da
+    image: ghcr.io/paperclipai/paperclip:2026.1214.0@sha256:c02c4afdcd7557abb4c710fad5c0a8dd0c2d03fe5780e6444ba08775b93c13fc
     container_name: paperclip
     restart: unless-stopped
     cpus: 2.0
@@ -47,6 +47,7 @@ services:
       PAPERCLIP_HOME: /paperclip
       DATABASE_URL: postgresql://paperclip:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/paperclip
       PAPERCLIP_MIGRATION_AUTO_APPLY: "true"
+      PAPERCLIP_DB_BACKUP_INTERVAL_MINUTES: "360"
       PAPERCLIP_DEPLOYMENT_MODE: authenticated
       PAPERCLIP_DEPLOYMENT_EXPOSURE: public
       PAPERCLIP_PUBLIC_URL: ${PAPERCLIP_PUBLIC_URL:?Set PAPERCLIP_PUBLIC_URL}

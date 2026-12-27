@@ -16,8 +16,8 @@ theme.
 
 ## Quick start
 
-1. **Environment** – Copy `stack.env.example` to `stack.env` if you want to set `TZ` (optional), then run `docker compose --env-file stack.env up -d` or set the same vars in the Portainer stack Environment.
-2. **Deploy:** `docker compose --env-file stack.env up -d` (or add the stack in Portainer).
+1. **Environment** – Copy `stack.env.example` to `stack.env` if you want to set `TZ` (optional), then run `docker compose --env-file stack.env up -d` or set the same vars in the Arcane project environment.
+2. **Deploy:** `docker compose --env-file stack.env up -d` (or deploy it as an Arcane project).
 3. **Access:** Open via Caddy (e.g. https://ail.home or https://ail.example.com). **Default login:** email `admin@admin.test`. (Some images may write the generated password to a file in the container; if that doesn't work, run **Reset password** below.) Change the password after first login.
 4. **Reset admin password (recommended):**
    `docker exec ail-framework bin/LAUNCH.sh -rp`
@@ -204,7 +204,7 @@ sidecar.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose, deploy.
+Create an Arcane project → paste the compose, deploy.
 
 ## Companion image maintenance
 

@@ -16,7 +16,7 @@
    cp stacks/loki/loki-config.yml.example ~/.config/loki/loki-config.yml
    ```
 
-   Edit if needed (storage paths, limits). When deploying from Portainer, set `LOKI_CONFIG_PATH` to the absolute path of this file.
+   Edit if needed (storage paths, limits). When deploying from Arcane, set `LOKI_CONFIG_PATH` to the absolute path of this file.
 
 2. Optionally copy `stack.env.example` → `stack.env` to set `TZ` or override the config path.
 
@@ -33,7 +33,7 @@
 | Item        | Details                                                                     |
 | ----------- | --------------------------------------------------------------------------- |
 | **Access**  | Loki HTTP API is internal on `telemetry`; typically not exposed via Caddy   |
-| **Config**  | Copy `loki-config.yml.example` → `~/.config/loki/loki-config.yml`; override with `LOKI_CONFIG_PATH` (e.g. in Portainer) |
+| **Config**  | Copy `loki-config.yml.example` → `~/.config/loki/loki-config.yml`; override with `LOKI_CONFIG_PATH` (e.g. in Arcane) |
 | **Network** | `telemetry` (so Grafana and Alloy can reach Loki)                         |
 | **Storage** | `loki_data` volume (indexes, chunks, WAL)                                  |
 
@@ -44,7 +44,7 @@
 
 ## Retention errors after the schema transition
 
-Loki 3.7.x, including 3.7.9, can report `failed to apply retention` with
+Loki 3.7.x, including 3.7.11, can report `failed to apply retention` with
 `could not find entry of chunk ... to remove it` while compacting older
 `boltdb-shipper` tables. Its deletion code still contains the strict cross-table
 entry check described in [upstream issue #23358](https://github.com/grafana/loki/issues/23358).
@@ -57,7 +57,7 @@ and verification of queries and retention before deployment.
 
 ## Image maintenance and credentials
 
-The Compose image is pinned to the upstream Loki 3.7.9 release and registry
+The Compose image is pinned to the upstream Loki 3.7.11 release and registry
 digest. Keep the existing schema periods and retention settings when updating.
 This filesystem-storage example has no object-store credentials or application
 password to import into Infisical. Keep access on the intended private telemetry

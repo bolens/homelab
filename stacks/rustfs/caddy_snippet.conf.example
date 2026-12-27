@@ -1,11 +1,41 @@
-# RustFS console. Protect this administrative endpoint with strong access controls.
-rustfs.yourdomain.com {
-    import common
-    reverse_proxy rustfs:9001
+# RustFS: S3 API and console on one origin. The console derives its API address
+# from the page origin, so keep both on the same hostname.
+# The console and admin API require the owner guard; S3 clients authenticate with SigV4.
+(rustfs_routes) {
+	@console path /rustfs/console /rustfs/console/*
+	@admin path /rustfs/admin/*
+	@browser_root {
+		path /
+		header Accept *text/html*
+	}
+	route {
+		handle @console {
+			import netbird_private_owner_auth
+			reverse_proxy rustfs:9001
+		}
+		handle @admin {
+			import netbird_private_owner_auth
+			reverse_proxy rustfs:9000
+		}
+		handle @browser_root {
+			redir * /rustfs/console/ 302
+		}
+		handle {
+			reverse_proxy rustfs:9000 {
+				flush_interval -1
+			}
+		}
+	}
 }
 
-# S3-compatible API endpoint.
-s3.yourdomain.com {
-    import common
-    reverse_proxy rustfs:9000
+s3.example.com {
+	request_body {
+		max_size 5GB
+	}
+	import rustfs_routes
+}
+
+# Optional console alias.
+rustfs.example.com {
+	redir https://s3.example.com/rustfs/console/ 302
 }

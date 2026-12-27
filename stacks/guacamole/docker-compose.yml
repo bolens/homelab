@@ -1,6 +1,6 @@
 # Apache Guacamole – clientless RDP/VNC/SSH gateway. Access via Caddy (guacamole.yourdomain.com).
 # Config: copy guacamole.properties.example to ~/.config/guacamole/guacamole.properties (run ./prepare-stack.sh).
-# Override with GUACAMOLE_CONFIG_PATH in stack.env (e.g. /home/youruser/.config/guacamole for Portainer).
+# Override with GUACAMOLE_CONFIG_PATH in stack.env (e.g. /home/youruser/.config/guacamole for Arcane).
 # TZ/locale: use shared.env (see documents/SHARED-RESOURCES.md).
 name: guacamole
 

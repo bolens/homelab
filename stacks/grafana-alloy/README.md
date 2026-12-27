@@ -21,14 +21,14 @@ This stack has three containers:
 
 1. Copy `stack.env.example` → `stack.env` and set `ALLOY_CONFIG_PATH` to the absolute path of your `config.alloy` on the host (e.g. `/home/youruser/.config/grafana-alloy/config.alloy`).
 2. Copy `config.alloy.example` to that path and adjust Loki endpoint if needed (`http://loki:3100`).
-3. Deploy from Portainer or `docker compose up -d` (stack must be deployed via Portainer UI for first deploy; subsequent changes can be applied with `docker compose up -d`).
+3. Deploy from Arcane or `docker compose up -d` (stack must be deployed through Arcane for first deploy; subsequent changes can be applied with `docker compose up -d`).
 
 ## Configuration
 
 | Item | Details |
 |------|---------|
 | **Config file** | `~/.config/grafana-alloy/config.alloy` (host path, mounted read-only) |
-| **Config path override** | Set `ALLOY_CONFIG_PATH` in `stack.env` to an absolute path (required for Portainer) |
+| **Config path override** | Set `ALLOY_CONFIG_PATH` in `stack.env` to an absolute path (required for Arcane) |
 | **Loki endpoint** | `http://loki:3100/loki/api/v1/push` (on the `telemetry` network) |
 | **Prometheus scrape** | Alloy exposes metrics at `alloy:12345/metrics`; Prometheus scrapes the `alloy` job |
 | **Network** | `telemetry`, shared with Loki, Prometheus, Caddy |
@@ -108,7 +108,7 @@ All enabled components should be healthy. If a `loki.write` component is unhealt
 
 The example reads `/var/log/*.log` and the persistent journal under `/var/log/journal`, with read-only `/var/log`, `/run/log/journal` and `/etc/machine-id` mounts. Set `ALLOY_HOST_LABEL` to the prior stable host label. Systems with volatile-only journals must change the journal source path to `/run/log/journal`. Host inputs use a separate process path so Docker label filtering does not drop their `job`, `host`, `filename` or `unit` labels. These logs may contain personal or credential-related information. Keep telemetry private.
 
-Promtail reached end of life on March 2, 2026. Before replacing an existing collector, stop Promtail and Alloy for a consistent backup of both complete state volumes and configuration. Restore copies in isolation and verify file integrity and cursor readability. Keep the installed Alloy image and existing Docker component identities. Copy the final Promtail positions to `/var/lib/alloy/migration/promtail-positions.yaml`. During migration add `legacy_positions_file` to `loki.source.file.host_files` and a journal `legacy_position` block with that file and the original journal name. Fresh installations do not need these imports.
+Promtail reached end of life on March 2, 2026, and its stack is [retired](../../documents/RETIRED-STACKS.md). Before replacing an existing collector, stop Promtail and Alloy for a consistent backup of both complete state volumes and configuration. Restore copies in isolation and verify file integrity and cursor readability. Keep the installed Alloy image and existing Docker component identities. Copy the final Promtail positions to `/var/lib/alloy/migration/promtail-positions.yaml`. During migration add `legacy_positions_file` to `loki.source.file.host_files` and a journal `legacy_position` block with that file and the original journal name. Fresh installations do not need these imports.
 
 Keep Promtail stopped while testing. Verify imported file offsets, a persisted journal cursor, healthy components, one new file marker and one journal marker in Loki, and continued Docker canary delivery. Historical Promtail streams remain queryable. Retire its required scrape/checks only after this acceptance. On failure stop the successor, restore the verified original Alloy state/configuration/image and restart the retained Promtail. Preserve old volumes and remove only this operation's temporary copies after verified success or rollback.
 

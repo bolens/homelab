@@ -13,10 +13,10 @@ Self-hosted **link-in-bio** page (Linktree-style): one URL that shows your profi
 1. **Environment**
    - Copy `stack.env.example` to `stack.env` (all vars optional; defaults are fine for local use).
    - Optionally set `HTTP_SERVER_NAME` and `HTTPS_SERVER_NAME` to your Caddy hostname (e.g. `linkstack.home`) if the app needs to know its URL.
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set env in the stack Environment).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set env in the project environment).
 3. **Access:** Open via Caddy (e.g. https://linkstack.home or https://linkstack.yourdomain.com). First visit: create your profile and add links.
 
-The stack uses a **named volume** for app data (`/htdocs`), so it works when deployed from Portainer.
+The stack uses a **named volume** for app data (`/htdocs`), so it works when deployed from Arcane.
 
 ## Configuration
 
@@ -69,4 +69,4 @@ Ensure the stack is on the `ingress-public` network so Caddy can reach `linkstac
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set any optional env vars in **Environment**.
+Create an Arcane project → paste the compose and set any optional env vars in the project environment.

@@ -4,7 +4,7 @@
 services:
   asf:
     image: justarchi/archisteamfarm:released
-    # Explicit container name for easier discovery in Portainer/Dozzle.
+    # Explicit container name for easier discovery in Arcane/Dozzle.
     container_name: archisteamfarm
     restart: unless-stopped
     labels:

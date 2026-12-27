@@ -1,0 +1,6 @@
+# Owner-only offline cache for COPYPARTY_ADMIN_PASSWORD. Stage and verify it
+# before deployment (see README). Without it the container refuses to start.
+services:
+  copyparty:
+    env_file:
+      - ./secrets/infisical.env

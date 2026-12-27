@@ -10,7 +10,7 @@ OSINT tool: collect a dossier on a person **by homelab-user only**, checking tho
 
 ## Quick start
 
-1. **Deploy:** `docker compose up -d` (or add stack in Portainer).
+1. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project).
 2. **Access:** Open via Caddy (e.g. https://maigret.home or https://maigret.yourdomain.com).
 3. In the web UI, enter one or more homelab-users, run the search, then view the graph/table and download reports (HTML, PDF, XMind).
 

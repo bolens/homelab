@@ -99,7 +99,7 @@ Set `PRIVOTRON_VERSION` in `stack.env` (e.g. `PRIVOTRON_VERSION=v1.0` or `PRIVOT
 docker compose --env-file stack.env build --no-cache
 ```
 
-## Local build and Portainer
+## Local build and Arcane
 
 **Local build (CLI):**
 
@@ -109,9 +109,9 @@ docker compose build
 docker compose run --rm privotron --profile jane
 ```
 
-**Portainer – from Git:** Stacks → Add stack → **Repository** → set your repo URL and Compose path (e.g. `stacks/privotron/docker-compose.yml`). Portainer clones and builds from the Dockerfile. Add env vars in **Environment** (e.g. `PRIVOTRON_IMAGE` if using Harbor, `PRIVOTRON_VERSION` to pin build).
+**Arcane – from Git:** Create an Arcane project from Git with your repo URL and Compose path (e.g. `stacks/privotron/docker-compose.yml`). Arcane clones and builds from the Dockerfile. Add env vars in the project environment (e.g. `PRIVOTRON_IMAGE` if using Harbor, `PRIVOTRON_VERSION` to pin build).
 
-**Portainer – pre-built image:** Build on the host, push to Harbor (see [Push to Harbor](#push-to-harbor-optional)), then add the stack with `PRIVOTRON_IMAGE` set to your Harbor tag. Portainer will pull instead of building.
+**Arcane – pre-built image:** Build on the host, push to Harbor (see [Push to Harbor](#push-to-harbor-optional)), then create the project with `PRIVOTRON_IMAGE` set to your Harbor tag. Arcane pulls instead of building.
 
 ## Security note
 

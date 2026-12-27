@@ -7,9 +7,6 @@ health:
   internal_only: true
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources: []
@@ -29,7 +26,7 @@ host_requirements:
   uses_host_network: false
 links:
   homepage: https://github.com/epheterson/Zimi
-  docs: https://github.com/epheterson/Zimi/blob/v1.15.2/docs/features/operations.md
+  docs: https://github.com/epheterson/Zimi/blob/v1.16.1/docs/features/operations.md
   repo: https://github.com/epheterson/Zimi
 backup:
   priority: high

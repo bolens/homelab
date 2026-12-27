@@ -31,6 +31,6 @@
 
 An `terminus-init-certificates` one-shot container runs before the web service (same as upstream) to populate `/etc/ssl/certs` in the shared volume. Optional `CERTIFICATE_URLS` in `stack.env` adds extra CA PEMs.
 
-## Portainer
+## Arcane
 
-Add stack from this directory; paste compose and set env vars from `stack.env.example`. No host ports; attach the external `ingress-admin` network and use Caddy to expose the app.
+Create an Arcane project from this directory; paste compose and set env vars from `stack.env.example`. No host ports; attach the external `ingress-admin` network and use Caddy to expose the app.

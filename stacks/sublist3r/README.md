@@ -42,9 +42,9 @@ Subdomain enumeration tool that discovers subdomains for a given domain using mu
 | **Image** | `opendevsecops/sublist3r:latest` (Docker Hub). |
 | **Storage** | `~/.config/sublist3r/results` (or `SUBLIST3R_RESULTS_PATH`) bind‑mounted to `/results`. |
 
-## Portainer
+## Arcane
 
-Stacks → Add stack → **Repository** → set your repo URL and Compose path (e.g. `stacks/sublist3r/docker-compose.yml`). In **Environment**, set `SUBLIST3R_RESULTS_PATH` to an absolute path (e.g. `/home/youruser/.config/sublist3r/results`) since Portainer may not have `HOME` set. Run `./prepare-stack.sh` on the host first to create the results directory.
+Create an Arcane project from Git with your repo URL and Compose path (e.g. `stacks/sublist3r/docker-compose.yml`). In the project environment, set `SUBLIST3R_RESULTS_PATH` to an absolute path (e.g. `/home/youruser/.config/sublist3r/results`) since Arcane does not expand your host `HOME`. Run `./prepare-stack.sh` on the host first to create the results directory.
 
 ## Notes
 

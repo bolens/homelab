@@ -36,7 +36,11 @@ The existing Restic scheduler remains the sole backup/retention owner. Preserve 
 
 ## Command hooks
 
-Do not configure command hooks in v1.14.1. [Upstream issue 1407](https://github.com/garethgeorge/backrest/issues/1407) reports shell injection through rendered command-hook input. This browser setup has no hooks or plans and cannot write to the repository. Review a fixed release before reconsidering scheduler ownership or command hooks. Native notification actions do not require shell hooks.
+Do not configure command hooks. [Upstream issue 1407](https://github.com/garethgeorge/backrest/issues/1407) reports shell injection through rendered command-hook input. This browser setup has no hooks or plans and cannot write to the repository. Upstream closed it as intended behaviour: v1.15.1 still inserts template values unescaped unless each hook uses `{{ .ShellEscape ... }}`. Review that before reconsidering scheduler ownership or command hooks. Native notification actions do not require shell hooks.
+
+Since 1.15, secret fields expand `${VAR}` strictly: write a literal `${` as
+`$${`, and an unset variable is an error. Check existing repository and
+notification secrets before updating from 1.14.
 
 ## Verification
 

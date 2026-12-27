@@ -5,10 +5,7 @@ health:
   endpoint: /
   internal_only: false
 monitoring:
-  prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
+  prometheus: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources: []
@@ -58,7 +55,9 @@ lifecycle:
     repository and Restic cache. Media is excluded. Successful local backups keep
     7 daily, 4 weekly, 3 monthly, and at least 3 recent snapshots per source-path
     set, with weekly pruning bounded to 1 GiB of repacking. Old S3 backups remain
-    untouched.
+    untouched. Optional docker-compose.source-snapshot.yml reads app data from a
+    host-made read-only Btrfs snapshot; its root systemd timer lives in
+    source-snapshot/ and restarts the idle container after each snapshot.
 runtime_security:
   privileged_services: []
   host_network_services: []

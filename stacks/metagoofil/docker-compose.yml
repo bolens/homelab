@@ -2,7 +2,7 @@ name: metagoofil
 
 # Metagoofil reaches Caddy's optional HTTP forward proxy over security-research.
 # No upstream image; build from Dockerfile. Data: default ~/.config/metagoofil/data.
-# Override with METAGOOFIL_DATA_PATH (e.g. in Portainer).
+# Override with METAGOOFIL_DATA_PATH (e.g. in Arcane).
 
 services:
   metagoofil:

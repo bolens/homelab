@@ -10,7 +10,7 @@ Prometheus Blackbox Exporter for probing endpoints over HTTP, TCP, and other pro
 ## Quick start
 
 1. From this directory, copy `stack.env.example` → `stack.env` and adjust if needed.
-2. Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml` (create the directory if needed). Edit that file to customize probe modules; defaults include `http_2xx` and `tcp_connect`. When deploying from Portainer, set `BLACKBOX_CONFIG_PATH` to the absolute path of that file.
+2. Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml` (create the directory if needed). Edit that file to customize probe modules; defaults include `http_2xx` and `tcp_connect`. When deploying from Arcane, set `BLACKBOX_CONFIG_PATH` to the absolute path of that file.
 3. Start the stack:
 
    ```bash
@@ -24,7 +24,7 @@ Prometheus Blackbox Exporter for probing endpoints over HTTP, TCP, and other pro
 | Item        | Details                                                                 |
 | ----------- | ----------------------------------------------------------------------- |
 | **Access**  | Internal only; Prometheus scrapes `blackbox-exporter:9115` on `telemetry` |
-| **Config**  | Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml`; override with `BLACKBOX_CONFIG_PATH` (e.g. in Portainer) |
+| **Config**  | Copy `blackbox.yml.example` to `~/.config/blackbox-exporter/blackbox.yml`; override with `BLACKBOX_CONFIG_PATH` (e.g. in Arcane) |
 | **Network** | Internal `telemetry` for scrapes and a stack-owned `probe-egress` bridge for outbound DNS and probes. No host ports are published. |
 | **Env**     | See `stack.env.example` and `documents/ENV-VARS.md` for TZ/locale.     |
 
@@ -62,12 +62,45 @@ scrape_configs:
         replacement: blackbox-exporter:9115
 ```
 
+### Uptime checks
+
+The `uptime_*` modules back the [Prometheus uptime checks](../prometheus/uptime/README.md)
+that replace Uptime Kuma. Merge them into an existing `blackbox.yml`, run
+`--config.check`, then reload the exporter. They cover no-redirect status
+rules, login redirects and JSON health bodies.
+
+`uptime_http_health_2xx` and `uptime_http_head_2xx` keep public probes small.
+Every public uptime target needs HEAD or a `body_size_limit` of at most 16 KB,
+as described in [Keep public probes light](../prometheus/uptime/README.md#keep-public-probes-light).
+
+`docker-compose.uptime.yml` is an opt-in override that adds a second exporter,
+`blackbox-uptime`, for those checks. It shares `blackbox.yml` with the main
+exporter but differs in two ways:
+
+- **Resolver.** It resolves names through public DNS (`BLACKBOX_UPTIME_DNS_1`
+  and `BLACKBOX_UPTIME_DNS_2`, default Cloudflare). Public hostnames are then
+  probed through the same edge path users take. A split-horizon LAN resolver
+  would send them straight to the reverse proxy and hide edge failures, and a
+  stopped backend can pass when the proxy answers for it. The main exporter
+  keeps its resolver, so LAN-only names still work there.
+- **Networks.** Some uptime targets are internal readiness endpoints with no
+  public route. The uptime exporter joins `ingress-public`,
+  `ingress-sensitive`, `ingress-admin` and `mail-clients` to reach them by
+  container name. Each attachment lets it open connections to every container
+  on that network. This is a security-relevant choice: attach only the
+  networks your internal targets need, and keep its ports unpublished.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.uptime.yml up -d
+```
 
 ## Updating
 
-The stack pins Blackbox Exporter 0.29.1 by digest. Its
-[release notes](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.29.1)
-include CA trust and HTTP/TLS security fixes. Preserve TLS verification when
+The stack pins Blackbox Exporter 0.30.0 by digest. The
+[0.29.1 release notes](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.29.1)
+include CA trust and HTTP/TLS security fixes.
+[0.30.0](https://github.com/prometheus/blackbox_exporter/releases/tag/v0.30.0) stops
+decoding target URLs twice, so escapes such as `%2F` are kept as written. Preserve TLS verification when
 checking probe changes. Validate the entire existing configuration with
 `--config.check` before replacing the service, then compare `probe_success` for
 representative modules and targets. An exporter scrape returning HTTP 200 does

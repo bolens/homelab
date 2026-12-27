@@ -3,14 +3,14 @@
 Read, search and manage a Kiwix ZIM library through an authenticated web interface and API.
 
 **Website / GitHub:** https://github.com/epheterson/Zimi
-**Docs:** https://github.com/epheterson/Zimi/blob/v1.15.2/docs/features/operations.md
+**Docs:** https://github.com/epheterson/Zimi/blob/v1.16.1/docs/features/operations.md
 **Image:** https://hub.docker.com/r/epheterson/zimi
 
 ## Prepare and deploy
 
 Run `./prepare-stack.sh`, set a unique `ZIMI_MANAGE_PASSWORD` in private `stack.env`, and review the Caddy aliases. Re-run preparation to synchronize `.env`. It preserves existing files and never starts containers. Deploy explicitly with `docker compose --env-file stack.env up -d`.
 
-The v1.15.2 image is pinned by release tag and digest. The service runs as UID/GID 1000 with all capabilities dropped. Before its first start, run `docker compose --profile storage-init run --rm initialize-storage` to initialize only empty named-volume roots to UID/GID 1000. The one-shot helper has no network, only the CHOWN capability, and refuses nonempty roots with other ownership. It preserves already owned roots. Do not recursively change ownership of an existing library. Caddy proxies `zimi:8899` on `ingress-sensitive`. No host ports, host networking, devices or Docker socket are required. BitTorrent and Nearby discovery are disabled, so bridge networking does not promise mDNS or seeding. Do not publish port 6881 or multicast ports unless those features are deliberately adopted later.
+The v1.16.1 image is pinned by release tag and digest. The service runs as UID/GID 1000 with all capabilities dropped. Before its first start, run `docker compose --profile storage-init run --rm initialize-storage` to initialize only empty named-volume roots to UID/GID 1000. The one-shot helper has no network, only the CHOWN capability, and refuses nonempty roots with other ownership. It preserves already owned roots. Do not recursively change ownership of an existing library. Caddy proxies `zimi:8899` on `ingress-sensitive`. No host ports, host networking, devices or Docker socket are required. BitTorrent and Nearby discovery are disabled, so bridge networking does not promise mDNS or seeding. Do not publish port 6881 or multicast ports unless those features are deliberately adopted later.
 
 ## Access and library management
 

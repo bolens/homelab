@@ -6,9 +6,6 @@ health:
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources: []
@@ -52,7 +49,7 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: ''
+  notes: 'Optional native OIDC and explicitly staged private Infisical cache; local login remains available.'
 runtime_security:
   privileged_services: []
   host_network_services: []

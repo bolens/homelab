@@ -60,14 +60,36 @@ program titles or stream URLs in metric labels. The optional Dispatcharr
 maintenance helper supplies one such metrics file and alert rules.
 
 
+### Container health
+
+`container-health/container-health.sh` replaces Uptime Kuma's Docker monitors
+and push reporters. Every minute it inspects the containers named in a list,
+in one bounded `docker inspect` call. It writes `container_health.prom`:
+
+- `homelab_container_up`: 1 when the container is running and either healthy
+  or without a health check;
+- `homelab_container_state_info`: its state and health;
+- `homelab_container_report_timestamp_seconds`: when the report was written;
+- optional `homelab_marker_present` values, one per `NAME=PATH` argument.
+
+The writer needs Docker access, so run it as root from the host scheduler, not
+in this container. Use `container-health.service.example` with
+`container-health.timer`, or `container-health.cron.example` on hosts without
+systemd timers. The generated `containers-*.list.example` files list the
+containers each former Kuma host monitored. cAdvisor reports resource use but
+not Docker health status, so it does not replace this writer. Alert rules are
+in [the Prometheus uptime checks](../prometheus/uptime/README.md).
+
 ## Updating
 
-The image is pinned to Node Exporter 1.12.1 by digest. If the running image already
+The image is pinned to Node Exporter 1.13.1 by digest. If the running image already
 has that digest, verify host metrics without restarting it. Preserve local
 collector flags, textfile input paths and listen-address overrides when updating.
 Check CPU, memory, filesystem, network and collector-success metrics after the
-change. The [release notes](https://github.com/prometheus/node_exporter/releases/tag/v1.12.1)
-describe the upstream fixes.
+change. The [1.13.1 release notes](https://github.com/prometheus/node_exporter/releases/tag/v1.13.1)
+describe the upstream fixes. 1.13 restores the earlier `node_cpu_frequency_hertz`
+behaviour and deprecates `nvme_namespace_capacity_bytes`; check dashboards that use
+them.
 
 This example requires no application credentials. If local web authentication
 is configured, keep its credential files private and manage their canonical

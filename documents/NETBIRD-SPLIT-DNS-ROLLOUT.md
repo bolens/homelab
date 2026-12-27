@@ -82,6 +82,61 @@ gateway. Use a private-only checklist to batch human client checks when useful.
 Keep application availability, owner authorization and mobile resolver evidence
 separate. Perform recovery quiescence after the human test window ends.
 
+## Retiring Cloudflare Access behind the guard
+
+Once the private guard works, the same Authentik provider can protect the
+public tunnel route so Cloudflare Access no longer gates it a second time.
+Several parts of this design look redundant or unusual. Keep them unless the
+whole handoff is reversed.
+
+**Guard first, inside `route`.** Caddy orders `redir`, `handle` and
+`handle_path` ahead of `route`. An imported guard snippet is a `route`, so a
+site with a top-level `handle` or `redir` would skip it. Wrap the entire site
+body in one `route { import <guard>; ... }` block, for both the `http://` tunnel
+site and the private HTTPS site. Audit every guarded site for top-level
+directives that sort before `route` after any edit.
+
+**Path exceptions mirror former Access bypasses only.** The
+`netbird_private_owner_auth_except <paths...>` snippet leaves listed paths
+unguarded. Use it only for paths that already bypassed Access, such as
+DNS-over-HTTPS (`/dns-query`), public share links or a service-token health
+check. Verify that the exception still reaches the application's own
+authentication.
+
+**Remove connector-address gates.** Tunnel-only sites used
+`remote_ip <connector address>` with a 403 fallback so LAN clients could not
+skip Access. These fail closed whenever the connector container is recreated
+and receives a different address, which silently blocks every user. The
+in-Caddy guard covers LAN callers, so drop the gate when the guard is added.
+Never copy such a gate into the private HTTPS site.
+
+**Drop tunnel JWT validation before bypassing Access.** A tunnel ingress rule
+with `originRequest.access.required` rejects requests without an Access JWT.
+An Access bypass issues no JWT, so remove that setting first. Do the same for
+Caddy matchers on `Cf-Access-Jwt-Assertion`. Restore both if Access is
+re-enabled.
+
+**Bypass instead of deleting.** Add one reusable policy that bypasses everyone
+at precedence 1 to each Access application whose hostnames all redirect
+anonymous requests to Authentik. This keeps the application's audience tag and
+settings, and rollback means removing that policy. Keep Access on applications
+that still include an unguarded hostname, on group-scoped applications until
+every member has an Authentik account, and on path-scoped applications.
+
+**Bring routes from a second host's tunnel under the guard.** A route published
+by another host's connector and proxy cannot use the gateway's forward-auth.
+Point its public DNS at the guarded gateway's tunnel. The gateway reaches the
+other host through a LAN relay that accepts only the gateway's source address.
+That relay is host-local operational state. Record it in the rollout record,
+because a cleanup that removes it breaks both the private and public paths.
+
+**Verify through the public edge explicitly.** A DNS-managed peer resolves
+the application to the private gateway. Pin the public answer from an external
+resolver, for example `curl --resolve host:443:<public-answer>`, when checking
+the Cloudflare path. Confirm that the guard redirects anonymous and
+forged-header requests, that the redirect URI returns to the same hostname
+over HTTPS, and that every exception path still answers.
+
 ## Ownership and rollout record
 
 App agents may prepare independent stack changes and collect read-only evidence.

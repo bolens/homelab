@@ -1,6 +1,6 @@
 # Readeck
 
-Private article library using the pinned [Readeck](https://readeck.org/en/docs/) 0.23.5 image. Saves article text, images, labels and reading progress. This stack uses native Authentik OIDC and expects whole-site owner-restricted edge access.
+Private article library using the pinned [Readeck](https://readeck.org/en/docs/) 0.23.6 image. Saves article text, images, labels and reading progress. This stack uses native Authentik OIDC and expects whole-site owner-restricted edge access.
 
 ## Preparation
 

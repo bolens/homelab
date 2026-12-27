@@ -21,7 +21,7 @@ class SyncLocalHostsTests(unittest.TestCase):
             repo = Path(directory).resolve()
             output = "\n".join(
                 [
-                    str(repo / "portainer"),
+                    str(repo / "tools"),
                     str(repo / "stacks" / "caddy"),
                     str(repo.parent / "unrelated"),
                 ]
@@ -29,7 +29,7 @@ class SyncLocalHostsTests(unittest.TestCase):
             with mock.patch.object(MODULE, "run", return_value=output):
                 self.assertEqual(
                     MODULE.active_stack_dirs(repo),
-                    {repo / "portainer", repo / "stacks" / "caddy"},
+                    {repo / "tools", repo / "stacks" / "caddy"},
                 )
 
     def test_extracts_only_caddy_site_labels(self):

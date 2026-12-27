@@ -11,7 +11,7 @@ Docker image update notifier. Watches your running containers' images and sends 
 ## Quick start
 
 1. Copy `stack.env.example` → `stack.env` and set at least one notifier (e.g. `DIUN_NOTIF_TELEGRAM_TOKEN` and `DIUN_NOTIF_TELEGRAM_CHATIDS`).
-2. Start: `docker compose --env-file stack.env up -d` from this directory (or deploy as stack in Portainer and add the env vars in the stack).
+2. Start: `docker compose --env-file stack.env up -d` from this directory (or deploy it as an Arcane project and add the env vars in the stack).
 3. Check logs: `docker compose logs -f diun`.
 
 ## Configuration

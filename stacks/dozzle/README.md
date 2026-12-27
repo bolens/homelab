@@ -65,10 +65,10 @@ Dozzle reads **`/data/users.yaml`** or **`/data/users.yml`** inside the containe
 
 **Blank UI:** Do **not** set **`simple`** without a valid **`users.yaml`**. Behind **Cloudflare**, turn off **Rocket Loader** for your Dozzle hostname if the SPA stays blank.
 
-## Portainer
+## Arcane
 
 1. Create the **`ingress-admin`** network if needed.
-2. Set stack environment variables to match **`stack.env.example`**, especially **`DOZZLE_CONFIG_DIR`** as an **absolute host path** (Compose on the Portainer host does not expand `~`).
+2. Set stack environment variables to match **`stack.env.example`**, especially **`DOZZLE_CONFIG_DIR`** as an **absolute host path** (Arcane does not expand `~` to your host home directory).
 3. On the host (or a job), create **`users.yaml`** under that directory (or run **`./prepare-stack.sh`** from a checkout that has the same **`stack.env`**, then deploy).
 
 ## Caddy

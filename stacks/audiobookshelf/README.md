@@ -14,7 +14,7 @@ Self-hosted podcast (and audiobook) server: subscribe to podcasts, stream or dow
    - Copy `stack.env.example` to `stack.env`.
    - Set `TZ` to your timezone if different from America/Denver.
    - Confirm `AUDIOBOOKSHELF_AUDIOBOOKS_PATH` (default `/mnt/unraid/media/audiobooks`).
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **First run:** Open Audiobookshelf via Caddy (e.g. audiobookshelf.home, audiobookshelf.yourdomain.com), create the admin account, then add libraries (e.g. Podcasts pointing at `/podcasts`) and subscribe to feeds.
 
 Application state and podcast downloads use local named volumes. The audiobook
@@ -58,7 +58,7 @@ Ensure the podcast stack is on `ingress-public` so Caddy can reach `audiobookshe
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and optionally set `TZ` in **Environment**.
+Create an Arcane project → paste the compose and optionally set `TZ` in the project environment.
 
 ## Media preparation prerequisite
 

@@ -41,9 +41,9 @@ Output is stored under `~/.config/metagoofil/data` (or `METAGOOFIL_DATA_PATH`).
 | **Image** | Defaults to the repository's GHCR build from the Dockerfile; `METAGOOFIL_IMAGE` selects Harbor or another registry. |
 | **Storage** | `~/.config/metagoofil/data` (or `METAGOOFIL_DATA_PATH`) bind‑mounted to `/data`. |
 
-## Portainer
+## Arcane
 
-**From Git:** Stacks → Add stack → **Repository** → Compose path `stacks/metagoofil/docker-compose.yml`. Portainer will build from the Dockerfile. Set `METAGOOFIL_DATA_PATH` to an absolute path (e.g. `/home/youruser/.config/metagoofil/data`).
+**From Git:** create an Arcane project from Git with Compose path `stacks/metagoofil/docker-compose.yml`. Arcane builds from the Dockerfile. Set `METAGOOFIL_DATA_PATH` to an absolute path (e.g. `/home/youruser/.config/metagoofil/data`).
 
 **Registry fallback:** Set `METAGOOFIL_IMAGE` in the stack environment to the Harbor tag. You can also build and push a replacement as described below.
 

@@ -21,7 +21,7 @@ web interface or Subsonic-compatible mobile and desktop clients.
      ```bash
      docker compose up -d
      ```
-   - Or add the stack in Portainer and set the same variables in the stack **Environment**. The `navidrome_data` named volume is created automatically. The music library uses a bind mount from `NAVIDROME_MUSIC_PATH` (default `/mnt/unraid/media/music`), make sure that path exists on the host before deploying.
+   - Or deploy it as an Arcane project and set the same variables in the project **environment**. The `navidrome_data` named volume is created automatically. The music library uses a bind mount from `NAVIDROME_MUSIC_PATH` (default `/mnt/unraid/media/music`), make sure that path exists on the host before deploying.
    - Access Navidrome via Caddy (for example, `https://music.home` or `https://music.yourdomain.com`).
    - Complete the initial setup in the web UI and point Navidrome at your music folder (mounted at `/music` in the container).
 
@@ -33,7 +33,7 @@ This stack uses a **named volume** (`navidrome_data`) for app data and a **bind 
 |------------|-------------------------------------------------------------------------|
 | **Access** | Via Caddy only (no host port; reverse-proxy to `navidrome:4533`)       |
 | **Network**| `ingress-public` for Caddy; private `media-services` for internal clients |
-| **Image**  | Digest-pinned `deluan/navidrome:0.64.2`                                |
+| **Image**  | Digest-pinned `deluan/navidrome:0.65.0`                                |
 | **Env**    | `TZ` optional; `ND_BASEURL`, `ND_LOGLEVEL`, `ND_SCANSCHEDULE`, etc.    |
 | **Storage**| Named volume `navidrome_data` (`/data`); music bind-mounted from `${NAVIDROME_MUSIC_PATH:-/mnt/unraid/media/music}` to `/music` |
 
@@ -156,6 +156,10 @@ You can monitor Navidrome in Uptime Kuma in two ways:
 ## Last.fm scrobbling
 
 To enable Last.fm scrobbling in Navidrome:
+
+Since 0.65.0, Last.fm is no longer a default metadata agent (`ND_AGENTS`
+defaults to `deezer,listenbrainz`). Add `lastfm` to `ND_AGENTS` if you also want
+Last.fm artist and album metadata.
 
 1. In `stack.env`, set:
    - `ND_LASTFM_ENABLED=true`

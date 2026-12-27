@@ -165,7 +165,7 @@ repository-wide scan across all refs.
 
 Repository validation ShellChecks every tracked `*.sh` file, including
 stack-local entrypoints and preparation helpers. GitHub pull requests render
-only changed stacks when all changes are under `stacks/` or `portainer/`;
+only changed stacks when all changes are under `stacks/`;
 global configuration or tooling changes automatically trigger rendering of
 every stack. The equivalent local command is:
 
@@ -323,7 +323,7 @@ Workflow Security, Weekly Maintenance and Spec Kit with updates disabled for
 the revision under review. Restore their previous triggers for a prolonged
 outage. Verify every replacement before changing protection. Preserve the native check until its
 replacement is proven. GitHub retains actual Docker image builds/runtime tests
-and publication, Mylar and converter fixtures, CodeQL, dependency review,
+and publication, CodeQL, dependency review,
 Scorecard, Pages OIDC deployment and deployment-bound browser evidence, metadata
 automation and Spec Kit update PRs. The Pages job's own pre-deployment browser
 check remains coupled to its publication rather than trusting an unrelated run.
@@ -336,8 +336,8 @@ If **gitleaks** reports findings in **tracked** files, fix or allowlist via [Git
 
 ## 5. GitHub Actions
 
-GitHub retains the same portable validation as the default fallback described
-above, plus the Docker, deployment and managed security exceptions. Validation
+GitHub keeps the portable validation above for recovery, plus the Docker,
+deployment and managed security exceptions. Validation
 uses read-only repository permissions.
 
 Additional narrowly scoped workflows provide:

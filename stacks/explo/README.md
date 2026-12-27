@@ -46,6 +46,6 @@ This stack is a **worker/CLI-style service** (cron inside the container), not a 
 - **Music system:** set `EXPLO_SYSTEM` + `SYSTEM_URL` + credentials for Navidrome/Jellyfin/Emby/Plex/Subsonic/MPD support (see upstream docs for system-specific requirements).
 - **Soulseek/slskd:** set `SLSKD_URL`, `SLSKD_API_KEY`, `SLSKD_DOWNLOADS_PATH`, and `MIGRATE_DOWNLOADS=true` so completed slskd downloads can be moved into the shared Navidrome music library.
 
-## Portainer
+## Arcane
 
 Create the stack from this directory. Run `./prepare-stack.sh` first so `stack.env` and local data paths exist. This stack does not expose HTTP ports and does not require Caddy routing.

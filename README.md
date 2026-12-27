@@ -37,7 +37,6 @@ verification without assuming that every stack should be installed.
 ```text
 .
 ├── stacks/<name>/     # One independently documented application or service
-├── portainer/         # Portainer CE, maintained outside the main stack catalog
 ├── documents/         # Cross-stack architecture and operations guides
 ├── scripts/           # Validation, preparation, and maintenance helpers
 ├── shared.env.example # Optional host-wide timezone and locale template
@@ -128,7 +127,7 @@ make ci-local JAVA_HOME_21=/path/to/jdk-21 SOURCE_LINT_TOOLING=/path/to/shared
 
 The portable [Woodpecker pipeline](.woodpecker/woodpecker.yml) covers Linux source, stack,
 compiler, browser and weekly-link validation without pipeline credentials.
-Hosted validation stays enabled until an operator completes the
+Hosted copies of those checks are kept for recovery; see the
 [native acceptance and retirement sequence](documents/DEVELOPMENT-WORKFLOW.md#hosted-retirement-and-recovery).
 Docker publishing and GitHub-managed security/deployment jobs remain hosted.
 

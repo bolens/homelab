@@ -71,6 +71,48 @@ identities, all private Compose source hashes and automation settings before
 updating the live manager and agent together. Rollback requires the previous
 compatible image and its verified pre-migration state.
 
+## Deployment policy
+
+Use Arcane as the default deployer on every host. Give each deployment its own
+project with one `compose.yaml`; keep secret values in owner-only `.env` and
+`secrets/*.env` files inside the project, refreshed from Infisical, and reference
+them rather than writing values into `compose.yaml`. The worker reads files only
+inside its project directory.
+
+Run a stack with standalone Docker Compose only when Arcane cannot own it:
+Arcane's own manager and agents, and anything Arcane's connection depends on,
+such as the VPN or DNS resolver it reaches the manager through. Record the
+reason beside those Compose files.
+
+## Runtime caches and permissions
+
+The manager and each agent need their private role cache on every recreate, not
+only at first deployment. Keep each cache at a durable private path that is
+documented next to the deployment, never inside a dated operation folder that a
+later cleanup may remove. Use mode `0700` for the directory and `0600` for the
+file. Keep the agent's Compose definition free of resolved values: reference
+`ARCANE_AGENT_TOKEN` and `ARCANE_ENCRYPTION_KEY` and pass the cache with
+`--env-file`.
+
+To rebuild a missing or stale cache, stage the role into a new private file with
+`stage-infisical-secrets.py`, then compare its values with the running container
+by hash, or compare `docker compose ... config --hash` with the container's
+`com.docker.compose.config-hash` label. Install it only when they match. A
+failed fetch leaves the accepted cache in place.
+
+Project directories belong to the Arcane worker, UID `65532` in the official
+images: directories `0700`, `compose.yaml`, `.env` and `secrets/*.env` `0600`.
+The worker reads only inside its project directory, so every `env_file` entry,
+including the `- path:` list form, must point inside it. An absolute path stops
+Arcane from loading the project even while its containers keep running. After
+copying files in, confirm that the project's compose endpoint loads and the
+per-service config hashes still match the running containers.
+
+Update the manager before its agents. Stop the writer, back up its data
+directory with Restic, restore-check the SQLite files, then recreate it with the
+same caches. v3 releases can add settings rows and remove empty legacy ones;
+compare setting values rather than row counts.
+
 ## Runtime contract
 
 | Surface | Contract |

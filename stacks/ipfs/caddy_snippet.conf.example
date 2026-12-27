@@ -1,0 +1,9 @@
+# The reverse proxy must reach the host loopback through a scoped Unix socket
+# bridge or run on the host. Do not expose this administrative listener publicly.
+# Replace SOCKET_PATH with the operator-managed socket. Add owner authentication
+# and Cloudflare Access before enabling public DNS/tunnel routing.
+ipfs.yourdomain.com {
+    reverse_proxy unix//SOCKET_PATH/ipfs.sock {
+        header_up Host localhost:5001
+    }
+}

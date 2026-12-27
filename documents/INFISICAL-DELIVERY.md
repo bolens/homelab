@@ -46,6 +46,12 @@ A failed fetch must preserve the accepted cache. Reject unexpected value changes
 until server and client rotation is coordinated. A cache refresh does not change
 a running container, an existing database password or a native signing identity.
 
+Arcane projects keep their caches inside the project directory: `.env` for
+values used in Compose interpolation and `secrets/*.env` for `env_file`
+inputs, owned by the Arcane worker with mode `0600`. Arcane cannot run an
+Infisical launcher, so refresh these caches from Infisical and keep
+`compose.yaml` free of resolved values.
+
 For an [Arcane-adopted application](../stacks/arcane/README.md#optional-native-automations),
 refresh the accepted private Compose source rather than an obsolete deployment
 wrapper. Preserve its mutable image reference, updater labels and pull policy

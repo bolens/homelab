@@ -1,6 +1,6 @@
 services:
   speedtest-tracker:
-    image: lscr.io/linuxserver/speedtest-tracker:latest@sha256:132d35a355474be17822e2ff3df4866407187ca978a768935fea06f52ae24493
+    image: lscr.io/linuxserver/speedtest-tracker:latest@sha256:a62b3c8c14a34be43512085dae5a40b1193bdaa92ed7e73486c22a557802bf7c
     container_name: speedtest-tracker
     restart: unless-stopped
     environment:

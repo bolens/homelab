@@ -18,26 +18,36 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - BACKUP_CRON=${BACKUP_CRON:-0 3 * * *}
       - TZ=${TZ:-America/Denver}
-      - POST_COMMANDS_SUCCESS=curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=up&msg=Backup%20completed"
-      - POST_COMMANDS_FAILURE=curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=down&msg=Backup%20failed"
-      - POST_COMMANDS_INCOMPLETE=curl -fsS "http://uptime-kuma:3001/api/push/${UPTIME_KUMA_RESTIC_PUSH_TOKEN}?status=down&msg=Backup%20incomplete"
+      # Heartbeat for Prometheus via Node Exporter's textfile collector.
+      - POST_COMMANDS_SUCCESS=sh /etc/restic/write-metrics.sh success
+      - POST_COMMANDS_FAILURE=sh /etc/restic/write-metrics.sh failure
+      - POST_COMMANDS_INCOMPLETE=sh /etc/restic/write-metrics.sh failure
     volumes:
-      # Host paths to back up (override via env for Portainer)
+      # Host paths to back up (override via env for Arcane)
       - ${RESTIC_PATH_DOCKER:-/srv/docker}:/data/docker:ro
       - ${RESTIC_PATH_APPDATA:-/srv/docker-volumes}:/data/appdata:ro
       - ${RESTIC_PATH_MEDIA:-/srv/media}:/data/media:ro
       # Cache to speed up subsequent backups
       - restic_cache:/cache
+      # Run heartbeat: the only writable host path. Link its restic_backup.prom
+      # into the textfile collector directory; see README.
+      - type: bind
+        source: ${RESTIC_METRICS_DIR:-/var/lib/restic-metrics}
+        target: /metrics
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./write-metrics.sh
+        target: /etc/restic/write-metrics.sh
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - backup
-      - monitoring-push
 
 networks:
   backup:
     name: backup
-    external: true
-  monitoring-push:
-    name: monitoring-push
     external: true
 
 volumes:

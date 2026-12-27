@@ -1,0 +1,5 @@
+# Add owner authentication and Cloudflare Access before publishing.
+# A scoped Unix socket bridge is required to reach the host loopback listener.
+radicle.yourdomain.com {
+    reverse_proxy unix//SOCKET_PATH/radicle.sock
+}

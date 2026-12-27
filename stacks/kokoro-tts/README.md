@@ -26,6 +26,6 @@ Open **https://kokoro-tts.home/web** (or your internal hostname) to try voices. 
 
 For faster inference on NVIDIA hosts, switch the image to **`ghcr.io/remsky/kokoro-fastapi-gpu:latest`** (set `KOKORO_IMAGE_TAG=latest` on the GPU image name by editing `docker-compose.yml` or use a compose override), install the **NVIDIA Container Toolkit**, and add the same **`deploy.resources.reservations.devices`** block as in `stacks/ollama/docker-compose.yml`.
 
-## Portainer
+## Arcane
 
 Compose path `stacks/kokoro-tts/docker-compose.yml`; attach **`ai-backend`** and **`ingress-public`**; env from `stack.env` (optional tuning only).

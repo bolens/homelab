@@ -34,12 +34,12 @@
 
 Scrutiny's configuration (alerts, notifications, thresholds) is stored in its config files under `/opt/scrutiny/config` inside the container. Those are persisted in the `scrutiny_config` volume.
 
-## Deploying via Portainer
+## Deploying via Arcane
 
-1. **Stacks** → **Add stack** → paste the contents of `docker-compose.yml`.
+1. Create an Arcane project → paste the contents of `docker-compose.yml`.
 2. **Environment variables**: Add `TZ` (e.g. `America/Denver`) if not using shared.env.
 3. Ensure the **ingress-admin** network exists.
-4. Deploy. Scrutiny uses `privileged: true` for `/dev` access; ensure your Portainer host allows privileged containers.
+4. Deploy. Scrutiny uses `privileged: true` for `/dev` access; ensure your Arcane host allows privileged containers.
 
 ## Notes
 

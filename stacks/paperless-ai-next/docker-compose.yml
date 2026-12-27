@@ -2,7 +2,7 @@
 # Compose reads `.env` (copy of stack.env from `./prepare-stack.sh`) for `${VAR}` substitution.
 services:
   paperless-ai-next:
-    image: admonstrator/paperless-ai-next:latest-full
+    image: ${PAPERLESS_AI_NEXT_IMAGE:-admonstrator/zettelrobbe:v2026.12.01@sha256:bb20dedadaa51d609ae7483d39546943b6fe14116041fb7b9d1d7bcc58eb633f}
     container_name: paperless-ai-next
     restart: unless-stopped
     labels:

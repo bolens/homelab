@@ -38,7 +38,7 @@ services:
   crowdsec:
     labels:
       logging: "false"
-    image: crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
     container_name: crowdsec
     restart: unless-stopped
     cpus: 2.0
@@ -65,7 +65,7 @@ services:
       - crowdsec-data:/var/lib/crowdsec/data
       # Acquis: path to acquis.yaml on the host (default: ~/.config/crowdsec/acquis.yaml).
       # Copy acquis.yaml.example to that path; override with CROWDSEC_ACQUIS_PATH in stack.env.
-      # Required when deploying from Portainer: set CROWDSEC_ACQUIS_PATH to the absolute path to the file.
+      # Required when deploying from Arcane: set CROWDSEC_ACQUIS_PATH to the absolute path to the file.
       - ${CROWDSEC_ACQUIS_PATH:-${HOME}/.config/crowdsec/acquis.yaml}:/etc/crowdsec/acquis.yaml:ro
     depends_on:
       crowdsec-docker-socket-proxy:

@@ -19,6 +19,47 @@ route:
   group_interval: 10m
   repeat_interval: 6h
   routes:
+    # Uptime checks that replaced Uptime Kuma (category=uptime). Gotify gets
+    # failures, recoveries and reminders; email gets each failure once, with no
+    # recovery mail. grove-hosted checks are muted during grove's daily backup.
+    # Mute intervals are not inherited, so every leaf route names its own.
+    - matchers: ['category="uptime"', 'host="grove-host"']
+      group_by: ['alertname', 'host', 'instance', 'container']
+      group_wait: 30s
+      group_interval: 5m
+      routes:
+        - receiver: uptime-email-receiver
+          repeat_interval: 119h
+          mute_time_intervals: [grove-daily-backup]
+          continue: true
+        - matchers: ['kind="probe"']
+          receiver: blackbox-critical-receiver
+          repeat_interval: 30m
+          mute_time_intervals: [grove-daily-backup]
+        - matchers: ['kind="heartbeat"']
+          receiver: infra-receiver
+          repeat_interval: 24h
+          mute_time_intervals: [grove-daily-backup]
+        - receiver: infra-receiver
+          repeat_interval: 30m
+          mute_time_intervals: [grove-daily-backup]
+    - matchers: ['category="uptime"']
+      group_by: ['alertname', 'host', 'instance', 'container']
+      group_wait: 30s
+      group_interval: 5m
+      routes:
+        - receiver: uptime-email-receiver
+          repeat_interval: 119h
+          continue: true
+        - matchers: ['kind="probe"']
+          receiver: blackbox-critical-receiver
+          repeat_interval: 30m
+        - matchers: ['kind="heartbeat"']
+          receiver: infra-receiver
+          repeat_interval: 24h
+        - receiver: infra-receiver
+          repeat_interval: 30m
+
     # Drop watchdog noise while keeping alert pipeline health checks intact.
     - match:
         alertname: Watchdog
@@ -82,6 +123,15 @@ route:
       group_interval: 10m
       repeat_interval: 2h
 
+# grove's backup stops its writers between roughly 04:00 and 04:05.
+time_intervals:
+  - name: grove-daily-backup
+    time_intervals:
+      - times:
+          - start_time: "04:00"
+            end_time: "04:15"
+        location: America/Denver
+
 receivers:
   - name: default-receiver
     webhook_configs:
@@ -119,9 +169,24 @@ receivers:
             credentials_file: /etc/alertmanager/gotify-webhook-token
         send_resolved: true
   - name: null-receiver
+  # Failure-only email for uptime checks. Keep the real recipient in the
+  # private copy; smtp-relay accepts mail-clients senders without credentials.
+  - name: uptime-email-receiver
+    email_configs:
+      - to: alerts@example.com
+        from: Homelab uptime <uptime@example.com>
+        smarthost: smtp-relay:587
+        require_tls: false
+        send_resolved: false
+        headers:
+          Subject: '[Uptime] DOWN: {{ .CommonLabels.alertname }} {{ .CommonLabels.instance }}{{ .CommonLabels.container }}'
 
 # When an instance is down, suppress other alerts for that same instance (e.g. NodeMemoryHigh, NodeDiskSpaceLow).
 inhibit_rules:
+  # A host whose Node Exporter is unreachable hides its uptime checks.
+  - source_matchers: ['alertname="InstanceDown"', 'job="node"']
+    target_matchers: ['category="uptime"']
+    equal: ['host']
   - source_match:
       alertname: InstanceDown
     target_match_re:

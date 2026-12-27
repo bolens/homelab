@@ -15,7 +15,7 @@ Self-hosted open-source scheduling platform. Lets users share booking links, con
    docker volume create calcom_calcom_pg18_data
    docker volume create calcom_calcom_redis_data
    ```
-3. **Deploy:** `docker compose up -d` (or via Portainer).
+3. **Deploy:** `docker compose up -d` (or from Arcane).
 4. **Access:** Via Caddy at **https://calcom.example.com**. Create your admin account on first visit.
 
 ## Configuration
@@ -36,6 +36,12 @@ Self-hosted open-source scheduling platform. Lets users share booking links, con
 | `DATABASE_URL` | Full Postgres connection URL (must match password above) |
 | `DATABASE_DIRECT_URL` | Direct connection URL (same as `DATABASE_URL` for self-hosted) |
 | `NEXTAUTH_SECRET` | Session signing key |
+| `NEXTAUTH_URL_INTERNAL` | Server-side NextAuth calls; keep `http://localhost:3000` so the calls NextAuth routes through it stay inside the container |
+
+Page rendering still fetches `/api/auth/*` from the public URL, and that variable
+does not change this. If an authentication gate such as the NetBird Authentik
+guard sits in front of the hostname, exempt `/api/auth/*` from it. Otherwise every
+render logs `CLIENT_FETCH_ERROR`. Cal.com authenticates those endpoints itself.
 | `CALENDSO_ENCRYPTION_KEY` | Encrypts stored integration credentials. Preserve it during migration |
 | `CAL_SIGNATURE_TOKEN` | Signs internal deployment keys – generate: `openssl rand -hex 32` |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Web push public key – generate: `npx web-push generate-vapid-keys` |
@@ -53,7 +59,7 @@ Healthcheck polls `http://127.0.0.1:3000` every 30 s with a 60 s start period (C
 
 ## Updates and recovery
 
-The dependency images are digest-pinned PostgreSQL 18.6-alpine and Redis 8.10.3-alpine. Keep the external volume identities, including the `pg18` suffix. Major database upgrades require a separate verified migration. Preserve the custom `homelab-entrypoint.sh` hostname rewrite and existing SMTP settings. Set the public URL variables to the hostname in the Caddy example.
+The dependency images are digest-pinned PostgreSQL 18.6-alpine and Redis 8.12.1-alpine. Keep the external volume identities, including the `pg18` suffix. Major database upgrades require a separate verified migration. Preserve the custom `homelab-entrypoint.sh` hostname rewrite and existing SMTP settings. Set the public URL variables to the hostname in the Caddy example.
 
 Use the existing Restic repository for configuration, the encryption key, database credentials, PostgreSQL dumps/data and Redis state. Verify the actual snapshot and an isolated native restore before updating. Compare users, event types, bookings and integration records before and after. Restore with the prior compatible image and preserved encryption key if verification fails. See [backup and recovery](../../documents/BACKUP-AND-RECOVERY.md).
 

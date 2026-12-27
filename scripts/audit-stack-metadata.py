@@ -40,7 +40,7 @@ PROFILES = {"small", "medium", "large"}
 GPU_PROFILES = {"none", "required"}
 NESTED_REQUIRED = {
     "health": {"endpoint", "internal_only"},
-    "monitoring": {"prometheus", "uptime_kuma", "blackbox_exporter", "grafana_dashboard"},
+    "monitoring": {"prometheus", "blackbox_exporter", "grafana_dashboard"},
     "exposure": {"behind_caddy", "public_by_default", "recommended_hostname"},
     "data_profile": {"contains_pii", "contains_logs_only", "recommended_backup"},
     "host_requirements": {"needs_gpu", "needs_privileged", "uses_host_network"},
@@ -61,19 +61,19 @@ TYPE_OVERRIDES = {
     "cowrie": "service", "databasus": "web_app", "dbgate": "web_app",
     "dionaea-conpot": "service", "dispatcharr": "web_app", "ersatztv": "web_app",
     "gitlab": "web_app", "gitlab-runners": "service", "gotenberg": "api",
-    "netboot.xyz": "web_app", "netbox": "web_app", "ombi": "web_app",
+    "netboot.xyz": "web_app", "netbox": "web_app",
     "openspeedtest": "web_app", "peanut": "web_app", "postiz": "web_app",
     "rustfs": "api", "scrypted": "web_app", "tika": "api",
     "rtorrent": "service", "rutorrent": "web_app",
 }
 PORT_OVERRIDES = {
     "cowrie": 2222, "dbgate": 3000, "ersatztv": 8409, "flood": 3000,
-    "gotenberg": 3000, "netboot.xyz": 3000, "netbox": 8080, "ombi": 3579,
+    "gotenberg": 3000, "netboot.xyz": 3000, "netbox": 8080,
     "openspeedtest": 3000, "peanut": 3000, "rtorrent": None, "rutorrent": 80,
     "scrypted": 10443, "tika": 9998,
 }
 CATEGORIES = {
-    "afl-libfuzzer": "security", "asking": "ai", "atomic-red-team": "security",
+    "afl-libfuzzer": "security", "atomic-red-team": "security",
     "auth-fuzz": "security", "cowrie": "security", "databasus": "backup",
     "dbgate": "dev", "dionaea-conpot": "security", "dispatcharr": "media",
     "ersatztv": "media", "flood": "downloads", "gitlab": "dev",
@@ -81,13 +81,13 @@ CATEGORIES = {
     "handbrake": "media", "harbor": "dev", "hashcat": "security",
     "influxdb": "monitoring", "kali": "security", "kometa": "media",
     "maloja": "media", "matomo": "analytics", "netboot.xyz": "networking",
-    "netbox": "networking", "netexec": "security", "ombi": "media",
+    "netbox": "networking", "netexec": "security",
     "opengist": "dev", "openspeedtest": "networking", "peanut": "infrastructure",
-    "pgadmin": "dev", "pocketbase": "dev", "postiz": "productivity",
+    "pgadmin": "dev", "postiz": "productivity",
     "presidio": "security", "pwntools-gdb": "security", "rackula": "utility",
     "resilio": "storage", "responder-mitm6": "security", "rtorrent": "downloads",
     "rustfs": "storage", "rutorrent": "downloads", "scrypted": "homeautomation",
-    "tailscale-exporter": "monitoring", "tautulli": "media",
+    "tautulli": "media",
     "thelounge": "productivity", "tika": "documents",
 }
 
@@ -208,7 +208,6 @@ def infer_metadata(directory: Path) -> dict[str, Any]:
         "health": {"endpoint": "/", "internal_only": not monitored},
         "monitoring": {
             "prometheus": False,
-            "uptime_kuma": {"external": monitored, "internal": monitored},
             "blackbox_exporter": monitored,
             "grafana_dashboard": False,
         },

@@ -15,7 +15,7 @@ Self-hosted web archive: save full copies of web pages (HTML, screenshots, PDFs,
    - Set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `SEARCH_BACKEND_PASSWORD` (see **Secrets** below).
    - Set `BASE_URL` to the exact browser origin, including `https://`, such as `https://archivebox.example.com`.
    - Optionally set `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` to match your Caddy hostnames.
-2. **Deploy:** `docker compose --env-file stack.env up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose --env-file stack.env up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **Access:** Open via Caddy (e.g. `https://archivebox.home` or `https://archivebox.yourdomain.com`).
 4. **Add URLs:** Use the UI, or run CLI commands such as:
    - `docker compose run archivebox add 'https://example.com'`
@@ -55,7 +55,7 @@ openssl rand -base64 32
 openssl rand -hex 24
 ```
 
-Set the outputs in `stack.env` or in the Portainer stack Environment.
+Set the outputs in `stack.env` or in the Arcane project environment.
 
 ## Configuration
 
@@ -107,4 +107,13 @@ security mode rather than enabling an unsafe replay mode to bypass the warning.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SEARCH_BACKEND_PASSWORD` (and optional vars) in **Environment**.
+Create an Arcane project → paste the compose and set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `SEARCH_BACKEND_PASSWORD` (and optional vars) in the project environment.
+
+## Reviewed patch-engine image
+
+Extractor output guards reject missing and invalid output while retaining valid artifacts. The ordinary `extractor-output-guards` recipe publishes to GHCR; images with enterprise or other restricted recipes belong in Harbor.
+
+`stack.env.example` selects a qualified image through `ARCHIVEBOX_IMAGE`. Copy the example to `stack.env` and use the existing preparation workflow, or pass `--env-file stack.env` for Compose interpolation. Leaving the variable unset uses the pinned upstream image in Compose, which keeps supplier updates visible. Promote a tested manifest digest; publishing an image does not deploy it. Keep custom recipe images outside automatic upstream-image replacement.
+
+Before adoption, take a consistent encrypted backup and verify an isolated restore with the matching database engines. Preserve the active deployment owner, credentials, volumes, networks and workers; update only the application image.
+Use the same image digest for the web and scheduler services. Quiesce both writers for the backup and include the Sonic index and application caches. Rehearse database migrations and read an existing archived artifact before promotion.

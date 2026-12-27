@@ -1,4 +1,4 @@
-# Homarr 1.x – homelab dashboard (links, widgets, optional integrations).
+# Homarr 2.x – homelab dashboard (links, widgets, optional integrations).
 # No host ports; access via Caddy (https://homarr.example.com → homarr:7575).
 services:
   homarr-docker-socket-proxy:
@@ -40,7 +40,7 @@ services:
   homarr:
     labels:
       logging: "false"
-    image: ghcr.io/homarr-labs/homarr:latest@sha256:44c480afe9df57ce9de44cb664aec53199ea19926ebdd4e590c7b2c2c0a5ef79
+    image: ghcr.io/homarr-labs/homarr:latest@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc
     container_name: homarr
     restart: unless-stopped
     cpus: 2.0
@@ -65,11 +65,15 @@ services:
       - ingress-admin
       - docker-api
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:7575/"]
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:7575/api/health/live', { method: 'HEAD', signal: AbortSignal.timeout(4000) }).then((response) => { process.exitCode = Number(!response.ok); }).catch((error) => { console.error(error); process.exitCode = 1; })"
       interval: 30s
-      timeout: 10s
+      timeout: 5s
       retries: 3
-      start_period: 30s
+      start_period: 60s
 
 networks:
   docker-api:

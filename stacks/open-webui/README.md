@@ -200,7 +200,7 @@ image: ghcr.io/open-webui/open-webui:ollama
 
 For more information, visit: https://docs.openwebui.com
 
-## Portainer
+## Arcane
 
 Preserve the full private Compose selection, including storage/cache overrides,
 in `stack.env` before preparation refreshes `.env`. Retain `open_webui_data` for
@@ -208,8 +208,8 @@ database-backed connections and defaults. See
 [AI settings persistence](../../documents/AI-SETTINGS-PERSISTENCE.md).
 
 1. Run `./prepare-stack.sh` on the Docker host before deployment.
-2. In Portainer, use **Stacks** -> **Add stack** -> **Repository** and set compose path to `stacks/open-webui/docker-compose.yml` (preferred).
-3. If you deploy by pasting compose, mirror values from `stack.env` in Portainer environment variables.
+2. Create an Arcane project from Git with Compose path `stacks/open-webui/docker-compose.yml` (preferred).
+3. If you deploy by pasting compose, mirror values from `stack.env` in Arcane's project environment.
 4. Keep this stack behind Caddy/Cloudflare Access and do not publish host ports from this compose file.
 
 For the optional ChatGPT account upstream, append a separate connection to the existing connection list with base URL `http://litellm:4000/v1` and a dedicated LiteLLM `internal_user` key restricted to `chatgpt-personal`. Keep current cloud, Ollama, embedding and speech settings. Existing database-backed settings take precedence over environment defaults. Back up the full data volume with the app stopped, verify an isolated SQLite copy and file hashes, then preserve user/chat records and all unrelated configuration when adding the connection. Verify native model discovery after restarting the same image.

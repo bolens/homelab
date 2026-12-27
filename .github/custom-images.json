@@ -50,16 +50,6 @@
     "dockerfile": "stacks/docker-forensics-toolkit/Dockerfile"
   },
   {
-    "image": "docker-gc",
-    "context": "stacks/docker-gc",
-    "dockerfile": "stacks/docker-gc/Dockerfile"
-  },
-  {
-    "image": "flood-rtorrent",
-    "context": "stacks/flood",
-    "dockerfile": "stacks/flood/Dockerfile.rtorrent"
-  },
-  {
     "image": "ghunt",
     "context": "stacks/ghunt",
     "dockerfile": "stacks/ghunt/Dockerfile"
@@ -68,6 +58,11 @@
     "image": "hashcat",
     "context": "stacks/hashcat",
     "dockerfile": "stacks/hashcat/Dockerfile"
+  },
+  {
+    "image": "hyphanet",
+    "context": "stacks/hyphanet",
+    "dockerfile": "stacks/hyphanet/Dockerfile"
   },
   {
     "image": "kavita-independent",
@@ -150,14 +145,34 @@
     "dockerfile": "stacks/rackula/Dockerfile"
   },
   {
+    "image": "radicle",
+    "context": "stacks/radicle",
+    "dockerfile": "stacks/radicle/Dockerfile"
+  },
+  {
     "image": "responder-mitm6",
     "context": "stacks/responder-mitm6",
     "dockerfile": "stacks/responder-mitm6/Dockerfile"
   },
   {
+    "image": "reticulum",
+    "context": "stacks/reticulum",
+    "dockerfile": "stacks/reticulum/Dockerfile"
+  },
+  {
     "image": "rreading-glasses",
     "context": "stacks/readarr",
     "dockerfile": "stacks/readarr/rreading-glasses.Dockerfile"
+  },
+  {
+    "image": "rtorrent",
+    "context": "stacks/rtorrent",
+    "dockerfile": "stacks/rtorrent/Dockerfile"
+  },
+  {
+    "image": "rutorrent",
+    "context": "stacks/rutorrent",
+    "dockerfile": "stacks/rutorrent/Dockerfile"
   },
   {
     "image": "torbot",
@@ -183,5 +198,10 @@
     "image": "vane",
     "context": "stacks/vane",
     "dockerfile": "stacks/vane/Dockerfile"
+  },
+  {
+    "image": "veilid",
+    "context": "stacks/veilid",
+    "dockerfile": "stacks/veilid/Dockerfile"
   }
 ]

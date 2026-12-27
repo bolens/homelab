@@ -2,7 +2,7 @@ services:
   dbgate:
     labels:
       logging: "true"
-    image: dbgate/dbgate:latest@sha256:fc68e7c433963bff17af7372ce87f4b94873551a1c1b124220c8c04a22a80311
+    image: dbgate/dbgate:latest@sha256:098af65d331385ccb4df54b328284a12f0b8083c2594e3dd041a6b27b699875f
     container_name: dbgate
     restart: unless-stopped
     cpus: 1.5

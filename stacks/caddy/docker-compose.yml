@@ -26,7 +26,6 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # Snippet imports in Caddyfile use /etc/caddy/import/... (paths inside the container).
-      - ../../portainer:/etc/caddy/import/portainer:ro
       - ../../stacks:/etc/caddy/import/stacks:ro
       - caddy_data:/data
     extra_hosts:

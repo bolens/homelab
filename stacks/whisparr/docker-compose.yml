@@ -6,7 +6,7 @@ services:
   whisparr:
     labels:
       logging: "true"
-    image: ghcr.io/thespad/whisparr:latest@sha256:4b138cd04def122bbb09cb2e4e7f5aaf24ec0cdd26c0c86483d5fe798e1a8d2a
+    image: ghcr.io/thespad/whisparr:latest@sha256:1a7058abcf67630296a64615cccf508e106e2dc5edb7d394e5c622e7e200b35c
     container_name: whisparr
     restart: unless-stopped
     cpus: 2.0

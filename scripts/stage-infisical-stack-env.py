@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 REQUIRED = {
+    "copyparty": {"COPYPARTY_ADMIN_PASSWORD"},
     "frigate": {"FRIGATE_JWT_SECRET"},
     "recyclarr": {"RECYCLARR_SONARR_API_KEY", "RECYCLARR_RADARR_API_KEY"},
     "gramps-web": {"GRAMPSWEB_SECRET_KEY"},

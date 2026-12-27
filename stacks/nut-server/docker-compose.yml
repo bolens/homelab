@@ -4,7 +4,7 @@
 # ups@127.0.0.1:3493 or add nut-server to /etc/hosts (see README).
 services:
   nut-server:
-    image: instantlinux/nut-upsd:latest@sha256:a186d74a586ec4e10494270f6a52e26bb5e50663d2f8570865f5bd38273e096e
+    image: instantlinux/nut-upsd:latest@sha256:dc21df2022a8b8ea0dfc2b4e73c0484ce611b6e4cb5eb681396733cf35ddd791
     container_name: nut-server
     restart: unless-stopped
     labels:

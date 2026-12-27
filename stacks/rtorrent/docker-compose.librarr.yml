@@ -1,0 +1,10 @@
+# Dedicated mounted downloads only; existing /downloads remains unchanged.
+services:
+  rtorrent:
+    group_add: ["${LIBRARR_MEDIA_GID:-1000}"]
+    volumes:
+      - type: bind
+        source: ${RTORRENT_LIBRARR_DOWNLOADS_PATH:?Set RTORRENT_LIBRARR_DOWNLOADS_PATH}
+        target: /data/downloads/librarr
+        bind:
+          create_host_path: false

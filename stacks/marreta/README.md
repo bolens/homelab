@@ -56,8 +56,8 @@ Keep forward auth's default path-only `X-Forwarded-Uri`. The embedded outpost co
 
 ```bash
 docker compose --env-file stack.env config --quiet
-docker compose --env-file stack.env build marreta
-docker compose --env-file stack.env up -d
+docker compose --env-file stack.env pull marreta marreta-browser
+docker compose --env-file stack.env up -d --no-build --pull never
 docker compose ps
 ```
 
@@ -75,7 +75,7 @@ Anonymous requests to the reader, fetching endpoints and admin must redirect to 
 
 The image extends upstream 3.0.5 with guarded compatibility changes. The first change is to remove the redundant `CURLOPT_NOBODY` option from the preliminary HEAD request. Bundled Guzzle rejects that option and returns a zero status through Marreta's catch handler, preventing ordinary URLs from being fetched. The HTTP `head()` method remains unchanged.
 
-The Docker build reproduces the failure with the original method against a local HTTP fixture, then verifies the patched method using the same bundled Guzzle. The build fails if the exact upstream patch target changes. Its allowlisted context excludes settings, staged secrets and runtime data. The default is a local build. `MARRETA_IMAGE` can select a published commit tag after publication, without changing the secret file.
+The Docker build reproduces the failure with the original method against a local HTTP fixture, then verifies the patched method using the same bundled Guzzle. The build fails if the exact upstream patch target changes. Its allowlisted context excludes settings, staged secrets and runtime data. The default is the qualified published recipe image. `MARRETA_IMAGE` selects another image without changing the secret file; use an explicit local tag for local builds.
 
 Publisher strategy preference now leads a deduplicated fallback cascade. A failed or empty preferred strategy allows the remaining available cURL, archive and browser strategies to run once each. Build fixtures cover preferred success, archive failure, empty content, unknown preference, unavailable browser and exhausted retrieval. Exhausted retrieval returns a readable explanation without disclosing URLs or raw exception details. English HTTP errors explain publisher blocks, subscription requirements and unavailable archives.
 
@@ -98,6 +98,19 @@ Do not use `down -v` for routine updates. The 2.x-to-3.x transition is an upstre
 
 - `CONTENT_ERROR` for a short page can be expected: upstream rejects fetched HTML smaller than 5120 bytes. Use an article-sized test page.
 - Browser handshake errors: retain the trailing WebSocket slash, advertised service host and exact PHP Origin allowance. A successful `/json/version` response alone does not prove navigation works.
-- `HTTP_ERROR` on ordinary URLs: confirm the patched local image was built and selected, then inspect application diagnostics privately.
+- `HTTP_ERROR` on ordinary URLs: confirm the qualified patched image was selected, then inspect application diagnostics privately.
 
 For host-level destination restrictions and persistent static endpoint ownership, follow [reader egress](../../documents/READER-EGRESS.md). Verify actual network denial after every deployment.
+
+## Published recipe image
+
+The stack defaults to the qualified `ghcr.io/bolens/homelab-marreta:3.0.5-homelab.1@sha256:21b60c74aa4c3ba02ee4a9856cc1aa2d9ab770c2d326eb29d9b2a80fdec057f9` image.
+`MARRETA_IMAGE` in `stack.env` selects another image; re-run preparation to
+refresh the generated `.env` mirror. Back up and restore-verify app data before
+recreation. Keep mounted libraries and downloads outside routine image-update
+backups, restore drills and verification. Preserve their mount definitions.
+
+Pull the selected image before using `up --no-build --pull never`. Local builds
+remain available with an explicit local image selector (for example
+`MARRETA_IMAGE=homelab/marreta:local`); a digest-pinned published reference is
+not a build output tag.

@@ -28,9 +28,6 @@ def compose_directories(changed_base: str | None) -> list[Path]:
         for path in sorted(STACKS.iterdir())
         if path.is_dir() and (path / "docker-compose.yml").exists() and not ignored(path)
     ]
-    portainer = ROOT / "portainer"
-    if (portainer / "docker-compose.yml").exists():
-        directories.append(portainer)
     if not changed_base:
         return directories
     result = subprocess.run(
@@ -40,14 +37,12 @@ def compose_directories(changed_base: str | None) -> list[Path]:
         text=True,
     )
     changed = [Path(line) for line in result.stdout.splitlines() if line]
-    if any(path.parts[0] not in {"stacks", "portainer"} for path in changed):
+    if any(path.parts[0] != "stacks" for path in changed):
         return directories
     selected = set()
     for path in changed:
         if len(path.parts) >= 2 and path.parts[0] == "stacks":
             selected.add(ROOT / path.parts[0] / path.parts[1])
-        elif path.parts and path.parts[0] == "portainer":
-            selected.add(ROOT / "portainer")
     return [path for path in directories if path in selected]
 
 

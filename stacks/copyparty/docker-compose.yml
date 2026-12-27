@@ -1,0 +1,72 @@
+# copyparty – file server with web UI, resumable uploads, WebDAV and share links.
+# No host ports: access only through Caddy (reverse_proxy copyparty:3923).
+# Accounts and the file volume are command arguments so copyparty expands the
+# admin username and password from the container environment at runtime;
+# $$ keeps Compose from interpolating them into the stored command.
+# Deploy with docker-compose.infisical.yml, which supplies the password.
+services:
+  copyparty:
+    image: copyparty/ac:1.20.29@sha256:49ce86721f5506dbc4338c565a9a078c93d3ea5d582bfce6b2f0575cffa7b9b1
+    container_name: copyparty
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    labels:
+      logging: "true"
+    env_file:
+      - path: ../../shared.env
+        required: false
+      - stack.env
+    environment:
+      COPYPARTY_ADMIN_USER: ${COPYPARTY_ADMIN_USER:-admin}
+      PYTHONUNBUFFERED: "1"
+    # COPYPARTY_ADMIN_PASSWORD comes from docker-compose.infisical.yml. copyparty
+    # refuses to start when it is unset; this guard also refuses an empty value,
+    # which copyparty would otherwise accept as a blank password.
+    entrypoint:
+      - /bin/ash
+      - -c
+      - '[ -n "$${COPYPARTY_ADMIN_PASSWORD:-}" ] || { echo "COPYPARTY_ADMIN_PASSWORD is not set" >&2; exit 64; }; exec /bin/ash /z/cpp.sh -c /z/initcfg "$$@"'
+      - copyparty
+    command:
+      - -a
+      - $${COPYPARTY_ADMIN_USER}:$${COPYPARTY_ADMIN_PASSWORD}
+      - -v
+      - /w::rwmda,$${COPYPARTY_ADMIN_USER}
+    volumes:
+      - copyparty_state:/cfg
+      - ./copyparty.conf:/cfg/copyparty.conf:ro
+      - type: bind
+        source: ${COPYPARTY_DATA_PATH:?Set the host directory to share}
+        target: /w
+        bind:
+          create_host_path: false
+    networks:
+      - ingress-public
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # /._ matches copyparty's default log filter, so probes stay out of the log.
+      test: ["CMD-SHELL", "wget -q -O /dev/null 'http://127.0.0.1:3923/?reset=/._'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 15s
+    cpus: 2.0
+    mem_limit: 1g
+    pids_limit: 256
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  ingress-public:
+    name: ingress-public
+    external: true
+
+volumes:
+  copyparty_state:

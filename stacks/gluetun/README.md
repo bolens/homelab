@@ -42,6 +42,6 @@ Outbound VPN client so **specific containers** can use a commercial VPN without 
 | **Env** | `TZ`; `VPN_SERVICE_PROVIDER`, `VPN_TYPE`; provider-specific (e.g. WireGuard keys or OpenVPN user/pass). See `stack.env.example` and Gluetun wiki. |
 | **Storage** | `gluetun_config` → `/gluetun` (server lists, optional custom config). |
 
-## Portainer
+## Arcane
 
-Add stack from this directory, paste the compose, set env vars in the stack **Environment**, then deploy.
+Create an Arcane project from this directory, paste the compose, set env vars in the project **environment**, then deploy.

@@ -29,10 +29,10 @@ updates:
       - "/stacks/blackbird"
       - "/stacks/caddy"
       - "/stacks/docker-forensics-toolkit"
-      - "/stacks/docker-gc"
       - "/stacks/flood"
       - "/stacks/ghunt"
       - "/stacks/hashcat"
+      - "/stacks/hyphanet"
       - "/stacks/kavita/independent"
       - "/stacks/kavita/providers"
       - "/stacks/komga/normalizer"
@@ -50,13 +50,18 @@ updates:
       - "/stacks/paperclip"
       - "/stacks/onionscan"
       - "/stacks/rackula"
+      - "/stacks/radicle"
       - "/stacks/readarr"
+      - "/stacks/rtorrent"
+      - "/stacks/rutorrent"
       - "/stacks/responder-mitm6"
+      - "/stacks/reticulum"
       - "/stacks/searx-ng"
       - "/stacks/torbot"
       - "/stacks/unbound"
       - "/stacks/unbound/exporter"
       - "/stacks/vane"
+      - "/stacks/veilid"
       - "/stacks/woodpecker-ci/publisher-broker"
     schedule:
       interval: "weekly"
@@ -154,12 +159,19 @@ updates:
       # volume contract. Keep current-major security and digest updates eligible.
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
+      # Dependabot names images without the registry host.
+      - dependency-name: "library/postgres"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "postgis/postgis"
         update-types: ["version-update:semver-major"]
       - dependency-name: "mongo"
         update-types: ["version-update:semver-major"]
       - dependency-name: "ghcr.io/stoatchat/*"
         versions: ["0.15.6", "0.15.7"]
+      # Releases are v-prefixed (v0.5.0); unprefixed numeric tags such as
+      # 3.4 are upstream nightly builds. Revisit if a real v1 release ships.
+      - dependency-name: "tecnativa/docker-socket-proxy"
+        versions: [">= 1.0"]
     directories:
       - "/stacks/*"
     schedule:

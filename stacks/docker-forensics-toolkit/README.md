@@ -83,8 +83,6 @@ docker compose run --rm docker-forensics-toolkit mount-image help
 | **Access** | CLI only; no web UI, no host ports. Run via `docker compose run --rm docker-forensics-toolkit ...`. |
 | **Image** | Defaults to the repository's GHCR build. Set `DOCKER_FORENSICS_TOOLKIT_IMAGE` for Harbor or another registry. |
 | **Storage** | Local `data/` bind-mounted to `/data` for disk images. Files created in `data/` may be root-owned; to access as your user run `chown -R $(id -u):$(id -g) ./data` after use. |
-| **docker-gc** | If you use the docker-gc stack, add `docker-forensics-toolkit` to `EXCLUDE_CONTAINERS` in docker-gc's `stack.env` so the container is not pruned when it has not run recently. Images may still be cleaned. |
-| **docker-gc** | If you use the docker-gc stack, add `docker-forensics-toolkit` to `EXCLUDE_CONTAINERS` in docker-gc's `stack.env` so the container is not pruned when it has not run recently. Images may still be cleaned. |
 
 ## Common commands
 

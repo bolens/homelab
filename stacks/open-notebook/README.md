@@ -54,11 +54,11 @@ Set each variable to the corresponding output. `OPEN_NOTEBOOK_ENCRYPTION_KEY` an
 
 Once running, Open Notebook is available through Caddy on `ingress-public`. No host ports are exposed.
 
-## Portainer
+## Arcane
 
 1. Run `./prepare-stack.sh` on the Docker host first; it prepares config and ensures `ai-backend` plus `ingress-public`.
-2. In Portainer, use **Stacks** -> **Add stack** -> **Repository** and set compose path to `stacks/open-notebook/docker-compose.yml` (preferred).
-3. If you deploy by pasting compose instead, mirror the same values from `stack.env` in Portainer's environment section.
+2. Create an Arcane project from Git with Compose path `stacks/open-notebook/docker-compose.yml` (preferred).
+3. If you deploy by pasting compose instead, mirror the same values from `stack.env` in Arcane's project environment.
 4. Keep this stack private behind Caddy and Cloudflare Access (no published host ports).
 
 ### Initial setup
@@ -138,3 +138,12 @@ Configure API keys in the web UI after first login.
 ## Documentation
 
 For more information, visit: https://www.open-notebook.ai
+
+## Reviewed patch-engine image
+
+Embedding replacement preserves the previous index when provider generation or an atomic database replacement fails. The ordinary `embedding-resilience` recipe publishes to GHCR; images with enterprise or other restricted recipes belong in Harbor.
+
+`stack.env.example` selects a qualified image through `OPEN_NOTEBOOK_IMAGE`. Copy the example to `stack.env` and use the existing preparation workflow, or pass `--env-file stack.env` for Compose interpolation. Leaving the variable unset uses the pinned upstream image in Compose, which keeps supplier updates visible. Promote a tested manifest digest; publishing an image does not deploy it. Keep custom recipe images outside automatic upstream-image replacement.
+
+Before adoption, take a consistent encrypted backup and verify an isolated restore with the matching database engines. Preserve the active deployment owner, credentials, volumes, networks and workers; update only the application image.
+Bamboo uses SurrealDB 3. Keep its tested migration-bookkeeping compatibility override: version 1.16.0 needs migrations 26–28 as well as the `type::record` replacement for removed `type::thing` calls. A prior 1.15 override would skip those new migrations. Preserve the encryption key and verify notebook/model settings after migration; never attach this database to a SurrealDB 2 container.

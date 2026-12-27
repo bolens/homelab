@@ -1,0 +1,7 @@
+# Optional second private callback address for docker-compose.forge.yml.
+# Use when the Gitea host reaches this host over a dedicated link first and
+# fails over to a VPN address (for example NetBird). Combine after forge.yml.
+services:
+  gotify-events:
+    ports:
+      - "${GOTIFY_EVENTS_FALLBACK_BIND_IP:?set the host private VPN fallback IPv4 address}:18081:8080"

@@ -1,6 +1,6 @@
 services:
   picard:
-    image: jlesage/musicbrainz-picard:latest@sha256:8156be84eb7d6835f7f9e324ed2e408b0e430505f9c7c7ce62dd658569c55a4a
+    image: jlesage/musicbrainz-picard:latest@sha256:8157a5489148609f9beb0870e82d5f02d2f43e46c3ff5744c7d38776106dc2b9
     container_name: picard
     restart: unless-stopped
     cpus: 2.0

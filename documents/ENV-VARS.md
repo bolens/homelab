@@ -84,7 +84,7 @@ Quick reference, find a stack:
 | appflowy | Scaffold; configure URL settings in stack.env. |
 | archisteamfarm | ASF_UID optional; config/ASF.json (Kestrel + IPCPassword). |
 | archivebox | ADMIN_USERNAME/PASSWORD, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS. |
-| asking / asking-ng | JWT_SECRET, ADMIN_TOKEN, DATABASE_URI; VITE_* are build-time args. |
+| asking-ng | JWT_SECRET, ADMIN_TOKEN, DATABASE_URI; VITE_* are build-time args. |
 | atomic-red-team | CLI only; attack simulation. |
 | audiobookshelf | TZ only; image does not use PUID/PGID. |
 | auth-fuzz | CLI only; auth fuzzing toolkit. |
@@ -101,19 +101,18 @@ Quick reference, find a stack:
 | cloudflare-tunnel | TZ/locale via shared.env only. |
 | code-server | PUID, PGID, PASSWORD required; PROXY_DOMAIN. |
 | convertx | JWT_SECRET recommended; ACCOUNT_REGISTRATION. |
-| cowrie | Honeypot; no web UI; logs via Loki/Promtail. |
+| copyparty | COPYPARTY_DATA_PATH required; PUID, PGID, COPYPARTY_ADMIN_USER; COPYPARTY_ADMIN_PASSWORD from Infisical via docker-compose.infisical.yml, not stack.env. |
+| cowrie | Honeypot; no web UI; logs via Loki and Grafana Alloy. |
 | crowdsec | GID, COLLECTIONS; config via acquisitions file. |
 | cryptpad | CPAD_MAIN_DOMAIN optional; shared.env for locale. |
 | cups | CUPSADMIN, CUPSPASSWORD required; named volume for /etc/cups. |
 | databasus | See stack README and stack.env.example. |
 | dbgate | See stack README and stack.env.example. |
-| ddns-updater | Config via ./data/config.json; optional SHOUTRRR_ADDRESSES for notifications. |
 | dependency-track | API_BASE_URL required; POSTGRES_PASSWORD. |
 | dionaea-conpot | Honeypot; CLI/daemon only. |
 | dispatcharr | Placeholder; compose not yet created. |
 | diun | DIUN_WATCH_*, DIUN_PROVIDERS_DOCKER, DIUN_NOTIF_*. |
 | docker-forensics-toolkit | CLI only; optional DOF_IMAGE_MOUNTPOINT. |
-| docker-gc | DRY_RUN, EXCLUDE_IMAGES, EXCLUDE_CONTAINERS. |
 | docuseal | POSTGRES_PASSWORD, DATABASE_URL, SECRET_KEY_BASE required. |
 | dozzle | DOZZLE_CONFIG_DIR; optional DOZZLE_AUTH_PROVIDER. |
 | emby | TZ, PUID, PGID; EMBY_TV_PATH, EMBY_MOVIES_PATH, EMBY_MUSIC_PATH → /data/... |
@@ -131,12 +130,11 @@ Quick reference, find a stack:
 | gluetun | VPN_SERVICE_PROVIDER, VPN_TYPE + provider-specific vars. |
 | gotenberg | Placeholder; stateless PDF service; no env required for basic use. |
 | grafana | GF_SERVER_ROOT_URL optional; GF_SECURITY_* optional. |
-| grafana-alloy | ALLOY_CONFIG_PATH required (Portainer). |
+| grafana-alloy | ALLOY_CONFIG_PATH required (Arcane). |
 | guacamole | POSTGRES_DB/USER/PASSWORD required. |
 | handbrake | USER_ID, GROUP_ID, UMASK for file ownership; placeholder stack. |
 | harbor | Deployed via upstream installer (harbor.yml), not a standard compose stack. |
 | hashcat | No env required; CLI only; optional HASHCAT_WORDLIST_DIR. |
-| headscale | HEADSCALE_CONFIG_B64 (base64-encoded config.yaml). |
 | hedgedoc | POSTGRES_DB/USER/PASSWORD, CMD_DOMAIN required. |
 | holehe | OSINT web UI; no env required. |
 | home-assistant | TZ/locale via shared.env; Zigbee2MQTT + Mosquitto optional. |
@@ -194,9 +192,7 @@ Quick reference, find a stack:
 | nut-server | NUT_CONFIG_DIR required (path to ups.conf, upsd.*, upsmon.conf). |
 | nzbget | PUID, PGID optional; NZBGET_DOWNLOADS_PATH → /downloads; servers and categories in UI. |
 | nzbhydra2 | PUID, PGID optional; config in UI. |
-| oasis | No env required; TZ from shared.env. |
 | ollama | OLLAMA_HOST_PORT, OLLAMA_MODELS_PATH; GPU deploy block optional. |
-| ombi | Placeholder; Plex/Jellyfin URL + API token configured in UI. |
 | onionprobe | GRAFANA_DATABASE_PASSWORD optional; upstream repo required (./clone-repo.sh). |
 | onionscan | CLI only; Tor container required. |
 | open-notebook | API_URL, OPEN_NOTEBOOK_ENCRYPTION_KEY, SURREAL_* required. |
@@ -213,10 +209,8 @@ Quick reference, find a stack:
 | pgadmin | See stack README and stack.env.example. |
 | phoneinfoga | OSINT; no env required. |
 | picard | PUID, PGID optional; PICARD_MEDIA_PATH → /data. |
-| pihole | See stack README; DNS port 53 conflict resolution required on host. |
 | plaso | CLI only; digital forensics (log2timeline/psort). |
 | plex | TZ, PUID, PGID, VERSION, PLEX_*_PATH, optional PLEX_CLAIM. |
-| pocketbase | See stack README and stack.env.example. |
 | postfix / smtp-relay | ALLOWED_SENDER_DOMAINS, RELAYHOST required; RELAYHOST_USERNAME/PASSWORD. |
 | posthog | DOMAIN, POSTHOG_APP_TAG required; auto-fill secrets via ./prepare-stack.sh. |
 | postiz | See stack README and stack.env.example. |
@@ -224,7 +218,6 @@ Quick reference, find a stack:
 | privatebin | See stack README; config file-based. |
 | privotron | CLI only; PRIVOTRON_VERSION build arg. |
 | prometheus | Config file-based (prometheus.yml); no env secrets. |
-| promtail | Config file-based (promtail-config.yml); ships logs to Loki. |
 | prowlarr | TZ, PUID, PGID; indexer manager. |
 | pwntools-gdb | CLI only; exploit dev toolkit. |
 | qbittorrent | TZ, PUID, PGID; Gluetun VPN_* vars if using VPN. |
@@ -236,12 +229,10 @@ Quick reference, find a stack:
 | responder-mitm6 | See stack README; network attack toolkit. |
 | restic | RESTIC_REPOSITORY, RESTIC_PASSWORD, AWS_* required; BACKUP_CRON. |
 | romm | ROMM_AUTH_SECRET_KEY, ROMM_BASE_URL, MARIADB_* required; optional metadata API keys. |
-| rtorrent-flood | TZ, PUID, PGID, UMASK optional. |
 | rustdesk | See stack README; host networking for TURN/STUN. |
 | rustfs | See stack README and stack.env.example. |
 | scrypted | See stack README; hardware acceleration config in UI. |
 | scrutiny | TZ optional; adjust devices/volumes in compose for your disks. |
-| seafile | TIME_ZONE, MYSQL_ROOT_PASSWORD, SEAFILE_DB_*, SEAFILE_SERVER_HOSTNAME required. |
 | searx-ng | SEARXNG_SECRET, SEARXNG_BASE_URL required; config via settings.yml. |
 | seerr | See stack README and stack.env.example. |
 | shlink | DEFAULT_DOMAIN, GEOLITE_LICENSE_KEY required; IS_HTTPS_ENABLED=true behind Caddy. |
@@ -258,7 +249,6 @@ Quick reference, find a stack:
 | sublist3r | CLI only; subdomain enumeration. |
 | super-productivity | TZ/locale via shared.env; browser-based productivity UI. |
 | syncthing | TZ optional. |
-| tailscale-exporter | See stack README; TAILSCALE_API_KEY and TAILNET required. |
 | tautulli | See stack README; TZ and Plex server connection configured in UI. |
 | terminus | Multi-service stack; see stack README for service-specific env. |
 | theharvester | OSINT; no env required. |
@@ -274,11 +264,9 @@ Quick reference, find a stack:
 | vaultwarden | TZ, DOMAIN, SIGNUPS_ALLOWED; optional ADMIN_TOKEN, WEBSOCKET_ENABLED. |
 | vector | Config via vector.toml; ships logs to Loki. |
 | vikunja | VIKUNJA_SERVICE_PUBLICURL (with trailing slash), VIKUNJA_DATABASE_TYPE required. |
-| watchtower | TZ/locale via shared.env; WATCHTOWER_NOTIFICATION_URL via stack.env. |
 | web-check | TZ/locale via shared.env; optional API keys in stack.env.example. |
 | whisparr | PUID, PGID; WHISPARR_*_PATH bind-mount vars required. |
 | whisper-asr | ASR_ENGINE, ASR_MODEL, ASR_DEVICE required; GPU image for CUDA. |
-| wireguard | SERVERURL, SERVERPORT, PEERS required; PUID, PGID. |
 | woodpecker-ci | POSTGRES_*, WOODPECKER_AGENT_SECRET, Gitea OAuth vars required. |
 | yourls | YOURLS_SITE, YOURLS_USER, YOURLS_PASS, YOURLS_COOKIEKEY, DB vars required. |
 | zed-attack-proxy | TZ optional; Webswing UI on :8080; proxy on :8080 for browser/tool config. |

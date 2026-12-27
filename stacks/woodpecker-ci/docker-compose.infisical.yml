@@ -1,0 +1,19 @@
+# Optional cache-backed interpolation. Select the private cache with --env-file
+# before stack.env, and remove migrated assignments from stack.env and .env.
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Stage the Infisical cache first}
+      WOODPECKER_DATABASE_DATASOURCE: ${WOODPECKER_DATABASE_DATASOURCE:?Preserve the complete database URL}
+      WOODPECKER_GITEA_SECRET: ${WOODPECKER_GITEA_SECRET:?Stage the Infisical cache first}
+      WOODPECKER_AGENT_SECRET: ${WOODPECKER_AGENT_SECRET:?Stage the Infisical cache first}
+      # Preserve the obsolete alias if an existing deployment still uses it.
+      WOODPECKER_DB_PASSWORD: ${POSTGRES_PASSWORD:?Stage the Infisical cache first}
+  server:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Stage the Infisical cache first}
+      WOODPECKER_DATABASE_DATASOURCE: ${WOODPECKER_DATABASE_DATASOURCE:?Preserve the complete database URL}
+      WOODPECKER_GITEA_SECRET: ${WOODPECKER_GITEA_SECRET:?Stage the Infisical cache first}
+      WOODPECKER_AGENT_SECRET: ${WOODPECKER_AGENT_SECRET:?Stage the Infisical cache first}
+      WOODPECKER_DB_PASSWORD: ${POSTGRES_PASSWORD:?Stage the Infisical cache first}
+      WOODPECKER_SECRET_EXTENSION_NETRC: ${WOODPECKER_SECRET_EXTENSION_NETRC:-false}

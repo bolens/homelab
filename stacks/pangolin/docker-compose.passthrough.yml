@@ -1,0 +1,11 @@
+# Optional: attach Traefik to the external network of a TLS passthrough backend.
+# Use with: docker compose -f docker-compose.yml -f docker-compose.passthrough.yml up -d
+services:
+  traefik:
+    networks:
+      - passthrough
+
+networks:
+  passthrough:
+    external: true
+    name: ${PANGOLIN_PASSTHROUGH_NETWORK:-netbird}

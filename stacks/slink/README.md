@@ -13,10 +13,10 @@ Self-hosted **image sharing** platform: upload images (PNG, JPG, WEBP, SVG, AVIF
 1. **Environment**
    - Copy `stack.env.example` to `stack.env`.
    - Set `ORIGIN` to your public URL (e.g. `https://slink.home` or `https://slink.yourdomain.com`). Must match the Caddy hostname for cookies and redirects.
-2. **Deploy:** `docker compose up -d` (or add the stack in Portainer and set the same vars in the stack Environment).
+2. **Deploy:** `docker compose up -d` (or deploy it as an Arcane project and set the same vars in the project environment).
 3. **Access:** Open via Caddy (e.g. https://slink.home or https://slink.yourdomain.com). Create your first admin user (or set `ADMIN_*` once and remove after setup).
 
-The stack uses **named volumes** for database and images (`slink-var-data`, `slink-images`), so it works when deployed from Portainer.
+The stack uses **named volumes** for database and images (`slink-var-data`, `slink-images`), so it works when deployed from Arcane.
 
 ## Configuration
 
@@ -50,4 +50,4 @@ Ensure the stack is on the `ingress-public` network so Caddy can reach `slink:30
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose and set `ORIGIN` (and optional vars) in **Environment**.
+Create an Arcane project → paste the compose and set `ORIGIN` (and optional vars) in the project environment.

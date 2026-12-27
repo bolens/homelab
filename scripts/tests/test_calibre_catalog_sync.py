@@ -84,6 +84,19 @@ class Runtime:
 
 
 class CalibreCatalogSyncTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Receipts refuse any `.git` ancestor, so a stray marker above the
+        # temporary root would fail every receipt test with a misleading
+        # refusal. Agent sandboxes can leave an empty /tmp/.git behind.
+        temporary = Path(tempfile.gettempdir()).resolve()
+        stray = next((ancestor / '.git' for ancestor in (temporary, *temporary.parents)
+                      if (ancestor / '.git').exists()), None)
+        if stray is not None:
+            raise AssertionError(
+                f'{stray} makes every fixture receipt look Git-tracked; '
+                'remove the stray marker or set TMPDIR to a directory without a .git ancestor')
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)

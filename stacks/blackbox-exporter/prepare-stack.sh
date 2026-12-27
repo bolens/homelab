@@ -26,4 +26,5 @@ fi
 prepare_stack_copy_caddy
 # Compose creates its own outbound probe-egress bridge at deployment time.
 prepare_stack_ensure_docker_network "telemetry" "true"
+prepare_stack_msg "Optional docker-compose.uptime.yml adds a public-DNS exporter on existing ingress networks for uptime probes; review README first."
 prepare_stack_end

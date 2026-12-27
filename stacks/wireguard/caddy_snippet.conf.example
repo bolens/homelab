@@ -1,8 +1,0 @@
-wireguard.home, wireguard.local {
-	tls internal
-	reverse_proxy wireguard:51820 {
-		transport http {
-			versions 1.1
-		}
-	}
-}

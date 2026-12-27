@@ -1,6 +1,6 @@
-FROM gotson/komga:1.30.2@sha256:e4198a0d529d2be70bee5012484538154897c2d3071043b133bdaeacb806444e AS upstream
+FROM gotson/komga:1.30.3@sha256:3585021bc37f2a6dd4247c7501c918cf5d760f4e20aaded6cbdc02730369e115 AS upstream
 FROM python:3.14-slim@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS source
-ADD --checksum=sha256:89895e2e482d54c2a96b1cc8aa86c2f671433b22c7f4564e5cbec0564df3ba33 https://codeload.github.com/gotson/komga/tar.gz/1.30.2 /tmp/source.tar.gz
+ADD --checksum=sha256:3c98495ddee8bcd8886024fda72da24f796def31870440ff06e7383379a1f34d https://codeload.github.com/gotson/komga/tar.gz/1.30.3 /tmp/source.tar.gz
 WORKDIR /source
 RUN tar -xzf /tmp/source.tar.gz --strip-components=1
 COPY patch-source.py import-title.ts /patch/

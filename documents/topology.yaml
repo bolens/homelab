@@ -14,10 +14,6 @@ ingress:
     label: "caddy<br>Reverse proxy<br>:80 / :443"
 
 vpn:
-  - id: headscale
-    label: "headscale<br>Mesh VPN (Tailscale)"
-  - id: wireguard
-    label: "wireguard<br>Remote access VPN"
   - id: gluetun
     label: "gluetun<br>Container egress VPN"
   - id: netbird
@@ -38,11 +34,13 @@ app_categories:
       - mylar3
       - nzbget
       - nzbhydra2
+      - flood
       - qbittorrent
       - prowlarr
       - radarr
       - readarr
-      - rtorrent-flood
+      - rtorrent
+      - rutorrent
       - seerr
       - sonarr
       - soulseek
@@ -91,7 +89,6 @@ app_categories:
       - stirling-pdf
       - terminus
       - termix
-      - komodo
       - woodpecker-ci
     description: "it-tools, ConvertX, CUPS print server, Dozzle, Gitea, Harbor, Woodpecker CI, Homarr dashboard, Baserow, Stirling-PDF, Gotify, Changedetection.io, NetBox, PostHog, Snipe-IT, code-server, Beszel, Mattermost, Terminus, NodePad, Asking-NG"
 
@@ -143,6 +140,7 @@ app_categories:
       - zimi
       - bookstack
       - calibre-web
+      - copyparty
       - cryptpad
       - docuseal
       - emby
@@ -162,20 +160,18 @@ app_categories:
       - mealie
       - navidrome
       - nextcloud
-      - oasis
       - outline
       - paperless-ai-next
       - paperless-gpt
       - paperless-ngx
       - picard
       - plex
-      - seafile
       - slink
       - super-productivity
       - syncthing
       - trilium
       - vikunja
-    description: "consumption and personal content (photos, docs, music, tagging/organization, recipes, bookmarks, RSS, comics, eBooks, tasks, wiki, notes, budgeting, Affine, Appflowy, CryptPad, Trilium, Oasis, Paperless AI)"
+    description: "consumption and personal content (photos, docs, music, tagging/organization, recipes, bookmarks, RSS, comics, eBooks, tasks, wiki, notes, budgeting, Affine, Appflowy, CryptPad, Trilium, copyparty, Paperless AI)"
 
   - id: apps_osint
     name: "OSINT & recon"
@@ -195,6 +191,21 @@ app_categories:
       - ail
       - web-check
     description: "homelab-user/email/phone recon, breach lookups, subdomain enumeration, AIL"
+
+  - id: apps_p2p
+    name: "P2P networks"
+    descriptor: "I2P, IPFS, Freenet, Hyphanet, Radicle, Reticulum/LXMF and overlay status"
+    stacks:
+      - freenet
+      - hyphanet
+      - i2p
+      - i2pd
+      - ipfs
+      - radicle
+      - reticulum
+      - veilid
+      - yggdrasil-status
+    description: "persistent P2P nodes, public repository replication, Reticulum/LXMF messaging, and read-only status for Veilid and a native Yggdrasil router"
 
   - id: apps_privacy
     name: "Privacy & opt-out"
@@ -271,16 +282,10 @@ infra:
     label: "cAdvisor<br>Container metrics"
   - id: crowdsec
     label: "crowdsec<br>Security engine"
-  - id: ddns-updater
-    label: "ddns-updater<br>Dynamic DNS"
   - id: diun
     label: "diun<br>Image update notifier"
-  - id: dockergc
-    label: "docker-gc<br>Docker GC job"
   - id: grafana
     label: "grafana<br>Dashboards"
-  - id: kuma
-    label: "uptime-kuma<br>Monitoring"
   - id: loki
     label: "loki<br>Log aggregation"
   - id: mailpit
@@ -293,10 +298,8 @@ infra:
     label: "nut-server<br>UPS monitor"
   - id: ntopng
     label: "ntopng<br>Traffic analytics"
-  - id: pihole
-    label: "pihole<br>DNS sinkhole"
-  - id: portainer
-    label: "portainer<br>Docker UI"
+  - id: arcane
+    label: "arcane<br>Docker manager"
   - id: postfix
     label: "postfix<br>SMTP relay"
   - id: prometheus
@@ -313,10 +316,6 @@ infra:
     label: "umami<br>Web analytics"
   - id: unbound
     label: "unbound<br>DNS resolver"
-  - id: vector
-    label: "vector<br>Log shipper"
-  - id: watchtower
-    label: "watchtower<br>Auto-updates"
 
 # App category IDs that use Gluetun for egress (dashed edge to gluetun).
 gluetun_egress:
@@ -339,22 +338,15 @@ relations:
     to: caddy
     description: "Tunnel forwards to Caddy by hostname."
   - from: users
-    to: wireguard
-    description: "Clients connect via WireGuard for remote access."
-  - from: users
-    to: headscale
-    description: "Clients join mesh via Headscale (Tailscale)."
+    to: netbird
+    description: "Clients join the mesh through NetBird."
   - from: caddy
     to: apps
     description: "Caddy routes HTTP(S) to all application stacks by hostname."
   - from: caddy
     to: infra
     description: "Caddy is managed and monitored by infra services."
-  - from: wireguard
-    to: caddy
-    label: VPN
-    description: "VPN clients reach Caddy and apps."
-  - from: headscale
+  - from: netbird
     to: caddy
     label: mesh
     description: "Mesh clients reach Caddy and apps."
@@ -382,10 +374,10 @@ relations:
     to: crowdsec
     label: logs
     description: "Caddy logs feed CrowdSec security engine."
-  - from: kuma
+  - from: blackbox-exporter
     to: caddy
     label: health
-    description: "Uptime Kuma monitors Caddy and app health."
+    description: "Prometheus uptime checks probe Caddy and app health through the Blackbox exporter."
   - from: prometheus
     to: cadvisor
     label: scrapes
@@ -394,19 +386,11 @@ relations:
     to: prometheus
     label: queries
     description: "Grafana queries Prometheus for dashboards."
-  - from: watchtower
-    to: apps
-    label: updates
-    description: "Watchtower updates container images for app stacks."
-  - from: dockergc
-    to: apps
-    label: cleanup
-    description: "Docker GC cleans stopped containers and unused images."
   - from: diun
     to: users
     label: notify
     description: "Diun notifies users of new image tags."
-  - from: portainer
+  - from: arcane
     to: apps
     label: manage
-    description: "Portainer manages Docker stacks and containers."
+    description: "Arcane manages Compose projects and containers."

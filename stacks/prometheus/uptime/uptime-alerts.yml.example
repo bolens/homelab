@@ -1,0 +1,102 @@
+# Uptime alerts that replace Uptime Kuma monitors. Copy into the mounted rules
+# directory as uptime-alerts.yml and add /etc/prometheus/rules/uptime-alerts.yml
+# to rule_files. Every alert carries category=uptime for Alertmanager routing.
+# Delays follow the former Kuma timing: one minute of failures (interval plus
+# two 30s retries), or the full heartbeat interval for scheduled jobs.
+groups:
+- name: uptime-probes
+  rules:
+  - alert: UptimeProbeFailed
+    expr: probe_success{job=~"uptime_http|uptime_tcp"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      category: uptime
+      kind: probe
+    annotations:
+      summary: 'Uptime check failed: {{ $labels.instance }}'
+      description: '{{ $labels.uptime_group }} check {{ $labels.instance }} ({{ $labels.module }}) has failed for over a minute.'
+
+- name: uptime-containers
+  rules:
+  - alert: UptimeContainerDown
+    expr: homelab_container_up == 0
+    for: 1m
+    labels:
+      severity: critical
+      category: uptime
+      kind: container
+    annotations:
+      summary: 'Container {{ $labels.container }} on {{ $labels.host }} is down or unhealthy'
+      description: 'The container-health writer reports {{ $labels.container }} as stopped, missing or unhealthy.'
+  - alert: UptimeContainerReportStale
+    expr: time() - homelab_container_report_timestamp_seconds > 180
+    for: 1m
+    labels:
+      severity: critical
+      category: uptime
+      kind: container
+    annotations:
+      summary: 'Container health report on {{ $labels.host }} is stale'
+      description: 'The per-minute container-health writer has not updated its textfile for over three minutes.'
+  - alert: UptimeContainerReportMissing
+    expr: count by (host) (up{job="node"}) unless count by (host) (homelab_container_report_timestamp_seconds)
+    for: 5m
+    labels:
+      severity: critical
+      category: uptime
+      kind: container
+    annotations:
+      summary: 'No container health report from {{ $labels.host }}'
+      description: 'Node Exporter is scraped but exposes no container-health textfile.'
+  - alert: NzbgetFailureDigestUndelivered
+    expr: homelab_marker_present{marker="nzbget_failure_digest"} == 1
+    for: 1m
+    labels:
+      severity: critical
+      category: uptime
+      kind: container
+    annotations:
+      summary: NZBGet failure email summary could not be delivered
+      description: Queued NZBGet failure events are retained; inspect the hourly failure-digest job.
+
+- name: uptime-heartbeats
+  rules:
+  - alert: ResticBackupFailed
+    expr: restic_backup_last_status == 0
+    labels:
+      severity: critical
+      category: uptime
+      kind: heartbeat
+    annotations:
+      summary: Restic backup or retention failed
+      description: The last scheduled Restic run did not complete backup and retention.
+  - alert: ResticBackupStale
+    expr: (time() - restic_backup_last_success_timestamp_seconds > 93600) or absent(restic_backup_last_success_timestamp_seconds)
+    for: 5m
+    labels:
+      severity: critical
+      category: uptime
+      kind: heartbeat
+    annotations:
+      summary: No successful Restic backup in 26 hours
+      description: Inspect the Restic scheduler and its last run log.
+  - alert: RecyclarrPreviewFailed
+    expr: recyclarr_preview_last_status == 0
+    labels:
+      severity: warning
+      category: uptime
+      kind: heartbeat
+    annotations:
+      summary: Recyclarr preview failed
+      description: The last scheduled Recyclarr preview exited nonzero; read its private preview.log.
+  - alert: RecyclarrPreviewStale
+    expr: (time() - recyclarr_preview_last_success_timestamp_seconds > 50400) or absent(recyclarr_preview_last_success_timestamp_seconds)
+    for: 5m
+    labels:
+      severity: warning
+      category: uptime
+      kind: heartbeat
+    annotations:
+      summary: No successful Recyclarr preview in 14 hours
+      description: Check the host scheduler entry for run-preview.sh.

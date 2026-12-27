@@ -2,7 +2,7 @@ services:
   handbrake:
     labels:
       logging: "true"
-    image: jlesage/handbrake:latest@sha256:6f3a121e235d34e7299080e8cbac5284060e942fb2b137f777e2521fb7af65ae
+    image: jlesage/handbrake:latest@sha256:420f78856e1d6a6edc765554eff35ee59b9c3bfe60bdc04aac7d1e5c66ff5a82
     container_name: handbrake
     restart: unless-stopped
     cpus: 6.0

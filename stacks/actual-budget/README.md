@@ -36,6 +36,6 @@
 
 For encryption and multi-user setup, see the [Actual server docs](https://actualbudget.org/docs/config).
 
-## Portainer
+## Arcane
 
-Add stack from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.
+Create an Arcane project from this directory; ensure `stack.env` exists. No host ports; use Caddy to expose the service.

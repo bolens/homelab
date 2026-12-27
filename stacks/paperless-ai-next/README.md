@@ -2,9 +2,11 @@
 
 AI-assisted classification and OCR rescue workflows for `paperless-ngx`.
 
-**Docs:** https://paperless-ai-next.admon.me  
-**Image:** https://hub.docker.com/r/admonstrator/paperless-ai-next  
-**Repo:** https://github.com/admonstrator/paperless-ai-next
+**Docs:** https://paperless-ai-next.admon.me
+
+**Image:** https://hub.docker.com/r/admonstrator/zettelrobbe
+
+**Repo:** https://github.com/admonstrator/zettelrobbe
 
 ## Dependencies
 
@@ -29,7 +31,7 @@ AI-assisted classification and OCR rescue workflows for `paperless-ngx`.
 4. Open:
    - `https://paperless-ai.example.com` (via Caddy)
 
-## Portainer
+## Arcane
 
 Repository compose path `stacks/paperless-ai-next/docker-compose.yml`; ensure
 **`document-services`**, **`ai-backend`**, and **`ingress-sensitive`** exist; ensure
@@ -40,3 +42,12 @@ external volume `paperless-ai-next_paperless_ai_next_data` exists. Run
 
 - `ALLOW_REMOTE_SETUP=yes` is useful during first setup only; set it to `no` after onboarding.
 - Keep `COOKIE_SECURE_MODE=auto` when serving via HTTPS behind Caddy.
+
+## Reviewed patch-engine image
+
+Metadata validation rejects malformed AI responses before applying document metadata. The ordinary `metadata-validation` recipe publishes to GHCR; images with enterprise or other restricted recipes belong in Harbor.
+
+`stack.env.example` selects a qualified image through `PAPERLESS_AI_NEXT_IMAGE`. Copy the example to `stack.env` and use the existing preparation workflow, or pass `--env-file stack.env` for Compose interpolation. Leaving the variable unset uses the pinned upstream image in Compose, which keeps supplier updates visible. Promote a tested manifest digest; publishing an image does not deploy it. Keep custom recipe images outside automatic upstream-image replacement.
+
+Before adoption, take a consistent encrypted backup and verify an isolated restore with the matching database engines. Preserve the active deployment owner, credentials, volumes, networks and workers; update only the application image.
+The reviewed image follows the upstream rename from Paperless-AI-next to Zettelrobbe. Rehearse that migration against a network-isolated restore with automatic processing disabled. Preserve users, credentials, processing history, runtime configuration and the production processing schedule.

@@ -42,9 +42,9 @@ Self-hosted **CUPS** print server with a web admin UI, **IPP** sharing, and comm
 
 **AirPrint / mDNS:** The image includes Avahi, but discovery through Docker bridges is often unreliable. If phones do not see the printer automatically, use **manual IPP URL** or run mDNS/reflector on the host; see upstream issues in [anujdatar/cups-docker](https://github.com/anujdatar/cups-docker).
 
-## Portainer
+## Arcane
 
-- **Stacks** → add stack from repo path `stacks/cups/docker-compose.yml`.
+- Create an Arcane project from Git with Compose path `stacks/cups/docker-compose.yml`.
 - Ensure the stack attaches to external network **`ingress-admin`** so Caddy can reach `cups:631`.
 - Set `CUPSPASSWORD` (and optional `CUPSADMIN`) in the stack environment; do not publish `631` on the host if Caddy is the entrypoint.
 

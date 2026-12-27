@@ -27,6 +27,6 @@ Deploy **`stacks/whisper-asr`** and configure custom speech-to-text in the Anyth
 
 Compose includes **`cap_add: [SYS_ADMIN]`** as required by the upstream image for certain filesystem features. Treat the service like any other admin-facing AI app: keep it behind **Caddy** + **Cloudflare Access** (or similar).
 
-## Portainer
+## Arcane
 
 Repository path `stacks/anything-llm/docker-compose.yml`; attach **`ingress-public`**; set the same env vars as `stack.env.example`.

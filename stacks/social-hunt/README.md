@@ -16,7 +16,7 @@ OSINT framework for homelab-user discovery across 500+ platforms, breach lookups
 4. Deploy: `docker compose --env-file stack.env up -d`.
 5. Open the app via Caddy (e.g. https://social-hunt.home). Log in with your admin token.
 
-**Portainer:** Deploy the stack and set `ADMIN_TOKEN` and `SOCIAL_HUNT_PUBLIC_URL` in the stack **Environment**.
+**Arcane:** Deploy the stack and set `ADMIN_TOKEN` and `SOCIAL_HUNT_PUBLIC_URL` in the project **environment**.
 
 ## Configuration
 
@@ -54,4 +54,4 @@ Ensure Social-Hunt is on `ingress-admin` so Caddy can reach `social-hunt:8000`.
 ## Start
 
 From this directory: `docker compose up -d`.
-In Portainer: Stacks → Add stack → paste the compose, set `ADMIN_TOKEN` and `SOCIAL_HUNT_PUBLIC_URL` in **Environment**.
+Create an Arcane project → paste the compose, set `ADMIN_TOKEN` and `SOCIAL_HUNT_PUBLIC_URL` in the project environment.

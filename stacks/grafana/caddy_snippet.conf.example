@@ -38,3 +38,36 @@ grafana.example.com {
 		}
 	}
 }
+
+# Public status pages: Grafana shared dashboards only. Everything else on this
+# host returns 404, so the Grafana login, API and other dashboards stay private.
+# Tokens come from Grafana's "Share externally" dialog; see
+# stacks/prometheus/uptime/README.md#status-pages.
+(grafana_status_pages) {
+	redir / /services 302
+	redir /services /public-dashboards/<services-share-token> 302
+	redir /media /public-dashboards/<media-share-token> 302
+	redir /infrastructure /public-dashboards/<infrastructure-share-token> 302
+	@grafana_public path /public-dashboards/* /api/public/dashboards/* /public/* /ofrep/v1/evaluate/*
+	handle @grafana_public {
+		reverse_proxy grafana:3000 {
+			header_up Host {host}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {host}
+		}
+	}
+	handle {
+		respond 404
+	}
+}
+
+http://status.example.com {
+	import grafana_status_pages
+}
+
+status.example.com {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+	import grafana_status_pages
+}

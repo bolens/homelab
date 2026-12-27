@@ -54,7 +54,7 @@ chapters, and listening progress.
 Set `PLEX_PHOTOS_PATH` to an existing, verified photo library directory and include
 `docker-compose.photos.yml` with the base file for every deployment. The override
 mounts it read-only at `/data/photos` and refuses a missing source. Preparation
-does not create or enable the directory. In Portainer or another deployment
+does not create or enable the directory. In Arcane or another deployment
 manager, merge the bind into the active project instead of deploying a second
 copy of Plex.
 

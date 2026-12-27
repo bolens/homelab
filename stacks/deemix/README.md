@@ -24,7 +24,7 @@ Deemix uses a shared account session in single-user mode. Access must protect th
 
 | Item | Contract |
 | --- | --- |
-| Image | Upstream v4.7.0 pinned by immutable multi-platform digest |
+| Image | Upstream v4.8.0 pinned by immutable multi-platform digest |
 | Internal port | 6595, HTTP and WebSocket through Caddy |
 | Configuration | `deemix_config` named volume at `/config` |
 | Downloads | Existing host directory at `/downloads` |

@@ -6,9 +6,6 @@ health:
   internal_only: false
 monitoring:
   prometheus: false
-  uptime_kuma:
-    external: true
-    internal: true
   blackbox_exporter: true
   grafana_dashboard: false
 shared_resources:
@@ -36,13 +33,14 @@ backup:
   priority: medium
   schedule_hint: weekly
 volumes:
-- name: rtorrent_data
+- name: ${RTORRENT_DATA_VOLUME:-flood_rtorrent_data}
   role: app_data
   critical: true
+  external: true
 - name: flood_data
   role: app_data
   critical: true
-- name: torrents_manual
+- name: ${RTORRENT_DOWNLOADS_VOLUME:-torrents_manual}
   role: app_data
   critical: true
   external: true
@@ -64,8 +62,8 @@ placement:
 lifecycle:
   status: stable
   replacement_for: null
-  notes: Combined rTorrent and Flood deployment; rtorrent is daemon-only and rtorrent-flood
-    uses a bundled image. Flood uses --rundir=/data. Migrate and verify existing home-directory
+  notes: Flood web UI for the rtorrent stack's SCGI socket; deploy rtorrent first on
+    the same host. Flood uses --rundir=/data. Migrate and verify existing home-directory
     runtime state before recreation. Librarr storage is opt-in; verify its remote
     mount and existing directories first.
 runtime_security:

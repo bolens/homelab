@@ -1,6 +1,6 @@
 # OWASP Dependency-Track – SBOM / dependency vulnerability tracking (API + frontend + Postgres).
 # No host ports: access via Caddy (reverse proxy to dtrack-frontend:8080 and dtrack-apiserver:8080).
-# Set POSTGRES_PASSWORD and API_BASE_URL in stack.env (or Portainer Environment)
+# Set POSTGRES_PASSWORD and API_BASE_URL in stack.env (or Arcane's project environment)
 # to the values the browser and API should use (e.g. API_BASE_URL=https://dtrack.home/api).
 # Docs: https://docs.dependencytrack.org/  |  https://dependencytrack.org/
 #

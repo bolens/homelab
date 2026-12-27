@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!server.py
+!panel.py
+!veilid-server.conf.example

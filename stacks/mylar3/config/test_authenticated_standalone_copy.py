@@ -22,6 +22,23 @@ class CopyTests(unittest.TestCase):
         self.m=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.m);self.m.ROOT=self.root
     def invoke(self):
         with patch.object(sys,'argv',['runner','--family','broker','--backend','target']):self.m.main()
+    def test_initial_namespace_retains_strict_null_guard(self):
+        raw=b'need(self.null_fact[6] == 0)'
+        self.assertEqual(self.m.target_fixture_bytes(raw,'0 0 4294967295',65534),raw)
+    def test_rootless_unmapped_null_uses_test_only_projection(self):
+        raw=b'need(self.null_fact[6] == 0)'
+        self.assertEqual(self.m.target_fixture_bytes(raw,'0 1000 1\n1 100000 65536',65534),b'need(self.null_fact[6] in (0, 65534))')
+    def test_mapped_root_owned_null_needs_no_projection(self):
+        raw=b'need(self.null_fact[6] == 0)'
+        self.assertEqual(self.m.target_fixture_bytes(raw,'0 1000 1',0),raw)
+    def test_other_untrusted_null_owner_is_not_admitted(self):
+        raw=b'need(self.null_fact[6] == 0)'
+        self.assertEqual(self.m.target_fixture_bytes(raw,'0 1000 1',65533),raw)
+    def test_unknown_rootless_fixture_guard_refuses(self):
+        for raw in (b'changed',b'self.null_fact[6] == 0; self.null_fact[6] == 0'):
+            with self.assertRaisesRegex(ValueError,'target null fixture guard'):
+                self.m.target_fixture_bytes(raw,'0 1000 1',65534)
+
     def test_current_source_families_close_against_actual_root_bytes(self):
         # Same original reader used by verify_image's authenticated gate; never
         # substitute target aliases or silently omit the separate launch map.

@@ -17,8 +17,8 @@ The stack uses the official image `yourls:1.10.6-apache` by default. Override `Y
    - Set `YOURLS_SITE` to the **bare URL** of the shortener (e.g. `https://urls.yourdomain.com`). Must match the Caddy hostname. The vhost serves the dashboard at `/` and short links stay at root (e.g. `https://urls.yourdomain.com/abc`).
    - Set `YOURLS_USER` and `YOURLS_PASS` (admin login for the web UI).
    - Generate and set the required secrets (see **Generating keys and secrets** below).
-2. **Config dir (vhost + proxy-https-fix):** Run `./prepare-stack.sh` to create `~/.config/yourls/` and copy `vhost.conf.example` and `proxy-https-fix.php.example` there as `vhost.conf` and `proxy-https-fix.php`. The stack mounts this dir so the image gets the DirectoryIndex fix and PHP sees HTTPS behind Caddy. Override with `YOURLS_CONFIG_DIR` in `stack.env` (absolute path for Portainer). If you see **ERR_TOO_MANY_REDIRECTS**, re-run prepare-stack or re-copy the examples and restart the container; see [TROUBLESHOOTING.md](../../documents/TROUBLESHOOTING.md).
-3. **Deploy:** `docker compose --env-file stack.env up -d` so Compose reads your env (avoids "variable is not set" warnings and substitutes `YOURLS_CONFIG_DIR` correctly). Or add the stack in Portainer with the same env.
+2. **Config dir (vhost + proxy-https-fix):** Run `./prepare-stack.sh` to create `~/.config/yourls/` and copy `vhost.conf.example` and `proxy-https-fix.php.example` there as `vhost.conf` and `proxy-https-fix.php`. The stack mounts this dir so the image gets the DirectoryIndex fix and PHP sees HTTPS behind Caddy. Override with `YOURLS_CONFIG_DIR` in `stack.env` (absolute path for Arcane). If you see **ERR_TOO_MANY_REDIRECTS**, re-run prepare-stack or re-copy the examples and restart the container; see [TROUBLESHOOTING.md](../../documents/TROUBLESHOOTING.md).
+3. **Deploy:** `docker compose --env-file stack.env up -d` so Compose reads your env (avoids "variable is not set" warnings and substitutes `YOURLS_CONFIG_DIR` correctly). Or deploy it as an Arcane project with the same env.
 4. **Access:** Open via Caddy (e.g. https://urls.yourdomain.com). Log in with `YOURLS_USER` / `YOURLS_PASS`, create short links.
 
 ## Generating keys and secrets
@@ -44,7 +44,7 @@ Set `YOURLS_COOKIEKEY` to the first output; set `YOURLS_DB_PASSWORD` and `YOURLS
 | **Images** | `yourls:1.10.6-apache`, `mariadb:13` (override `YOURLS_IMAGE` if you use your own) |
 | **Env** | `YOURLS_SITE`, `YOURLS_USER`, `YOURLS_PASS`, `YOURLS_COOKIEKEY`, `YOURLS_DB_*` (see `stack.env.example`) |
 | **Storage** | `yourls_data` (user config/plugins), `yourls_db12_data` (MariaDB) |
-| **Config dir** | `vhost.conf` and `proxy-https-fix.php` in `~/.config/yourls` (run `./prepare-stack.sh` or copy from `*.example`); override with `YOURLS_CONFIG_DIR` in `stack.env` (absolute path for Portainer) |
+| **Config dir** | `vhost.conf` and `proxy-https-fix.php` in `~/.config/yourls` (run `./prepare-stack.sh` or copy from `*.example`); override with `YOURLS_CONFIG_DIR` in `stack.env` (absolute path for Arcane) |
 
 ## Caddy reverse proxy
 
@@ -63,7 +63,7 @@ Ensure YOURLS is on `ingress-public` so Caddy can reach `yourls:8080`.
 ## Start
 
 From this directory: `docker compose --env-file stack.env up -d` (compose only auto-loads `.env`; `stack.env` has your secrets).
-In Portainer: deploy the stack from Git and set the required env vars (and `YOURLS_CONFIG_DIR` to the absolute path to your config dir containing `vhost.conf` and `proxy-https-fix.php`).
+In Arcane: deploy the stack from Git and set the required env vars (and `YOURLS_CONFIG_DIR` to the absolute path to your config dir containing `vhost.conf` and `proxy-https-fix.php`).
 
 ## Database upgrades
 

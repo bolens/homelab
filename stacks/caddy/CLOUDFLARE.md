@@ -1,6 +1,6 @@
 # Exposing your domain via Cloudflare
 
-All Docker stacks (Caddy, Portainer, Uptime Kuma, Cloudflare Tunnel) run on your Docker host.
+All Docker stacks (Caddy, Arcane, Uptime Kuma, Cloudflare Tunnel) run on your Docker host.
 
 ## Option A: Cloudflare Tunnels (Recommended) ✅
 
@@ -40,7 +40,7 @@ In **Cloudflare Dashboard → yourdomain.com → DNS → Records**, add:
 
 | Type | Name           | Content        | Proxy |
 |------|----------------|----------------|-------|
-| A    | portainer      | YOUR_PUBLIC_IP | Proxied (orange) or DNS only |
+| A    | arcane         | YOUR_PUBLIC_IP | Proxied (orange) or DNS only |
 | A    | status         | YOUR_PUBLIC_IP | Proxied or DNS only |
 
 - **Content:** Your home's public IPv4 (the one your router gets from the ISP). If it changes, use Cloudflare's dynamic DNS or a script.
@@ -65,10 +65,10 @@ Caddy is bound to 80/443 on bamboo.local.
 
 ## 4. Optional: lock down sensitive services
 
-**Portainer** is powerful (full Docker control). If you expose it:
+**Arcane** is powerful (full Docker control). If you expose it:
 
 - Use a strong admin password and 2FA if available.
-- Consider **Cloudflare Zero Trust (Access):** require email or IdP login before reaching your Portainer hostname, so only you (or your team) can open it.
+- Consider **Cloudflare Zero Trust (Access):** require email or IdP login before reaching your Arcane hostname, so only you (or your team) can open it.
 
 Your status hostname (Uptime Kuma) is often left public so you can check status from anywhere; protect the Uptime Kuma admin account with a strong password.
 
@@ -87,7 +87,7 @@ To expose another app on your domain:
 
 ## Summary (Port Forwarding Method)
 
-- **DNS:** Your subdomains (e.g. portainer, status) → your public IP.
+- **DNS:** Your subdomains (e.g. arcane, status) → your public IP.
 - **Router:** Forward 80 and 443 to your Docker host.
 - **Cloudflare SSL:** Full (strict).
 - **Caddy:** Copy `Caddyfile.example` to `Caddyfile`, set your domain, then deploy for automatic HTTPS.

@@ -16,12 +16,12 @@ Workflow automation: connect apps, APIs, and services with a visual editor. Self
    **WEBHOOK_URL** to the URL where you'll reach n8n behind Caddy, and set a
    random **N8N_RESTART_GATEWAY_TOKEN**. Both URL variables must match your
    Caddy hostname.
-3. Start: `docker compose up -d` from this directory (or deploy as stack in Portainer).
+3. Start: `docker compose up -d` from this directory (or deploy it as an Arcane project).
 4. Open the URL above; create the owner account on first visit.
 
-## Portainer
+## Arcane
 
-The stack is Portainer-friendly with env defaults for TZ/locale, `ingress-public` for Caddy, and `mail-clients` for SMTP. Set **N8N_HOST** and **WEBHOOK_URL** in the stack Environment (e.g. `https://n8n.yourdomain.com`).
+The stack is Arcane-friendly with env defaults for TZ/locale, `ingress-public` for Caddy, and `mail-clients` for SMTP. Set **N8N_HOST** and **WEBHOOK_URL** in the project environment (e.g. `https://n8n.yourdomain.com`).
 
 ## Configuration
 

@@ -1,0 +1,5 @@
+# Add owner authentication before enabling ingress. The proxy requires a scoped
+# Unix socket bridge to the loopback listener; never expose the native admin API.
+yggdrasil.yourdomain.com {
+    reverse_proxy unix//SOCKET_PATH/yggdrasil.sock
+}

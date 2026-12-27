@@ -36,8 +36,9 @@ def render(config):
             exceptions.append(f'        ip saddr {source} ip daddr {destination} tcp dport {port} counter accept')
     lines = [
         '# Generated from private static endpoint bindings. Only the two owning tables are replaced.',
-        'add table inet homelab_reader_egress',
-        'flush table inet homelab_reader_egress',
+        # destroy, not flush: "flush table" keeps set elements, so stale
+        # addresses would survive every reload. One nft -f run is atomic.
+        'destroy table inet homelab_reader_egress',
         'table inet homelab_reader_egress {',
         '    set sources { type ipv4_addr; elements = { ' + ', '.join(addresses) + ' }; }',
         '    set blocked { type ipv4_addr; flags interval; auto-merge; elements = { ' + ', '.join(blocked) + ' }; }',
@@ -64,12 +65,12 @@ def render(config):
     ]
     # Native bridge filtering covers same-bridge peers without changing global
     # br_netfilter behavior for unrelated workloads. Conntrack is required.
-    bridge = lines[3:-1]
+    bridge = lines[2:-1]
     bridge = [line.replace('table inet homelab_reader_egress', 'table bridge homelab_reader_egress') for line in bridge]
     host_start = next(i for i, line in enumerate(bridge) if 'chain host_input' in line)
     bridge = bridge[:host_start] + ['}', '']
     bridge = [line.replace('meta nfproto ipv6', 'ether type ip6') for line in bridge]
-    lines += ['add table bridge homelab_reader_egress', 'flush table bridge homelab_reader_egress', *bridge]
+    lines += ['destroy table bridge homelab_reader_egress', *bridge]
     return '\n'.join(lines)
 
 

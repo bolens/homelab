@@ -1,0 +1,71 @@
+# Pangolin – identity-aware public reverse proxy (Community Edition, no Gerbil tunnel).
+# See https://docs.pangolin.net/self-host/advanced/without-tunneling
+# Traefik owns the public TLS port; Pangolin feeds it routes over its HTTP provider.
+
+name: pangolin
+
+services:
+  pangolin:
+    image: docker.io/fosrl/pangolin:1.28.3@sha256:4c584321065bf8b3be177a30592f91e28e088c50ea5b2e3649438c463a13edc3
+    container_name: pangolin
+    restart: unless-stopped
+    labels:
+      - logging=true
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - path: ../../shared.env
+        required: false
+      - stack.env
+    volumes:
+      - ./config:/app/config
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/v1/"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+    networks:
+      - pangolin
+    mem_limit: 2g
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+
+  traefik:
+    image: docker.io/library/traefik:v3.7.23@sha256:a403779c9b2fccbfb5f23155847e2d9ba316f452b695ca7652fb7598c442c502
+    container_name: pangolin-traefik
+    restart: unless-stopped
+    depends_on:
+      pangolin:
+        condition: service_healthy
+    labels:
+      - logging=true
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command: ["--configFile=/etc/traefik/traefik_config.yml"]
+    ports:
+      - "${PANGOLIN_HTTPS_BIND:-0.0.0.0}:${PANGOLIN_HTTPS_PORT:-443}:443/tcp"
+    volumes:
+      - ./config/traefik:/etc/traefik:ro
+      - ./config/letsencrypt:/letsencrypt
+      - ./config/traefik/logs:/var/log/traefik
+    networks:
+      - pangolin
+    mem_limit: 512m
+    cpus: 1.0
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  pangolin:
+    name: pangolin_frontend
+    ipam:
+      config:
+        # Explicit subnet: hosts with many Compose projects can exhaust Docker's default pools.
+        - subnet: ${PANGOLIN_SUBNET:-172.28.56.0/28}

@@ -1,5 +1,5 @@
 # Vaultwarden – lightweight, Bitwarden-compatible password manager. See https://github.com/dani-garcia/vaultwarden
-# Portainer-friendly: named volume and dedicated Caddy ingress network.
+# Arcane-friendly: named volume and dedicated Caddy ingress network.
 # Official wiki: https://github.com/dani-garcia/vaultwarden/wiki/Using-Docker-Compose
 
 name: vaultwarden

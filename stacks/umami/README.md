@@ -13,7 +13,7 @@
    docker compose up -d
    ```
 
-**Portainer:** Add stack → paste `docker-compose.yml` → set the same variables from `stack.env.example` in the Portainer env UI (or upload `stack.env`).
+**Arcane:** Create an Arcane project → paste `docker-compose.yml` → set the same variables from `stack.env.example` in the Arcane's project environment (or upload `stack.env`).
 
 ## URLs and Caddy
 

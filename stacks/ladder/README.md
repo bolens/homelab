@@ -37,8 +37,8 @@ Keep forward auth's default path-only `X-Forwarded-Uri`. The embedded outpost co
 
 ```bash
 docker compose --env-file stack.env config --quiet
-docker compose --env-file stack.env build ladder
-docker compose --env-file stack.env up -d
+docker compose --env-file stack.env pull ladder
+docker compose --env-file stack.env up -d --no-build --pull never
 docker compose ps
 ```
 
@@ -57,3 +57,16 @@ Back up the local rules, settings and ingress configuration privately. Restore c
 For host-level destination restrictions and persistent static endpoint ownership, follow [reader egress](../../documents/READER-EGRESS.md). Verify actual network denial after every deployment.
 
 The pinned proxy handler can return HTTP 200 even when the upstream body is a robot block, login page or 404 page. Inspect returned content in article checks. The private publisher matrix should classify these separately from successful extraction.
+
+## Published recipe image
+
+The stack defaults to the qualified `ghcr.io/bolens/homelab-ladder:0.0.23-homelab.1@sha256:47b7d844527a9315f3fb57c6165323e0c322058b075063d1cb60cf71554e233b` image.
+`LADDER_IMAGE` in `stack.env` selects another image; re-run preparation to
+refresh the generated `.env` mirror. Back up and restore-verify app data before
+recreation. Keep mounted libraries and downloads outside routine image-update
+backups, restore drills and verification. Preserve their mount definitions.
+
+Pull the selected image before using `up --no-build --pull never`. Local builds
+remain available with an explicit local image selector (for example
+`LADDER_IMAGE=homelab/ladder:local`); a digest-pinned published reference is
+not a build output tag.

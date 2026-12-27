@@ -2,7 +2,7 @@ services:
   calcom-db:
     labels:
       logging: "true"
-    image: postgres:18.6-alpine@sha256:123b17998ccaf47e53b502e8c6a1e79afd8f579c6f3eec83c563da026f957395
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
     container_name: calcom-db
     restart: unless-stopped
     cpus: 1.5
@@ -28,7 +28,7 @@ services:
   calcom-redis:
     labels:
       logging: "true"
-    image: redis:8.10.3-alpine@sha256:71885d8cc6e42f2bc0aa2eb853bfc4be200b5108a46ac50e117ae1df0531fb80
+    image: redis:8.12.1-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
     container_name: calcom-redis
     restart: unless-stopped
     cpus: 0.5
