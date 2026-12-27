@@ -1,6 +1,7 @@
 services:
   snowflake-relay:
-    image: ghcr.io/keroserene/snowflake-proxy:latest
+    # Official Tor Project image; the former ghcr.io/keroserene image is no longer published.
+    image: thetorproject/snowflake-proxy:latest@sha256:b0ac7c7b80b11f3d398ea53d6029b27b80ffcd86f4edf53e9863e2e075b38df1
     container_name: snowflake-relay
     restart: unless-stopped
     labels:
