@@ -28,11 +28,34 @@ modules:
       follow_redirects: false
       preferred_ip_protocol: "ip4"
 
+  # Public probes cost home upload on every check, so each one must be light:
+  # a health address with a small body, or HEAD. A body over body_size_limit
+  # fails the probe. ../prometheus/uptime/check_probe_cost.py refuses others.
+  uptime_http_health_2xx:
+    prober: http
+    timeout: 15s
+    http:
+      body_size_limit: 16KB
+      valid_status_codes: []
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+
+  # For apps without a small health address. Point it at the final page.
+  uptime_http_head_2xx:
+    prober: http
+    timeout: 15s
+    http:
+      method: HEAD
+      valid_status_codes: []
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+
   # Edge-authenticated routes answer with a login redirect.
   uptime_http_302_noredirect:
     prober: http
     timeout: 15s
     http:
+      body_size_limit: 16KB
       valid_status_codes: [302]
       follow_redirects: false
       preferred_ip_protocol: "ip4"
@@ -49,6 +72,7 @@ modules:
     prober: http
     timeout: 15s
     http:
+      body_size_limit: 16KB
       valid_status_codes: [200, 201, 202, 203, 204, 205, 206, 300, 301, 302, 303, 304, 307, 308, 401]
       follow_redirects: true
       preferred_ip_protocol: "ip4"
@@ -57,6 +81,7 @@ modules:
     prober: http
     timeout: 15s
     http:
+      body_size_limit: 16KB
       valid_status_codes: []
       follow_redirects: true
       preferred_ip_protocol: "ip4"
@@ -67,6 +92,7 @@ modules:
     prober: http
     timeout: 15s
     http:
+      body_size_limit: 16KB
       valid_status_codes: []
       follow_redirects: true
       preferred_ip_protocol: "ip4"
@@ -77,6 +103,7 @@ modules:
     prober: http
     timeout: 15s
     http:
+      body_size_limit: 16KB
       valid_status_codes: []
       follow_redirects: true
       preferred_ip_protocol: "ip4"

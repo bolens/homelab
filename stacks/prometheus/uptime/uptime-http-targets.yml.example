@@ -6,10 +6,10 @@
     uptime_name: "Actual Budget"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://actual-budget.example.com"
+  - "https://actual-budget.example.com/health"
 - labels:
     uptime_name: "AdGuard Home"
     uptime_group: "Admin & Observability"
@@ -30,7 +30,7 @@
     uptime_name: "Arcane"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://arcane.example.com/api/health"
@@ -38,23 +38,23 @@
     uptime_name: "ArchiSteamFarm"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://asf.example.com"
+  - "https://asf.example.com/"
 - labels:
     uptime_name: "ArchiveBox"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://archivebox.example.com"
+  - "https://archivebox.example.com/health/"
 - labels:
     uptime_name: "Audiobookshelf"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://audiobookshelf.example.com/healthcheck"
@@ -62,7 +62,7 @@
     uptime_name: "Authentik"
     uptime_group: "Core & Identity"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 30s
   targets:
   - "https://authentik.example.com/-/health/live/"
@@ -78,7 +78,7 @@
     uptime_name: "Baserow"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://baserow.example.com/api/_health/"
@@ -86,47 +86,47 @@
     uptime_name: "Bazarr"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://bazarr.example.com"
+  - "https://bazarr.example.com/api/system/ping"
 - labels:
     uptime_name: "BookStack"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://bookstack.example.com"
+  - "https://bookstack.example.com/status"
 - labels:
     uptime_name: "Cal.com"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://booking.example.com/"
+  - "https://booking.example.com/auth/login"
 - labels:
     uptime_name: "Calibre-Web"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://calibre-web.example.com"
+  - "https://calibre-web.example.com/login"
 - labels:
     uptime_name: "Code Server"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_302_noredirect
     __scrape_interval__: 60s
   targets:
-  - "https://code.example.com"
+  - "https://code.example.com/"
 - labels:
     uptime_name: "Collabora Online"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
   - "https://collabora-online.example.com/hosting/discovery"
@@ -142,7 +142,7 @@
     uptime_name: "copyparty"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
   - "https://copyparty.example.com/"
@@ -158,7 +158,7 @@
     uptime_name: "Dependency-Track"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://dtrack.example.com/api/version"
@@ -166,10 +166,10 @@
     uptime_name: "DocuSeal"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://docuseal.example.com/"
+  - "https://docuseal.example.com/up"
 - labels:
     uptime_name: "Dozzle"
     uptime_group: "Admin & Observability"
@@ -182,10 +182,10 @@
     uptime_name: "Firefly-III"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://firefly.example.com"
+  - "https://firefly.example.com/health"
 - labels:
     uptime_name: "Flood"
     uptime_group: "Media Automation"
@@ -198,15 +198,15 @@
     uptime_name: "FreshRSS"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://freshrss.example.com"
+  - "https://freshrss.example.com/"
 - labels:
     uptime_name: "Gitea"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://gitea.example.com/api/healthz"
@@ -214,10 +214,10 @@
     uptime_name: "Gotify"
     uptime_group: "Core & Identity"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://notify.example.com"
+  - "https://notify.example.com/health"
 - labels:
     uptime_name: "Grafana"
     uptime_group: "Admin & Observability"
@@ -230,15 +230,15 @@
     uptime_name: "Guacamole"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://guac.example.com"
+  - "https://guac.example.com/"
 - labels:
     uptime_name: "Harbor"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_302_noredirect
     __scrape_interval__: 30s
   targets:
   - "https://harbor.example.com/api/v2.0/health"
@@ -246,10 +246,10 @@
     uptime_name: "Hedgedoc"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://hedgedoc.example.com"
+  - "https://hedgedoc.example.com/_health"
 - labels:
     uptime_name: "Holehe"
     uptime_group: "Apps & Utilities"
@@ -270,7 +270,7 @@
     uptime_name: "IT-Tools"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
   - "https://it-tools.example.com/"
@@ -286,15 +286,15 @@
     uptime_name: "Infisical"
     uptime_group: "Core & Identity"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 30s
   targets:
-  - "https://secrets.example.com"
+  - "https://secrets.example.com/api/status"
 - labels:
     uptime_name: "InfluxDB"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://influxdb.example.com/health"
@@ -310,18 +310,18 @@
     uptime_name: "Joplin Server"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://joplin.example.com"
+  - "https://joplin.example.com/api/ping"
 - labels:
     uptime_name: "Kavita"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://kavita.example.com"
+  - "https://kavita.example.com/api/health"
 - labels:
     uptime_name: "Keycloak"
     uptime_group: "Core & Identity"
@@ -334,10 +334,10 @@
     uptime_name: "Komga"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://komga.example.com"
+  - "https://komga.example.com/actuator/health"
 - labels:
     uptime_name: "Ladder internal readiness"
     uptime_group: "Productivity & Data"
@@ -358,50 +358,50 @@
     uptime_name: "LibreChat"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://librechat.example.com"
+  - "https://librechat.example.com/health"
 - labels:
     uptime_name: "Lidarr"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://lidarr.example.com"
+  - "https://lidarr.example.com/ping"
 - labels:
     uptime_name: "LinkStack"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://me.example.com"
+  - "https://me.example.com/"
 - labels:
     uptime_name: "Linkding"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://linkding.example.com"
+  - "https://linkding.example.com/health"
 - labels:
     uptime_name: "Linkwarden"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://links.example.com"
+  - "https://links.example.com/api/v1/logins"
 - labels:
     uptime_name: "LiteLLM"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://litellm.example.com/health/liveliness"
+  - "https://litellm.example.com/api/health/liveliness"
 - labels:
     uptime_name: "Maigret"
     uptime_group: "Apps & Utilities"
@@ -422,10 +422,10 @@
     uptime_name: "Maloja"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://maloja.example.com"
+  - "https://maloja.example.com/apis/mlj_1/serverinfo"
 - labels:
     uptime_name: "Marreta internal readiness"
     uptime_group: "Productivity & Data"
@@ -438,10 +438,10 @@
     uptime_name: "Matomo"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://matomo.example.com"
+  - "https://matomo.example.com/"
 - labels:
     uptime_name: "MeTube"
     uptime_group: "Media Automation"
@@ -454,7 +454,7 @@
     uptime_name: "Mealie"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://mealie.example.com/api/app/about"
@@ -462,47 +462,47 @@
     uptime_name: "Meilisearch"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://meilisearch.example.com"
+  - "https://meilisearch.example.com/health"
 - labels:
     uptime_name: "Mylar3"
     uptime_group: "Media Automation"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://mylar3.example.com"
+  - "https://mylar3.example.com/auth/login"
 - labels:
     uptime_name: "NZBGet"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://nzbget.example.com"
+  - "https://nzbget.example.com/img/favicon.ico"
 - labels:
     uptime_name: "NZBhydra2"
     uptime_group: "Media Automation"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://nzbhydra.example.com"
+  - "https://nzbhydra.example.com/actuator/health/ping"
 - labels:
     uptime_name: "Naisho"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://naisho.example.com"
+  - "https://naisho.example.com/up"
 - labels:
     uptime_name: "Navidrome"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://music.example.com/ping"
@@ -510,7 +510,7 @@
     uptime_name: "Nextcloud"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://nextcloud.example.com/status.php"
@@ -534,39 +534,39 @@
     uptime_name: "Open-Notebook"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://notebook.example.com"
+  - "https://notebook.example.com/notebooks"
 - labels:
     uptime_name: "Open-WebUI"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://chat.example.com"
+  - "https://chat.example.com/health"
 - labels:
     uptime_name: "Outline"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://outline.example.com"
+  - "https://outline.example.com/_health"
 - labels:
     uptime_name: "Paperless AI"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://paperless-ai.example.com/"
+  - "https://paperless-ai.example.com/health"
 - labels:
     uptime_name: "Paperless GPT"
     uptime_group: "Productivity & Data"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://paperless-gpt.example.com/"
@@ -582,7 +582,7 @@
     uptime_name: "Password-Pusher"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://pwpush.example.com/up"
@@ -606,7 +606,7 @@
     uptime_name: "Plex"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://plex.example.com/identity"
@@ -614,7 +614,7 @@
     uptime_name: "Presidio Analyzer"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://presidio.example.com/analyzer/health"
@@ -622,7 +622,7 @@
     uptime_name: "Presidio Anonymizer"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://presidio.example.com/anonymizer/health"
@@ -630,7 +630,7 @@
     uptime_name: "Presidio Image Redactor"
     uptime_group: "AI & Search"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://presidio.example.com/image-redactor/health"
@@ -638,10 +638,10 @@
     uptime_name: "PrivateBin"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://paste.example.com"
+  - "https://paste.example.com/"
 - labels:
     uptime_name: "Prometheus"
     uptime_group: "Admin & Observability"
@@ -654,26 +654,26 @@
     uptime_name: "Prowlarr"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://prowlarr.example.com"
+  - "https://prowlarr.example.com/ping"
 - labels:
     uptime_name: "Radarr"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://radarr.example.com"
+  - "https://radarr.example.com/ping"
 - labels:
     uptime_name: "Readarr"
     uptime_group: "Media Automation"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://readarr.example.com"
+  - "https://readarr.example.com/ping"
 - labels:
     uptime_name: "Readeck internal readiness"
     uptime_group: "Productivity & Data"
@@ -694,10 +694,10 @@
     uptime_name: "RomM"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://romm.example.com"
+  - "https://romm.example.com/"
 - labels:
     uptime_name: "Scrutiny"
     uptime_group: "Admin & Observability"
@@ -718,7 +718,7 @@
     uptime_name: "Seerr"
     uptime_group: "Media Automation"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://seerr.example.com/api/v1/status"
@@ -726,7 +726,7 @@
     uptime_name: "Shlink"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://short.example.com/rest/v3/health"
@@ -734,26 +734,26 @@
     uptime_name: "SimpleLogin"
     uptime_group: "Core & Identity"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://simplelogin.example.com"
+  - "https://simplelogin.example.com/health"
 - labels:
     uptime_name: "Slink"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://img.example.com/"
+  - "https://img.example.com/explore"
 - labels:
     uptime_name: "Snipe-IT"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://snipe-it.example.com"
+  - "https://snipe-it.example.com/health"
 - labels:
     uptime_name: "Social-Hunt"
     uptime_group: "Apps & Utilities"
@@ -766,18 +766,18 @@
     uptime_name: "Sonarr"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://sonarr.example.com"
+  - "https://sonarr.example.com/ping"
 - labels:
     uptime_name: "Soulseek"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://soulseek.example.com/"
+  - "https://soulseek.example.com/health"
 - labels:
     uptime_name: "Spiderfoot"
     uptime_group: "Apps & Utilities"
@@ -798,15 +798,15 @@
     uptime_name: "Syncthing"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://syncthing.example.com/"
+  - "https://syncthing.example.com/rest/noauth/health"
 - labels:
     uptime_name: "Tautulli"
     uptime_group: "Media & Libraries"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_302_noredirect
     __scrape_interval__: 60s
   targets:
   - "https://tautulli.example.com/"
@@ -814,7 +814,7 @@
     uptime_name: "The Lounge"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
   - "https://thelounge.example.com/"
@@ -838,7 +838,7 @@
     uptime_name: "Vaultwarden"
     uptime_group: "Core & Identity"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 30s
   targets:
   - "https://vault.example.com/alive"
@@ -846,7 +846,7 @@
     uptime_name: "Vikunja"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
   - "https://vikunja.example.com/api/v1/info"
@@ -862,34 +862,34 @@
     uptime_name: "Web-Check"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://web-check.example.com/"
+  - "https://web-check.example.com/check"
 - labels:
     uptime_name: "Whisparr"
     uptime_group: "Media Automation"
     host: grove-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://whisparr.example.com"
+  - "https://whisparr.example.com/ping"
 - labels:
     uptime_name: "Woodpecker-CI"
     uptime_group: "Productivity & Data"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://woodpecker.example.com/"
+  - "https://woodpecker.example.com/healthz"
 - labels:
     uptime_name: "YOURLS"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_head_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://urls.example.com"
+  - "https://urls.example.com/"
 - labels:
     uptime_name: "Zed Attack Proxy"
     uptime_group: "Apps & Utilities"
@@ -910,15 +910,15 @@
     uptime_name: "n8n"
     uptime_group: "Apps & Utilities"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_health_2xx
     __scrape_interval__: 60s
   targets:
-  - "https://n8n.example.com"
+  - "https://n8n.example.com/healthz"
 - labels:
     uptime_name: "pgAdmin"
     uptime_group: "Admin & Observability"
     host: bamboo-host
-    __param_module: http_2xx
+    __param_module: uptime_http_302_noredirect
     __scrape_interval__: 60s
   targets:
   - "https://pgadmin.example.com/misc/ping"
