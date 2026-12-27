@@ -1,11 +1,11 @@
-FROM docker.io/node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS web
+FROM docker.io/node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS web
 WORKDIR /src
 ADD --checksum=sha256:fb8e29159100f07502526c0e67f52e62ff4317f4da5db969d7c515f133fb041e https://codeload.github.com/radicle-dev/radicle-gui/tar.gz/1386f655576e2937c0c0c422dceccff894d77391 /tmp/gui.tar.gz
 RUN tar -xzf /tmp/gui.tar.gz --strip-components=1 -C /src && rm /tmp/gui.tar.gz
 RUN npm ci -w explorer --ignore-scripts
 WORKDIR /src/explorer
 RUN VITE_RUNTIME_CONFIG=true npm run build
-FROM docker.io/python:3.13-slim-bookworm@sha256:ed86c82274b3c69b52fb5820f358f0bd7df0b603332063cb5c6e32bd220c3e6e
+FROM docker.io/python:3.15-slim-bookworm@sha256:703fe652e2a2e47adbeaad9e7513221004a80f013c7c2e01a5ddccf2854c43cc
 RUN apt-get update && apt-get install -y --no-install-recommends git openssh-client ca-certificates xz-utils \
     && rm -rf /var/lib/apt/lists/*
 ADD --checksum=sha256:3d78e3ffc17f9e6eca7fcd3acc439f2252060532eb457cf17f2747fed4cc6751 https://files.radicle.dev/releases/1.10.3/radicle-1.10.3-x86_64-unknown-linux-musl.tar.xz /tmp/radicle.tar.xz

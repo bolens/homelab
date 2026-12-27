@@ -1,4 +1,4 @@
-FROM ghcr.io/mornyeapp/mornye-python:latest@sha256:f228f25073610001225bf0128d22b6f406ab8f9312bee3d3f2c92f9ab65765e7
+FROM ghcr.io/mornyeapp/mornye-python:latest@sha256:f1f479b6d128c3497b79636ea2fbea9c5f45f62e40c3b1202e83b8ca0a9e8bfa
 USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libchromaprint-tools=1.5.1-7 \
