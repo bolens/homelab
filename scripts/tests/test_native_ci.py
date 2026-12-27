@@ -442,7 +442,8 @@ class NativeImageChecks(unittest.TestCase):
         workflow = yaml.safe_load((ROOT / '.woodpecker/packaging.yml').read_text())
         self.assertEqual(workflow['labels'], dict(platform='linux/amd64', backend='local',
                                                    runner='build01', purpose='packaging'))
-        self.assertEqual(workflow['when'], [{'event': event, 'branch': ['main', 'ci/packaging/*']}
+        self.assertEqual(workflow['when'], [{'event': event, 'branch': ['main', 'ci/packaging/*'],
+                                              'evaluate': 'CI_FORGE_TYPE == "github"'}
                                              for event in ['push', 'manual']])
         self.assertEqual([step['name'] for step in workflow['steps']],
                          ['mylar-image', 'comic-maintenance', 'custom-images'])

@@ -10,11 +10,15 @@ clone:
     settings:
       depth: 0
       partial: false
+# Build01 takes work from the GitHub repository only. Without the forge condition,
+# the Gitea mirror queues the same job and no runner ever accepts it.
 when:
   - event: push
     branch: [main, ci/packaging/*]
+    evaluate: 'CI_FORGE_TYPE == "github"'
   - event: manual
     branch: [main, ci/packaging/*]
+    evaluate: 'CI_FORGE_TYPE == "github"'
 steps:
   - name: mylar-image
     image: bash
