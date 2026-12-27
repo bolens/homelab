@@ -19,6 +19,7 @@ class OwnerReads(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.media = self.root / 'media'
         self.media.mkdir()
+        self.media.chmod(0o750)  # Ensure the drift to 0700 also changes mode under umask 077.
         self.payload = self.media / 'original.cbz'
         self.payload.write_bytes(b'original archive bytes')
         self.principal = (os.getpid(), os.geteuid(), os.getegid())

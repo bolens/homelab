@@ -133,6 +133,8 @@ class Controls(unittest.TestCase):
                          'stable-source-diagnostic-unavailable')
 
     def test_in_place_change_during_classification_is_held(self):
+        # Give a same-byte rewrite a distinct mtime even within one tmpfs tick.
+        os.utime(self.source, ns=(self.source.stat().st_atime_ns, 1_000_000_000))
         original=repair.classify
         def changed(raw,*args):
             result=original(raw,*args);self.source.write_bytes(raw);return result
@@ -149,6 +151,8 @@ class Controls(unittest.TestCase):
             self.assertEqual(self.diagnose()['reason'],'stable-source-diagnostic-unavailable')
 
     def test_open_file_change_during_read_is_held(self):
+        # Give a same-byte rewrite a distinct mtime even within one tmpfs tick.
+        os.utime(self.source, ns=(self.source.stat().st_atime_ns, 1_000_000_000))
         original=diagnostic.os.read;changed=[]
         def read(fd,size):
             block=original(fd,size)

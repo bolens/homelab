@@ -276,7 +276,11 @@ class ParentIncarnationTests(unittest.TestCase):
         def changed(ref):
             result=method(ref)
             if ref==self.installed:
-                path=Path(ref['path']);raw=path.read_bytes();path.unlink();path.write_bytes(raw);path.chmod(0o600)
+                path=Path(ref['path']);raw=path.read_bytes()
+                with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    path.unlink()
+                    path.write_bytes(raw)
+                path.chmod(0o600)
             return result
         with patch.object(self.owner,'nfs_child_ref',side_effect=changed),self.assertRaises((parent.Held,controls.Held)):
             self.inputs.active_parent(self.original)

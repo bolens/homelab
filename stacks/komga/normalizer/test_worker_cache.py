@@ -63,7 +63,11 @@ class WorkerCacheTests(unittest.TestCase):
         with self.assertRaises(core.Held): p.check()
 
     def test_replaced_lock_refused(self):
-        p = self.policy(); self.lock.unlink(); self.lock.touch(mode=0o600)
+        p = self.policy()
+        # Allocate while the original still exists so its inode cannot be reused.
+        replacement = self.lock.with_suffix(".replacement")
+        replacement.touch(mode=0o600)
+        replacement.replace(self.lock)
         with self.assertRaises(core.Held): p.check()
 
     def test_missing_lock_never_created(self):

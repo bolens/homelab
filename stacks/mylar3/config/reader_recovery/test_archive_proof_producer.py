@@ -14,6 +14,7 @@ import types
 import unittest
 from unittest.mock import patch
 HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE))
+from fixture_clock import change_ctime
 import comic_archive_proof_producer as p
 import comic_archive_repair_action as a
 OWNER={'table':'issues','issueid':'123','parentcomicid':'456','releasecomicid':'456'}
@@ -181,7 +182,7 @@ class Controls(unittest.TestCase):
    p.produce('phase-custody',request,watch=self.parent.continuous)
  def test_live_data_config_file_incarnation_stays_immutable(self):
   request=self.live_data_phase();path=self.native/'config.ini';mode=path.stat().st_mode & 0o777
-  def activity():path.chmod(mode ^ 0o040);path.chmod(mode)
+  def activity():change_ctime(path, mode ^ 0o040)
   with patch.object(p,'runtime',self.final_runtime_activity(activity)),self.assertRaisesRegex(p.Held,'archive-producer-final-file'):
    p.produce('phase-custody',request,watch=self.parent.continuous)
  def test_other_custody_directories_keep_full9(self):
@@ -238,7 +239,7 @@ class Controls(unittest.TestCase):
   def callback(watch,expected):
    result=original(watch,expected)
    if not fired:
-    fired.append(True);path=Path(self.sdkmap['path']);path.chmod(0o640);path.chmod(0o600)
+    fired.append(True);path=Path(self.sdkmap['path']);change_ctime(path, 0o640)
    return result
   with patch.object(p,'runtime',side_effect=callback),self.assertRaises(p.Held):self.go()
   self.assertTrue(fired)
@@ -342,7 +343,7 @@ class Controls(unittest.TestCase):
   def changed(value,*args,**kwargs):
    result=original_copy(value,*args,**kwargs)
    if not fired and any(frame.function=='continuous' for frame in inspect.stack()[1:7]):
-    fired.append(True);path.chmod(0o640);path.chmod(0o644)
+    fired.append(True);change_ctime(path, 0o640)
    return result
   with patch.object(copy,'deepcopy',side_effect=changed),self.assertRaises(p.Held):self.go()
   self.assertTrue(fired);self.assertEqual(original[:4],p.a.nine(path.stat())[:4]);self.assertNotEqual(original[4],p.a.nine(path.stat())[4])

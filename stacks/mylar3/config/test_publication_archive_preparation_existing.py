@@ -89,7 +89,11 @@ class Controls(unittest.TestCase):
     def test_original_vector_boolean_type_alias_refused(self):
         self.custody.files[self.op][0]=True;self.refused()
     def test_metadata_same_bytes_replacement_refused(self):
-        path=self.op/'preparation.json';raw=path.read_bytes();path.unlink();path.write_bytes(raw);path.chmod(0o600);self.refused()
+        path=self.op/'preparation.json';raw=path.read_bytes()
+        with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            path.unlink()
+            path.write_bytes(raw)
+        path.chmod(0o600);self.refused()
     def test_completed_directory_same_files_replacement_refused(self):
         saved=self.op.with_name('saved-directory');self.op.rename(saved);self.op.mkdir(mode=0o700)
         for p in saved.iterdir():p.rename(self.op/p.name)
@@ -99,11 +103,19 @@ class Controls(unittest.TestCase):
     def test_directory_mode_refused(self):self.op.chmod(0o750);self.refused()
     def test_metadata_mode_refused(self):(self.op/'preparation.json').chmod(0o640);self.refused()
     def test_source_same_bytes_replacement_refused(self):
-        raw=self.c.source.read_bytes();self.c.source.unlink();self.c.source.write_bytes(raw);self.refused()
+        raw=self.c.source.read_bytes()
+        with self.c.source.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            self.c.source.unlink()
+            self.c.source.write_bytes(raw)
+        self.refused()
     def test_source_attributes_refused(self):self.c.source.chmod(0o600);self.refused()
     def test_original_custody_corruption_refused(self):(self.op/'original.arc').write_bytes(b'foreign');self.refused()
     def test_restore_custody_same_bytes_replacement_refused(self):
-        path=self.op/'restored-original.arc';raw=path.read_bytes();path.unlink();path.write_bytes(raw);self.refused()
+        path=self.op/'restored-original.arc';raw=path.read_bytes()
+        with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            path.unlink()
+            path.write_bytes(raw)
+        self.refused()
     def test_stage_corruption_refused(self):(self.op/'prepared.cbz').write_bytes(b'foreign');self.refused()
     def test_stage_hardlink_refused(self):os.link(self.op/'prepared.cbz',self.c.root/'foreign-link');self.refused()
     def test_stage_symlink_refused(self):

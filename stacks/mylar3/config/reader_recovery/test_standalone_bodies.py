@@ -33,7 +33,11 @@ class BodyTests(unittest.TestCase):
         with self.assertRaises(ValueError):p.BodyObservation()
         with self.assertRaises(ValueError):object.__new__(p.BodyObservation).close()
     def test_replaced_same_byte_body_refused(self):
-        body=self.observe({'full':'original'});old=self.path.read_bytes();self.path.unlink();self.path.write_bytes(old);os.chmod(self.path,0o600)
+        body=self.observe({'full':'original'});old=self.path.read_bytes()
+        with self.path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            self.path.unlink()
+            self.path.write_bytes(old)
+        os.chmod(self.path,0o600)
         with self.assertRaises(ValueError):body.close()
     def test_first_read_mode_drift_refused_without_rebaseline(self):
         ref,frame=self.prepare({'full':'original'});original=os.read;fired=[]
@@ -48,7 +52,11 @@ class BodyTests(unittest.TestCase):
         def changed(data):
             value=original(data)
             if not fired:
-                fired.append(True);old=self.path.read_bytes();self.path.unlink();self.path.write_bytes(old);os.chmod(self.path,0o600)
+                fired.append(True);old=self.path.read_bytes()
+                with self.path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    self.path.unlink()
+                    self.path.write_bytes(old)
+                os.chmod(self.path,0o600)
             return value
         with patch.object(p,'decode_body',changed),self.assertRaises(ValueError):body.decoded()
         self.assertTrue(fired)

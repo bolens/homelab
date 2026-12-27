@@ -756,7 +756,10 @@ class NamingWorkerTest(unittest.TestCase):
         with patch('naming_worker.all_books',return_value=[self.book]):
             with patch.object(Path,'unlink',interrupt):
                 with self.assertRaises(OSError):self.naming.advance(self.folder)
-            remaining=self.folder/'restore.cbz';remaining.unlink();remaining.write_bytes(b'original')
+            remaining=self.folder/'restore.cbz'
+            with remaining.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                remaining.unlink()
+                remaining.write_bytes(b'original')
             with self.assertRaises(ValueError):self.naming.advance(self.folder)
             self.assertTrue(remaining.exists())
             self.assertEqual(self.naming.read_receipt(self.folder)['phase'],'cleanup-pending')

@@ -439,6 +439,12 @@ def run(plan_ref, source_ref, *, namespace=None, expected_binding=None):
             intent = dict(version=1, phase=action, source9=current, nonce=plan['nonce'], publication_authority=False)
             name = action + '-intent.json'; raw = encode(intent)
             value, _ = write(rfd, root, name, raw); files[str(root/name)] = value; control_names.add(name)
+            # A same-tick xattr change can preserve all nine stat fields.
+            # Recheck the link to be removed before the final syscall checks.
+            if action in ('retire', 'unstage'):
+                fd, leaf = (sfd, 'source.bin') if action == 'retire' else (tfd, 'retained.bin')
+                need(read_at(fd, leaf, current) == (source_bytes, source_attrs),
+                     'pre-unlink-source-byte-xattr-preservation')
             # All encoding/readback/FD callbacks end before the syscall closure.
             vectors = close_current()
             for path, expected in vectors[2]:

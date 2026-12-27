@@ -105,7 +105,10 @@ class History(unittest.TestCase):
         self.assertTrue(history.confirmed_ddl('56',self.owner,str(self.destination)))
     def test_same_bytes_replacement_invalidates_ack(self):
         self.begin();self.copy();self.upsert();self.complete()
-        data=self.destination.read_bytes();self.destination.unlink();self.destination.write_bytes(data)
+        data=self.destination.read_bytes()
+        with self.destination.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            self.destination.unlink()
+            self.destination.write_bytes(data)
         self.assertFalse(history.confirmed_ddl('56',self.owner,str(self.destination)))
     def test_late_source_change_before_copy_refused(self):
         self.begin();self.source.chmod(0o640)

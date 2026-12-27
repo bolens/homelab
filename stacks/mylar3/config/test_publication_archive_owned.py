@@ -142,7 +142,10 @@ class Controls(unittest.TestCase):
   self.assertEqual((op/'foreign').read_bytes(),b'keep')
  def test_source_replacement_after_prepare_held(self):
   with self.writer.hold():
-   p=self.prepare();raw=self.source.read_bytes();self.source.unlink();self.source.write_bytes(raw)
+   p=self.prepare();raw=self.source.read_bytes()
+   with self.source.open('rb'):  # Prevent inode reuse on same-tick replacement.
+    self.source.unlink()
+    self.source.write_bytes(raw)
    with self.assertRaises(m.Held):p.revalidate()
  def test_source_mode_after_prepare_held(self):
   with self.writer.hold():

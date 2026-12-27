@@ -109,7 +109,11 @@ class Controls(unittest.TestCase):
   rows[2]['State']['StartedAt']='foreign-recreation'
   with self.assertRaisesRegex(m.Held,'reader-stopped'):m.select_roles(rows,roles,stopped=True)
  def test_control_same_bytes_replacement_refused(self):
-  path=Path(self.plan['path']);raw=path.read_bytes();path.unlink();path.write_bytes(raw);path.chmod(0o600)
+  path=Path(self.plan['path']);raw=path.read_bytes()
+  with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+   path.unlink()
+   path.write_bytes(raw)
+  path.chmod(0o600)
   with self.assertRaisesRegex(m.Held,'original9'):self.capture()
  def test_original_ancestor_mode_drift_refused(self):
   self.root.chmod(0o750)
