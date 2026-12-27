@@ -3147,7 +3147,7 @@
   },
   {
    "path": "test_source_trust.py",
-   "sha256": "e7c57ea7925dfe41a3cfe87a34872a333bccab2c85fddf500eb951903d9f1f5c"
+   "sha256": "af0cab7d947d3a669ac2057a2abdc9141c5b1c4ece46986b51f21ad6ad7408cb"
   },
   {
    "path": "test_standalone_anchor_composition.py",

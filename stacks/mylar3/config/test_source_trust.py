@@ -74,8 +74,11 @@ class SourceTrustTest(unittest.TestCase):
         with self.open() as sources:
             sources.read('top.py')
             path = self.root / 'top.py'
-            path.unlink()
-            path.write_bytes(self.files['top.py'])
+            # An open handle keeps the old inode in use. Without it, ext4 can reuse the
+            # number within one clock tick and leave the replacement indistinguishable.
+            with path.open('rb'):
+                path.unlink()
+                path.write_bytes(self.files['top.py'])
             with self.assertRaisesRegex(source_trust.Held, 'file-final'):
                 sources.verify_unchanged()
 
