@@ -387,7 +387,8 @@ setup, because that would duplicate analysis.
 
 ## Disposable image qualification
 
-Build01 runs the packaging workflow on main and immutable reviewed refs.
+Build01 runs the packaging workflow on main and immutable reviewed refs, for
+the GitHub repository only. The Gitea mirror skips it.
 The `mylar-image` and `comic-maintenance` checks run there in pinned images.
 Buildx also checks comic-normalizer and unbound-exporter without publishing.
 The full custom-image matrix and publication remain on GitHub Actions.
