@@ -33,6 +33,9 @@ PY
 echo "==> status dashboards"
 python3 "$ROOT_DIR/stacks/prometheus/uptime/status_dashboards.py" --check
 
+echo "==> uptime probe cost"
+python "$ROOT_DIR/stacks/prometheus/uptime/check_probe_cost.py"
+
 echo "==> promtool rule checks"
 docker run --rm \
   --entrypoint promtool \

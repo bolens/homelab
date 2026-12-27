@@ -202,7 +202,11 @@ class Controls(unittest.TestCase):
         with self.assertRaises(p.Held):self.run_probe()
 
     def test_samebytes_input_replacement_held(self):
-        raw=self.input.read_bytes();self.input.unlink();self.input.write_bytes(raw);self.input.chmod(0o600)
+        raw=self.input.read_bytes()
+        with self.input.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            self.input.unlink()
+            self.input.write_bytes(raw)
+        self.input.chmod(0o600)
         with self.assertRaises(p.Held):self.run_probe()
 
     def test_serialized_constructor_does_not_mint_observation(self):
@@ -246,6 +250,22 @@ class Controls(unittest.TestCase):
             return raw
         with patch.object(p,'encode',side_effect=encode),self.assertRaises(p.Held):self.run_probe()
         self.assertTrue(fired);self.assertEqual((self.src/'source.bin').stat().st_nlink,2)
+
+    def test_retire_rechecks_xattrs_even_when_stat_is_unchanged(self):
+        real = p.read_at
+        observed = []
+        def changed(fd, name, expected, *args, **kwargs):
+            raw, attrs = real(fd, name, expected, *args, **kwargs)
+            if name == 'source.bin' and (self.root / 'retire-intent.json').exists():
+                observed.append(name)
+                return raw, {**attrs, 'user.foreign': 'Y2hhbmdlZA=='}
+            return raw, attrs
+        with patch.object(p, 'read_at', side_effect=changed), self.assertRaises(p.Held):
+            self.run_probe()
+        self.assertTrue(observed)
+        self.assertFalse((self.root / 'restore-intent.json').exists())
+        self.assertEqual((self.src / 'source.bin').stat().st_nlink, 2)
+        self.assertTrue((self.src / 'source.bin').samefile(self.dst / 'retained.bin'))
 
     def test_restore_foreign_name_never_overwritten(self):
         real=p.encode;fired=[]

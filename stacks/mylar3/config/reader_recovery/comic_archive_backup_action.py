@@ -46,10 +46,10 @@ def _helper(name,pin):
         z=os.lstat(q)
         if (z.st_dev,z.st_ino,z.st_size,z.st_mtime_ns,z.st_ctime_ns,z.st_mode,z.st_uid,z.st_gid,z.st_nlink)!=value:raise ValueError('backup-helper-leaf-final')
     return module
-a=_helper('comic_archive_repair_action.py','212de156e19265c2b7425378478f7247357b4f1cd1e8d63b068a1652318d2a03')
-p=_helper('comic_archive_proof_producer.py','705761b80dd44007040ecb94480eec563c3ec4bf1f260f1436436403492728c3')
+a=_helper('comic_archive_repair_action.py','a51b34d330d33eeb4699400561f2aecc141ec09db8eb85d5d6ecc8907963cc2a')
+p=_helper('comic_archive_proof_producer.py','d3ccd5322bc603e7717fde1d92cbda18d88e8b8c5f8d2b57cb76d11227cb7a0c')
 
-PARENT_SOURCE_SHA='fafb246ccba15c477e9b6ab03e3562259e6495308cb83dffd7862f9b7d2da9e3'
+PARENT_SOURCE_SHA='d274cef35172d8cbaed2d5a608a05dde1929b9c2d0361dbcef88e7d25823f69b'
 HERE=Path(__file__).resolve().parent
 
 def load(name,originals):

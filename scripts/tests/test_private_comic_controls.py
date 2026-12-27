@@ -1,4 +1,5 @@
 """Private actors can mutate their fixtures; tracked input copies remain intact."""
+import ast
 import hashlib
 import importlib.util
 import json
@@ -8,12 +9,110 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location('private_controls', ROOT / 'scripts/run-private-comic-controls.py')
 m = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(m)
+
+
+
+class FixtureTimingTests(unittest.TestCase):
+    def test_isolated_clock_helpers_match_and_retry_same_tick(self):
+        root = ROOT / 'stacks/mylar3/config'
+        files = ['reader_recovery/fixture_clock.py', 'reader_recovery/test_standalone_directory_joins.py',
+                 'test_preproof.py', 'test_publication_retained_standalone.py']
+        # These suites run in separately pinned trees without a common import path.
+        helpers = []
+        for name in files:
+            tree = ast.parse((root / name).read_text())
+            helpers.append(next(node for node in tree.body
+                                if isinstance(node, ast.FunctionDef) and node.name == 'change_ctime'))
+        self.assertEqual(len({ast.dump(node) for node in helpers}), 1)
+        spec = importlib.util.spec_from_file_location('fixture_clock', root / files[0])
+        clock = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(clock)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            before = path.stat()
+            after = SimpleNamespace(st_mode=before.st_mode, st_ino=before.st_ino,
+                                    st_ctime_ns=before.st_ctime_ns + 1)
+            with patch.object(Path, 'stat', side_effect=[before, before, after]), \
+                    patch('time.sleep') as sleep:
+                clock.change_ctime(path, 0o750)
+                sleep.assert_called_once()
+            self.assertEqual(path.stat().st_mode, before.st_mode)
+            with patch.object(Path, 'stat', return_value=before), \
+                    patch('time.monotonic', side_effect=[0, 2]), self.assertRaisesRegex(
+                        AssertionError, 'ctime never advanced'):
+                clock.change_ctime(path, 0o750)
+
+    def test_permission_mutations_do_not_rely_on_clock_resolution(self):
+        def target(stmt):
+            if not isinstance(stmt, ast.Expr) or not isinstance(stmt.value, ast.Call):
+                return None
+            call = stmt.value
+            if isinstance(call.func, ast.Attribute) and call.func.attr in ('chmod', 'fchmod'):
+                owner = ast.unparse(call.func.value)
+                return ast.unparse(call.args[0]) if owner == 'os' else owner
+            return None
+
+        unsafe = []
+        for scope in ('stacks/mylar3/config', 'stacks/komga/normalizer'):
+            for path in sorted((ROOT / scope).rglob('test_*.py')):
+                source = path.read_text()
+                if 'chmod' not in source:
+                    continue
+                for node in ast.walk(ast.parse(source)):
+                    if isinstance(node, ast.FunctionDef) and node.name.startswith('test_'):
+                        calls = [c for c in ast.walk(node) if isinstance(c, ast.Call)
+                                 and isinstance(c.func, ast.Attribute)]
+                        # signature9 stores ctime_ns at index 4. Even a single
+                        # same-mode chmod can leave it unchanged.
+                        if any(c.func.attr in ('assertNotEqual', 'assertGreater', 'assertLess')
+                               and any(ast.unparse(arg).endswith(('[4]', '.st_ctime_ns'))
+                                       for arg in c.args[:2]) for c in calls):
+                            unsafe.extend(f'{path.relative_to(ROOT)}:{c.lineno}' for c in calls
+                                          if c.func.attr in ('chmod', 'fchmod'))
+                    if isinstance(node, ast.While) and 'st_ctime_ns' in ast.unparse(node):
+                        continue  # The bounded retry helpers check the transition.
+                    for field in ('body', 'orelse', 'finalbody'):
+                        body = getattr(node, field, None)
+                        if isinstance(body, list):
+                            for first, second in zip(body, body[1:]):
+                                if target(first) and target(first) == target(second):
+                                    unsafe.append(f'{path.relative_to(ROOT)}:{first.lineno}')
+        self.assertFalse(unsafe, f'Use change_ctime or change mode explicitly: {unsafe}')
+
+    def test_same_bytes_replacements_keep_old_inode_alive(self):
+        # Detect direct read/unlink/recreate sequences, including semicolon-separated calls.
+        names = subprocess.check_output(
+            ['git', 'ls-files', '-z', '--', 'stacks/mylar3/config', 'stacks/komga/normalizer'],
+            cwd=ROOT, env={k: v for k, v in os.environ.items() if not k.startswith('GIT_')})
+        unsafe = []
+        for name in names.decode().split('\0'):
+            if not name.endswith('.py') or not Path(name).name.startswith(('test_', 'fixture_')):
+                continue
+            source = (ROOT / name).read_text()
+            if '.unlink(' not in source or '.read_bytes(' not in source:
+                continue
+            for block in ast.walk(ast.parse(source)):
+                body = getattr(block, 'body', None)
+                if not isinstance(body, list):
+                    continue
+                for read, unlink, write in zip(body, body[1:], body[2:]):
+                    if not isinstance(read, ast.Assign) or not isinstance(read.value, ast.Call):
+                        continue
+                    fn = read.value.func
+                    if not isinstance(fn, ast.Attribute) or fn.attr != 'read_bytes':
+                        continue
+                    path = ast.unparse(fn.value)
+                    if (ast.unparse(unlink) == f'{path}.unlink()' and
+                            ast.unparse(write) == f'{path}.write_bytes({ast.unparse(read.targets[0])})'):
+                        unsafe.append(f'{name}:{unlink.lineno}')
+        self.assertFalse(unsafe, f'Hold the original open or atomically replace it: {unsafe}')
 
 
 class Controls(unittest.TestCase):
@@ -274,7 +373,7 @@ class Controls(unittest.TestCase):
         self.assertIsInstance(primary.__cause__, ValueError)
 
     def test_workflow_keeps_readonly_inputs_and_fixed_modes(self):
-        workflow = (ROOT / '.github/workflows/repository-validation.yml').read_text()
+        workflow = (ROOT / 'scripts/ci/comic-maintenance.sh').read_text()
         verifier = (ROOT / 'stacks/mylar3/verify-image.sh').read_text()
         for source in (workflow, verifier):
             self.assertIn('--network=none --read-only --user=1000:1000', source)

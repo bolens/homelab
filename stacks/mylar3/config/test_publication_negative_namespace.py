@@ -75,8 +75,9 @@ class Controls(unittest.TestCase):
 
         def replace(*args, **kwargs):
             code = real(*args, **kwargs)
-            self.path.unlink()
-            self.path.write_bytes(self.raw)
+            with self.path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                self.path.unlink()
+                self.path.write_bytes(self.raw)
             return code
         with patch('builtins.compile', side_effect=replace):
             with self.assertRaises(m.Held):

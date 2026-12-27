@@ -29,6 +29,7 @@ writer must report at least every three minutes. Restic must succeed within
 | `uptime-scrape.yml.example` | `uptime_http` and `uptime_tcp` jobs to append to `scrape_configs` |
 | `uptime-http-targets.yml.example`, `uptime-tcp-targets.yml.example` | `file_sd` targets, one per monitor with an `uptime_name` label; the domain is replaced by `example.com` |
 | `uptime-alerts.yml.example` | Alert rules; `uptime-alerts.test.yml` holds their `promtool` tests |
+| `check_probe_cost.py` | Refuses public probes that download whole pages |
 | `status-pages.json`, `status_dashboards.py` | Public status pages and the generator for their Grafana dashboards |
 | `kuma-export.sql`, `kuma_to_prometheus.py` | Read-only Kuma export and the one-time generator for the target, container and parity files |
 
@@ -62,6 +63,40 @@ writer must report at least every three minutes. Restic must succeed within
 
 Check `probe_success{job="uptime_http"}`, rather than `up`. The exporter
 answers its scrape even when a probe fails.
+
+## Keep public probes light
+
+The uptime exporter uses public DNS, so each public probe goes from home to
+Cloudflare and back. Its response is sent through the home connection's upload.
+A 345 KB login page checked every minute costs about 500 MB a day.
+
+Every public target must use a module that cannot download a whole page:
+
+| Situation | Module | Target |
+|---|---|---|
+| The app has a health address | `uptime_http_health_2xx` | That address; a body over 16 KB fails |
+| No health address, but the app answers HEAD | `uptime_http_head_2xx` | The final page, since redirects are not followed |
+| The host is behind an edge login | `uptime_http_302_noredirect` | Any path; pair it with a container or internal check |
+| The body proves health | `uptime_json_*` | The JSON health address |
+
+Container names and private addresses never use the upload, so they have no
+limit. `check_probe_cost.py` refuses other public targets. It runs in
+`make validate` through its unit test and in `validate-monitoring-config.sh`.
+Check a private copy before reloading:
+
+```bash
+python3 check_probe_cost.py --blackbox /path/to/blackbox.yml \
+  --targets /path/to/uptime-http-targets.yml --scrape /path/to/prometheus.yml
+```
+
+Choose addresses that Cloudflare does not cache: a cached reply passes while
+the app is down. Look for `cf-cache-status: DYNAMIC` or `BYPASS`.
+
+Light probes keep the one-minute interval, so `UptimeProbeFailed` keeps
+`for: 1m`. If you slow a probe down, keep the interval under Prometheus's
+five-minute lookback, or the series goes missing between checks and the alert
+never fires. Set `for:` longer than one interval, so one failed check does not
+alert.
 
 ## Status pages
 
@@ -122,5 +157,5 @@ them. Review the complete diff before committing.
 During migration, run Kuma and these checks in parallel until each route has
 delivered a verified alert. Then remove Kuma's push callers and deprecate the
 stack. To add a check later, add a target group with its `uptime_name` and
-reload Prometheus. To list it publicly, add the name to `status-pages.json`
+a [light module](#keep-public-probes-light), then reload Prometheus. To list it publicly, add the name to `status-pages.json`
 and regenerate the dashboards. Kuma is no longer the source.

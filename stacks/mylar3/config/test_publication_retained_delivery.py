@@ -87,9 +87,10 @@ class Retained(unittest.TestCase):
 
     def test_late_preserved_target_mode_held(self):
         with self.writer.hold():
-            cap=self.prepare();os.chmod(self.target,0o600)
-            # Ensure a real mode transition independent of fixture default.
-            os.chmod(self.target,0o640)
+            cap=self.prepare()
+            before=self.target.stat().st_mode & 0o777
+            self.target.chmod(0o600 if before != 0o600 else 0o640)
+            self.assertNotEqual(self.target.stat().st_mode & 0o777,before)
             with self.assertRaises(o.Held):cap.accept()
 
     def test_different_payload_held(self):

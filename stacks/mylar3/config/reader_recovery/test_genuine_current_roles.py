@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import publication_native_configured_scope as owning_scope_parser
 import genuine_current_roles as g
+from fixture_clock import change_ctime
 import test_genuine_application_bootstrap as original
 
 
@@ -323,13 +324,17 @@ class Tests(unittest.TestCase):
         def replace(fd):
             fsync(fd)
             if self.f.output.exists() and os.fstat(fd).st_ino == self.f.output.stat().st_ino and not replaced:
-                raw = self.f.output.read_bytes(); self.f.output.unlink(); self.f.output.write_bytes(raw); self.f.output.chmod(0o600); replaced.append(True)
+                raw = self.f.output.read_bytes()
+                with self.f.output.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    self.f.output.unlink()
+                    self.f.output.write_bytes(raw)
+                self.f.output.chmod(0o600); replaced.append(True)
         with patch.object(g.os, 'fsync', side_effect=replace), self.assertRaises(g.p.Held):owner.execute()
         self.assertEqual(replaced, [True])
 
     def test_fresh_catalog_ini_accepts_prior_ctime_change_but_not_later_drift(self):
         path = Path(self.f.plan['native_ini']['path']); old = self.f.plan['native_ini']; raw = path.read_bytes()
-        path.chmod(0o600); fresh = ref(path)
+        change_ctime(path, 0o400); fresh = ref(path)
         self.assertEqual(old['signature9'][:4], fresh['signature9'][:4]); self.assertNotEqual(old['signature9'][4], fresh['signature9'][4])
         self.assertEqual(path.read_bytes(), raw)
         self.f.process['config'] = dict(fresh, path='/config/config.ini')
@@ -338,7 +343,7 @@ class Tests(unittest.TestCase):
         owner = self.f.owner(); result = g.p.decode(g.p.read(owner.execute()))
         self.assertEqual(result['native_process']['config'], self.f.process['config'])
         self.f.output = self.f.base / 'roles-second.json'; owner = self.f.owner()
-        path.chmod(0o600)
+        change_ctime(path, 0o400)
         with self.assertRaises(g.p.Held):owner.execute()
         self.assertFalse(self.f.output.exists())
 

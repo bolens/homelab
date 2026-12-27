@@ -80,7 +80,10 @@ class Controls(unittest.TestCase):
   self.call();self.case.source.write_bytes(b'foreign')
   with self.assertRaises(ValueError):self.call('archive-repair-status')
  def test_samebytes_custody_replacement_status_held(self):
-  self.call();p=self.case.root/('archive-repair-'+self.operation_id)/'original.arc';raw=p.read_bytes();p.unlink();p.write_bytes(raw)
+  self.call();p=self.case.root/('archive-repair-'+self.operation_id)/'original.arc';raw=p.read_bytes()
+  with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+   p.unlink()
+   p.write_bytes(raw)
   with self.assertRaises(ValueError):self.call('archive-repair-status')
  def test_changed_catalog_status_held(self):
   self.call();self.case.sql("UPDATE issues SET Status='Wanted'")
@@ -157,7 +160,11 @@ class Controls(unittest.TestCase):
  def test_late_status_namespace_source_replacement_held(self):
   self.call();real=route.close;fired=[]
   def late(*a):
-   result=real(*a);source=self.case.source;raw=source.read_bytes();source.unlink();source.write_bytes(raw);fired.append(True);return result
+   result=real(*a);source=self.case.source;raw=source.read_bytes()
+   with source.open('rb'):  # Prevent inode reuse on same-tick replacement.
+    source.unlink()
+    source.write_bytes(raw)
+   fired.append(True);return result
   with patch.object(route,'close',side_effect=late),self.assertRaises(ValueError):self.call('archive-repair-status')
   self.assertTrue(fired)
  def test_status_stale_census_not_new_preparation(self):

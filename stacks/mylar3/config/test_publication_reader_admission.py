@@ -557,8 +557,9 @@ class AdmissionTests(unittest.TestCase):
         a = self.admission()
         db = self.config / 'database.sqlite'
         raw = db.read_bytes()
-        db.unlink()
-        db.write_bytes(raw)
+        with db.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            db.unlink()
+            db.write_bytes(raw)
         db.chmod(384)
         a._pairs['database.sqlite'] = a._disk.pair(db)
         a._reader_directory = m.sig(self.config)

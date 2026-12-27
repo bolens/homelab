@@ -10,6 +10,7 @@ import sys
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).parent))
+from fixture_clock import change_ctime
 import comic_archive_backup_action as b
 import test_archive_proof_producer as fixture
 
@@ -65,7 +66,7 @@ class Controls(fixture.Controls):
     def test_backup_first_watch_original_mode_roundtrip(self):
         fired=[];path=self.config/'database.sqlite'
         def watch():
-            if not fired:fired.append(True);path.chmod(0o640);path.chmod(0o644)
+            if not fired:fired.append(True);change_ctime(path, 0o640)
         with self.assertRaises(b.a.Held):self.call(watch)
         self.assertTrue(fired);self.assertFalse((self.work/'reader-backup').exists())
     def test_backup_output_replay_refuses(self):
@@ -78,7 +79,7 @@ class Controls(fixture.Controls):
             if name=='comic_reader_backup.py':
                 run=module.run
                 def after(args):
-                    result=run(args);path=self.work/'reader-backup/restore/config/database.sqlite';path.chmod(0o640);path.chmod(0o644);fired.append(True);return result
+                    result=run(args);path=self.work/'reader-backup/restore/config/database.sqlite';change_ctime(path, 0o640);fired.append(True);return result
                 module.run=after
             return module
         with patch.object(b,'load',side_effect=load),self.assertRaises(b.a.Held):self.call()

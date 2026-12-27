@@ -1,9 +1,7 @@
 name: Source lint
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Portable validation runs in Woodpecker. Keep manual recovery available.
   workflow_dispatch:
 
 permissions:
