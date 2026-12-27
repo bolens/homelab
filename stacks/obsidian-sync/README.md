@@ -66,6 +66,35 @@ Verify a file larger than the public upload cap over NetBird. Check that the
 private listeners reject connections from the LAN and that the public tunnel
 still serves authenticated WebDAV.
 
+## Move an rclone client to the private address
+
+A client in the same home as the server should use the private address. Over
+the public one, every folder listing leaves through the home upload and comes
+back. Bisync lists every folder on each run, even when nothing changed.
+
+Bisync names its saved state after the remote. Keep the remote's name and
+change only its `url`; no `--resync` is needed. Do not run with a different
+workdir or filters file during the switch.
+
+1. Check that the private name resolves to the NetBird address, and that an
+   unauthenticated request returns `401` with a trusted certificate:
+
+   ```bash
+   curl -sS -o /dev/null -w '%{http_code} %{remote_ip}\n' https://obsidian-private.example.com/
+   ```
+
+2. Stop the sync timers and wait for any running sync to finish.
+3. Copy the rclone configuration to an owner-only backup, then change `url` to
+   the private address.
+4. Run the client's own sync command with `--dry-run`. It should plan no
+   deletions and must not ask for `--resync`. Stop here if it does.
+5. Run one normal sync per vault, check its log, and start the timers.
+
+To go back, stop the timers, restore the backup, run one sync and start the
+timers. The private address needs NetBird on both machines. While it is down,
+syncs fail and the next successful run catches up. Phones and other clients can
+keep using either address.
+
 ## Verify and recover
 
 Check that unauthenticated HTTPS returns `401`. Authenticated `PROPFIND` with `Depth: 1` against an existing vault should return `207`. Verify a new disposable file can be written, read back, and removed. Check that Apache is healthy and both containers have zero unexpected restarts.

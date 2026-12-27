@@ -69,6 +69,10 @@ that replace Uptime Kuma. Merge them into an existing `blackbox.yml`, run
 `--config.check`, then reload the exporter. They cover no-redirect status
 rules, login redirects and JSON health bodies.
 
+`uptime_http_health_2xx` and `uptime_http_head_2xx` keep public probes small.
+Every public uptime target needs HEAD or a `body_size_limit` of at most 16 KB,
+as described in [Keep public probes light](../prometheus/uptime/README.md#keep-public-probes-light).
+
 `docker-compose.uptime.yml` is an opt-in override that adds a second exporter,
 `blackbox-uptime`, for those checks. It shares `blackbox.yml` with the main
 exporter but differs in two ways:
