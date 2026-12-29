@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS build
 
 ARG ONIONSCAN_REPOSITORY=https://github.com/abhinav7903/onionscan.git
 # renovate: datasource=git-refs packageName=https://github.com/abhinav7903/onionscan.git currentValue=master
@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
       -ldflags="-s -w -X main.sourceCommit=${ONIONSCAN_COMMIT}" \
       -o /out/onionscan .
 
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 # renovate: datasource=git-refs packageName=https://github.com/abhinav7903/onionscan.git currentValue=master
 ARG ONIONSCAN_COMMIT=cb3ce86e96954f22789b4b76f432a299577abcc5
