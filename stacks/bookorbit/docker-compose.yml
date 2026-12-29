@@ -2,7 +2,7 @@ name: bookorbit
 
 services:
   bookorbit:
-    image: ghcr.io/bookorbit/bookorbit:3.12.0@sha256:c0f918854cfe3c19f2e7f0480e38ddadb0a577d182c902ecc7f0dffc0e634a92
+    image: ghcr.io/bookorbit/bookorbit:3.14.0@sha256:7311c33f36776d505b85e865b7a79e34590bfc9bdba1c02e2b87ee817ea067e4
     restart: unless-stopped
     init: true
     depends_on:

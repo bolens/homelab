@@ -1,6 +1,6 @@
 services:
   obsidian-sync-tailnet:
-    image: ghcr.io/bolens/homelab-caddy:latest@sha256:8aef3b01f10985ca0f4f8f2b3a1257917a3cd6ec01591395e6d192d0dbccf93c
+    image: ghcr.io/bolens/homelab-caddy:latest@sha256:a93153cf1d6d6152e46f5370150065234c16d0a86ec0f3b372acba482ee10698
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]

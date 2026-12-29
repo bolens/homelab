@@ -1,7 +1,7 @@
 # Standalone remote-host definition. Do not combine with the manager file.
 services:
   arcane-agent:
-    image: ghcr.io/getarcaneapp/agent:v3.4.0@sha256:c8b6f97bdf98acab9f9ca96d13124b191c454f5d2ef9caf1286ffa4aff5ae2f4
+    image: ghcr.io/getarcaneapp/agent:v3.5.1@sha256:91778d6d9c3ff1c2c7b820e10132c7d5b2d32e25daacaf6a272eac6527ae6a70
     container_name: arcane-agent
     restart: unless-stopped
     stop_grace_period: 30s

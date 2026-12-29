@@ -9,7 +9,7 @@ services:
         max-size: 10m
         max-file: '3'
     pids_limit: 512
-    image: bbilly1/tubearchivist:v0.6.0@sha256:0cbc18aa953c72ec7dfdd6f8fa7c2fe89b5d04489857d7baa354fecbd6181e69
+    image: bbilly1/tubearchivist:v0.6.1@sha256:f316baf5263588f47f63343e9145c59c59c1b37489249c2c303f5ea8c430a9e6
     container_name: tubearchivist
     env_file:
     - stack.env
@@ -48,7 +48,7 @@ services:
     labels: *id001
     logging: *id002
     pids_limit: 512
-    image: redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: tubearchivist-redis
     command:
     - redis-server
