@@ -1,4 +1,4 @@
-.PHONY: help doctor validate validate-strict validate-changed ci-local source-lint mylar-source-check komga-source-check komga-worker-check hooks-install hooks-install-site mirror-sync prepare-audit metadata-audit hygiene-audit docs-generate docs-check pages-generate pages-check site-test-syntax site-test secrets secrets-files monitoring-validate monitoring-reload monitoring-smoke-check monitoring-iterate monitoring-quick monitoring-sync-blackbox
+.PHONY: help mylar-pins doctor validate validate-strict validate-changed ci-local source-lint mylar-source-check komga-source-check komga-worker-check hooks-install hooks-install-site mirror-sync prepare-audit metadata-audit hygiene-audit docs-generate docs-check pages-generate pages-check site-test-syntax site-test secrets secrets-files monitoring-validate monitoring-reload monitoring-smoke-check monitoring-iterate monitoring-quick monitoring-sync-blackbox
 
 JAVA_HOME_21 ?= $(JAVA_HOME_21_X64)
 MYLAR_PYTHON ?= python3
@@ -26,6 +26,7 @@ help:
 	@echo "  prepare-audit      Audit stack preparation scripts and prerequisites"
 	@echo "  metadata-audit     Validate stack.yaml catalog metadata"
 	@echo "  hygiene-audit      Validate examples, docs, and cross-file basics"
+	@echo "  mylar-pins         Refresh generated Mylar source hash pins after edits"
 	@echo "  docs-generate      Regenerate topology and stack catalog documents"
 	@echo "  docs-check         Fail when generated documentation is stale"
 	@echo "  pages-generate     Regenerate the public application reference"
@@ -123,6 +124,9 @@ metadata-audit:
 
 hygiene-audit:
 	python3 scripts/audit-repo-hygiene.py
+
+mylar-pins:
+	python3 scripts/refresh-mylar-pins.py --write
 
 docs-generate:
 	python3 scripts/build-stack-catalog.py

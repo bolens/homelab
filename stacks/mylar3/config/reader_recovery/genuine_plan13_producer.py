@@ -86,7 +86,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
     need(list(p.five(os.lstat(root))) == root5 and stat.S_ISDIR(root5[2])
          and stat.S_IMODE(root5[2]) == 0o700 and root5[3] == os.geteuid(), 'producer-installation-root')
     refs = result['output_refs']
-    names = set(installer.EXPECTED_NFS) | {
+    names = set(installer.EXPECTED_HOST) | {
         'comic_reader_lifecycle_parent.py', 'comic_child_control_projection.py',
         'publication_reader_admission.py', 'comic_archive_repair_action.py',
         'comic_archive_backup_action.py', 'comic_archive_proof_producer.py',
@@ -94,7 +94,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
         'comic_reader_backup.py', 'comic_reader_backup_primitives.py', 'comic_reader_schema.py',
         'publication_native_configured_scope.py', 'comic_native_process_probe.py',
         'publication_reader_admission.overlay.py', 'configured-sdk-map.json',
-        'configured-cohort.json', 'configured-source-observation.json'}
+        'configured-cohort.json', 'configured-source-observation.json', 'INSTALL-CONFIG.json'}
     need(type(refs) is dict and set(refs) == {str(root / name) for name in names}
          and set(p.nfs_names(root)) == names, 'producer-installation-exact-namespace')
     originals.namespaces[str(root)] = names
@@ -104,7 +104,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
         return copy.deepcopy(value)
     receipt = originals.json(ref('configured-source-observation.json'))
     sources = receipt['original_source_refs']
-    need(set(sources) == set(installer.EXPECTED) | set(installer.EXPECTED_NFS), 'producer-installation-source-roles')
+    need(set(sources) == set(installer.EXPECTED) | set(installer.EXPECTED_HOST), 'producer-installation-source-roles')
     raws = {role: originals.read(value, private=False) for role, value in sources.items()}
     profile = installer.worker_profile(receipt['worker_observation_profile'])
     for role in ('source', 'image_sources', 'image_metadata'):originals.read(profile[role])
@@ -113,7 +113,7 @@ def checked_installation(originals, result_ref, base_manifest_ref):
         str(root / 'comic_reader_lifecycle_parent.py'), worker_observation=profile, worker_image=worker_image)
     base_sdk = originals.json(receipt['base_sdk_ref'])
     sdk, cohort = installer.configured_maps(base_sdk, originals.read(base_manifest_ref, private=False), artifacts, derived)
-    expected = {**artifacts, **installer.build_nfs({name: raws[name] for name in installer.EXPECTED_NFS}),
+    expected = {**artifacts, **installer.build_host({name: raws[name] for name in installer.EXPECTED_HOST}),
         'publication_reader_admission.overlay.py': artifacts['publication_reader_admission.py'],
         'configured-sdk-map.json': installer_json(sdk), 'configured-cohort.json': installer_json(cohort)}
     for name, raw in expected.items():
@@ -331,8 +331,10 @@ def _compose(document, originals, installation):
     originals.close()
     # Parent's eight engine/session originals exclude active Parent and adapter,
     # which already have their distinct original plan.nfs roles.
-    need(set(p.NFS_HOST_SOURCE_PINS) < set(installer.EXPECTED_NFS)
-         and all(installer.EXPECTED_NFS[name] == pin for name, pin in p.NFS_HOST_SOURCE_PINS.items()), 'producer-nfs-host-source-selection')
+    need(set(p.NFS_HOST_SOURCE_PINS) < set(installer.EXPECTED_HOST)
+         and all(installer.EXPECTED_HOST[name] == pin for name, pin in p.NFS_HOST_SOURCE_PINS.items()), 'producer-nfs-host-source-selection')
+    need(set(p.APPDATA_HOST_SOURCE_PINS) < set(installer.EXPECTED_HOST)
+         and all(installer.EXPECTED_HOST[name] == pin for name, pin in p.APPDATA_HOST_SOURCE_PINS.items()), 'producer-appdata-host-source-selection')
     return plan, source, configured, {name: refs[name] for name in p.NFS_HOST_SOURCE_PINS}
 
 
@@ -360,9 +362,11 @@ class Producer:
         self.owner_reads = p.bind_owner_reads(geometry)
         try:
             self.plan, self.source, self.configured, self.nfs_sources = _compose(self.document, self.originals, installation)
+            self.install_config = installation['refs']['INSTALL-CONFIG.json']
             need(p.encode(self.document)==original_tape, 'producer-original-admitted-document')
             self.tape = original_tape; self.deadline = time.monotonic() + self.document['seconds']
-            self.bound = p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources))
+            self.bound = p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources,
+                                       install_config=self.install_config))
             catalog = self.originals.json(self.document['catalog'], private=False)
             self.target = next(row['path'] for row in catalog['files'] if row['role'] == 'target')
         except BaseException:
@@ -385,10 +389,12 @@ class Producer:
         """Finite owning call; host controls may exercise pre-engine refusal."""
         need(not self.entered and not os.path.lexists(self.output), 'producer-no-replay')
         self.originals.close(); need(time.monotonic() < self.deadline and p.encode(self.document) == self.tape, 'producer-original-lifetime')
-        need(p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources)) == self.bound,
+        need(p.encode(dict(plan=self.plan, source=self.source, configured=self.configured, nfs_sources=self.nfs_sources,
+                           install_config=self.install_config)) == self.bound,
              'producer-derived-inputs-changed')
         # Use only the original configured source loader and its genuine engine.
         module = p.pinned_module(self.source)
+        module.install_configure(p.decode(p.read(self.install_config)))
         need(callable(getattr(module, 'run_operation', None)) and callable(getattr(module, 'ScopedDocker', None)), 'producer-owning-entry-required')
         self.originals.close()
         self.output.mkdir(mode=0o700)

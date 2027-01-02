@@ -72,6 +72,35 @@ class Controls(unittest.TestCase):
             c.p.lifecycle_state({'State':row['epoch']})
         frame.close()
 
+    def test_appdata_backup_selects_installed_restic_sources(self):
+        f=self.fixture;value=copy.deepcopy(self.document)
+        worker=f.raw(f.state/'worker-config.json',b'{"mylar": {}}')
+        value['appdata_backup']=dict(version=2,kind='archive-root-restic-appdata-v2',
+                                     native_config_ref=copy.deepcopy(self.document['native_config']),worker_config_ref=worker)
+        (plan,_,_,_),frame=self.compose(value)
+        self.assertEqual(plan['appdata_backup'],value['appdata_backup'])
+        self.assertEqual(set(plan['appdata_sources']),set(c.p.APPDATA_HOST_SOURCE_PINS))
+        for name,ref in plan['appdata_sources'].items():
+            self.assertEqual(ref['sha256'],c.p.APPDATA_HOST_SOURCE_PINS[name]);self.assertEqual(Path(ref['path']).name,name)
+        frame.close()
+        (plain,_,_,_),frame=self.compose();self.assertNotIn('appdata_sources',plain);frame.close()
+
+    def test_appdata_backup_needs_current_configuration_refs(self):
+        f=self.fixture;value=copy.deepcopy(self.document)
+        worker=f.raw(f.state/'worker-config.json',b'{"mylar": {}}');worker['sha256']='0'*64
+        value['appdata_backup']=dict(version=2,kind='archive-root-restic-appdata-v2',
+                                     native_config_ref=copy.deepcopy(self.document['native_config']),worker_config_ref=worker)
+        with self.assertRaisesRegex(c.p.Held,'ref-hash'):self.compose(value)
+
+    def test_malformed_appdata_profile_refused_at_composition(self):
+        f=self.fixture
+        worker=f.raw(f.state/'worker-config.json',b'{"mylar": {}}')
+        good=dict(version=2,kind='archive-root-restic-appdata-v2',
+                  native_config_ref=copy.deepcopy(self.document['native_config']),worker_config_ref=worker)
+        for change in ({'bogus':True},{'version':1},{'kind':'other'}):
+            value=copy.deepcopy(self.document);value['appdata_backup']=dict(good,**change)
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'appdata-profile-schema'):self.compose(value)
+
     def test_embedded_lifecycle_state_cannot_replace_static_profile(self):
         current=json.loads(Path(self.document['current_roles']['path']).read_bytes())
         current['roles']['reader']['profile']['State']=copy.deepcopy(current['roles']['reader']['epoch'])

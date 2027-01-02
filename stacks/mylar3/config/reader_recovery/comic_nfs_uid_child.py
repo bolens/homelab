@@ -16,8 +16,8 @@ import time
 import types
 
 MAX = 16 * 1024**2
-ACTIVE_SOURCE_SHA = None
-LEASE_INTERFACE_SOURCE_SHA = None
+ACTIVE_SOURCE_SHA = '34ff46793a39286643a4284159c7ba153fb4e8df395a1c950aa49fa41347c2e2'
+LEASE_INTERFACE_SOURCE_SHA = '4d33efd43dae8eaf3f1bcaf1fbdf18299561858732af4291ca7e50d8dbabefaf'
 class Held(ValueError):
     pass
 

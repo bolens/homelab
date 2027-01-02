@@ -51,14 +51,16 @@ class WorkerProfile(unittest.TestCase):
         refs=json.loads((HERE/'INSTALLER-SOURCE-LOCATORS.json').read_text());self.sources={name:(HERE/path).read_bytes() for name,path in refs.items()}
     def test_default_refuses_worker_and_optin_derives_entire_existing_graph(self):
         default,_=installer.build(self.sources,'/private/comic_reader_lifecycle_parent.py')
+        self.assertIsNone(json.loads(default['INSTALL-CONFIG.json'])['worker_observation'])
         self.assertIn(b'WORKER_OBSERVATION_ENABLED = False',default['comic_reader_lifecycle_parent.py'])
         image,rows,nodes=installer.worker_original_inputs(self.profile)
         self.assertEqual(image,'sha256:'+'a'*64);self.assertEqual(len(rows),3);self.assertTrue(nodes)
         actual,receipt=installer.build(self.sources,'/private/comic_reader_lifecycle_parent.py',worker_observation=self.profile,worker_image=image)
-        tree=ast.parse(actual['comic_reader_lifecycle_parent.py']);constants={n.targets[0].id:ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id','').startswith('WORKER_OBSERVATION_')}
-        self.assertIs(constants['WORKER_OBSERVATION_ENABLED'],True)
-        self.assertEqual(constants['WORKER_OBSERVATION_ORIGINALS'],{k:self.profile[k] for k in ('mode','source','image_sources')})
-        self.assertEqual(constants['WORKER_OBSERVATION_IMAGE'],image);self.assertEqual(constants['WORKER_OBSERVATION_IMAGE_ORIGINAL'],self.profile['image_metadata'])
+        # Installed sources stay the reviewed bytes; the worker opt-in is install config.
+        for role,name in (('parent','comic_reader_lifecycle_parent.py'),('archive_action','comic_archive_repair_action.py'),('backup_action','comic_archive_backup_action.py')):
+            self.assertEqual(actual[name],self.sources[role],name)
+        config=json.loads(actual['INSTALL-CONFIG.json'])
+        self.assertEqual(config['worker_observation'],{'originals':{k:self.profile[k] for k in ('mode','source','image_sources')},'image':image,'image_original':self.profile['image_metadata']})
         pin=receipt['parent_sha256'];self.assertIn(pin.encode(),actual['publication_reader_admission.py']);self.assertIn(pin.encode(),actual['comic_archive_repair_action.py']);self.assertIn(pin.encode(),actual['comic_archive_backup_action.py'])
         self.assertFalse(receipt['lifecycle_authority']);self.assertFalse(receipt['base_image_parity'])
         # Both generated producer consumers must load the exact changed action.

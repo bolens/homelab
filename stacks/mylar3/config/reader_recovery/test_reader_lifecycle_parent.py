@@ -71,7 +71,10 @@ class EventTests(unittest.TestCase):
                     target = self.parent.plan[key]['id']
                     self.parent.engine.run = lambda args, seconds: (
                         self.event(key, action) if 'container=' + target in args else b'')
-                    with self.assertRaisesRegex(p.Held, 'continuous-quiescence-event'):
+                    # Native pause/unpause outside an owned window has its own reason.
+                    reason = ('native-unowned-pause-event' if key == 'held_native' and action == 'unpause'
+                              else 'continuous-quiescence-event')
+                    with self.assertRaisesRegex(p.Held, reason):
                         self.parent.events()
 
     def test_only_reader_kill_and_die_allowed_while_stopping(self):

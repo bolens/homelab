@@ -31,7 +31,7 @@ mount_point=$state_root/appdata
 state=$state_root/state
 stamp=$state/snapshot.env
 
-exec 9>/run/restic-source-snapshot.lock
+exec 9>"${RESTIC_SOURCE_SNAPSHOT_LOCK:-/run/restic-source-snapshot.lock}"
 flock -n 9 || { echo "Another source snapshot is running" >&2; exit 1; }
 
 # Refuse a missing or wrong mount instead of snapshotting an empty directory.
@@ -47,12 +47,30 @@ mkdir -p "$snapshots" "$mount_point" "$state"
 # A failed run must not leave a stamp that vouches for an older snapshot.
 rm -f "$stamp"
 
-# Never swap the source under a running backup.
-if [ -n "$container" ] && [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = true ]; then
+container_running() {
+    [ -n "$container" ] && [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = true ]
+}
+
+# The scheduler's lock covers its own backups. Other operations, such as the
+# Mylar archive repair, run restic through `docker exec` without that lock, and
+# a restart would kill them, so any restic process also counts as busy.
+refuse_busy_container() {
+    local commands
     if docker exec "$container" test -e /run/lock/backup.lock; then
-        echo "A backup is running in $container; snapshot not replaced" >&2
+        echo "A backup is running in $container; $1" >&2
         exit 1
     fi
+    commands=$(docker top "$container" -eo pid,comm)
+    # An unreaped zombie holds nothing and would otherwise block every night.
+    if awk 'NR > 1 && $2 == "restic" && $3 != "<defunct>" { found = 1 } END { exit !found }' <<<"$commands"; then
+        echo "A restic command is running in $container; $1" >&2
+        exit 1
+    fi
+}
+
+# Never swap the source under a running backup.
+if container_running; then
+    refuse_busy_container "snapshot not replaced"
 fi
 
 # Remove a half-finished snapshot from an interrupted run.
@@ -78,7 +96,9 @@ mount -o remount,bind,ro "$mount_point"
 
 device=$(stat -c %d "$mount_point")
 # A stopped container is left stopped; it binds the new mount when started.
-if [ -n "$container" ] && [ "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" = true ]; then
+if container_running; then
+    # Taking the snapshot takes time; look again right before the restart.
+    refuse_busy_container "container not restarted, and the guard will refuse the scheduled backup"
     docker restart "$container" >/dev/null
     seen=$(docker exec "$container" stat -c %d /data/appdata)
     [ "$seen" = "$device" ] || {
