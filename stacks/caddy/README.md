@@ -73,7 +73,7 @@ The example imports the snippet once at top level and invokes
 `import router_log_download` inside the router site. Existing installations must
 add those imports to their private Caddyfile and gracefully reload Caddy after
 validation. Keep the snippet and `router-log-download/` directory at their tracked
-locations under the existing read-only stacks mount. Apply it only to router sites;
+locations; `sync-snippets.sh` copies both into the folder that Caddy mounts. Apply it only to router sites;
 retain existing router login, proxy authentication, and tunnel access controls.
 No extra service, image, host port, or credential is needed. Caddy's HTTP parser
 remains strict. Without JavaScript, copy the text from General Log.
@@ -86,7 +86,7 @@ authentication, failed reads with retry, and the download size limit.
 | Item | Details |
 |------|---------|
 | **Ports** | 80, 443 (HTTP/HTTPS) |
-| **Volumes** | `./Caddyfile` (ro), `caddy_data` (certs/data) |
+| **Volumes** | `./Caddyfile` (ro), `./.snippets` (ro, copies of the site snippets), `caddy_data` (certs/data) |
 | **Env** | Optional: `CLOUDFLARE_API_TOKEN` for DNS-01 (see `stack.env.example`) |
 | **Network** | `ingress-admin` for observability/tunnel compatibility; `ingress-admin` for isolated Caddy-to-service traffic |
 
@@ -99,6 +99,30 @@ tunnel traffic may retain `ingress-admin`.
 - **Public (your domain):** Use Cloudflare Tunnel (see `stacks/cloudflare-tunnel`) or port forwarding + Let's Encrypt. Set hostnames and email in `Caddyfile`.
 - **URL shortener (YOURLS):** The shortener is reverse-proxied at the same hostnames (e.g. urls.yourdomain.com, short.yourdomain.com). Set `YOURLS_SITE` in the stack to match. Login is handled by YOURLS itself (see `stacks/yourls`).
 - **Optional HTTP forward proxy:** For CLI tools (e.g. Blackbird) that need to route traffic through Caddy, see the commented block in `Caddyfile.example`. Requires Caddy built with `github.com/caddyserver/forwardproxy`; the maintained image includes it, but the listener remains opt-in. When enabled, add `3128:3128` to the Caddy stack's `ports`.
+
+### Site snippets
+
+Caddy reads the site snippets from `stacks/caddy/.snippets`, mounted at
+`/etc/caddy/import/stacks`, so existing `import` paths still work. Never mount the
+whole `stacks/` folder: it holds every stack's secrets.
+
+`sync-snippets.sh` fills that folder with each `stacks/<name>/caddy_snippet.conf`
+and the router log download files. It needs `rsync`. `prepare-stack.sh` runs it
+once. Run it again after you change a snippet and before you reload Caddy, or run
+it from a timer. `sync-snippets.sh --check` changes nothing and fails when the
+copies are old.
+
+When upgrading from the old `../../stacks` mount, run the script before you
+recreate Caddy. Otherwise Caddy starts with an empty folder and serves no sites.
+
+The sync deletes copies that no longer have a source. These settings name what
+it must keep and where it looks:
+
+| Variable | Use |
+|------|---------|
+| `CADDY_DIRECT_SITES` | Sites whose snippet you write straight into `.snippets/<name>/`, because the stack is not in `stacks/` (for example, a private Arcane project). Example: `"chat search"`. If `stacks/<name>/caddy_snippet.conf` exists, that file is used instead. |
+| `CADDY_EXTRA_FOLDERS` | Folders with sockets or sites that a private Compose file mounts over `.snippets/caddy/`. Example: `".panels .site"`. |
+| `CADDY_STACKS_DIR` | The stacks folder, when the script runs from somewhere else. |
 
 ### Fixed ingress-admin address
 
@@ -156,7 +180,8 @@ When Infisical supplies `CLOUDFLARE_API_TOKEN`, stage its existing value in a pr
   2. Create an Arcane project and paste the compose from the repo.
   3. Change the Caddyfile volume to that path, e.g.
      `./Caddyfile:/etc/caddy/Caddyfile:ro` → `/opt/caddy/Caddyfile:/etc/caddy/Caddyfile:ro`
-  4. Deploy. The public repo never sees your domains or email.
+  4. Change the `./.snippets` volume to the absolute path of `stacks/caddy/.snippets` on the host.
+  5. Deploy. The public repo never sees your domains or email.
 
 ## Start
 
