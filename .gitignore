@@ -13,6 +13,8 @@ stack.env.*
 # Per-stack Caddy snippets (contain real hostname; .example templates are committed)
 caddy_snippet.conf
 !caddy_snippet.conf.example
+# Copies that Caddy mounts (stacks/caddy/sync-snippets.sh)
+stacks/caddy/.snippets/
 
 # Shared env (TZ, locale) – copy from shared.env.example
 shared.env

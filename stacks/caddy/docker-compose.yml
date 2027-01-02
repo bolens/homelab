@@ -26,8 +26,8 @@ services:
       # - "3128:3128"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Snippet imports in Caddyfile use /etc/caddy/import/... (paths inside the container).
-      - ../../stacks:/etc/caddy/import/stacks:ro
+      # Copies of the snippets only. Never mount ../../stacks: it holds every stack's secrets. See sync-snippets.sh.
+      - ./.snippets:/etc/caddy/import/stacks:ro
       - caddy_data:/data
     extra_hosts:
       - "host.docker.internal:host-gateway"
