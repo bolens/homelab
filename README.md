@@ -125,9 +125,9 @@ make hooks-install
 make ci-local JAVA_HOME_21=/path/to/jdk-21 SOURCE_LINT_TOOLING=/path/to/shared
 ```
 
-The portable [Woodpecker pipeline](.woodpecker.yml) covers Linux source, stack,
+The portable [Woodpecker pipeline](.woodpecker/woodpecker.yml) covers Linux source, stack,
 compiler, browser and weekly-link validation without pipeline credentials.
-Hosted validation stays enabled until an operator completes the
+Hosted copies of those checks are kept for recovery; see the
 [native acceptance and retirement sequence](documents/DEVELOPMENT-WORKFLOW.md#hosted-retirement-and-recovery).
 Docker publishing and GitHub-managed security/deployment jobs remain hosted.
 

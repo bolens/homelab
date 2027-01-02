@@ -167,7 +167,10 @@ class ConversionTests(unittest.TestCase):
     def test_target_identity_drift_after_link_holds_source_and_original(self):
         def replace(phase):
             if phase=='linked':
-                raw=self.target.read_bytes();self.target.unlink();self.target.write_bytes(raw)
+                raw=self.target.read_bytes()
+                with self.target.open('rb'):  # Prevent inode reuse on same-tick replacement.
+                    self.target.unlink()
+                    self.target.write_bytes(raw)
         with self.assertRaises(guard.Unavailable):conversion.commit(self.request,boundary=replace)
         self.assertTrue(self.source.exists());self.assertTrue(self.target.exists())
         self.assertTrue(self.writer.fenced(release=True))

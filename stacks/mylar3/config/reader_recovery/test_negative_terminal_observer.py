@@ -80,7 +80,11 @@ class Controls(unittest.TestCase):
   with closing(sqlite3.connect(self.current/'tasks.sqlite')) as c:c.execute('UPDATE jobs SET b=?',(b'foreign',));c.commit()
   with self.assertRaisesRegex(m.Held,'all-unrelated-tables'):self.go()
  def test_samepayload_counterpart_inode_replacement_holds(self):
-  p=Path(self.native[0]['counterpart']);raw=p.read_bytes();p.unlink();p.write_bytes(raw);p.chmod(0o600)
+  p=Path(self.native[0]['counterpart']);raw=p.read_bytes()
+  with p.open('rb'):  # Prevent inode reuse on same-tick replacement.
+   p.unlink()
+   p.write_bytes(raw)
+  p.chmod(0o600)
   with self.assertRaisesRegex(m.Held,'counterpart-unchanged'):self.go()
  def test_retained_file_corruption_holds(self):
   p=Path(self.members[0]['target']);p.write_bytes(b'foreign')
@@ -160,7 +164,11 @@ class MappedControls(Controls):
   mapper=self.mapped();result,originals=m.observe_mapped_with_originals(self.manifest_ref,source_sha256=hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest(),path_mapper=mapper)
   self.assertEqual(result['outcome'],'observed-forward');self.assertIn(str(self.current/'database.sqlite'),originals['files']);self.assertFalse(result['reader_resume_authority'])
  def test_mapped_kernel_signature_mismatch_refused(self):
-  mapper=self.mapped();path=self.current/'database.sqlite';raw=path.read_bytes();path.unlink();path.write_bytes(raw);path.chmod(0o600)
+  mapper=self.mapped();path=self.current/'database.sqlite';raw=path.read_bytes()
+  with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+   path.unlink()
+   path.write_bytes(raw)
+  path.chmod(0o600)
   with self.assertRaisesRegex(m.Held,'current-reader-pair'):m.observe_mapped_with_originals(self.manifest_ref,source_sha256=hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest(),path_mapper=mapper)
  def test_nonidempotent_mapper_refused(self):
   with self.assertRaisesRegex(m.Held,'mapped-idempotent'):m.observe_mapped_with_originals(self.manifest_ref,source_sha256=hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest(),path_mapper=lambda value:value+'/foreign')

@@ -315,7 +315,11 @@ class Tests(unittest.TestCase):
         self.assertFalse((self.operation / 'proof.json').exists())
 
     def test_same_bytes_replacement_refused(self):
-        raw = p.read(self.proof); path = Path(self.proof['path']); path.unlink(); path.write_bytes(raw); path.chmod(0o600)
+        raw = p.read(self.proof); path = Path(self.proof['path'])
+        with path.open('rb'):  # Prevent inode reuse on same-tick replacement.
+            path.unlink()
+            path.write_bytes(raw)
+        path.chmod(0o600)
         with self.assertRaises(p.Held): p.read(self.proof)
 
     def test_symlink_refused(self):

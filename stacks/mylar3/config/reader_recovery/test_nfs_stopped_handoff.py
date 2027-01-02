@@ -12,6 +12,7 @@ import types
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).parent))
+from fixture_clock import change_ctime
 import comic_nfs_parent_session as S
 import comic_nfs_factual_successor as N
 import comic_reader_lifecycle_parent as P
@@ -179,7 +180,7 @@ class RetentionCustody(unittest.TestCase):
         self.assertEqual(after['phase'],'execute-owned');self.assertEqual(after['signature9'],P.nine(self.retention.stat()))
     def test_retention_descriptor_callback_cannot_refresh_current9(self):
         def callback():
-            self.retention.chmod(0o750);self.retention.chmod(0o700)
+            change_ctime(self.retention, 0o750)
         self.owner.left=callback
         with self.assertRaises(P.Held):self.owner.archive_retention_original(str(self.retention))
     def test_foreign_child_after_enter_refuses(self):
@@ -357,7 +358,11 @@ class Stopped(unittest.TestCase):
         self.mount['source']='foreign:/export'
         with self.assertRaisesRegex(N.Held,'current-export'):self.handoff.current(stopped=True)
     def test_original_leaf_or_owned_absence_drift_refuses(self):
+        # Equal-sized rewrites can leave both timestamps unchanged on the same tick.
+        before = self.leaf.stat()
         self.leaf.write_bytes(b'replaced')
+        os.utime(self.leaf, ns=(before.st_atime_ns, before.st_mtime_ns - 2_000_000_000))
+        self.assertNotEqual(self.leaf.stat().st_mtime_ns, before.st_mtime_ns)
         with self.assertRaises(P.Held):self.handoff.current(stopped=True)
     def test_no_active_or_unknown_exit_or_foreign_core_route(self):
         with self.assertRaises(N.Held):self.handoff.current(stopped=False)

@@ -53,6 +53,43 @@ class ParentTests(unittest.TestCase):
         pipe.send(dict(observed_sha256=h));five,_=pipe.receive()
         self.assertIsNone(proc.poll());self.assertEqual(five['payload']['observed_sha256'],h)
         pipe.send(dict(observed_sha256=h));self.assertEqual(proc.wait(timeout=3),0)
+    def test_pipe_timestamp_changes_only(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        proc = self.process()
+        pipe = p.OriginalPipe.from_process(proc, 'a'*64, 'b'*64)
+        fd = proc.stdout.fileno()
+        real = os.fstat
+        fields = ('st_dev','st_ino','st_size','st_mode','st_uid','st_gid','st_nlink')
+        z = real(fd)
+        stamps = {key:getattr(z,key) for key in fields}
+        stamps.update(st_mtime_ns=z.st_mtime_ns+1, st_ctime_ns=z.st_ctime_ns+1)
+        def changed(number):
+            return SimpleNamespace(**stamps) if number == fd else real(number)
+        with patch.object(os, 'fstat', changed):
+            pipe._original()
+            for field in fields:
+                with self.subTest(field=field):
+                    stamps[field] += 1
+                    with self.assertRaises(ValueError):
+                        pipe._original()
+                    stamps[field] -= 1
+
+    def test_same_fd_with_replaced_pipe_rejected(self):
+        proc = self.process()
+        pipe = p.OriginalPipe.from_process(proc, 'a'*64, 'b'*64)
+        fd = proc.stdout.fileno()
+        saved = os.dup(fd)
+        read, write = os.pipe()
+        try:
+            os.dup2(read, fd)
+            with self.assertRaisesRegex(ValueError, 'standalone-original-pipe-FDs'):
+                pipe._original()
+        finally:
+            os.dup2(saved, fd)
+            for number in (read, write, saved):
+                os.close(number)
+
     def test_saved_constructor_refused(self):
         with self.assertRaises(ValueError):p.OriginalPipe()
     def test_forged_unregistered_pipe_refused(self):

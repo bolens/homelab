@@ -11,7 +11,8 @@ services:
     cpus: 2.0
     mem_limit: 2g
     memswap_limit: 3g
-    pids_limit: 1024
+    # A thread for each visitor who waits for the disk at the same moment. Caddy stops completely when it may not have one more.
+    pids_limit: 8192
     cpu_shares: 512
     # Prefer public DNS inside the container (avoids ACME propagation checks via 127.0.0.11 timing out).
     dns:

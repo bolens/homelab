@@ -49,6 +49,8 @@ case "$mode" in
         test "$(DOCKER_CONFIG="$scratch/isolated-docker-config" docker compose version --short)" = "$expected_compose"
         python_tools
         npm_tools
+        # Exercise image selection on PRs without Docker credentials or a daemon.
+        python3 scripts/ci-custom-images.py filters > "$scratch/custom-image-filters.json"
         make validate-strict
         ;;
     policy)

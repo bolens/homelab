@@ -212,7 +212,13 @@ class AppDataTransport(unittest.TestCase):
         def replace(fd,uid,gid):
             path=Path(os.readlink('/proc/self/fd/'+str(fd)))
             if path.name=='settings.json'and not changed:
-                raw=path.read_bytes();path.unlink();path.write_bytes(raw);changed.append(True)
+                # fchown already owns the open descriptor. Verify the replacement is distinct.
+                raw = path.read_bytes()
+                self.assertEqual(path.stat().st_ino, os.fstat(fd).st_ino)
+                path.unlink()
+                path.write_bytes(raw)
+                self.assertNotEqual(path.stat().st_ino, os.fstat(fd).st_ino)
+                changed.append(True)
             return actual(fd,uid,gid)
         with patch.object(os,'fchown',side_effect=replace),self.assertRaises(transport.Held):self.restore()
         self.assertTrue(changed)

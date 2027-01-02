@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent))
+from fixture_clock import change_ctime
 import genuine_active_inputs as g
 
 
@@ -217,7 +218,7 @@ class ActiveInputsTests(unittest.TestCase):
                 owner = g.Assembly(self.request(f), f.output)
                 try:
                     path = Path(stderr['path'] if role == 'stderr' else f.document['source_cohort']['path'])
-                    path.chmod(0o400); path.chmod(0o600)
+                    change_ctime(path, 0o400)
                     with self.assertRaises(g.p.Held):owner.execute()
                 finally:owner.release()
                 self.assertFalse(f.output.exists())
