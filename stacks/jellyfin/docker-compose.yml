@@ -2,7 +2,7 @@ services:
   jellyfin:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/jellyfin:latest@sha256:649412fe26b130d0c1bb534d815f411f9cbf220f4fb4bb1d70b18d1c2a48f760
+    image: lscr.io/linuxserver/jellyfin:latest@sha256:934dee66596a9e6c81ea838cb9c436ca22f6fa34642c2b87ca1b36c8e975e924
     container_name: jellyfin
     restart: unless-stopped
     cpus: 6.0

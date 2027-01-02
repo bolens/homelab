@@ -2,7 +2,7 @@ services:
   nzbhydra2:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/nzbhydra2:latest@sha256:1f5a5ea6ab71f31d12f6323b51fcb87949894ca09ad4b563e1f4edab9f081a9d
+    image: lscr.io/linuxserver/nzbhydra2:latest@sha256:9d1977595c4805520fbf31fd904fc93e25c01d44d7c29ae534ea26ad5be60b6f
     container_name: nzbhydra2
     restart: unless-stopped
     cpus: 2.0

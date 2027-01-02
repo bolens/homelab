@@ -2,7 +2,7 @@ services:
   tautulli:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/tautulli:latest@sha256:6f2fff64e6c5f826893d705c0e68099dd0afa3ece9d60f20e1d39ac26beecff6
+    image: lscr.io/linuxserver/tautulli:latest@sha256:bbfb7b75f65193525f663d188e0bd0414090ea36a8f9790a961bf7374039a663
     container_name: tautulli
     restart: unless-stopped
     cpus: 1.5

@@ -38,7 +38,7 @@ services:
   dtrack-apiserver:
     labels:
       logging: "true"
-    image: dependencytrack/apiserver:latest@sha256:3110dd66ee9d1b4b9a4dc6c51c68c23f14ba006b6e5a74d0b5204e169a1da09a
+    image: dependencytrack/apiserver:latest@sha256:1880087588c1e52758a944fc798d20c9c2a8357a8bfc99ed2241653de0fade3b
     container_name: dtrack-apiserver
     env_file:
       - stack.env
@@ -72,7 +72,7 @@ services:
   dtrack-frontend:
     labels:
       logging: "true"
-    image: dependencytrack/frontend:latest@sha256:f298c3e6061096bf76575a1bbe994528089141856ec7b2ec63469cf3f2abeedf
+    image: dependencytrack/frontend:latest@sha256:9fc409ebb44f325ba7902b082fc06b53196e6be698f3a5b5c470d3a686c5a1db
     container_name: dtrack-frontend
     env_file:
       - stack.env
