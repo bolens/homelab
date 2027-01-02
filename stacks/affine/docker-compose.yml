@@ -2,7 +2,7 @@ name: affine
 
 services:
   affine:
-    image: ghcr.io/toeverything/affine:stable@sha256:b649f5ce2384ffdf13c23bccf81d759e15973d59d0b0058af65d895a84373099
+    image: ghcr.io/toeverything/affine:stable@sha256:972600b96043648d6ddc5587298d18ad020507c969c779475877157567d0c687
     container_name: affine
     restart: unless-stopped
     labels:
@@ -48,7 +48,7 @@ services:
   affine-migration:
     labels:
       logging: "true"
-    image: ghcr.io/toeverything/affine:stable@sha256:b649f5ce2384ffdf13c23bccf81d759e15973d59d0b0058af65d895a84373099
+    image: ghcr.io/toeverything/affine:stable@sha256:972600b96043648d6ddc5587298d18ad020507c969c779475877157567d0c687
     container_name: affine-migration
     command: ["sh", "-c", "node ./scripts/self-host-predeploy.js"]
     restart: "no"
@@ -97,7 +97,7 @@ services:
   redis:
     labels:
       logging: "true"
-    image: redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: affine-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]

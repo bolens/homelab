@@ -4,7 +4,7 @@ services:
   nzbget:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/nzbget:latest@sha256:cb1044e2ae4ba95dd2f2b26b5501ee308880ec9ce94240b51110752e82106977
+    image: lscr.io/linuxserver/nzbget:latest@sha256:c8b1e95467193a585511cf9ab67be65d8afbea6e03da31958b235ba0049aad89
     container_name: nzbget
     restart: unless-stopped
     cpus: 3.0

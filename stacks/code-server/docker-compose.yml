@@ -2,7 +2,7 @@
 # All runtime settings come from `stack.env` (and optional `../../shared.env`). Run `./prepare-stack.sh` then `docker compose up -d`.
 services:
   code-server:
-    image: lscr.io/linuxserver/code-server:latest@sha256:01c2514e5e1c6f2d63ed1fd98b2f34ca35e29345e95eebaf96b78721e18b3dc4
+    image: lscr.io/linuxserver/code-server:latest@sha256:a7793de717dd29d06c4bc15f99ff0a2bd304954592534ae9694f1b87f1b7a1b3
     container_name: code-server
     restart: unless-stopped
     cpus: 4.0

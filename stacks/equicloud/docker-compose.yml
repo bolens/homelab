@@ -36,7 +36,7 @@ services:
     networks: [frontend, database]
 
   scylla:
-    image: scylladb/scylla:2025.3.1@sha256:147118f8ac0f240d486a0227d3e41b1b93c81e3635c05b499e33b16bdf8e6b41
+    image: scylladb/scylla:2026.4.2@sha256:500bee6112c49bac6d5cd23b56bbd9edc6a9f389c3f41b8910563c8565876be5
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
     cpus: 1.0

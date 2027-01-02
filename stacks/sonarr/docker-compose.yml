@@ -4,7 +4,7 @@ services:
   sonarr:
     labels:
       logging: "true"
-    image: lscr.io/linuxserver/sonarr:latest@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    image: lscr.io/linuxserver/sonarr:latest@sha256:ef73b1d80bb71ca20de19b95079b714cab67b685ecf9e6b442cabdbb1da9fbd7
     container_name: sonarr
     restart: unless-stopped
     cpus: 2.0

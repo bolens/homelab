@@ -25,7 +25,7 @@ services:
   hedgedoc:
     labels:
       logging: "true"
-    image: quay.io/hedgedoc/hedgedoc:1.12.2@sha256:4bd609f660c886f1beb7f11455269cb1c83118a490485e055bada62156ffa653
+    image: quay.io/hedgedoc/hedgedoc:1.12.3@sha256:f25066ac700801f96a8e73c7bcb963ade377ca93e0fd958b98a6b336991504bf
     container_name: hedgedoc
     restart: unless-stopped
     depends_on:

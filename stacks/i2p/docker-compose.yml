@@ -1,6 +1,6 @@
 services:
   i2p:
-    image: docker.io/geti2p/i2p:i2p-2.14.1@sha256:8aea0ce8b0ad2f4b6afe1816dc492f40c6c384247075eb4dba174773517756e5
+    image: docker.io/geti2p/i2p:i2p-2.14.1@sha256:a2569d38e31f56934c6b2c6842ad1b0f1435218645140532ddf5ec0a51dd1e29
     container_name: i2p
     restart: unless-stopped
     stop_grace_period: 120s
